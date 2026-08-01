@@ -1,0 +1,533 @@
+/*
+ * SeeOnWall WooCommerce settings panel.
+ * Lives inside wp-admin (gray #f0f0f1 shell, system font stack). Brand accent is the SeeOnWall
+ * terracotta from the logo; the corner-bracket motif on the hero echoes a picture frame and the
+ * app's wall-corner calibration. Scoped under #seeonwall-settings-root so it never leaks into
+ * wp-admin chrome.
+ */
+
+#seeonwall-settings-root {
+  --sow-terracotta: #b5502a;
+  --sow-terracotta-deep: #8f3d1e;
+  --sow-cream: #fbf4e7;
+  --sow-cream-soft: #fdf9f1;
+  --sow-ink: #2b2420;
+  --sow-muted: #6f6459;
+  --sow-line: #e7dccb;
+  --sow-success: #4f7a3f;
+  --sow-warning: #b8791a;
+  --sow-danger: #c0392b;
+
+  max-width: 760px;
+  margin-top: 4px;
+  color: var(--sow-ink);
+  /* Match the wp-admin system stack instead of inheriting ambient defaults. */
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen-Sans, Ubuntu,
+    Cantarell, "Helvetica Neue", sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+#seeonwall-settings-root * {
+  box-sizing: border-box;
+}
+
+.seeonwall-panels {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.seeonwall-logo {
+  color: var(--sow-terracotta);
+  flex-shrink: 0;
+}
+
+/* ── Brand lockup ── */
+
+.seeonwall-hero-brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--sow-ink);
+}
+
+/* ── Hero (disconnected) ── */
+
+.seeonwall-hero {
+  position: relative;
+  background: linear-gradient(160deg, var(--sow-cream-soft), var(--sow-cream));
+  border: 1px solid var(--sow-line);
+  border-radius: 12px;
+  padding: 34px 36px 30px;
+  overflow: hidden;
+  animation: seeonwall-rise 0.4s ease both;
+}
+
+.seeonwall-hero-title {
+  margin: 18px 0 0;
+  font-size: 30px;
+  line-height: 1.12;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  max-width: 20ch;
+  color: var(--sow-ink);
+}
+
+.seeonwall-hero-sub {
+  margin: 12px 0 0;
+  font-size: 15px;
+  color: var(--sow-muted);
+  max-width: 52ch;
+}
+
+.seeonwall-hero .seeonwall-btn-primary {
+  margin-top: 22px;
+}
+
+.seeonwall-hero-fineprint {
+  margin: 12px 0 0;
+  font-size: 12.5px;
+  color: var(--sow-muted);
+  letter-spacing: 0.01em;
+}
+
+/* Corner-bracket signature — four L-shaped picture-frame corners. */
+.seeonwall-corner {
+  position: absolute;
+  width: 20px;
+  height: 20px;
+  border: 2.5px solid var(--sow-terracotta);
+  opacity: 0.55;
+}
+.seeonwall-corner-tl { top: 14px; left: 14px; border-right: none; border-bottom: none; }
+.seeonwall-corner-tr { top: 14px; right: 14px; border-left: none; border-bottom: none; }
+.seeonwall-corner-bl { bottom: 14px; left: 14px; border-right: none; border-top: none; }
+.seeonwall-corner-br { bottom: 14px; right: 14px; border-left: none; border-top: none; }
+
+/* ── How it works ── */
+
+.seeonwall-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+}
+
+.seeonwall-steps li {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  background: #fff;
+  border: 1px solid var(--sow-line);
+  border-radius: 10px;
+  padding: 16px;
+}
+
+.seeonwall-step-num {
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--sow-terracotta);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.seeonwall-steps strong {
+  display: block;
+  font-size: 13.5px;
+  color: var(--sow-ink);
+}
+
+.seeonwall-steps p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--sow-muted);
+  line-height: 1.45;
+}
+
+/* ── Top bar (connected) ── */
+
+.seeonwall-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.seeonwall-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sow-success);
+  background: #edf5e9;
+  border: 1px solid #d3e6c9;
+  border-radius: 999px;
+  padding: 4px 12px;
+}
+
+.seeonwall-status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--sow-success);
+}
+
+/* ── Cards ── */
+
+.seeonwall-card {
+  background: #fff;
+  border: 1px solid var(--sow-line);
+  border-radius: 12px;
+  padding: 20px 22px;
+}
+
+.seeonwall-eyebrow {
+  margin: 0 0 14px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--sow-muted);
+}
+
+/* ── Plan ── */
+
+.seeonwall-plan {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.seeonwall-plan .seeonwall-eyebrow {
+  margin-bottom: 6px;
+}
+
+.seeonwall-plan-tier {
+  margin: 0;
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--sow-ink);
+}
+
+.seeonwall-plan-status {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--sow-muted);
+}
+
+.seeonwall-plan-renew {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--sow-muted);
+}
+
+/* ── Usage meters ── */
+
+.seeonwall-meters {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 24px;
+}
+
+.seeonwall-meter-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 6px;
+}
+
+.seeonwall-meter-label {
+  font-size: 13px;
+  color: var(--sow-ink);
+}
+
+.seeonwall-meter-value {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--sow-ink);
+}
+
+.seeonwall-meter-limit {
+  font-weight: 400;
+  color: var(--sow-muted);
+}
+
+.seeonwall-meter-track {
+  height: 6px;
+  border-radius: 999px;
+  background: #efe7db;
+  overflow: hidden;
+}
+
+.seeonwall-meter-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--sow-terracotta);
+  transition: width 0.4s ease;
+}
+
+.seeonwall-meter-fill-near {
+  background: var(--sow-warning);
+}
+
+.seeonwall-meters-hint {
+  margin: 16px 0 0;
+  font-size: 12.5px;
+  color: var(--sow-muted);
+}
+
+/* ── Form fields (button customizer) ── */
+
+.seeonwall-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1 1 160px;
+}
+
+.seeonwall-field-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.seeonwall-field label {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--sow-muted);
+}
+
+.seeonwall-field input[type="text"],
+.seeonwall-field input[type="number"],
+.seeonwall-field select {
+  font: inherit;
+  font-size: 13.5px;
+  padding: 8px 10px;
+  border: 1px solid var(--sow-line);
+  border-radius: 8px;
+  color: var(--sow-ink);
+  background: #fff;
+}
+
+.seeonwall-field input[type="text"]:focus,
+.seeonwall-field input[type="number"]:focus,
+.seeonwall-field select:focus {
+  outline: 2px solid var(--sow-terracotta);
+  outline-offset: -1px;
+}
+
+.seeonwall-color-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.seeonwall-color-field input[type="color"] {
+  width: 40px;
+  height: 32px;
+  padding: 2px;
+  border: 1px solid var(--sow-line);
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+
+.seeonwall-field-hint {
+  margin: 14px 0 0;
+  font-size: 12.5px;
+  color: var(--sow-muted);
+}
+
+.seeonwall-saved-hint {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--sow-success);
+  align-self: center;
+}
+
+/* ── Banners ── */
+
+.seeonwall-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-radius: 12px;
+  padding: 16px 20px;
+  background: #fff;
+  border: 1px solid var(--sow-line);
+}
+
+.seeonwall-banner strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.seeonwall-banner p {
+  margin: 3px 0 0;
+  font-size: 13px;
+  color: var(--sow-muted);
+}
+
+.seeonwall-banner-warning {
+  border-left: 4px solid var(--sow-warning);
+}
+
+.seeonwall-banner-error {
+  border-left: 4px solid var(--sow-danger);
+}
+
+.seeonwall-error {
+  color: var(--sow-danger);
+  margin: 0;
+}
+
+/* ── Privacy + footer ── */
+
+.seeonwall-privacy {
+  margin: 0;
+  font-size: 12px;
+  color: var(--sow-muted);
+  line-height: 1.5;
+}
+
+.seeonwall-privacy a {
+  color: var(--sow-terracotta);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.seeonwall-privacy a:hover {
+  text-decoration: underline;
+}
+
+.seeonwall-footer {
+  margin-top: 2px;
+}
+
+/* ── Buttons ── */
+
+.seeonwall-btn {
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  padding: 10px 20px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid transparent;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+
+.seeonwall-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.seeonwall-btn-primary {
+  background: var(--sow-terracotta);
+  color: #fff;
+  border-color: var(--sow-terracotta);
+}
+
+.seeonwall-btn-primary:hover:not(:disabled) {
+  background: var(--sow-terracotta-deep);
+  border-color: var(--sow-terracotta-deep);
+}
+
+.seeonwall-btn-secondary {
+  background: #fff;
+  color: var(--sow-terracotta);
+  border-color: var(--sow-terracotta);
+}
+
+.seeonwall-btn-secondary:hover:not(:disabled) {
+  background: var(--sow-cream);
+}
+
+.seeonwall-btn-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Pinned to the bottom of the viewport so Save changes stays reachable while the two settings
+   cards above it (Product visibility, Storefront button) push it past the fold. */
+.seeonwall-save-bar {
+  position: sticky;
+  bottom: 0;
+  margin-top: 4px;
+  padding: 14px 0;
+  background: #f0f0f1;
+  border-top: 1px solid var(--sow-line);
+}
+
+.seeonwall-save-bar .seeonwall-error {
+  margin-bottom: 10px;
+}
+
+.seeonwall-btn-text {
+  font: inherit;
+  font-size: 13px;
+  background: none;
+  border: none;
+  color: var(--sow-muted);
+  cursor: pointer;
+  padding: 4px 0;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.seeonwall-btn-text:hover:not(:disabled) {
+  color: var(--sow-danger);
+}
+
+.seeonwall-btn-text:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* ── Motion / responsive ── */
+
+@keyframes seeonwall-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+@media (max-width: 600px) {
+  .seeonwall-hero {
+    padding: 26px 22px 24px;
+  }
+  .seeonwall-hero-title {
+    font-size: 24px;
+  }
+  .seeonwall-steps,
+  .seeonwall-meters {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seeonwall-hero {
+    animation: none;
+  }
+  .seeonwall-meter-fill {
+    transition: none;
+  }
+}

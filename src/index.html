@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>SeeOnWall settings (dev preview)</title>
+  </head>
+  <body>
+    <div id="seeonwall-settings-root"></div>
+    <script>
+      // Mocks the config wp_localize_script() injects in real wp-admin. The dev server
+      // proxies /wp-json/seeonwall/v1 nowhere real — use this only for component work
+      // against a mocked API, not for testing the live connect flow.
+      window.seeonwallSettings = {
+        restUrl: '/wp-json/seeonwall/v1/',
+        nonce: 'dev-nonce',
+        connected: false,
+        needsRebind: false,
+        shopId: null,
+        siteUrl: 'https://dev-store.example.com',
+        preferredLanguage: 'en',
+      }
+</script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

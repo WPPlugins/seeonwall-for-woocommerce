@@ -1,0 +1,31 @@
+<?php
+/**
+ * Fires only on actual plugin deletion (not deactivation) via the WP-Admin "Delete" action.
+ *
+ * @package SeeOnWall
+ */
+
+if ( ! defined( 'WP_UNINSTALL_PLUGIN' ) ) {
+	exit;
+}
+
+$seeonwall_store_token = get_option( 'seeonwall_store_token' );
+if ( $seeonwall_store_token ) {
+	// Best-effort: let the backend know the plugin is gone so it can stop treating this
+	// installation as active. Failure here must not block uninstall.
+	wp_remote_post(
+		untrailingslashit( apply_filters( 'seeonwall_api_base_url', 'https://seeonwall.com' ) ) . '/api/woocommerce/disconnect',
+		array(
+			'method'   => 'POST',
+			'headers'  => array( 'Authorization' => 'Bearer ' . $seeonwall_store_token ),
+			'timeout'  => 5,
+			'blocking' => false,
+		)
+	);
+}
+
+delete_option( 'seeonwall_shop_id' );
+delete_option( 'seeonwall_store_token' );
+delete_option( 'seeonwall_connected_store_url' );
+delete_option( 'seeonwall_button_settings' );
+delete_transient( 'seeonwall_pending_challenge' );

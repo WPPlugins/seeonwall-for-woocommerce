@@ -1,0 +1,192 @@
+<?php
+/**
+ * Storefront button appearance/position settings. Stored locally as a single WP option —
+ * this is purely rendering configuration for class-seeonwall-storefront.php, never sent to
+ * or read from the seeonwall backend.
+ *
+ * @package SeeOnWall
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Persists and serves the storefront button's color/radius/text/position settings.
+ */
+class SeeOnWall_Button_Settings {
+
+	const OPTION_KEY = 'seeonwall_button_settings';
+
+	const POSITIONS = array( 'before_add_to_cart', 'after_add_to_cart', 'after_summary' );
+
+	/**
+	 * Which products get the storefront button — see SeeOnWall_Storefront::is_eligible().
+	 * `all_with_dimensions`: every product with WooCommerce width/height set (previous, only
+	 * behaviour). `custom_field`: only products where the `seeonwall_preview_enabled` custom
+	 * field/meta is truthy.
+	 */
+	const ATTACHMENT_MODES = array( 'all_with_dimensions', 'custom_field' );
+
+	/**
+	 * Which image the button uses for the wall preview — see
+	 * SeeOnWall_Storefront::resolve_poster_url(). `first_image`: the product's first gallery
+	 * image (previous, only behaviour), still overridable per-product via the
+	 * `seeonwall_image_url` custom field/meta. `custom_field`: only the `seeonwall_image_url`
+	 * meta is used; the button doesn't render when it's missing.
+	 */
+	const IMAGE_SOURCES = array( 'first_image', 'custom_field' );
+
+	/**
+	 * Register the settings REST routes.
+	 */
+	public static function init() {
+		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
+	}
+
+	/**
+	 * Register the `seeonwall/v1/button-settings` REST routes.
+	 */
+	public static function register_routes() {
+		register_rest_route(
+			'seeonwall/v1',
+			'/button-settings',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( __CLASS__, 'handle_get' ),
+				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
+			)
+		);
+
+		register_rest_route(
+			'seeonwall/v1',
+			'/button-settings',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'handle_save' ),
+				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
+			)
+		);
+	}
+
+	/**
+	 * Default settings — empty color/text overrides mean "use the integration snippet's
+	 * built-in defaults" (see integration-snippet/src/button.ts and styles.ts).
+	 *
+	 * @return array
+	 */
+	public static function defaults() {
+		return array(
+			'position'       => 'after_add_to_cart',
+			'attachmentMode' => 'all_with_dimensions',
+			'imageSource'    => 'first_image',
+			'bgColor'        => '',
+			'textColor'      => '',
+			'borderColor'    => '',
+			'borderRadius'   => '',
+			'textEn'         => '',
+			'textPl'         => '',
+			'textDe'         => '',
+			'textEs'         => '',
+		);
+	}
+
+	/**
+	 * Read the current settings, filled in with defaults for anything unset.
+	 *
+	 * @return array
+	 */
+	public static function get() {
+		$stored = get_option( self::OPTION_KEY, array() );
+		return wp_parse_args( is_array( $stored ) ? $stored : array(), self::defaults() );
+	}
+
+	/**
+	 * REST callback: GET the current settings.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public static function handle_get() {
+		return new WP_REST_Response( self::get(), 200 );
+	}
+
+	/**
+	 * REST callback: sanitize and persist new settings.
+	 *
+	 * @param WP_REST_Request $request The incoming REST request.
+	 * @return WP_REST_Response
+	 */
+	public static function handle_save( WP_REST_Request $request ) {
+		$sanitized = self::sanitize( (array) $request->get_json_params() );
+		update_option( self::OPTION_KEY, $sanitized, false );
+		return new WP_REST_Response( $sanitized, 200 );
+	}
+
+	/**
+	 * Sanitize raw input into a safe settings array — unrecognized/invalid values fall back
+	 * to their default rather than rejecting the whole request.
+	 *
+	 * @param array $input Raw decoded JSON body.
+	 * @return array
+	 */
+	private static function sanitize( array $input ) {
+		$defaults = self::defaults();
+
+		$position = isset( $input['position'] ) && in_array( $input['position'], self::POSITIONS, true )
+			? $input['position']
+			: $defaults['position'];
+
+		$attachment_mode = isset( $input['attachmentMode'] ) && in_array( $input['attachmentMode'], self::ATTACHMENT_MODES, true )
+			? $input['attachmentMode']
+			: $defaults['attachmentMode'];
+
+		$image_source = isset( $input['imageSource'] ) && in_array( $input['imageSource'], self::IMAGE_SOURCES, true )
+			? $input['imageSource']
+			: $defaults['imageSource'];
+
+		return array(
+			'position'       => $position,
+			'attachmentMode' => $attachment_mode,
+			'imageSource'    => $image_source,
+			'bgColor'        => self::sanitize_color( $input['bgColor'] ?? '' ),
+			'textColor'      => self::sanitize_color( $input['textColor'] ?? '' ),
+			'borderColor'    => self::sanitize_color( $input['borderColor'] ?? '' ),
+			'borderRadius'   => self::sanitize_radius( $input['borderRadius'] ?? '' ),
+			'textEn'         => sanitize_text_field( $input['textEn'] ?? '' ),
+			'textPl'         => sanitize_text_field( $input['textPl'] ?? '' ),
+			'textDe'         => sanitize_text_field( $input['textDe'] ?? '' ),
+			'textEs'         => sanitize_text_field( $input['textEs'] ?? '' ),
+		);
+	}
+
+	/**
+	 * Validate a color value as a `#rgb`/`#rrggbb` hex string (matches the `<input type="color">`
+	 * the settings SPA uses). Anything else — including empty string — resolves to "unset".
+	 *
+	 * @param mixed $value Raw color value.
+	 * @return string
+	 */
+	private static function sanitize_color( $value ) {
+		$value = trim( (string) $value );
+		if ( '' === $value ) {
+			return '';
+		}
+		$hex = sanitize_hex_color( $value );
+		return $hex ? $hex : '';
+	}
+
+	/**
+	 * Validate a border-radius value as a non-negative integer pixel count.
+	 *
+	 * @param mixed $value Raw radius value (plain number, no unit — the SPA sends px as an int).
+	 * @return string Empty string when unset, else `"{n}px"`.
+	 */
+	private static function sanitize_radius( $value ) {
+		$value = trim( (string) $value );
+		if ( '' === $value || ! is_numeric( $value ) ) {
+			return '';
+		}
+		$int = absint( $value );
+		return $int > 0 ? $int . 'px' : '';
+	}
+}

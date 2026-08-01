@@ -1,0 +1,311 @@
+<?php
+/**
+ * Injects the existing seeonwall integration snippet + a `.seeonwall-button` div on
+ * WooCommerce product pages — reusing the same `<script data-shop-id>` / `data-*` contract
+ * already consumed by every other seeonwall integration (Shopify, direct script tag).
+ * No snippet changes, no new backend rendering path.
+ *
+ * @package SeeOnWall
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Injects the seeonwall integration snippet and a `.seeonwall-button` placeholder on
+ * WooCommerce product pages.
+ */
+class SeeOnWall_Storefront {
+
+	const SNIPPET_HANDLE = 'seeonwall-snippet';
+
+	/**
+	 * Register the storefront hooks. The button's position on the product page is
+	 * merchant-configurable (see SeeOnWall_Button_Settings::POSITIONS) — resolved once here
+	 * at boot rather than inside render_button(), since add_action() needs the hook name
+	 * up front.
+	 */
+	public static function init() {
+		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_snippet' ) );
+		add_filter( 'script_loader_tag', array( __CLASS__, 'add_snippet_attributes' ), 10, 2 );
+
+		switch ( SeeOnWall_Button_Settings::get()['position'] ) {
+			case 'before_add_to_cart':
+				add_action( 'woocommerce_before_add_to_cart_button', array( __CLASS__, 'render_button' ) );
+				break;
+			case 'after_summary':
+				// Priority 35: after the add-to-cart form (30), before product meta (40).
+				add_action( 'woocommerce_single_product_summary', array( __CLASS__, 'render_button' ), 35 );
+				break;
+			case 'after_add_to_cart':
+			default:
+				add_action( 'woocommerce_after_add_to_cart_button', array( __CLASS__, 'render_button' ) );
+				break;
+		}
+	}
+
+	/**
+	 * Enqueue the seeonwall snippet on a connected store's product pages.
+	 */
+	public static function enqueue_snippet() {
+		if ( ! is_product() || ! SeeOnWall_Connect::is_connected() ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			self::SNIPPET_HANDLE,
+			seeonwall_api_base_url() . '/seeonwall.js',
+			array(),
+			SEEONWALL_VERSION,
+			array( 'in_footer' => false )
+		);
+	}
+
+	/**
+	 * Add the snippet's data-* attributes to its `<script>` tag.
+	 *
+	 * The `wp_enqueue_script()` API has no first-class support for arbitrary data-* attributes,
+	 * so the shop-id / embed-url the snippet needs are injected via this `script_loader_tag` filter.
+	 *
+	 * @param string $tag    The full `<script>` HTML tag.
+	 * @param string $handle The registered script handle.
+	 * @return string The (possibly modified) `<script>` tag.
+	 */
+	public static function add_snippet_attributes( $tag, $handle ) {
+		if ( self::SNIPPET_HANDLE !== $handle ) {
+			return $tag;
+		}
+
+		$shop_id   = esc_attr( SeeOnWall_Connect::get_shop_id() );
+		$embed_url = esc_url( seeonwall_api_base_url() . '/visualizer/embed' );
+
+		return str_replace(
+			' src=',
+			sprintf( ' data-shop-id="%s" data-embed-url="%s" src=', $shop_id, $embed_url ),
+			$tag
+		);
+	}
+
+	/**
+	 * Render the `.seeonwall-button` placeholder after the add-to-cart button on product pages.
+	 */
+	public static function render_button() {
+		if ( ! is_product() || ! SeeOnWall_Connect::is_connected() ) {
+			return;
+		}
+
+		global $product;
+		if ( ! $product instanceof WC_Product ) {
+			return;
+		}
+
+		if ( ! self::is_eligible( $product ) ) {
+			return;
+		}
+
+		$poster_url = self::resolve_poster_url( $product );
+		// Matches the snippet's own "missing data-poster-url -> skip" behaviour: no image,
+		// no button, rather than rendering a broken preview.
+		if ( ! $poster_url ) {
+			return;
+		}
+
+		$width_cm  = self::poster_width_cm( $product );
+		$height_cm = self::poster_height_cm( $product );
+		if ( ! $width_cm || ! $height_cm ) {
+			return;
+		}
+
+		echo self::button_html( $poster_url, $product->get_name(), $width_cm, $height_cm ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- button_html() escapes every attribute value individually.
+	}
+
+	/**
+	 * Whether the button should be attached to this product at all, per the merchant's
+	 * `attachmentMode` choice in SeeOnWall_Button_Settings. This gates *whether* the button is
+	 * considered for a product — the width/height presence check in render_button() still
+	 * applies afterwards regardless of mode, since the button always needs a physical size.
+	 *
+	 * @param WC_Product $product The product being rendered.
+	 * @return bool
+	 */
+	private static function is_eligible( WC_Product $product ) {
+		$mode = SeeOnWall_Button_Settings::get()['attachmentMode'];
+
+		if ( 'custom_field' === $mode ) {
+			return self::is_preview_enabled_via_meta( $product );
+		}
+
+		return true;
+	}
+
+	/**
+	 * Reads the `seeonwall_preview_enabled` custom field/meta. Stored as a plain string when
+	 * set via the WP-Admin "Custom fields" panel, so any of the common truthy spellings are
+	 * accepted rather than requiring an exact boolean.
+	 *
+	 * @param WC_Product $product The product being checked.
+	 * @return bool
+	 */
+	private static function is_preview_enabled_via_meta( WC_Product $product ) {
+		$value = $product->get_meta( 'seeonwall_preview_enabled', true );
+		if ( is_bool( $value ) ) {
+			return $value;
+		}
+		return in_array( strtolower( trim( (string) $value ) ), array( '1', 'true', 'yes', 'on' ), true );
+	}
+
+	/**
+	 * Resolves the poster image URL, per the merchant's `imageSource` choice in
+	 * SeeOnWall_Button_Settings. `first_image`: the product's first gallery image, unless the
+	 * `seeonwall_image_url` custom field/meta is set, in which case it wins — useful for the
+	 * occasional product whose first image isn't a clean flat shot (e.g. a framed mockup or
+	 * room scene). `custom_field`: only the meta is used, ignoring the gallery entirely.
+	 *
+	 * @param WC_Product $product The product being rendered.
+	 * @return string|null Poster image URL, or null when none is available.
+	 */
+	private static function resolve_poster_url( WC_Product $product ) {
+		$mode     = SeeOnWall_Button_Settings::get()['imageSource'];
+		$meta_url = self::image_url_from_meta( $product );
+
+		if ( 'custom_field' === $mode ) {
+			return $meta_url;
+		}
+
+		return $meta_url ? $meta_url : wp_get_attachment_image_url( $product->get_image_id(), 'full' );
+	}
+
+	/**
+	 * Reads the `seeonwall_image_url` custom field/meta, validated as a URL.
+	 *
+	 * @param WC_Product $product The product being checked.
+	 * @return string|null
+	 */
+	private static function image_url_from_meta( WC_Product $product ) {
+		$value = trim( (string) $product->get_meta( 'seeonwall_image_url', true ) );
+		if ( '' === $value ) {
+			return null;
+		}
+		$url = esc_url_raw( $value );
+		return $url ? $url : null;
+	}
+
+	/**
+	 * Build the `.seeonwall-button` mount point's HTML, including the merchant's optional
+	 * color/border-radius/text overrides from SeeOnWall_Button_Settings — mirrors the
+	 * `data-*` contract documented in the Shopify theme block
+	 * (shopify/extensions/seeonwall-theme-extension/blocks/seeonwall-button.liquid) so both
+	 * integrations behave identically for the same snippet code.
+	 *
+	 * @param string $poster_url  Poster image URL.
+	 * @param string $title       Product title.
+	 * @param float  $width_cm    Poster width in cm.
+	 * @param float  $height_cm   Poster height in cm.
+	 * @return string
+	 */
+	private static function button_html( $poster_url, $title, $width_cm, $height_cm ) {
+		$style = SeeOnWall_Button_Settings::get();
+
+		$attributes = array(
+			'data-poster-url'       => $poster_url,
+			'data-poster-title'     => $title,
+			'data-poster-width-cm'  => $width_cm,
+			'data-poster-height-cm' => $height_cm,
+		);
+
+		if ( $style['bgColor'] ) {
+			$attributes['data-bg-color'] = $style['bgColor'];
+		}
+		if ( $style['textColor'] ) {
+			$attributes['data-text-color'] = $style['textColor'];
+		}
+		if ( $style['borderColor'] ) {
+			$attributes['data-border-color'] = $style['borderColor'];
+		}
+		if ( $style['borderRadius'] ) {
+			$attributes['data-border-radius'] = $style['borderRadius'];
+		}
+		if ( $style['textEn'] ) {
+			$attributes['data-button-text-en'] = $style['textEn'];
+		}
+		if ( $style['textPl'] ) {
+			$attributes['data-button-text-pl'] = $style['textPl'];
+		}
+		if ( $style['textDe'] ) {
+			$attributes['data-button-text-de'] = $style['textDe'];
+		}
+		if ( $style['textEs'] ) {
+			$attributes['data-button-text-es'] = $style['textEs'];
+		}
+
+		$html = '<div class="seeonwall-button"';
+		foreach ( $attributes as $name => $value ) {
+			$html .= ' ' . esc_attr( $name ) . '="' . esc_attr( $value ) . '"';
+		}
+		$html .= '></div>';
+
+		// The integration snippet deliberately puts no margin on .seeonwall-button/.seeonwall-btn
+		// (spacing is normally left to the host page's own layout) — but here WE choose the
+		// injection point (before/after add-to-cart, or after the summary), so it's on us to
+		// keep the button from sitting flush against neighbouring theme elements. Inline style
+		// so it holds regardless of the active theme's CSS.
+		return '<div class="seeonwall-button-spacing" style="margin: 14px 0;">' . $html . '</div>';
+	}
+
+	/**
+	 * Resolves the poster width in cm. Defaults to WooCommerce's own product Dimensions;
+	 * store owners whose physical print size differs from shipping dimensions can override
+	 * per-product via the `seeonwall_poster_width_cm` filter (e.g. a custom field/attribute).
+	 *
+	 * @param WC_Product $product The product being rendered.
+	 * @return float|null Width in centimetres, or null when unavailable.
+	 */
+	public static function poster_width_cm( WC_Product $product ) {
+		$cm = self::convert_to_cm( $product->get_width() );
+		return apply_filters( 'seeonwall_poster_width_cm', $cm, $product );
+	}
+
+	/**
+	 * Resolves the poster height in cm. Mirrors {@see self::poster_width_cm()}; overridable
+	 * per-product via the `seeonwall_poster_height_cm` filter.
+	 *
+	 * @param WC_Product $product The product being rendered.
+	 * @return float|null Height in centimetres, or null when unavailable.
+	 */
+	public static function poster_height_cm( WC_Product $product ) {
+		$cm = self::convert_to_cm( $product->get_height() );
+		return apply_filters( 'seeonwall_poster_height_cm', $cm, $product );
+	}
+
+	/**
+	 * Convert a WooCommerce dimension into centimetres. WooCommerce stores a single store-wide
+	 * dimension unit (`woocommerce_dimension_unit`) — never assume cm.
+	 *
+	 * @param mixed $value Raw dimension value in the store's configured unit.
+	 * @return float|null Value in centimetres, or null when empty or non-positive.
+	 */
+	private static function convert_to_cm( $value ) {
+		if ( '' === $value || null === $value ) {
+			return null;
+		}
+		$value = (float) $value;
+		if ( $value <= 0 ) {
+			return null;
+		}
+
+		switch ( get_option( 'woocommerce_dimension_unit' ) ) {
+			case 'm':
+				return $value * 100;
+			case 'mm':
+				return $value / 10;
+			case 'in':
+				return $value * 2.54;
+			case 'yd':
+				return $value * 91.44;
+			case 'cm':
+			default:
+				return $value;
+		}
+	}
+}
