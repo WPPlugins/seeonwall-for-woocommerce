@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.0.0
+Stable tag: 1.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,12 +51,26 @@ What is sent, and when:
   `https://seeonwall.com/seeonwall.js`, and the product's image URL and physical dimensions are
   passed to it so the shopper can preview the poster. This is loaded from SeeOnWall (not bundled)
   because the preview is a live hosted service, kept current server-side.
-* **No customer personal data** is collected or sent by this plugin.
+* **The plugin itself sends no shopper data.** It only injects the button and passes the product
+  image URL and dimensions. Shoppers, however, interact directly with the SeeOnWall service once
+  they open the preview — see below.
 
-Service terms and privacy policy:
+What SeeOnWall does with shopper data (not the plugin, but the service it loads):
+
+* A shopper who picks a **room-scene template** uploads nothing at all. No photo is created.
+* A shopper who uploads or takes a **photo of their own wall** has that photo stored in an EU
+  Cloudflare R2 bucket and analysed by Google Vertex AI (via Google's EU Data Boundary endpoint,
+  pinned to europe-west1) to detect the wall corners. The photo stays inside the EU for its whole
+  lifetime, is never used to train models, and is deleted automatically when the session expires
+  after 7 days.
+* Shoppers never create an account. Cloudflare Turnstile is used for bot protection on upload.
+* A notice stating the above is shown to the shopper inside the viewer, before they upload.
+
+Service terms, privacy policy and sub-processors:
 
 * Terms of Use: https://seeonwall.com/terms
 * Privacy Policy: https://seeonwall.com/privacy
+* Sub-processor list: https://seeonwall.com/subprocessors
 
 == Installation ==
 
@@ -115,10 +129,21 @@ ships (the `react` / `react-dom` script handles).
 
 == Changelog ==
 
+= 1.0.1 =
+* Documentation only — no functional changes. Corrected the description of what happens to
+  shopper data. The previous wording said no customer personal data was involved, which was
+  accurate about the plugin itself but misleading about the SeeOnWall service the plugin loads:
+  a shopper who photographs their own wall has that photo stored in the EU and analysed to
+  detect the wall, then deleted after 7 days. The description now states this explicitly and
+  links to the sub-processor list at https://seeonwall.com/subprocessors.
+
 = 1.0.0 =
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.1 =
+Documentation only, no code changes. Clarifies how shopper wall photos are handled.
 
 = 1.0.0 =
 Initial release.
