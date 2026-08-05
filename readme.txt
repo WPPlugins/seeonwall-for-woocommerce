@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.0.1
+Stable tag: 1.0.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,6 +72,13 @@ Service terms, privacy policy and sub-processors:
 * Privacy Policy: https://seeonwall.com/privacy
 * Sub-processor list: https://seeonwall.com/subprocessors
 
+= Reporting illegal content =
+
+If content hosted by SeeOnWall is unlawful — for example a poster image used without the rights
+holder's permission — you can report it to abuse@seeonwall.com. The notice-and-action procedure
+under Article 16 of the EU Digital Services Act, including what a notice must contain and how it
+is handled, is described at https://seeonwall.com/report
+
 == Installation ==
 
 1. Upload the plugin files to `/wp-content/plugins/seeonwall-for-woocommerce`, or install directly through the
@@ -129,6 +136,11 @@ ships (the `react` / `react-dom` script handles).
 
 == Changelog ==
 
+= 1.0.2 =
+* Documentation only — no functional changes. Added a "Reporting illegal content" section
+  pointing to abuse@seeonwall.com and to the notice-and-action procedure under Article 16 of the
+  EU Digital Services Act, published at https://seeonwall.com/report
+
 = 1.0.1 =
 * Documentation only — no functional changes. Corrected the description of what happens to
   shopper data. The previous wording said no customer personal data was involved, which was
@@ -141,6 +153,9 @@ ships (the `react` / `react-dom` script handles).
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.0.2 =
+Documentation only, no code changes. Adds how to report illegal content.
 
 = 1.0.1 =
 Documentation only, no code changes. Clarifies how shopper wall photos are handled.
