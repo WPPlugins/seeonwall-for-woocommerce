@@ -37,6 +37,9 @@ class SeeOnWall_Button_Settings {
 	 */
 	const IMAGE_SOURCES = array( 'first_image', 'custom_field' );
 
+    	/** Mirrors MAX_FRAME_WIDTH_CM in the visualizer — the widest frame its editor accepts. */
+	const MAX_FRAME_WIDTH_CM = 25;
+
 	/**
 	 * Register the settings REST routes.
 	 */
@@ -88,6 +91,8 @@ class SeeOnWall_Button_Settings {
 			'textPl'         => '',
 			'textDe'         => '',
 			'textEs'         => '',
+			'frameDefaultCm'    => '',
+			'frameDefaultColor' => '',
 		);
 	}
 
@@ -156,7 +161,30 @@ class SeeOnWall_Button_Settings {
 			'textPl'         => sanitize_text_field( $input['textPl'] ?? '' ),
 			'textDe'         => sanitize_text_field( $input['textDe'] ?? '' ),
 			'textEs'         => sanitize_text_field( $input['textEs'] ?? '' ),
+			'frameDefaultCm'    => self::sanitize_frame_width( $input['frameDefaultCm'] ?? '' ),
+			'frameDefaultColor' => self::sanitize_color( $input['frameDefaultColor'] ?? '' ),
 		);
+	}
+
+	/**
+	 * Validate the default frame width in centimetres (ADR 087). Empty means "preview the
+	 * bare print", which is the default for every shop that doesn't sell framed prints.
+	 * Clamped to the widest frame the visualizer's placement editor can express, so a typo
+	 * can't put it into a state its own controls cannot undo.
+	 *
+	 * @param mixed $value Raw width value.
+	 * @return string Empty string when unset, else the numeric width.
+	 */
+	private static function sanitize_frame_width( $value ) {
+		$value = trim( (string) $value );
+		if ( '' === $value || ! is_numeric( $value ) ) {
+			return '';
+		}
+		$width = (float) $value;
+		if ( $width <= 0 ) {
+			return '';
+		}
+		return (string) min( $width, self::MAX_FRAME_WIDTH_CM );
 	}
 
 	/**

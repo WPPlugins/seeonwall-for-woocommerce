@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.0.2
+Stable tag: 1.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,6 +114,17 @@ which overrides it — useful when the first image isn't a clean flat shot of th
 framed mockup or room scene). Switch to "Use image from custom field" to require the custom
 field on every product instead; the button won't show on products missing it.
 
+= Do previews show the poster in a frame? =
+
+No — previews show the bare print, because that is what most shops sell. A shopper can add a
+frame themselves inside the preview if they want to picture one.
+
+If your prices include a frame, set one from WooCommerce → SeeOnWall → Framing: enter a default
+frame width in centimetres (and optionally a colour) and every preview opens framed. Leave the
+width empty for unframed. Before version 1.1.0 every preview was drawn with a 2 cm black frame
+whether or not you sold frames; if you do sell framed prints, set the width here to restore that
+appearance.
+
 = What happens if I move my store to a new domain? =
 
 Open WooCommerce → SeeOnWall — a "Reconnect" prompt appears automatically when the plugin
@@ -136,6 +147,15 @@ ships (the `react` / `react-dom` script handles).
 
 == Changelog ==
 
+= 1.1.0 =
+* Previews now show the poster unframed by default. Previously every preview was drawn with a
+  2 cm black frame regardless of what the store sold, so shoppers looking at an unframed print
+  saw something the store does not ship. Shoppers can add a frame from inside the preview.
+* New **Framing** section in the plugin settings: set a default frame width in centimetres and
+  colour, applied to every preview. Set this if your prices include a frame — it restores the
+  previous framed appearance.
+* No action is needed for stores selling unframed prints.
+
 = 1.0.2 =
 * Documentation only — no functional changes. Added a "Reporting illegal content" section
   pointing to abuse@seeonwall.com and to the notice-and-action procedure under Article 16 of the
@@ -153,6 +173,10 @@ ships (the `react` / `react-dom` script handles).
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.1.0 =
+Previews are now unframed by default instead of showing a 2 cm black frame. If your prices
+include a frame, set a default frame width under WooCommerce → SeeOnWall → Framing.
 
 = 1.0.2 =
 Documentation only, no code changes. Adds how to report illegal content.

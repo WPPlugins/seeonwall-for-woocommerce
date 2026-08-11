@@ -44,6 +44,10 @@ const DEFAULT_BG_SWATCH = '#c05a33'
 const DEFAULT_TEXT_SWATCH = '#fffaf2'
 const DEFAULT_BORDER_SWATCH = '#6c2d14'
 const DEFAULT_RADIUS_PLACEHOLDER = '6'
+/** Black, the frame colour the visualizer falls back to when none is set. */
+const DEFAULT_FRAME_SWATCH = '#000000'
+/** Mirrors MAX_FRAME_WIDTH_CM in the visualizer and the plugin's PHP sanitiser. */
+const MAX_FRAME_WIDTH_CM = 25
 
 function ButtonCustomizer({
   initial,
@@ -224,6 +228,47 @@ function ButtonCustomizer({
         </div>
 
         <p className="seeonwall-field-hint">Leave a field blank to keep the default look.</p>
+
+        <h3 className="seeonwall-subheading">Framing</h3>
+        <p className="seeonwall-field-hint">
+          Previews show the bare print. Set a width only if your price includes a frame —
+          shoppers can add or remove one themselves either way.
+        </p>
+
+        <div className="seeonwall-field-row">
+          <div className="seeonwall-field">
+            <label htmlFor="seeonwall-frame-cm">Default frame width (cm)</label>
+            <input
+              id="seeonwall-frame-cm"
+              type="number"
+              min={0}
+              max={MAX_FRAME_WIDTH_CM}
+              step={0.5}
+              placeholder="No frame"
+              value={settings.frameDefaultCm}
+              onChange={(e) => update('frameDefaultCm', e.target.value)}
+            />
+          </div>
+
+          <div className="seeonwall-field">
+            <label htmlFor="seeonwall-frame-color">Default frame color</label>
+            <div className="seeonwall-color-field">
+              <input
+                id="seeonwall-frame-color"
+                type="color"
+                value={settings.frameDefaultColor || DEFAULT_FRAME_SWATCH}
+                onChange={(e) => update('frameDefaultColor', e.target.value)}
+                /* Parsed, not truthiness: "0" is a non-empty string but means no frame. */
+                disabled={!(parseFloat(settings.frameDefaultCm) > 0)}
+              />
+              {settings.frameDefaultColor && (
+                <button type="button" className="seeonwall-btn-text" onClick={() => update('frameDefaultColor', '')}>
+                  Reset
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
 
         <div className="seeonwall-field-row">
           <div className="seeonwall-field">

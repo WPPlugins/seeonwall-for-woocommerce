@@ -355,6 +355,21 @@
   color: var(--sow-muted);
 }
 
+/* Groups a related set of fields inside a card, e.g. the framing defaults. */
+.seeonwall-subheading {
+  margin: 24px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--sow-ink);
+}
+
+/* A colour swatch is meaningless with no frame to paint — dim it rather than
+   hide it, so the control's existence stays discoverable. */
+.seeonwall-color-field input[type='color']:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 .seeonwall-saved-hint {
   font-size: 13px;
   font-weight: 600;

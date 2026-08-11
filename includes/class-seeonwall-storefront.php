@@ -226,6 +226,14 @@ class SeeOnWall_Storefront {
 		if ( $style['borderRadius'] ) {
 			$attributes['data-border-radius'] = $style['borderRadius'];
 		}
+		// Previews are unframed unless the merchant opted in (ADR 087). The colour is
+		// meaningless without a width, so it only rides along with one.
+		if ( $style['frameDefaultCm'] ) {
+			$attributes['data-frame-default-cm'] = $style['frameDefaultCm'];
+			if ( $style['frameDefaultColor'] ) {
+				$attributes['data-frame-default-color'] = $style['frameDefaultColor'];
+			}
+		}
 		if ( $style['textEn'] ) {
 			$attributes['data-button-text-en'] = $style['textEn'];
 		}
