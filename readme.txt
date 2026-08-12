@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -114,6 +114,21 @@ which overrides it — useful when the first image isn't a clean flat shot of th
 framed mockup or room scene). Switch to "Use image from custom field" to require the custom
 field on every product instead; the button won't show on products missing it.
 
+= My product photos are mockups. Can the preview still show the right size? =
+
+Yes, from version 1.2.0. If your photo shows the print on a coloured background or inside a
+frame, the preview would otherwise treat that whole photo as the poster and the print would look
+smaller than it will on the wall.
+
+Set the `seeonwall_image_url` custom field on the product, then fill in **SeeOnWall artwork
+inset** on the product's Shipping tab with the rectangle the print itself occupies, as
+left,top,width,height percentages of the image — for example `14.07,23.6,70.07,50.2`. Both are
+needed: the rectangle is measured against one specific image, so it only applies to the image
+you pointed the plugin at.
+
+Because mockups are normally generated from a template, the same value usually works for every
+product that shares that template. Leave the field empty to use the whole image.
+
 = Do previews show the poster in a frame? =
 
 No — previews show the bare print, because that is what most shops sell. A shopper can add a
@@ -147,6 +162,20 @@ ships (the `react` / `react-dom` script handles).
 
 == Changelog ==
 
+= 1.2.0 =
+* New **SeeOnWall artwork inset** field on the product's Shipping tab, for stores whose poster
+  images are mockups — the print shown on a coloured background, or inside a frame. Previews
+  used to treat the whole photo as the poster, so a 30x40 print appeared noticeably smaller
+  than it actually hangs. Enter the rectangle the print itself occupies, as
+  left,top,width,height percentages of the image, and every preview crops to it: on the wall,
+  on the phone, and in downloaded or shared images.
+* The inset applies only to products that also have the `seeonwall_image_url` custom field set.
+  The rectangle is measured against one specific image, and the product's gallery image can be
+  changed by the theme, so pairing the two keeps the crop matched to the image it describes.
+* Mockups are usually generated from a template, so the same few values normally cover a whole
+  catalogue.
+* No action is needed for stores whose product images are the artwork itself.
+
 = 1.1.0 =
 * Previews now show the poster unframed by default. Previously every preview was drawn with a
   2 cm black frame regardless of what the store sold, so shoppers looking at an unframed print
@@ -173,6 +202,10 @@ ships (the `react` / `react-dom` script handles).
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.2.0 =
+Adds a per-product artwork inset for stores whose product photos are mockups, so the print
+previews at its true size. Nothing changes unless you set it.
 
 = 1.1.0 =
 Previews are now unframed by default instead of showing a 2 cm black frame. If your prices

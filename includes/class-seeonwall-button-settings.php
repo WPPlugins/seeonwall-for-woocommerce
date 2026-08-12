@@ -37,7 +37,7 @@ class SeeOnWall_Button_Settings {
 	 */
 	const IMAGE_SOURCES = array( 'first_image', 'custom_field' );
 
-    	/** Mirrors MAX_FRAME_WIDTH_CM in the visualizer — the widest frame its editor accepts. */
+	/** Mirrors MAX_FRAME_WIDTH_CM in the visualizer — the widest frame its editor accepts. */
 	const MAX_FRAME_WIDTH_CM = 25;
 
 	/**
@@ -185,6 +185,51 @@ class SeeOnWall_Button_Settings {
 			return '';
 		}
 		return (string) min( $width, self::MAX_FRAME_WIDTH_CM );
+	}
+
+	/**
+	 * Validate an artwork inset as four "left,top,width,height" percentages (ADR 092).
+	 *
+	 * Mirrors PosterInset.parse on the backend and parsePosterInset in the visualizer, so
+	 * a value this accepts is a value they will honour. Anything else resolves to "unset"
+	 * rather than an error: a typo here must degrade to the uncropped rendering, not break
+	 * the merchant's product page.
+	 *
+	 * Public because the per-product field in {@see SeeOnWall_Product_Inset} stores the
+	 * same shape and must accept exactly the same values.
+	 *
+	 * @param mixed $value Raw inset value.
+	 * @return string Empty string when unset or malformed, else the normalized inset.
+	 */
+	public static function sanitize_inset( $value ) {
+		$value = trim( (string) $value );
+		if ( '' === $value ) {
+			return '';
+		}
+		$parts = explode( ',', $value );
+		if ( count( $parts ) !== 4 ) {
+			return '';
+		}
+		$nums = array();
+		foreach ( $parts as $part ) {
+			$part = trim( $part );
+			// Plain decimal only, matching PosterInset.DECIMAL on the backend and
+			// parsePosterInset in the visualizer. `is_numeric` would also accept "1e2",
+			// which those two reject — and a value this stores is one they must honour.
+			if ( ! preg_match( '/^-?(?:\d+(?:\.\d+)?|\.\d+)$/', $part ) ) {
+				return '';
+			}
+			$nums[] = (float) $part;
+		}
+		list( $left, $top, $width, $height ) = $nums;
+		if ( $left < 0 || $top < 0 || $width <= 0 || $height <= 0 ) {
+			return '';
+		}
+		// Tolerance absorbs a merchant rounding 33.333333 to 33.3333 four times over.
+		if ( $left + $width > 100.0001 || $top + $height > 100.0001 ) {
+			return '';
+		}
+		return implode( ',', $nums );
 	}
 
 	/**

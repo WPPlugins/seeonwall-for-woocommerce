@@ -117,7 +117,13 @@ class SeeOnWall_Storefront {
 			return;
 		}
 
-		echo self::button_html( $poster_url, $product->get_name(), $width_cm, $height_cm ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- button_html() escapes every attribute value individually.
+		// The inset is only valid for the image it was measured against, so it rides along
+		// only when the poster came from the merchant's own `seeonwall_image_url` meta. The
+		// product's gallery image is the theme's to change, and a rectangle measured on a
+		// previous one would crop the wrong picture (ADR 092).
+		$inset = self::image_url_from_meta( $product ) ? SeeOnWall_Product_Inset::get( $product ) : '';
+
+		echo self::button_html( $poster_url, $product->get_name(), $width_cm, $height_cm, $inset ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- button_html() escapes every attribute value individually.
 	}
 
 	/**
@@ -202,9 +208,10 @@ class SeeOnWall_Storefront {
 	 * @param string $title       Product title.
 	 * @param float  $width_cm    Poster width in cm.
 	 * @param float  $height_cm   Poster height in cm.
+	 * @param string $inset       Artwork inset for this product's image, or '' (ADR 092).
 	 * @return string
 	 */
-	private static function button_html( $poster_url, $title, $width_cm, $height_cm ) {
+	private static function button_html( $poster_url, $title, $width_cm, $height_cm, $inset = '' ) {
 		$style = SeeOnWall_Button_Settings::get();
 
 		$attributes = array(
@@ -233,6 +240,11 @@ class SeeOnWall_Storefront {
 			if ( $style['frameDefaultColor'] ) {
 				$attributes['data-frame-default-color'] = $style['frameDefaultColor'];
 			}
+		}
+		// Artwork inset (ADR 092) — per product, because it describes one rectangle inside
+		// one image. Omitted entirely when unset, so the whole image is used as before.
+		if ( $inset ) {
+			$attributes['data-poster-inset'] = $inset;
 		}
 		if ( $style['textEn'] ) {
 			$attributes['data-button-text-en'] = $style['textEn'];
