@@ -1,17 +1,17 @@
-=== SeeOnWall for WooCommerce ===
+=== SeeOnWall – Wall Art Preview for WooCommerce ===
 Contributors: mateuszdziurdziak
-Tags: woocommerce, poster, wall art, product preview
+Tags: wall art, art preview, product visualization, room visualizer, woocommerce
 Requires at least: 6.6
 Tested up to: 7.0
 Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Let shoppers preview posters on their own wall, at true physical scale, directly on your WooCommerce product pages.
+Wall art preview for WooCommerce: shoppers see any poster at true size on a photo of their own wall, or in a room scene.
 
 == Description ==
 
@@ -162,6 +162,10 @@ ships (the `react` / `react-dom` script handles).
 
 == Changelog ==
 
+= 1.3.1 =
+* Listing only, no code changes. The plugin name and WordPress.org search tags now say
+  what it does, so merchants searching for a wall art preview tool can find it.
+
 = 1.3.0 =
 * Shoppers in stores that measure in inches now see inches. If your WooCommerce dimension unit
   (WooCommerce → Settings → Products) is set to inches, the wall, frame and mat measurements in
@@ -211,6 +215,9 @@ ships (the `react` / `react-dom` script handles).
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.3.1 =
+Listing only, no code changes. Nothing to do.
 
 = 1.3.0 =
 Previews now show inches to shoppers in inch-measuring stores and to US visitors. Reads your
