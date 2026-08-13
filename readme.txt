@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -162,6 +162,15 @@ ships (the `react` / `react-dom` script handles).
 
 == Changelog ==
 
+= 1.3.0 =
+* Shoppers in stores that measure in inches now see inches. If your WooCommerce dimension unit
+  (WooCommerce → Settings → Products) is set to inches, the wall, frame and mat measurements in
+  the preview follow it. Visitors from the US get inches automatically even in a metric store,
+  and anyone can switch units inside the preview.
+* Poster sizes are still read from each product's Dimensions fields in whatever unit your store
+  uses, exactly as before — the plugin has always converted them for you.
+* No setting to change and no action needed. Stores measuring in centimetres see no difference.
+
 = 1.2.0 =
 * New **SeeOnWall artwork inset** field on the product's Shipping tab, for stores whose poster
   images are mockups — the print shown on a coloured background, or inside a frame. Previews
@@ -202,6 +211,10 @@ ships (the `react` / `react-dom` script handles).
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.3.0 =
+Previews now show inches to shoppers in inch-measuring stores and to US visitors. Reads your
+existing WooCommerce dimension unit; nothing to configure.
 
 = 1.2.0 =
 Adds a per-product artwork inset for stores whose product photos are mockups, so the print

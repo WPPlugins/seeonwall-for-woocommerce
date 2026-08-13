@@ -71,8 +71,11 @@ export function saveButtonSettings(settings: ButtonSettings) {
   })
 }
 
-export function startCheckout(successUrl: string, embedOrigin: string) {
-  const query = new URLSearchParams({ successUrl, embedOrigin }).toString()
+// No embedOrigin is sent: the returned URL is opened in a new tab, never iframed. Polar
+// allowlists embed origins per organization, and a merchant's own store domain could never
+// be on that list — naming one here would risk the checkout being refused.
+export function startCheckout(successUrl: string) {
+  const query = new URLSearchParams({ successUrl }).toString()
   return wpFetch<CheckoutSessionResponse>(`proxy/checkout?${query}`)
 }
 

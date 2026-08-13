@@ -214,12 +214,34 @@ class SeeOnWall_Storefront {
 	private static function button_html( $poster_url, $title, $width_cm, $height_cm, $inset = '' ) {
 		$style = SeeOnWall_Button_Settings::get();
 
+		// Values carry their own unit (ADR 094). convert_to_cm() has already turned
+		// the store's dimensions into centimetres, and saying so on the value keeps
+		// it immune to data-size-unit below — which declares what the *shopper*
+		// reads, not what these numbers are in.
+		//
+		// The deprecated -cm pair is emitted alongside, on purpose and temporarily.
+		// Unlike the Shopify extension — which ships its own copy of the snippet and
+		// so updates atomically with it — this plugin loads seeonwall.js from the CDN,
+		// where it is cached for an hour. A store that updates the plugin would
+		// otherwise serve a stale snippet that has never heard of data-poster-width
+		// and skip every button until the cache expired. A snippet that understands
+		// both prefers the modern spelling, so this is inert on the current one.
+		//
+		// Remove once the CDN snippet has carried data-poster-width for longer than
+		// the cache lifetime — i.e. any release after the one that introduced it.
 		$attributes = array(
 			'data-poster-url'       => $poster_url,
 			'data-poster-title'     => $title,
+			'data-poster-width'     => $width_cm . 'cm',
+			'data-poster-height'    => $height_cm . 'cm',
 			'data-poster-width-cm'  => $width_cm,
 			'data-poster-height-cm' => $height_cm,
 		);
+
+		$size_unit = self::display_size_unit();
+		if ( $size_unit ) {
+			$attributes['data-size-unit'] = $size_unit;
+		}
 
 		if ( $style['bgColor'] ) {
 			$attributes['data-bg-color'] = $style['bgColor'];
@@ -296,6 +318,19 @@ class SeeOnWall_Storefront {
 	public static function poster_height_cm( WC_Product $product ) {
 		$cm = self::convert_to_cm( $product->get_height() );
 		return apply_filters( 'seeonwall_poster_height_cm', $cm, $product );
+	}
+
+	/**
+	 * The unit the shopper should see measurements in, or '' to leave it to their browser.
+	 *
+	 * Only 'in' is declared: WooCommerce's other units (mm, m, yd) are all metric or
+	 * vanishingly rare for posters, and mapping them onto the two units the visualizer
+	 * understands would claim more than the store setting actually says.
+	 *
+	 * @return string 'in', or '' when the store is not configured in inches.
+	 */
+	private static function display_size_unit() {
+		return 'in' === get_option( 'woocommerce_dimension_unit' ) ? 'in' : '';
 	}
 
 	/**

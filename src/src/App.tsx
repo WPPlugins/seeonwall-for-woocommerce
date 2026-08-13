@@ -520,7 +520,7 @@ export function App() {
     setBusy(true)
     setError(null)
     try {
-      const session = await startCheckout(window.location.href, config.siteUrl)
+      const session = await startCheckout(window.location.href)
       window.open(session.checkoutUrl, '_blank', 'noopener')
     } catch (err) {
       setError(err instanceof ApiError ? err.message : 'Could not start checkout.')
