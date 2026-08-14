@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       SeeOnWall for WooCommerce
+ * Plugin Name:       SeeOnWall – Wall Art Preview for WooCommerce
  * Plugin URI:        https://seeonwall.com
  * Description:       Let shoppers preview posters on their own wall, at true physical scale, directly on your product pages.
- * Version:           1.3.1
+ * Version:           1.4.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -22,7 +22,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SEEONWALL_VERSION', '1.3.1' );
+define( 'SEEONWALL_VERSION', '1.4.0' );
 define( 'SEEONWALL_PLUGIN_FILE', __FILE__ );
 define( 'SEEONWALL_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SEEONWALL_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -88,6 +88,7 @@ add_action(
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-settings.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-button-settings.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-product-inset.php';
+		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-variations.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-storefront.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-plugin.php';
 

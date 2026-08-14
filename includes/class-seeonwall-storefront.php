@@ -20,6 +20,9 @@ class SeeOnWall_Storefront {
 
 	const SNIPPET_HANDLE = 'seeonwall-snippet';
 
+	/** Handle of the variation-tracking script (ADR 102). */
+	const VARIATIONS_HANDLE = 'seeonwall-variations';
+
 	/**
 	 * Register the storefront hooks. The button's position on the product page is
 	 * merchant-configurable (see SeeOnWall_Button_Settings::POSITIONS) — resolved once here
@@ -59,6 +62,49 @@ class SeeOnWall_Storefront {
 			array(),
 			SEEONWALL_VERSION,
 			array( 'in_footer' => false )
+		);
+
+		self::enqueue_variations_script();
+	}
+
+	/**
+	 * Enqueue the variation-tracking script, but only for a product that actually has
+	 * several sizes to track (ADR 102). A simple product, or a variable one whose
+	 * variations all measure the same, has nothing for it to do.
+	 *
+	 * Queried object rather than `global $product`, since that is not yet set this early
+	 * in the request — on a single product page the two are the same product.
+	 */
+	private static function enqueue_variations_script() {
+		$product = wc_get_product( get_queried_object_id() );
+		if ( ! $product instanceof WC_Product ) {
+			return;
+		}
+
+		// The same gates render_button() applies. Without them a product the merchant has
+		// excluded, or one with no poster image, would still pay for the script and its
+		// inline size map with no button on the page for it to act on.
+		if ( ! self::is_eligible( $product ) || ! self::resolve_poster_url( $product ) ) {
+			return;
+		}
+
+		$variations = SeeOnWall_Variations::for_product( $product );
+		if ( count( $variations['sizes'] ) < 2 ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			self::VARIATIONS_HANDLE,
+			SEEONWALL_PLUGIN_URL . 'assets/js/variations.js',
+			array( 'jquery' ),
+			SEEONWALL_VERSION,
+			array( 'in_footer' => true )
+		);
+
+		wp_localize_script(
+			self::VARIATIONS_HANDLE,
+			'seeonwallVariations',
+			array( 'sizes' => SeeOnWall_Variations::to_script_map( $variations['map'] ) )
 		);
 	}
 
@@ -113,7 +159,35 @@ class SeeOnWall_Storefront {
 
 		$width_cm  = self::poster_width_cm( $product );
 		$height_cm = self::poster_height_cm( $product );
-		if ( ! $width_cm || ! $height_cm ) {
+
+		// A variable product sold in several sizes lists them all, and says nothing about
+		// which one is selected — WooCommerce preselects a variation only when the
+		// merchant set default attributes, and variations.js reports that through
+		// `found_variation` on the form's own init. Naming a size here instead would
+		// preselect a pill the shopper never picked. The preview opens on the smallest
+		// size until they choose, which is the snippet's documented sizes-only behaviour.
+		//
+		// One distinct size is not a choice, so it is emitted as the poster's size
+		// outright — that is the case where variations inherit the parent's dimensions,
+		// and it lands exactly on the simple-product behaviour. It wins over the parent's
+		// own dimensions for the same reason the multi-size branch does: a variation
+		// measures the print, while a parent left filled in usually measures the shipping
+		// box. A variation with nothing of its own inherits the parent anyway, so the two
+		// only differ when the merchant deliberately measured the variation.
+		$variations = SeeOnWall_Variations::for_product( $product );
+		$sizes_csv  = '';
+
+		if ( count( $variations['sizes'] ) > 1 ) {
+			$sizes_csv = SeeOnWall_Variations::to_csv( $variations['sizes'] );
+			$width_cm  = null;
+			$height_cm = null;
+		} elseif ( 1 === count( $variations['sizes'] ) ) {
+			$only      = $variations['sizes'][0];
+			$width_cm  = $only['w'];
+			$height_cm = $only['h'];
+		}
+
+		if ( ! $sizes_csv && ( ! $width_cm || ! $height_cm ) ) {
 			return;
 		}
 
@@ -123,7 +197,7 @@ class SeeOnWall_Storefront {
 		// previous one would crop the wrong picture (ADR 092).
 		$inset = self::image_url_from_meta( $product ) ? SeeOnWall_Product_Inset::get( $product ) : '';
 
-		echo self::button_html( $poster_url, $product->get_name(), $width_cm, $height_cm, $inset ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- button_html() escapes every attribute value individually.
+		echo self::button_html( $poster_url, $product->get_name(), $width_cm, $height_cm, $inset, $sizes_csv ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- button_html() escapes every attribute value individually.
 	}
 
 	/**
@@ -204,39 +278,38 @@ class SeeOnWall_Storefront {
 	 * (shopify/extensions/seeonwall-theme-extension/blocks/seeonwall-button.liquid) so both
 	 * integrations behave identically for the same snippet code.
 	 *
-	 * @param string $poster_url  Poster image URL.
-	 * @param string $title       Product title.
-	 * @param float  $width_cm    Poster width in cm.
-	 * @param float  $height_cm   Poster height in cm.
-	 * @param string $inset       Artwork inset for this product's image, or '' (ADR 092).
+	 * @param string     $poster_url Poster image URL.
+	 * @param string     $title      Product title.
+	 * @param float|null $width_cm   Poster width in cm, or null when only a size list is known.
+	 * @param float|null $height_cm  Poster height in cm, or null when only a size list is known.
+	 * @param string     $inset      Artwork inset for this product's image, or '' (ADR 092).
+	 * @param string     $sizes_csv  Every size this product is sold in, or '' (ADR 102).
 	 * @return string
 	 */
-	private static function button_html( $poster_url, $title, $width_cm, $height_cm, $inset = '' ) {
+	private static function button_html( $poster_url, $title, $width_cm, $height_cm, $inset = '', $sizes_csv = '' ) {
 		$style = SeeOnWall_Button_Settings::get();
 
 		// Values carry their own unit (ADR 094). convert_to_cm() has already turned
 		// the store's dimensions into centimetres, and saying so on the value keeps
 		// it immune to data-size-unit below — which declares what the *shopper*
 		// reads, not what these numbers are in.
-		//
-		// The deprecated -cm pair is emitted alongside, on purpose and temporarily.
-		// Unlike the Shopify extension — which ships its own copy of the snippet and
-		// so updates atomically with it — this plugin loads seeonwall.js from the CDN,
-		// where it is cached for an hour. A store that updates the plugin would
-		// otherwise serve a stale snippet that has never heard of data-poster-width
-		// and skip every button until the cache expired. A snippet that understands
-		// both prefers the modern spelling, so this is inert on the current one.
-		//
-		// Remove once the CDN snippet has carried data-poster-width for longer than
-		// the cache lifetime — i.e. any release after the one that introduced it.
 		$attributes = array(
-			'data-poster-url'       => $poster_url,
-			'data-poster-title'     => $title,
-			'data-poster-width'     => $width_cm . 'cm',
-			'data-poster-height'    => $height_cm . 'cm',
-			'data-poster-width-cm'  => $width_cm,
-			'data-poster-height-cm' => $height_cm,
+			'data-poster-url'   => $poster_url,
+			'data-poster-title' => $title,
 		);
+
+		// Absent together when the product is sold in several sizes and none is selected
+		// yet; variations.js writes them once the shopper picks one (ADR 102).
+		if ( $width_cm && $height_cm ) {
+			$attributes['data-poster-width']  = SeeOnWall_Variations::format_number( $width_cm ) . 'cm';
+			$attributes['data-poster-height'] = SeeOnWall_Variations::format_number( $height_cm ) . 'cm';
+		}
+
+		// The sizes the shopper can pick between in the preview. Entries state their own
+		// unit, so this is unaffected by data-size-unit below.
+		if ( $sizes_csv ) {
+			$attributes['data-poster-sizes'] = $sizes_csv;
+		}
 
 		$size_unit = self::display_size_unit();
 		if ( $size_unit ) {

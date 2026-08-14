@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -96,15 +96,29 @@ The plugin itself is free. A free tier is provisioned automatically on connect; 
 = Which product field sets the poster's physical size? =
 
 By default, WooCommerce's own product Dimensions (Product data → Shipping → Width/Height),
-converted using your store's configured dimension unit. This can be overridden per-product via
-the `seeonwall_poster_width_cm` / `seeonwall_poster_height_cm` filters.
+converted using your store's configured dimension unit. On a variable product, each variation's
+own Dimensions are used. This can be overridden per-product via the `seeonwall_poster_width_cm`
+/ `seeonwall_poster_height_cm` filters.
+
+= I sell one poster in several sizes as variations. Does that work? =
+
+Yes, from version 1.4.0. Fill in the Dimensions of each variation (Product data → Variations →
+expand a variation → Dimensions) and the preview picks them up automatically. Shoppers get a
+size selector inside the preview listing every size you sell, and when they change the size on
+your product page the preview follows. There is nothing extra to configure and no size to type
+twice — it reads the dimensions you already entered.
+
+Variations that share a size are listed once, so a Size × Frame colour product still shows one
+pill per size. If you left the Dimensions blank on the variations and filled them on the parent
+product instead, every variation measures the same and the preview behaves as it always has.
 
 = Which products show the button? =
 
 Configurable from WooCommerce → SeeOnWall → Product visibility. By default, every product with
-both a width and a height set shows the button. Switch to "Only products with the preview
-enabled" to opt in per-product instead, via a `seeonwall_preview_enabled` custom field/meta set
-to a truthy value — dimensions are still required either way.
+both a width and a height set shows the button — on a variable product, that means at least one
+variation with dimensions. Switch to "Only products with the preview enabled" to opt in
+per-product instead, via a `seeonwall_preview_enabled` custom field/meta set to a truthy value —
+dimensions are still required either way.
 
 = Which image does the button preview? =
 
@@ -162,6 +176,17 @@ ships (the `react` / `react-dom` script handles).
 
 == Changelog ==
 
+= 1.4.0 =
+* Variable products are now supported. If you sell one poster in several sizes as variations,
+  fill in each variation's Dimensions and the preview picks them up — no extra fields, no size
+  typed twice.
+* Shoppers get a size selector inside the preview listing every size you sell, and changing the
+  size on your product page updates the preview to match.
+* Previously the plugin read only the parent product's Dimensions, which variable products
+  usually leave blank — so the button often did not appear on them at all. It now does.
+* Variations sharing a size are listed once, so a Size × Frame colour product shows one entry
+  per size. Nothing changes for simple products.
+
 = 1.3.1 =
 * Listing only, no code changes. The plugin name and WordPress.org search tags now say
   what it does, so merchants searching for a wall art preview tool can find it.
@@ -215,6 +240,10 @@ ships (the `react` / `react-dom` script handles).
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.4.0 =
+Adds support for variable products: variation Dimensions now drive the preview, and shoppers
+get a size selector. Fill in each variation's Dimensions; nothing else to configure.
 
 = 1.3.1 =
 Listing only, no code changes. Nothing to do.

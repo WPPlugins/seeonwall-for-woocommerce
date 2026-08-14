@@ -1,0 +1,197 @@
+<?php
+/**
+ * Per-variation poster sizes (ADR 102).
+ *
+ * A poster shop on WooCommerce sells one artwork in several sizes as variations of a
+ * variable product. WooCommerce puts dimensions on the variation, not the parent — so
+ * reading only the parent, as this plugin did, found nothing and the button never
+ * rendered on exactly the products that need it most.
+ *
+ * This class turns a variable product's variations into the two things the preview
+ * wants: the full list of sizes it is sold in (the shopper's size pills) and a
+ * variation-id -> size map for the storefront script to resolve the currently selected
+ * one against.
+ *
+ * @package SeeOnWall
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Collects the distinct physical sizes a variable product is sold in.
+ */
+class SeeOnWall_Variations {
+
+	/**
+	 * Memoised {@see self::for_product()} results, keyed by product ID.
+	 *
+	 * Both the enqueue pass and the render pass need this, and it costs one
+	 * wc_get_product() per variation to build.
+	 *
+	 * @var array<int, array>
+	 */
+	private static $cache = array();
+
+	/**
+	 * Resolve a product's variation sizes.
+	 *
+	 * @param WC_Product $product The product being rendered.
+	 * @return array{map: array<int, array{w: float, h: float}>, sizes: array<int, array{w: float, h: float}>}
+	 *               `map` is variation id -> size; `sizes` is the distinct sizes, smallest
+	 *               area first. Both empty for non-variable products and for variable
+	 *               products whose variations carry no usable dimensions.
+	 */
+	public static function for_product( WC_Product $product ) {
+		$product_id = $product->get_id();
+		if ( isset( self::$cache[ $product_id ] ) ) {
+			return self::$cache[ $product_id ];
+		}
+
+		$result = array(
+			'map'   => array(),
+			'sizes' => array(),
+		);
+
+		if ( $product->is_type( 'variable' ) ) {
+			$result = self::collect( $product );
+		}
+
+		self::$cache[ $product_id ] = $result;
+		return $result;
+	}
+
+	/**
+	 * Walk the variations and build the id -> size map plus the distinct size list.
+	 *
+	 * @param WC_Product $product The variable product.
+	 * @return array{map: array, sizes: array}
+	 */
+	private static function collect( WC_Product $product ) {
+		$map      = array();
+		$distinct = array();
+
+		foreach ( $product->get_children() as $child_id ) {
+			$variation = wc_get_product( $child_id );
+			if ( ! $variation instanceof WC_Product_Variation ) {
+				continue;
+			}
+
+			// WooCommerce's own visibility rule — the same one get_available_variations()
+			// applies — so a disabled or unpublished variation never becomes a size pill.
+			// Deliberately not filtered on stock: WooCommerce still lists out-of-stock
+			// variations in its picker, and hiding a size here while the dropdown offers
+			// it would be the more confusing mismatch.
+			if ( ! $variation->variation_is_visible() ) {
+				continue;
+			}
+
+			// Routed through the storefront's resolvers so the store's dimension unit is
+			// honoured and the seeonwall_poster_*_cm filters apply to variations exactly
+			// as they already do to simple products.
+			$width  = SeeOnWall_Storefront::poster_width_cm( $variation );
+			$height = SeeOnWall_Storefront::poster_height_cm( $variation );
+			if ( ! $width || ! $height ) {
+				continue;
+			}
+
+			$size = array(
+				'w' => (float) $width,
+				'h' => (float) $height,
+			);
+
+			$map[ (int) $child_id ] = $size;
+
+			// Size x Frame-colour gives four variations per size; a variation with no
+			// dimensions of its own also inherits the parent's, so several can collapse
+			// onto one measurement. The shopper should see each size once.
+			$distinct[ self::size_key( $size ) ] = $size;
+		}
+
+		$sizes = array_values( $distinct );
+		usort(
+			$sizes,
+			function ( $a, $b ) {
+				$area_a = $a['w'] * $a['h'];
+				$area_b = $b['w'] * $b['h'];
+				if ( $area_a === $area_b ) {
+					return 0;
+				}
+				return ( $area_a < $area_b ) ? -1 : 1;
+			}
+		);
+
+		return array(
+			'map'   => $map,
+			'sizes' => $sizes,
+		);
+	}
+
+	/**
+	 * Identity of a size for de-duplication. Rounded, because two variations measuring
+	 * the same poster can differ in the last float bit and must still count as one size.
+	 *
+	 * @param array{w: float, h: float} $size A single size.
+	 * @return string
+	 */
+	private static function size_key( array $size ) {
+		return self::format_number( $size['w'] ) . 'x' . self::format_number( $size['h'] );
+	}
+
+	/**
+	 * Render the size list as the snippet's `data-poster-sizes` CSV, e.g.
+	 * `21x29.7cm,50x70cm`.
+	 *
+	 * Every entry states `cm` explicitly. The numbers have already been converted to
+	 * centimetres, and saying so on each entry keeps them immune to `data-size-unit`,
+	 * which declares what the *shopper* reads rather than what these numbers are in
+	 * (ADR 094).
+	 *
+	 * @param array<int, array{w: float, h: float}> $sizes Distinct sizes.
+	 * @return string Empty string when there is nothing to list.
+	 */
+	public static function to_csv( array $sizes ) {
+		$entries = array();
+		foreach ( $sizes as $size ) {
+			$entries[] = self::size_key( $size ) . 'cm';
+		}
+		return implode( ',', $entries );
+	}
+
+	/**
+	 * Format a centimetre value for the CSV and for the JS map.
+	 *
+	 * Commas separate entries in `data-poster-sizes`, so a decimal comma would split
+	 * `21x29,7cm` into two unreadable halves — which is why this formats the separator
+	 * explicitly rather than going anywhere near WooCommerce's localized decimal
+	 * helpers. Trailing zeros are trimmed so a whole number stays whole.
+	 *
+	 * @param float $value Value in centimetres.
+	 * @return string
+	 */
+	public static function format_number( $value ) {
+		$formatted = number_format( (float) $value, 2, '.', '' );
+		$formatted = rtrim( rtrim( $formatted, '0' ), '.' );
+		return '' === $formatted ? '0' : $formatted;
+	}
+
+	/**
+	 * The variation id -> size map in the shape the storefront script consumes:
+	 * `{ "42": { "w": "30", "h": "40" } }`, dimensions pre-formatted as centimetre
+	 * strings so the JS never has to think about number formatting either.
+	 *
+	 * @param array<int, array{w: float, h: float}> $map Variation id -> size.
+	 * @return array<string, array{w: string, h: string}>
+	 */
+	public static function to_script_map( array $map ) {
+		$out = array();
+		foreach ( $map as $variation_id => $size ) {
+			$out[ (string) $variation_id ] = array(
+				'w' => self::format_number( $size['w'] ),
+				'h' => self::format_number( $size['h'] ),
+			);
+		}
+		return $out;
+	}
+}
