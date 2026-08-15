@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -174,7 +174,26 @@ with build instructions (`src/README.md`). Build tooling: Node.js + Vite (`npm i
 build`). React and ReactDOM are not bundled — they resolve at runtime to the copies WordPress
 ships (the `react` / `react-dom` script handles).
 
+== Translations ==
+
+The plugin ships translations for German, Polish, Spanish, French and Italian, covering both the
+PHP strings and the React settings screen. It follows your WordPress admin language (Users →
+Profile → Language), including regional variants such as de_AT, es_MX and fr_CA. Translations
+delivered through translate.wordpress.org take precedence over the bundled ones, so community
+translations are picked up automatically.
+
 == Changelog ==
+
+= 1.5.0 =
+* The plugin now speaks your language. Everything the plugin shows you — the settings screen, the
+  WooCommerce menu entry, the artwork inset field on the product editor, and its notices — follows
+  your WordPress admin language. German, Polish, Spanish, French and Italian are included, with
+  regional variants (de_AT, de_CH, es_MX, es_AR, fr_BE, fr_CA and more) resolving to their
+  language rather than falling back to English.
+* Two more storefront button languages: you can now set the button text for French and Italian
+  alongside English, Polski, Deutsch and Español, under WooCommerce → SeeOnWall → Storefront
+  button. Shoppers see the button in their own storefront language.
+* No action needed. Stores running WordPress in English see no change.
 
 = 1.4.0 =
 * Variable products are now supported. If you sell one poster in several sizes as variations,
@@ -240,6 +259,10 @@ ships (the `react` / `react-dom` script handles).
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.5.0 =
+The plugin is now translated into German, Polish, Spanish, French and Italian, following your
+WordPress admin language. Adds French and Italian storefront button text. Nothing to configure.
 
 = 1.4.0 =
 Adds support for variable products: variation Dimensions now drive the preview, and shoppers

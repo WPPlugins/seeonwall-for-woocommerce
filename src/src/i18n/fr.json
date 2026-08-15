@@ -1,0 +1,116 @@
+{
+  "common": {
+    "save": "Enregistrer les modifications",
+    "saving": "Enregistrement…",
+    "saved": "Enregistré",
+    "reset": "Réinitialiser",
+    "opening": "Ouverture…"
+  },
+  "connect": {
+    "heroTitle": "Voyez chaque affiche sur le mur — avant l’achat.",
+    "heroSub": "Vos client·es prévisualisent n’importe quelle affiche à l’échelle réelle sur leur propre mur, directement sur vos pages produit. Moins d’hésitation, moins de retours.",
+    "cta": "Se connecter à SeeOnWall",
+    "ctaBusy": "Connexion…",
+    "fineprint": "Gratuit pour commencer · sans inscription · aucune clé d’API à copier",
+    "step1Title": "Connectez cette boutique",
+    "step1Body": "Un clic prouve que le domaine vous appartient et crée un compte gratuit.",
+    "step2Title": "Le bouton entre en service",
+    "step2Body": "Un bouton « Voir sur votre mur » apparaît sur les pages produit, dimensionné à partir des dimensions de chaque produit.",
+    "step3Title": "Vos client·es achètent en confiance",
+    "step3Body": "Voir la taille réelle sur son propre mur transforme un simple visiteur en acheteur convaincu.",
+    "privacy": "À la connexion, l’URL de votre boutique et l’adresse e-mail de l’administrateur qui se connecte sont transmises pour créer le compte — cet e-mail sert uniquement aux notifications de compte et à la facturation, il n’est jamais montré aux client·es. Les images et les dimensions des produits sont envoyées pour générer les aperçus — jamais de données clients. <link>Politique de confidentialité ↗</link>"
+  },
+  "status": {
+    "connected": "Connectée"
+  },
+  "rebind": {
+    "title": "Reconnectez cette boutique",
+    "body": "L’URL de ce site ne correspond plus au domaine auquel SeeOnWall s’est connecté ({{siteUrl}}). Reconnectez-vous pour que le bouton d’aperçu continue de fonctionner.",
+    "cta": "Reconnecter",
+    "ctaBusy": "Reconnexion…"
+  },
+  "tiers": {
+    "FREE": "Gratuit",
+    "BASIC": "Basic",
+    "PREMIUM": "Premium",
+    "ULTRA": "Ultra"
+  },
+  "statuses": {
+    "ACTIVE": "Actif",
+    "TRIALING": "Période d’essai",
+    "PAST_DUE": "Paiement en retard",
+    "PAUSED": "En pause",
+    "CANCELED": "Résilié"
+  },
+  "plan": {
+    "eyebrow": "Votre formule",
+    "renews": "Renouvellement le {{date}}",
+    "openDashboard": "Ouvrir le tableau de bord ↗",
+    "upgrade": "Changer de formule",
+    "manage": "Gérer l’abonnement"
+  },
+  "usage": {
+    "eyebrow": "Utilisation cette heure-ci",
+    "sessions": "Sessions d’aperçu",
+    "photos": "Photos envoyées",
+    "views": "Vues d’affiches",
+    "downloads": "Téléchargements et partages",
+    "unlimited": "Illimité",
+    "upgradeHint": "Besoin de limites plus élevées ? Passez à une formule supérieure pour gagner de la marge."
+  },
+  "visibility": {
+    "eyebrow": "Visibilité sur les produits",
+    "label": "Afficher le bouton sur",
+    "optionAllWithDimensions": "Tous les produits dont les dimensions sont renseignées",
+    "optionCustomField": "Uniquement les produits où l’aperçu est activé",
+    "customFieldHint": "Le bouton n’apparaît que sur les produits ayant un champ personnalisé nommé <code>seeonwall_preview_enabled</code> défini sur une valeur vraie (<code>yes</code>, <code>true</code>, <code>1</code> ou <code>on</code>). Ajoutez-le produit par produit dans l’éditeur, sous Données du produit → Champs personnalisés, ou définissez-le par code avec <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. Le produit doit toujours avoir une largeur et une hauteur renseignées sous Données du produit → Expédition → Dimensions : le champ personnalisé décide seulement quels produits participent, il ne fournit pas la taille physique de l’affiche pour l’aperçu.",
+    "allWithDimensionsHint": "Le bouton apparaît automatiquement sur chaque produit dont la largeur et la hauteur sont renseignées sous Données du produit → Expédition → Dimensions — rien à configurer produit par produit. Les produits auxquels il manque l’une des deux mesures n’affichent jamais le bouton, quel que soit ce réglage. Besoin d’une taille différente de celle de l’expédition (par exemple parce que le format d’impression diffère du carton) ? Remplacez-la produit par produit avec les filtres <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
+  },
+  "button": {
+    "eyebrow": "Bouton de la boutique",
+    "position": "Position sur la page produit",
+    "optionBeforeAddToCart": "Avant le bouton Ajouter au panier",
+    "optionAfterAddToCart": "Après le bouton Ajouter au panier",
+    "optionAfterSummary": "Après le résumé du produit",
+    "bgColor": "Couleur de fond",
+    "textColor": "Couleur du texte",
+    "borderColor": "Couleur de la bordure",
+    "borderRadius": "Rayon des angles (px)",
+    "defaultsHint": "Laissez un champ vide pour conserver l’apparence par défaut.",
+    "framingHeading": "Encadrement",
+    "framingHint": "Les aperçus montrent le tirage nu. Ne renseignez une largeur que si votre prix comprend un cadre — vos client·es peuvent de toute façon en ajouter ou en retirer un.",
+    "frameCm": "Largeur de cadre par défaut (cm)",
+    "frameCmPlaceholder": "Sans cadre",
+    "frameColor": "Couleur de cadre par défaut",
+    "textEn": "Texte du bouton — English",
+    "textPl": "Texte du bouton — Polski",
+    "textDe": "Texte du bouton — Deutsch",
+    "textEs": "Texte du bouton — Español",
+    "textFr": "Texte du bouton — Français",
+    "textIt": "Texte du bouton — Italiano",
+    "textEnPlaceholder": "See on wall"
+  },
+  "image": {
+    "eyebrow": "Image de l’affiche",
+    "label": "Utiliser pour l’aperçu de l’affiche",
+    "optionFirstImage": "Utiliser la première image du produit",
+    "optionCustomField": "Utiliser l’image d’un champ personnalisé",
+    "customFieldHint": "Seule l’URL contenue dans un champ personnalisé nommé <code>seeonwall_image_url</code> est utilisée pour l’aperçu — la galerie d’images du produit est entièrement ignorée. Ajoutez-le produit par produit dans l’éditeur, sous Données du produit → Champs personnalisés, ou définissez-le par code avec <code>update_post_meta( $product_id, 'seeonwall_image_url', 'https://...' )</code>. Si le champ est vide ou absent, le bouton n’apparaît pas sur ce produit.",
+    "firstImageHint": "Par défaut, la première image de la galerie du produit est utilisée pour l’aperçu mural. Si un champ personnalisé nommé <code>seeonwall_image_url</code> est défini sur un produit, il remplace la première image pour ce produit — utile lorsque la première photo de la galerie n’est pas une prise de vue nette et à plat de l’affiche (par exemple un mockup encadré ou une scène d’intérieur)."
+  },
+  "footer": {
+    "privacy": "Les images et les dimensions des produits sont envoyées à seeonwall.com pour générer les aperçus — jamais de données clients. Votre e-mail d’administration sert uniquement aux notifications de compte et à la facturation. <link>Politique de confidentialité ↗</link>",
+    "disconnect": "Déconnecter cette boutique",
+    "disconnectConfirm": "Déconnecter cette boutique de SeeOnWall ? Le bouton cessera d’apparaître sur la boutique."
+  },
+  "errors": {
+    "connect": "Impossible de se connecter à SeeOnWall.",
+    "disconnect": "Impossible de se déconnecter.",
+    "rebind": "Impossible de reconnecter ce domaine.",
+    "saveButtonSettings": "Impossible d’enregistrer les réglages du bouton.",
+    "loadAccount": "Impossible de charger les données du compte SeeOnWall.",
+    "checkout": "Impossible de démarrer le paiement.",
+    "portal": "Impossible d’ouvrir le portail d’abonnement.",
+    "dashboard": "Impossible d’ouvrir le tableau de bord."
+  }
+}

@@ -353,6 +353,12 @@ class SeeOnWall_Storefront {
 		if ( $style['textEs'] ) {
 			$attributes['data-button-text-es'] = $style['textEs'];
 		}
+		if ( $style['textFr'] ) {
+			$attributes['data-button-text-fr'] = $style['textFr'];
+		}
+		if ( $style['textIt'] ) {
+			$attributes['data-button-text-it'] = $style['textIt'];
+		}
 
 		$html = '<div class="seeonwall-button"';
 		foreach ( $attributes as $name => $value ) {

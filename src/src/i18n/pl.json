@@ -1,0 +1,116 @@
+{
+  "common": {
+    "save": "Zapisz zmiany",
+    "saving": "Zapisywanie…",
+    "saved": "Zapisano",
+    "reset": "Resetuj",
+    "opening": "Otwieranie…"
+  },
+  "connect": {
+    "heroTitle": "Zobacz każdy plakat na ścianie — zanim kupią.",
+    "heroSub": "Kupujący zobaczą każdy plakat w prawdziwej skali na własnej ścianie, bezpośrednio na stronach produktów. Mniej wahania, mniej zwrotów.",
+    "cta": "Połącz z SeeOnWall",
+    "ctaBusy": "Łączenie…",
+    "fineprint": "Start za darmo · bez rejestracji · bez kluczy API do kopiowania",
+    "step1Title": "Połącz ten sklep",
+    "step1Body": "Jedno kliknięcie potwierdza własność domeny i zakłada darmowe konto.",
+    "step2Title": "Przycisk staje się aktywny",
+    "step2Body": "Na stronach produktów pojawia się przycisk „Zobacz na swojej ścianie”, skalowany na podstawie wymiarów każdego produktu.",
+    "step3Title": "Kupujący decydują pewniej",
+    "step3Body": "Widok prawdziwej skali na własnej ścianie zamienia przeglądających w pewnych swojego wyboru kupujących.",
+    "privacy": "Podczas łączenia przekazujemy adres URL sklepu i e-mail łączącego administratora, aby założyć konto — e-mail służy wyłącznie do powiadomień o koncie i rozliczeń, nigdy nie jest pokazywany kupującym. Zdjęcia i rozmiary produktów są wysyłane w celu wygenerowania podglądów — nigdy dane klientów. <link>Polityka prywatności ↗</link>"
+  },
+  "status": {
+    "connected": "Połączono"
+  },
+  "rebind": {
+    "title": "Połącz ten sklep ponownie",
+    "body": "Adres URL tej witryny nie zgadza się już z domeną, z którą połączono SeeOnWall ({{siteUrl}}). Połącz ponownie, aby przycisk podglądu nadal działał.",
+    "cta": "Połącz ponownie",
+    "ctaBusy": "Łączenie ponowne…"
+  },
+  "tiers": {
+    "FREE": "Darmowy",
+    "BASIC": "Basic",
+    "PREMIUM": "Premium",
+    "ULTRA": "Ultra"
+  },
+  "statuses": {
+    "ACTIVE": "Aktywny",
+    "TRIALING": "Okres próbny",
+    "PAST_DUE": "Zaległa płatność",
+    "PAUSED": "Wstrzymany",
+    "CANCELED": "Anulowany"
+  },
+  "plan": {
+    "eyebrow": "Twój plan",
+    "renews": "Odnawia się {{date}}",
+    "openDashboard": "Otwórz panel ↗",
+    "upgrade": "Zmień plan na wyższy",
+    "manage": "Zarządzaj subskrypcją"
+  },
+  "usage": {
+    "eyebrow": "Użycie w tej godzinie",
+    "sessions": "Sesje podglądu",
+    "photos": "Przesłane zdjęcia",
+    "views": "Wyświetlenia plakatów",
+    "downloads": "Pobrania i udostępnienia",
+    "unlimited": "Bez limitu",
+    "upgradeHint": "Potrzebujesz wyższych limitów? Zmień plan na wyższy, aby zyskać zapas."
+  },
+  "visibility": {
+    "eyebrow": "Widoczność w produktach",
+    "label": "Pokazuj przycisk w",
+    "optionAllWithDimensions": "Wszystkich produktach z ustawionymi wymiarami",
+    "optionCustomField": "Tylko produktach z włączonym podglądem",
+    "customFieldHint": "Przycisk pojawia się tylko w produktach, które mają pole niestandardowe o nazwie <code>seeonwall_preview_enabled</code> ustawione na wartość prawdziwą (<code>yes</code>, <code>true</code>, <code>1</code> lub <code>on</code>). Dodaj je dla każdego produktu w edytorze w sekcji Dane produktu → Pola niestandardowe albo ustaw programowo przez <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. Produkt nadal potrzebuje wypełnionej szerokości i wysokości w Dane produktu → Wysyłka → Wymiary — pole niestandardowe decyduje tylko o tym, które produkty biorą udział, nie podaje fizycznego rozmiaru plakatu do podglądu.",
+    "allWithDimensionsHint": "Przycisk pojawia się automatycznie w każdym produkcie, który ma wypełnioną zarówno szerokość, jak i wysokość w Dane produktu → Wysyłka → Wymiary — bez konfiguracji dla każdego produktu. Produkty z brakującym którymkolwiek wymiarem nigdy nie pokazują przycisku, niezależnie od tego ustawienia. Potrzebujesz innego rozmiaru niż wymiary wysyłkowe (np. rozmiar wydruku różni się od kartonu)? Nadpisz go dla danego produktu filtrami <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
+  },
+  "button": {
+    "eyebrow": "Przycisk w sklepie",
+    "position": "Pozycja na stronie produktu",
+    "optionBeforeAddToCart": "Przed przyciskiem „Dodaj do koszyka”",
+    "optionAfterAddToCart": "Po przycisku „Dodaj do koszyka”",
+    "optionAfterSummary": "Po podsumowaniu produktu",
+    "bgColor": "Kolor tła",
+    "textColor": "Kolor tekstu",
+    "borderColor": "Kolor obramowania",
+    "borderRadius": "Zaokrąglenie rogów (px)",
+    "defaultsHint": "Pozostaw pole puste, aby zachować domyślny wygląd.",
+    "framingHeading": "Oprawa",
+    "framingHint": "Podglądy pokazują sam wydruk. Ustaw szerokość tylko wtedy, gdy cena obejmuje ramę — kupujący i tak mogą ją sami dodać lub usunąć.",
+    "frameCm": "Domyślna szerokość ramy (cm)",
+    "frameCmPlaceholder": "Bez ramy",
+    "frameColor": "Domyślny kolor ramy",
+    "textEn": "Tekst przycisku — English",
+    "textPl": "Tekst przycisku — Polski",
+    "textDe": "Tekst przycisku — Deutsch",
+    "textEs": "Tekst przycisku — Español",
+    "textFr": "Tekst przycisku — Français",
+    "textIt": "Tekst przycisku — Italiano",
+    "textEnPlaceholder": "See on wall"
+  },
+  "image": {
+    "eyebrow": "Zdjęcie plakatu",
+    "label": "Użyj do podglądu plakatu",
+    "optionFirstImage": "Użyj pierwszego zdjęcia produktu",
+    "optionCustomField": "Użyj zdjęcia z pola niestandardowego",
+    "customFieldHint": "Do podglądu używany jest wyłącznie adres URL z pola niestandardowego o nazwie <code>seeonwall_image_url</code> — galeria zdjęć produktu jest całkowicie pomijana. Dodaj je dla każdego produktu w edytorze w sekcji Dane produktu → Pola niestandardowe albo ustaw programowo przez <code>update_post_meta( $product_id, 'seeonwall_image_url', 'https://...' )</code>. Jeśli pole jest puste lub go brak, przycisk nie pojawi się przy tym produkcie.",
+    "firstImageHint": "Domyślnie do podglądu na ścianie używane jest pierwsze zdjęcie z galerii produktu. Jeśli w produkcie ustawiono pole niestandardowe o nazwie <code>seeonwall_image_url</code>, zastępuje ono pierwsze zdjęcie dla tego produktu — przydatne, gdy pierwsze zdjęcie w galerii nie jest czystym, płaskim ujęciem plakatu (np. to makieta w ramie albo scena wnętrza)."
+  },
+  "footer": {
+    "privacy": "Zdjęcia i rozmiary produktów są wysyłane do seeonwall.com w celu wygenerowania podglądów — nigdy dane klientów. Twój e-mail administratora służy wyłącznie do powiadomień o koncie i rozliczeń. <link>Polityka prywatności ↗</link>",
+    "disconnect": "Odłącz ten sklep",
+    "disconnectConfirm": "Odłączyć ten sklep od SeeOnWall? Przycisk w sklepie przestanie się pojawiać."
+  },
+  "errors": {
+    "connect": "Nie udało się połączyć z SeeOnWall.",
+    "disconnect": "Nie udało się odłączyć.",
+    "rebind": "Nie udało się ponownie połączyć tej domeny.",
+    "saveButtonSettings": "Nie udało się zapisać ustawień przycisku.",
+    "loadAccount": "Nie udało się załadować danych konta SeeOnWall.",
+    "checkout": "Nie udało się rozpocząć płatności.",
+    "portal": "Nie udało się otworzyć portalu subskrypcji.",
+    "dashboard": "Nie udało się otworzyć panelu."
+  }
+}

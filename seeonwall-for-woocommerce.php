@@ -3,7 +3,7 @@
  * Plugin Name:       SeeOnWall – Wall Art Preview for WooCommerce
  * Plugin URI:        https://seeonwall.com
  * Description:       Let shoppers preview posters on their own wall, at true physical scale, directly on your product pages.
- * Version:           1.4.0
+ * Version:           1.5.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
@@ -13,7 +13,8 @@
  * Author URI:        https://profiles.wordpress.org/mateuszdziurdziak/
  * License:           GPL v2 or later
  * License URI:       https://www.gnu.org/licenses/gpl-2.0.html
- * Text Domain:        seeonwall-for-woocommerce
+ * Text Domain:       seeonwall-for-woocommerce
+ * Domain Path:       /languages
  *
  * @package SeeOnWall
  */
@@ -22,7 +23,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SEEONWALL_VERSION', '1.4.0' );
+define( 'SEEONWALL_VERSION', '1.5.0' );
 define( 'SEEONWALL_PLUGIN_FILE', __FILE__ );
 define( 'SEEONWALL_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SEEONWALL_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -35,6 +36,29 @@ define( 'SEEONWALL_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
 function seeonwall_api_base_url() {
 	return untrailingslashit( apply_filters( 'seeonwall_api_base_url', 'https://seeonwall.com' ) );
 }
+
+/**
+ * Register the bundled translations in languages/.
+ *
+ * WordPress auto-loads only the catalogs translate.wordpress.org delivers into WP_LANG_DIR;
+ * the ones shipped inside a plugin have to be registered explicitly. Those delivered catalogs
+ * still win when present, so a locale later translated on wordpress.org overrides ours.
+ *
+ * Hooked on `init` rather than `plugins_loaded`: since WP 6.7 a text domain loaded any earlier
+ * triggers a `_load_textdomain_just_in_time` doing-it-wrong notice. Every `__()` call in this
+ * plugin runs on `admin_menu`, `admin_notices`, `rest_api_init` or a WooCommerce product hook,
+ * all of which fire later, so nothing is translated before the catalog is in place.
+ */
+add_action(
+	'init',
+	function () {
+		load_plugin_textdomain(
+			'seeonwall-for-woocommerce',
+			false,
+			dirname( plugin_basename( __FILE__ ) ) . '/languages'
+		);
+	}
+);
 
 /**
  * HPOS (High-Performance Order Storage) compatibility declaration.

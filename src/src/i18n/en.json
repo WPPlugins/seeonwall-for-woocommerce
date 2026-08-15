@@ -1,0 +1,116 @@
+{
+  "common": {
+    "save": "Save changes",
+    "saving": "Saving…",
+    "saved": "Saved",
+    "reset": "Reset",
+    "opening": "Opening…"
+  },
+  "connect": {
+    "heroTitle": "See every poster on the wall — before they buy.",
+    "heroSub": "Shoppers preview any poster at true-to-scale on their own wall, right on your product pages. Less hesitation, fewer returns.",
+    "cta": "Connect to SeeOnWall",
+    "ctaBusy": "Connecting…",
+    "fineprint": "Free to start · no signup · no API keys to copy",
+    "step1Title": "Connect this store",
+    "step1Body": "One click proves you own the domain and provisions a free account.",
+    "step2Title": "The button goes live",
+    "step2Body": "A “See on your wall” button appears on product pages, sized from each product’s dimensions.",
+    "step3Title": "Buyers commit with confidence",
+    "step3Body": "Seeing the real scale on their wall turns browsers into confident buyers.",
+    "privacy": "On connect, your store URL and the connecting admin’s email are shared to provision the account — the email is used only for account notifications and billing, never shown to shoppers. Product images and sizes are sent to render previews — never customer data. <link>Privacy policy ↗</link>"
+  },
+  "status": {
+    "connected": "Connected"
+  },
+  "rebind": {
+    "title": "Reconnect this store",
+    "body": "This site’s URL no longer matches the domain SeeOnWall connected to ({{siteUrl}}). Reconnect to keep the preview button working.",
+    "cta": "Reconnect",
+    "ctaBusy": "Reconnecting…"
+  },
+  "tiers": {
+    "FREE": "Free",
+    "BASIC": "Basic",
+    "PREMIUM": "Premium",
+    "ULTRA": "Ultra"
+  },
+  "statuses": {
+    "ACTIVE": "Active",
+    "TRIALING": "Trialing",
+    "PAST_DUE": "Past due",
+    "PAUSED": "Paused",
+    "CANCELED": "Cancelled"
+  },
+  "plan": {
+    "eyebrow": "Your plan",
+    "renews": "Renews {{date}}",
+    "openDashboard": "Open dashboard ↗",
+    "upgrade": "Upgrade plan",
+    "manage": "Manage subscription"
+  },
+  "usage": {
+    "eyebrow": "Usage this hour",
+    "sessions": "Preview sessions",
+    "photos": "Photo uploads",
+    "views": "Poster views",
+    "downloads": "Downloads & shares",
+    "unlimited": "Unlimited",
+    "upgradeHint": "Need higher limits? Upgrade your plan for more headroom."
+  },
+  "visibility": {
+    "eyebrow": "Product visibility",
+    "label": "Show the button on",
+    "optionAllWithDimensions": "All products with dimensions set",
+    "optionCustomField": "Only products with the preview enabled",
+    "customFieldHint": "The button only appears on products that have a custom field named <code>seeonwall_preview_enabled</code> set to a truthy value (<code>yes</code>, <code>true</code>, <code>1</code>, or <code>on</code>). Add it per-product under Product data → Custom fields in the editor, or set it programmatically with <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. The product still needs a width and height filled in under Product data → Shipping → Dimensions — the custom field only decides which products opt in, it doesn’t supply the poster’s physical size for the preview.",
+    "allWithDimensionsHint": "The button appears automatically on every product that has both a width and a height filled in under Product data → Shipping → Dimensions — no per-product setup needed. Products missing either dimension never show the button, regardless of this setting. Need a different size than the shipping dimensions (e.g. the print size differs from the shipping box)? Override it per-product with the <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code> filters."
+  },
+  "button": {
+    "eyebrow": "Storefront button",
+    "position": "Position on the product page",
+    "optionBeforeAddToCart": "Before the Add to cart button",
+    "optionAfterAddToCart": "After the Add to cart button",
+    "optionAfterSummary": "After the product summary",
+    "bgColor": "Background color",
+    "textColor": "Text color",
+    "borderColor": "Border color",
+    "borderRadius": "Corner radius (px)",
+    "defaultsHint": "Leave a field blank to keep the default look.",
+    "framingHeading": "Framing",
+    "framingHint": "Previews show the bare print. Set a width only if your price includes a frame — shoppers can add or remove one themselves either way.",
+    "frameCm": "Default frame width (cm)",
+    "frameCmPlaceholder": "No frame",
+    "frameColor": "Default frame color",
+    "textEn": "Button text — English",
+    "textPl": "Button text — Polski",
+    "textDe": "Button text — Deutsch",
+    "textEs": "Button text — Español",
+    "textFr": "Button text — Français",
+    "textIt": "Button text — Italiano",
+    "textEnPlaceholder": "See on wall"
+  },
+  "image": {
+    "eyebrow": "Poster image",
+    "label": "Use for the poster preview",
+    "optionFirstImage": "Use the product’s first image",
+    "optionCustomField": "Use image from custom field",
+    "customFieldHint": "Only the URL in a custom field named <code>seeonwall_image_url</code> is used for the preview — the product’s image gallery is ignored entirely. Add it per-product under Product data → Custom fields in the editor, or set it programmatically with <code>update_post_meta( $product_id, 'seeonwall_image_url', 'https://...' )</code>. If the field is empty or missing, the button doesn’t appear on that product.",
+    "firstImageHint": "By default, the first image in the product’s gallery is used for the wall preview. If a custom field named <code>seeonwall_image_url</code> is set on a product, it overrides the first image for that product — useful when the gallery’s first photo isn’t a clean flat shot of the poster (e.g. a framed mockup or a room scene)."
+  },
+  "footer": {
+    "privacy": "Product images and sizes are sent to seeonwall.com to render previews — never customer data. Your admin email is used only for account notifications and billing. <link>Privacy policy ↗</link>",
+    "disconnect": "Disconnect this store",
+    "disconnectConfirm": "Disconnect this store from SeeOnWall? The storefront button will stop appearing."
+  },
+  "errors": {
+    "connect": "Could not connect to SeeOnWall.",
+    "disconnect": "Could not disconnect.",
+    "rebind": "Could not reconnect this domain.",
+    "saveButtonSettings": "Could not save button settings.",
+    "loadAccount": "Failed to load SeeOnWall account data.",
+    "checkout": "Could not start checkout.",
+    "portal": "Could not open the subscription portal.",
+    "dashboard": "Could not open the dashboard."
+  }
+}

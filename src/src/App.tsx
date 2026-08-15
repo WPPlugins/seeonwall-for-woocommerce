@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { Trans, useTranslation } from 'react-i18next'
 import {
   ApiError,
   connect,
@@ -21,20 +22,20 @@ import type {
   WooCommerceSubscriptionResponse,
 } from './types'
 
-const POSITION_OPTIONS: { value: ButtonPosition; label: string }[] = [
-  { value: 'before_add_to_cart', label: 'Before the Add to cart button' },
-  { value: 'after_add_to_cart', label: 'After the Add to cart button' },
-  { value: 'after_summary', label: 'After the product summary' },
+const POSITION_OPTIONS: { value: ButtonPosition; labelKey: string }[] = [
+  { value: 'before_add_to_cart', labelKey: 'button.optionBeforeAddToCart' },
+  { value: 'after_add_to_cart', labelKey: 'button.optionAfterAddToCart' },
+  { value: 'after_summary', labelKey: 'button.optionAfterSummary' },
 ]
 
-const ATTACHMENT_MODE_OPTIONS: { value: AttachmentMode; label: string }[] = [
-  { value: 'all_with_dimensions', label: 'All products with dimensions set' },
-  { value: 'custom_field', label: 'Only products with the preview enabled' },
+const ATTACHMENT_MODE_OPTIONS: { value: AttachmentMode; labelKey: string }[] = [
+  { value: 'all_with_dimensions', labelKey: 'visibility.optionAllWithDimensions' },
+  { value: 'custom_field', labelKey: 'visibility.optionCustomField' },
 ]
 
-const IMAGE_SOURCE_OPTIONS: { value: ImageSource; label: string }[] = [
-  { value: 'first_image', label: "Use the product's first image" },
-  { value: 'custom_field', label: 'Use image from custom field' },
+const IMAGE_SOURCE_OPTIONS: { value: ImageSource; labelKey: string }[] = [
+  { value: 'first_image', labelKey: 'image.optionFirstImage' },
+  { value: 'custom_field', labelKey: 'image.optionCustomField' },
 ]
 
 // Representative solid swatches for the integration snippet's actual CSS defaults (a gradient
@@ -49,6 +50,20 @@ const DEFAULT_FRAME_SWATCH = '#000000'
 /** Mirrors MAX_FRAME_WIDTH_CM in the visualizer and the plugin's PHP sanitiser. */
 const MAX_FRAME_WIDTH_CM = 25
 
+/**
+ * The per-language button labels are the storefront button's own text, so each field is
+ * labelled in the language it holds rather than in the admin's language — a Polish-speaking
+ * merchant still needs to know which box is the German one.
+ */
+const BUTTON_TEXT_FIELDS = [
+  { key: 'textEn', labelKey: 'button.textEn' },
+  { key: 'textPl', labelKey: 'button.textPl' },
+  { key: 'textDe', labelKey: 'button.textDe' },
+  { key: 'textEs', labelKey: 'button.textEs' },
+  { key: 'textFr', labelKey: 'button.textFr' },
+  { key: 'textIt', labelKey: 'button.textIt' },
+] as const
+
 function ButtonCustomizer({
   initial,
   onSaved,
@@ -56,6 +71,8 @@ function ButtonCustomizer({
   initial: ButtonSettings
   onSaved: (settings: ButtonSettings) => void
 }) {
+  const { t } = useTranslation()
+
   // The server always returns/expects a bare digit string for borderRadius on the wire
   // (it appends "px" only in its own stored representation) — normalize once on load so
   // state never holds the "20px" form, which the number input can't display and which
@@ -93,7 +110,7 @@ function ButtonCustomizer({
       onSaved(result)
       setSaved(true)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not save button settings.')
+      setError(err instanceof ApiError ? err.message : t('errors.saveButtonSettings'))
     } finally {
       setBusy(false)
     }
@@ -102,10 +119,10 @@ function ButtonCustomizer({
   return (
     <>
       <div className="seeonwall-card">
-        <p className="seeonwall-eyebrow">Product visibility</p>
+        <p className="seeonwall-eyebrow">{t('visibility.eyebrow')}</p>
 
         <div className="seeonwall-field">
-          <label htmlFor="seeonwall-attachment-mode">Show the button on</label>
+          <label htmlFor="seeonwall-attachment-mode">{t('visibility.label')}</label>
           <select
             id="seeonwall-attachment-mode"
             value={settings.attachmentMode}
@@ -113,41 +130,29 @@ function ButtonCustomizer({
           >
             {ATTACHMENT_MODE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {opt.label}
+                {t(opt.labelKey)}
               </option>
             ))}
           </select>
         </div>
 
-        {settings.attachmentMode === 'custom_field' ? (
-          <p className="seeonwall-field-hint">
-            The button only appears on products that have a custom field named{' '}
-            <code>seeonwall_preview_enabled</code> set to a truthy value (<code>yes</code>,{' '}
-            <code>true</code>, <code>1</code>, or <code>on</code>). Add it per-product under
-            Product data → Custom fields in the editor, or set it programmatically with{' '}
-            <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>.
-            The product still needs a width and height filled in under Product data → Shipping →
-            Dimensions — the custom field only decides which products opt in, it doesn't supply
-            the poster's physical size for the preview.
-          </p>
-        ) : (
-          <p className="seeonwall-field-hint">
-            The button appears automatically on every product that has both a width and a height
-            filled in under Product data → Shipping → Dimensions — no per-product setup needed.
-            Products missing either dimension never show the button, regardless of this setting.
-            Need a different size than the shipping dimensions (e.g. the print size differs from
-            the shipping box)?
-            Override it per-product with the <code>seeonwall_poster_width_cm</code> /{' '}
-            <code>seeonwall_poster_height_cm</code> filters.
-          </p>
-        )}
+        <p className="seeonwall-field-hint">
+          <Trans
+            i18nKey={
+              settings.attachmentMode === 'custom_field'
+                ? 'visibility.customFieldHint'
+                : 'visibility.allWithDimensionsHint'
+            }
+            components={{ code: <code /> }}
+          />
+        </p>
       </div>
 
       <div className="seeonwall-card">
-        <p className="seeonwall-eyebrow">Storefront button</p>
+        <p className="seeonwall-eyebrow">{t('button.eyebrow')}</p>
 
         <div className="seeonwall-field">
-          <label htmlFor="seeonwall-position">Position on the product page</label>
+          <label htmlFor="seeonwall-position">{t('button.position')}</label>
           <select
             id="seeonwall-position"
             value={settings.position}
@@ -155,7 +160,7 @@ function ButtonCustomizer({
           >
             {POSITION_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {opt.label}
+                {t(opt.labelKey)}
               </option>
             ))}
           </select>
@@ -163,7 +168,7 @@ function ButtonCustomizer({
 
         <div className="seeonwall-field-row">
           <div className="seeonwall-field">
-            <label htmlFor="seeonwall-bg-color">Background color</label>
+            <label htmlFor="seeonwall-bg-color">{t('button.bgColor')}</label>
             <div className="seeonwall-color-field">
               <input
                 id="seeonwall-bg-color"
@@ -173,14 +178,14 @@ function ButtonCustomizer({
               />
               {settings.bgColor && (
                 <button type="button" className="seeonwall-btn-text" onClick={() => update('bgColor', '')}>
-                  Reset
+                  {t('common.reset')}
                 </button>
               )}
             </div>
           </div>
 
           <div className="seeonwall-field">
-            <label htmlFor="seeonwall-text-color">Text color</label>
+            <label htmlFor="seeonwall-text-color">{t('button.textColor')}</label>
             <div className="seeonwall-color-field">
               <input
                 id="seeonwall-text-color"
@@ -190,14 +195,14 @@ function ButtonCustomizer({
               />
               {settings.textColor && (
                 <button type="button" className="seeonwall-btn-text" onClick={() => update('textColor', '')}>
-                  Reset
+                  {t('common.reset')}
                 </button>
               )}
             </div>
           </div>
 
           <div className="seeonwall-field">
-            <label htmlFor="seeonwall-border-color">Border color</label>
+            <label htmlFor="seeonwall-border-color">{t('button.borderColor')}</label>
             <div className="seeonwall-color-field">
               <input
                 id="seeonwall-border-color"
@@ -207,14 +212,14 @@ function ButtonCustomizer({
               />
               {settings.borderColor && (
                 <button type="button" className="seeonwall-btn-text" onClick={() => update('borderColor', '')}>
-                  Reset
+                  {t('common.reset')}
                 </button>
               )}
             </div>
           </div>
 
           <div className="seeonwall-field">
-            <label htmlFor="seeonwall-border-radius">Corner radius (px)</label>
+            <label htmlFor="seeonwall-border-radius">{t('button.borderRadius')}</label>
             <input
               id="seeonwall-border-radius"
               type="number"
@@ -227,31 +232,28 @@ function ButtonCustomizer({
           </div>
         </div>
 
-        <p className="seeonwall-field-hint">Leave a field blank to keep the default look.</p>
+        <p className="seeonwall-field-hint">{t('button.defaultsHint')}</p>
 
-        <h3 className="seeonwall-subheading">Framing</h3>
-        <p className="seeonwall-field-hint">
-          Previews show the bare print. Set a width only if your price includes a frame —
-          shoppers can add or remove one themselves either way.
-        </p>
+        <h3 className="seeonwall-subheading">{t('button.framingHeading')}</h3>
+        <p className="seeonwall-field-hint">{t('button.framingHint')}</p>
 
         <div className="seeonwall-field-row">
           <div className="seeonwall-field">
-            <label htmlFor="seeonwall-frame-cm">Default frame width (cm)</label>
+            <label htmlFor="seeonwall-frame-cm">{t('button.frameCm')}</label>
             <input
               id="seeonwall-frame-cm"
               type="number"
               min={0}
               max={MAX_FRAME_WIDTH_CM}
               step={0.5}
-              placeholder="No frame"
+              placeholder={t('button.frameCmPlaceholder')}
               value={settings.frameDefaultCm}
               onChange={(e) => update('frameDefaultCm', e.target.value)}
             />
           </div>
 
           <div className="seeonwall-field">
-            <label htmlFor="seeonwall-frame-color">Default frame color</label>
+            <label htmlFor="seeonwall-frame-color">{t('button.frameColor')}</label>
             <div className="seeonwall-color-field">
               <input
                 id="seeonwall-frame-color"
@@ -263,7 +265,7 @@ function ButtonCustomizer({
               />
               {settings.frameDefaultColor && (
                 <button type="button" className="seeonwall-btn-text" onClick={() => update('frameDefaultColor', '')}>
-                  Reset
+                  {t('common.reset')}
                 </button>
               )}
             </div>
@@ -271,51 +273,26 @@ function ButtonCustomizer({
         </div>
 
         <div className="seeonwall-field-row">
-          <div className="seeonwall-field">
-            <label htmlFor="seeonwall-text-en">Button text — English</label>
-            <input
-              id="seeonwall-text-en"
-              type="text"
-              placeholder="See on wall"
-              value={settings.textEn}
-              onChange={(e) => update('textEn', e.target.value)}
-            />
-          </div>
-          <div className="seeonwall-field">
-            <label htmlFor="seeonwall-text-pl">Button text — Polski</label>
-            <input
-              id="seeonwall-text-pl"
-              type="text"
-              value={settings.textPl}
-              onChange={(e) => update('textPl', e.target.value)}
-            />
-          </div>
-          <div className="seeonwall-field">
-            <label htmlFor="seeonwall-text-de">Button text — Deutsch</label>
-            <input
-              id="seeonwall-text-de"
-              type="text"
-              value={settings.textDe}
-              onChange={(e) => update('textDe', e.target.value)}
-            />
-          </div>
-          <div className="seeonwall-field">
-            <label htmlFor="seeonwall-text-es">Button text — Español</label>
-            <input
-              id="seeonwall-text-es"
-              type="text"
-              value={settings.textEs}
-              onChange={(e) => update('textEs', e.target.value)}
-            />
-          </div>
+          {BUTTON_TEXT_FIELDS.map(({ key, labelKey }) => (
+            <div className="seeonwall-field" key={key}>
+              <label htmlFor={`seeonwall-${key}`}>{t(labelKey)}</label>
+              <input
+                id={`seeonwall-${key}`}
+                type="text"
+                placeholder={key === 'textEn' ? t('button.textEnPlaceholder') : undefined}
+                value={settings[key]}
+                onChange={(e) => update(key, e.target.value)}
+              />
+            </div>
+          ))}
         </div>
       </div>
 
       <div className="seeonwall-card">
-        <p className="seeonwall-eyebrow">Poster image</p>
+        <p className="seeonwall-eyebrow">{t('image.eyebrow')}</p>
 
         <div className="seeonwall-field">
-          <label htmlFor="seeonwall-image-source">Use for the poster preview</label>
+          <label htmlFor="seeonwall-image-source">{t('image.label')}</label>
           <select
             id="seeonwall-image-source"
             value={settings.imageSource}
@@ -323,37 +300,29 @@ function ButtonCustomizer({
           >
             {IMAGE_SOURCE_OPTIONS.map((opt) => (
               <option key={opt.value} value={opt.value}>
-                {opt.label}
+                {t(opt.labelKey)}
               </option>
             ))}
           </select>
         </div>
 
-        {settings.imageSource === 'custom_field' ? (
-          <p className="seeonwall-field-hint">
-            Only the URL in a custom field named <code>seeonwall_image_url</code> is used for the
-            preview — the product's image gallery is ignored entirely. Add it per-product under
-            Product data → Custom fields in the editor, or set it programmatically with{' '}
-            <code>update_post_meta( $product_id, 'seeonwall_image_url', 'https://...' )</code>. If
-            the field is empty or missing, the button doesn't appear on that product.
-          </p>
-        ) : (
-          <p className="seeonwall-field-hint">
-            By default, the first image in the product's gallery is used for the wall preview.
-            If a custom field named <code>seeonwall_image_url</code> is set on a product, it
-            overrides the first image for that product — useful when the gallery's first photo
-            isn't a clean flat shot of the poster (e.g. a framed mockup or a room scene).
-          </p>
-        )}
+        <p className="seeonwall-field-hint">
+          <Trans
+            i18nKey={
+              settings.imageSource === 'custom_field' ? 'image.customFieldHint' : 'image.firstImageHint'
+            }
+            components={{ code: <code /> }}
+          />
+        </p>
       </div>
 
       <div className="seeonwall-save-bar">
         {error && <p className="seeonwall-error">{error}</p>}
         <div className="seeonwall-btn-row">
           <button className="seeonwall-btn seeonwall-btn-primary" disabled={busy} onClick={handleSave}>
-            {busy ? 'Saving…' : 'Save changes'}
+            {busy ? t('common.saving') : t('common.save')}
           </button>
-          {saved && !busy && <span className="seeonwall-saved-hint">Saved</span>}
+          {saved && !busy && <span className="seeonwall-saved-hint">{t('common.saved')}</span>}
         </div>
       </div>
     </>
@@ -404,17 +373,13 @@ function CornerBrackets() {
   )
 }
 
-function tierLabel(tier: string): string {
-  return tier.charAt(0).toUpperCase() + tier.slice(1).toLowerCase()
-}
-
-function formatRenewDate(iso: string): string | null {
-  const date = new Date(iso)
-  if (Number.isNaN(date.getTime())) return null
-  return date.toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })
+/** Title-cases a raw backend enum, for tiers/statuses added after this catalog was written. */
+function titleCase(value: string): string {
+  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase().replace(/_/g, ' ')
 }
 
 function UsageMeter({ label, used, limit }: { label: string; used: number; limit: number | null }) {
+  const { t } = useTranslation()
   const unlimited = limit === null
   const pct = unlimited || limit === 0 ? 0 : Math.min(100, Math.round((used / limit) * 100))
   const near = pct >= 80
@@ -423,7 +388,7 @@ function UsageMeter({ label, used, limit }: { label: string; used: number; limit
       <div className="seeonwall-meter-head">
         <span className="seeonwall-meter-label">{label}</span>
         <span className="seeonwall-meter-value">
-          {used} <span className="seeonwall-meter-limit">/ {unlimited ? 'Unlimited' : limit}</span>
+          {used} <span className="seeonwall-meter-limit">/ {unlimited ? t('usage.unlimited') : limit}</span>
         </span>
       </div>
       <div className="seeonwall-meter-track">
@@ -437,6 +402,7 @@ function UsageMeter({ label, used, limit }: { label: string; used: number; limit
 }
 
 export function App() {
+  const { t, i18n } = useTranslation()
   const config = window.seeonwallSettings
   const [connected, setConnected] = useState(config.connected)
   const [needsRebind, setNeedsRebind] = useState(config.needsRebind)
@@ -445,6 +411,14 @@ export function App() {
   const [subscription, setSubscription] = useState<WooCommerceSubscriptionResponse | null>(null)
   const [rateLimits, setRateLimits] = useState<RateLimitsResponse | null>(null)
   const [buttonSettings, setButtonSettings] = useState<ButtonSettings | null>(null)
+
+  // Dates follow the admin language rather than the browser's, so the whole screen reads as one
+  // locale even when a merchant's WordPress profile language differs from their browser's.
+  function formatRenewDate(iso: string): string | null {
+    const date = new Date(iso)
+    if (Number.isNaN(date.getTime())) return null
+    return date.toLocaleDateString(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' })
+  }
 
   useEffect(() => {
     if (!connected) return
@@ -462,7 +436,7 @@ export function App() {
     getSubscription()
       .then((s) => !cancelled && setSubscription(s))
       .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof ApiError ? err.message : 'Failed to load SeeOnWall account data.')
+        if (!cancelled) setError(err instanceof ApiError ? err.message : t('errors.loadAccount'))
       })
     // Usage is secondary; a failure just hides that section rather than alarming the merchant.
     getRateLimits().then((r) => !cancelled && setRateLimits(r)).catch(() => {})
@@ -470,7 +444,7 @@ export function App() {
     return () => {
       cancelled = true
     }
-  }, [connected])
+  }, [connected, t])
 
   async function handleConnect() {
     setBusy(true)
@@ -479,14 +453,14 @@ export function App() {
       await connect()
       setConnected(true)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not connect to SeeOnWall.')
+      setError(err instanceof ApiError ? err.message : t('errors.connect'))
     } finally {
       setBusy(false)
     }
   }
 
   async function handleDisconnect() {
-    if (!window.confirm('Disconnect this store from SeeOnWall? The storefront button will stop appearing.')) {
+    if (!window.confirm(t('footer.disconnectConfirm'))) {
       return
     }
     setBusy(true)
@@ -497,7 +471,7 @@ export function App() {
       setSubscription(null)
       setRateLimits(null)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not disconnect.')
+      setError(err instanceof ApiError ? err.message : t('errors.disconnect'))
     } finally {
       setBusy(false)
     }
@@ -510,7 +484,7 @@ export function App() {
       await rebind()
       setNeedsRebind(false)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not reconnect this domain.')
+      setError(err instanceof ApiError ? err.message : t('errors.rebind'))
     } finally {
       setBusy(false)
     }
@@ -523,7 +497,7 @@ export function App() {
       const session = await startCheckout(window.location.href)
       window.open(session.checkoutUrl, '_blank', 'noopener')
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not start checkout.')
+      setError(err instanceof ApiError ? err.message : t('errors.checkout'))
     } finally {
       setBusy(false)
     }
@@ -536,7 +510,7 @@ export function App() {
       const session = await startPortal()
       window.open(session.portalUrl, '_blank', 'noopener')
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not open the subscription portal.')
+      setError(err instanceof ApiError ? err.message : t('errors.portal'))
     } finally {
       setBusy(false)
     }
@@ -549,11 +523,17 @@ export function App() {
       const ssoUrl = await getAdminDashboardUrl(redirect)
       window.open(ssoUrl, '_blank', 'noopener')
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Could not open the dashboard.')
+      setError(err instanceof ApiError ? err.message : t('errors.dashboard'))
     } finally {
       setBusy(false)
     }
   }
+
+  const privacyLink = (
+    <a href="https://seeonwall.com/privacy" target="_blank" rel="noopener noreferrer">
+      {/* Replaced by the catalog's link text; the href is what matters here. */}
+    </a>
+  )
 
   if (!connected) {
     return (
@@ -564,49 +544,41 @@ export function App() {
             <LogoMark size={28} />
             <span>SeeOnWall</span>
           </div>
-          <h1 className="seeonwall-hero-title">See every poster on the wall — before they buy.</h1>
-          <p className="seeonwall-hero-sub">
-            Shoppers preview any poster at true-to-scale on their own wall, right on your product
-            pages. Less hesitation, fewer returns.
-          </p>
+          <h1 className="seeonwall-hero-title">{t('connect.heroTitle')}</h1>
+          <p className="seeonwall-hero-sub">{t('connect.heroSub')}</p>
           {error && <p className="seeonwall-error">{error}</p>}
           <button className="seeonwall-btn seeonwall-btn-primary" disabled={busy} onClick={handleConnect}>
-            {busy ? 'Connecting…' : 'Connect to SeeOnWall'}
+            {busy ? t('connect.ctaBusy') : t('connect.cta')}
           </button>
-          <p className="seeonwall-hero-fineprint">Free to start · no signup · no API keys to copy</p>
+          <p className="seeonwall-hero-fineprint">{t('connect.fineprint')}</p>
         </div>
 
         <ol className="seeonwall-steps">
           <li>
             <span className="seeonwall-step-num">1</span>
             <div>
-              <strong>Connect this store</strong>
-              <p>One click proves you own the domain and provisions a free account.</p>
+              <strong>{t('connect.step1Title')}</strong>
+              <p>{t('connect.step1Body')}</p>
             </div>
           </li>
           <li>
             <span className="seeonwall-step-num">2</span>
             <div>
-              <strong>The button goes live</strong>
-              <p>A “See on your wall” button appears on product pages, sized from each product’s dimensions.</p>
+              <strong>{t('connect.step2Title')}</strong>
+              <p>{t('connect.step2Body')}</p>
             </div>
           </li>
           <li>
             <span className="seeonwall-step-num">3</span>
             <div>
-              <strong>Buyers commit with confidence</strong>
-              <p>Seeing the real scale on their wall turns browsers into confident buyers.</p>
+              <strong>{t('connect.step3Title')}</strong>
+              <p>{t('connect.step3Body')}</p>
             </div>
           </li>
         </ol>
 
         <p className="seeonwall-privacy">
-          On connect, your store URL and the connecting admin’s email are shared to provision the
-          account — the email is used only for account notifications and billing, never shown to
-          shoppers. Product images and sizes are sent to render previews — never customer data.{' '}
-          <a href="https://seeonwall.com/privacy" target="_blank" rel="noopener noreferrer">
-            Privacy policy ↗
-          </a>
+          <Trans i18nKey="connect.privacy" components={{ link: privacyLink }} />
         </p>
       </div>
     )
@@ -629,21 +601,18 @@ export function App() {
         </div>
         <span className="seeonwall-status">
           <span className="seeonwall-status-dot" aria-hidden="true" />
-          Connected
+          {t('status.connected')}
         </span>
       </div>
 
       {needsRebind && (
         <div className="seeonwall-banner seeonwall-banner-warning">
           <div>
-            <strong>Reconnect this store</strong>
-            <p>
-              This site’s URL no longer matches the domain SeeOnWall connected to ({config.siteUrl}).
-              Reconnect to keep the preview button working.
-            </p>
+            <strong>{t('rebind.title')}</strong>
+            <p>{t('rebind.body', { siteUrl: config.siteUrl })}</p>
           </div>
           <button className="seeonwall-btn seeonwall-btn-secondary" disabled={busy} onClick={handleRebind}>
-            {busy ? 'Reconnecting…' : 'Reconnect'}
+            {busy ? t('rebind.ctaBusy') : t('rebind.cta')}
           </button>
         </div>
       )}
@@ -657,27 +626,30 @@ export function App() {
       <div className="seeonwall-card">
         <div className="seeonwall-plan">
           <div>
-            <p className="seeonwall-eyebrow">Your plan</p>
+            <p className="seeonwall-eyebrow">{t('plan.eyebrow')}</p>
             <p className="seeonwall-plan-tier">
-              {tierLabel(tier)}
+              {t(`tiers.${tier}`, { defaultValue: titleCase(tier) })}
               {subscription?.status && subscription.status !== 'ACTIVE' && (
-                <span className="seeonwall-plan-status"> · {tierLabel(subscription.status)}</span>
+                <span className="seeonwall-plan-status">
+                  {' · '}
+                  {t(`statuses.${subscription.status}`, { defaultValue: titleCase(subscription.status) })}
+                </span>
               )}
             </p>
-            {renewDate && <p className="seeonwall-plan-renew">Renews {renewDate}</p>}
+            {renewDate && <p className="seeonwall-plan-renew">{t('plan.renews', { date: renewDate })}</p>}
           </div>
           <div className="seeonwall-btn-row">
             <button className="seeonwall-btn seeonwall-btn-primary" disabled={busy} onClick={() => openDashboard()}>
-              {busy ? 'Opening…' : 'Open dashboard ↗'}
+              {busy ? t('common.opening') : t('plan.openDashboard')}
             </button>
             {canUpgrade && (
               <button className="seeonwall-btn seeonwall-btn-secondary" disabled={busy} onClick={handleUpgrade}>
-                Upgrade plan
+                {t('plan.upgrade')}
               </button>
             )}
             {canManage && (
               <button className="seeonwall-btn seeonwall-btn-secondary" disabled={busy} onClick={handleManage}>
-                {busy ? 'Opening…' : 'Manage subscription'}
+                {busy ? t('common.opening') : t('plan.manage')}
               </button>
             )}
           </div>
@@ -686,32 +658,26 @@ export function App() {
 
       {rateLimits && (
         <div className="seeonwall-card">
-          <p className="seeonwall-eyebrow">Usage this hour</p>
+          <p className="seeonwall-eyebrow">{t('usage.eyebrow')}</p>
           <div className="seeonwall-meters">
-            <UsageMeter label="Preview sessions" used={rateLimits.usage.sessionsThisHour} limit={rateLimits.limits.sessionsPerHour} />
-            <UsageMeter label="Photo uploads" used={rateLimits.usage.photosThisHour} limit={rateLimits.limits.photosPerHour} />
-            <UsageMeter label="Poster views" used={rateLimits.usage.viewsThisHour} limit={rateLimits.limits.viewsPerHour} />
-            <UsageMeter label="Downloads & shares" used={rateLimits.usage.downloadsThisHour} limit={rateLimits.limits.downloadsPerHour} />
+            <UsageMeter label={t('usage.sessions')} used={rateLimits.usage.sessionsThisHour} limit={rateLimits.limits.sessionsPerHour} />
+            <UsageMeter label={t('usage.photos')} used={rateLimits.usage.photosThisHour} limit={rateLimits.limits.photosPerHour} />
+            <UsageMeter label={t('usage.views')} used={rateLimits.usage.viewsThisHour} limit={rateLimits.limits.viewsPerHour} />
+            <UsageMeter label={t('usage.downloads')} used={rateLimits.usage.downloadsThisHour} limit={rateLimits.limits.downloadsPerHour} />
           </div>
-          {canUpgrade && (
-            <p className="seeonwall-meters-hint">Need higher limits? Upgrade your plan for more headroom.</p>
-          )}
+          {canUpgrade && <p className="seeonwall-meters-hint">{t('usage.upgradeHint')}</p>}
         </div>
       )}
 
       {buttonSettings && <ButtonCustomizer initial={buttonSettings} onSaved={setButtonSettings} />}
 
       <p className="seeonwall-privacy">
-        Product images and sizes are sent to seeonwall.com to render previews — never customer
-        data. Your admin email is used only for account notifications and billing.{' '}
-        <a href="https://seeonwall.com/privacy" target="_blank" rel="noopener noreferrer">
-          Privacy policy ↗
-        </a>
+        <Trans i18nKey="footer.privacy" components={{ link: privacyLink }} />
       </p>
 
       <div className="seeonwall-footer">
         <button className="seeonwall-btn-text" disabled={busy} onClick={handleDisconnect}>
-          Disconnect this store
+          {t('footer.disconnect')}
         </button>
       </div>
     </div>

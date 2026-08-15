@@ -1,0 +1,116 @@
+{
+  "common": {
+    "save": "Salva modifiche",
+    "saving": "Salvataggio…",
+    "saved": "Salvato",
+    "reset": "Reimposta",
+    "opening": "Apertura…"
+  },
+  "connect": {
+    "heroTitle": "Guarda ogni poster sulla parete — prima dell’acquisto.",
+    "heroSub": "I clienti vedono qualsiasi poster in scala reale sulla propria parete, direttamente dalle pagine prodotto. Meno dubbi, meno resi.",
+    "cta": "Collega a SeeOnWall",
+    "ctaBusy": "Collegamento…",
+    "fineprint": "Inizi gratis · senza registrazione · nessuna chiave API da copiare",
+    "step1Title": "Collega questo negozio",
+    "step1Body": "Un clic dimostra che il dominio è tuo e crea un account gratuito.",
+    "step2Title": "Il pulsante va online",
+    "step2Body": "Sulle pagine prodotto compare un pulsante «Vedi sulla tua parete», dimensionato in base alle misure di ogni prodotto.",
+    "step3Title": "I clienti acquistano con sicurezza",
+    "step3Body": "Vedere le dimensioni reali sulla propria parete trasforma chi guarda in chi compra convinto.",
+    "privacy": "Al collegamento vengono condivisi l’URL del negozio e l’email dell’amministratore che effettua il collegamento, per creare l’account — quell’email serve solo per le notifiche dell’account e la fatturazione, e non viene mai mostrata ai clienti. Immagini e misure dei prodotti vengono inviate per generare le anteprime — mai dati dei clienti. <link>Informativa sulla privacy ↗</link>"
+  },
+  "status": {
+    "connected": "Collegato"
+  },
+  "rebind": {
+    "title": "Ricollega questo negozio",
+    "body": "L’URL di questo sito non corrisponde più al dominio a cui SeeOnWall si era collegato ({{siteUrl}}). Ricollegalo perché il pulsante di anteprima continui a funzionare.",
+    "cta": "Ricollega",
+    "ctaBusy": "Ricollegamento…"
+  },
+  "tiers": {
+    "FREE": "Gratuito",
+    "BASIC": "Basic",
+    "PREMIUM": "Premium",
+    "ULTRA": "Ultra"
+  },
+  "statuses": {
+    "ACTIVE": "Attivo",
+    "TRIALING": "In prova",
+    "PAST_DUE": "Pagamento in ritardo",
+    "PAUSED": "In pausa",
+    "CANCELED": "Annullato"
+  },
+  "plan": {
+    "eyebrow": "Il tuo piano",
+    "renews": "Si rinnova il {{date}}",
+    "openDashboard": "Apri la dashboard ↗",
+    "upgrade": "Passa a un piano superiore",
+    "manage": "Gestisci l’abbonamento"
+  },
+  "usage": {
+    "eyebrow": "Utilizzo di quest’ora",
+    "sessions": "Sessioni di anteprima",
+    "photos": "Foto caricate",
+    "views": "Visualizzazioni dei poster",
+    "downloads": "Download e condivisioni",
+    "unlimited": "Illimitato",
+    "upgradeHint": "Ti servono limiti più alti? Passa a un piano superiore per avere più margine."
+  },
+  "visibility": {
+    "eyebrow": "Visibilità sui prodotti",
+    "label": "Mostra il pulsante su",
+    "optionAllWithDimensions": "Tutti i prodotti con le dimensioni impostate",
+    "optionCustomField": "Solo i prodotti con l’anteprima attivata",
+    "customFieldHint": "Il pulsante compare solo sui prodotti che hanno un campo personalizzato chiamato <code>seeonwall_preview_enabled</code> impostato su un valore vero (<code>yes</code>, <code>true</code>, <code>1</code> oppure <code>on</code>). Aggiungilo prodotto per prodotto nell’editor, in Dati prodotto → Campi personalizzati, oppure impostalo via codice con <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. Il prodotto deve comunque avere larghezza e altezza compilate in Dati prodotto → Spedizione → Dimensioni: il campo personalizzato decide solo quali prodotti partecipano, non fornisce la misura fisica del poster per l’anteprima.",
+    "allWithDimensionsHint": "Il pulsante compare automaticamente su ogni prodotto che ha sia larghezza sia altezza compilate in Dati prodotto → Spedizione → Dimensioni — senza configurare nulla prodotto per prodotto. I prodotti a cui manca una delle due misure non mostrano mai il pulsante, a prescindere da questa impostazione. Ti serve una misura diversa da quella di spedizione (ad esempio perché il formato di stampa non coincide con la scatola)? Sovrascrivila per singolo prodotto con i filtri <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
+  },
+  "button": {
+    "eyebrow": "Pulsante nel negozio",
+    "position": "Posizione nella pagina prodotto",
+    "optionBeforeAddToCart": "Prima del pulsante Aggiungi al carrello",
+    "optionAfterAddToCart": "Dopo il pulsante Aggiungi al carrello",
+    "optionAfterSummary": "Dopo il riepilogo del prodotto",
+    "bgColor": "Colore di sfondo",
+    "textColor": "Colore del testo",
+    "borderColor": "Colore del bordo",
+    "borderRadius": "Raggio degli angoli (px)",
+    "defaultsHint": "Lascia un campo vuoto per mantenere l’aspetto predefinito.",
+    "framingHeading": "Cornice",
+    "framingHint": "Le anteprime mostrano la stampa senza cornice. Imposta una larghezza solo se il prezzo include la cornice — in ogni caso i clienti possono aggiungerla o toglierla da soli.",
+    "frameCm": "Larghezza cornice predefinita (cm)",
+    "frameCmPlaceholder": "Senza cornice",
+    "frameColor": "Colore cornice predefinito",
+    "textEn": "Testo del pulsante — English",
+    "textPl": "Testo del pulsante — Polski",
+    "textDe": "Testo del pulsante — Deutsch",
+    "textEs": "Testo del pulsante — Español",
+    "textFr": "Testo del pulsante — Français",
+    "textIt": "Testo del pulsante — Italiano",
+    "textEnPlaceholder": "See on wall"
+  },
+  "image": {
+    "eyebrow": "Immagine del poster",
+    "label": "Usa per l’anteprima del poster",
+    "optionFirstImage": "Usa la prima immagine del prodotto",
+    "optionCustomField": "Usa l’immagine da un campo personalizzato",
+    "customFieldHint": "Per l’anteprima viene usato solo l’URL contenuto in un campo personalizzato chiamato <code>seeonwall_image_url</code>: la galleria immagini del prodotto viene ignorata del tutto. Aggiungilo prodotto per prodotto nell’editor, in Dati prodotto → Campi personalizzati, oppure impostalo via codice con <code>update_post_meta( $product_id, 'seeonwall_image_url', 'https://...' )</code>. Se il campo è vuoto o assente, il pulsante non compare su quel prodotto.",
+    "firstImageHint": "Per impostazione predefinita, per l’anteprima a parete viene usata la prima immagine della galleria del prodotto. Se su un prodotto è impostato un campo personalizzato chiamato <code>seeonwall_image_url</code>, questo sostituisce la prima immagine per quel prodotto — utile quando la prima foto della galleria non è uno scatto pulito e frontale del poster (ad esempio un mockup con cornice o una scena d’ambiente)."
+  },
+  "footer": {
+    "privacy": "Immagini e misure dei prodotti vengono inviate a seeonwall.com per generare le anteprime — mai dati dei clienti. La tua email di amministrazione serve solo per le notifiche dell’account e la fatturazione. <link>Informativa sulla privacy ↗</link>",
+    "disconnect": "Scollega questo negozio",
+    "disconnectConfirm": "Scollegare questo negozio da SeeOnWall? Il pulsante smetterà di comparire nel negozio."
+  },
+  "errors": {
+    "connect": "Impossibile collegarsi a SeeOnWall.",
+    "disconnect": "Impossibile scollegare.",
+    "rebind": "Impossibile ricollegare questo dominio.",
+    "saveButtonSettings": "Impossibile salvare le impostazioni del pulsante.",
+    "loadAccount": "Impossibile caricare i dati dell’account SeeOnWall.",
+    "checkout": "Impossibile avviare il pagamento.",
+    "portal": "Impossibile aprire il portale abbonamenti.",
+    "dashboard": "Impossibile aprire la dashboard."
+  }
+}

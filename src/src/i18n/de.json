@@ -1,0 +1,116 @@
+{
+  "common": {
+    "save": "Änderungen speichern",
+    "saving": "Wird gespeichert…",
+    "saved": "Gespeichert",
+    "reset": "Zurücksetzen",
+    "opening": "Wird geöffnet…"
+  },
+  "connect": {
+    "heroTitle": "Jedes Poster an der Wand sehen — vor dem Kauf.",
+    "heroSub": "Käufer sehen jedes Poster maßstabsgetreu an ihrer eigenen Wand, direkt auf Ihren Produktseiten. Weniger Zögern, weniger Retouren.",
+    "cta": "Mit SeeOnWall verbinden",
+    "ctaBusy": "Verbindung wird hergestellt…",
+    "fineprint": "Kostenlos starten · keine Anmeldung · keine API-Schlüssel zum Kopieren",
+    "step1Title": "Diesen Shop verbinden",
+    "step1Body": "Ein Klick bestätigt Ihren Domain-Besitz und richtet ein kostenloses Konto ein.",
+    "step2Title": "Der Button geht live",
+    "step2Body": "Ein „An Ihrer Wand ansehen“-Button erscheint auf den Produktseiten, dimensioniert aus den Maßen des jeweiligen Produkts.",
+    "step3Title": "Käufer entscheiden sich sicher",
+    "step3Body": "Wer die echte Größe an der eigenen Wand sieht, wird vom Stöbernden zum überzeugten Käufer.",
+    "privacy": "Beim Verbinden werden Ihre Shop-URL und die E-Mail-Adresse des verbindenden Administrators übermittelt, um das Konto einzurichten — die E-Mail-Adresse wird nur für Kontobenachrichtigungen und die Abrechnung verwendet und Käufern nie angezeigt. Produktbilder und -größen werden zum Rendern der Vorschauen gesendet — niemals Kundendaten. <link>Datenschutzerklärung ↗</link>"
+  },
+  "status": {
+    "connected": "Verbunden"
+  },
+  "rebind": {
+    "title": "Diesen Shop erneut verbinden",
+    "body": "Die URL dieser Website stimmt nicht mehr mit der Domain überein, mit der SeeOnWall verbunden wurde ({{siteUrl}}). Verbinden Sie erneut, damit der Vorschau-Button weiter funktioniert.",
+    "cta": "Erneut verbinden",
+    "ctaBusy": "Wird verbunden…"
+  },
+  "tiers": {
+    "FREE": "Kostenlos",
+    "BASIC": "Basic",
+    "PREMIUM": "Premium",
+    "ULTRA": "Ultra"
+  },
+  "statuses": {
+    "ACTIVE": "Aktiv",
+    "TRIALING": "Testphase",
+    "PAST_DUE": "Überfällig",
+    "PAUSED": "Pausiert",
+    "CANCELED": "Gekündigt"
+  },
+  "plan": {
+    "eyebrow": "Ihr Plan",
+    "renews": "Verlängert sich am {{date}}",
+    "openDashboard": "Dashboard öffnen ↗",
+    "upgrade": "Plan upgraden",
+    "manage": "Abonnement verwalten"
+  },
+  "usage": {
+    "eyebrow": "Nutzung in dieser Stunde",
+    "sessions": "Vorschau-Sitzungen",
+    "photos": "Foto-Uploads",
+    "views": "Poster-Aufrufe",
+    "downloads": "Downloads & Freigaben",
+    "unlimited": "Unbegrenzt",
+    "upgradeHint": "Brauchen Sie höhere Limits? Ein Upgrade Ihres Plans schafft mehr Spielraum."
+  },
+  "visibility": {
+    "eyebrow": "Produkt-Sichtbarkeit",
+    "label": "Button anzeigen bei",
+    "optionAllWithDimensions": "Allen Produkten mit hinterlegten Maßen",
+    "optionCustomField": "Nur Produkten mit aktivierter Vorschau",
+    "customFieldHint": "Der Button erscheint nur bei Produkten, die ein benutzerdefiniertes Feld namens <code>seeonwall_preview_enabled</code> mit einem wahren Wert haben (<code>yes</code>, <code>true</code>, <code>1</code> oder <code>on</code>). Legen Sie es je Produkt unter Produktdaten → Benutzerdefinierte Felder im Editor an, oder setzen Sie es programmatisch mit <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. Das Produkt braucht weiterhin eine Breite und eine Höhe unter Produktdaten → Versand → Abmessungen — das benutzerdefinierte Feld entscheidet nur, welche Produkte teilnehmen, es liefert nicht die physische Größe des Posters für die Vorschau.",
+    "allWithDimensionsHint": "Der Button erscheint automatisch bei jedem Produkt, bei dem sowohl eine Breite als auch eine Höhe unter Produktdaten → Versand → Abmessungen eingetragen ist — ohne Einrichtung je Produkt. Produkte, bei denen eines der Maße fehlt, zeigen den Button nie, unabhängig von dieser Einstellung. Brauchen Sie eine andere Größe als die Versandmaße (z. B. weil die Druckgröße vom Versandkarton abweicht)? Überschreiben Sie sie je Produkt mit den Filtern <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
+  },
+  "button": {
+    "eyebrow": "Storefront-Button",
+    "position": "Position auf der Produktseite",
+    "optionBeforeAddToCart": "Vor dem „In den Warenkorb“-Button",
+    "optionAfterAddToCart": "Nach dem „In den Warenkorb“-Button",
+    "optionAfterSummary": "Nach der Produktübersicht",
+    "bgColor": "Hintergrundfarbe",
+    "textColor": "Textfarbe",
+    "borderColor": "Rahmenfarbe",
+    "borderRadius": "Eckenradius (px)",
+    "defaultsHint": "Lassen Sie ein Feld leer, um das Standard-Aussehen zu behalten.",
+    "framingHeading": "Rahmung",
+    "framingHint": "Vorschauen zeigen den blanken Druck. Legen Sie nur dann eine Breite fest, wenn ein Rahmen im Preis enthalten ist — Käufer können ihn ohnehin selbst hinzufügen oder entfernen.",
+    "frameCm": "Standard-Rahmenbreite (cm)",
+    "frameCmPlaceholder": "Kein Rahmen",
+    "frameColor": "Standard-Rahmenfarbe",
+    "textEn": "Button-Text — English",
+    "textPl": "Button-Text — Polski",
+    "textDe": "Button-Text — Deutsch",
+    "textEs": "Button-Text — Español",
+    "textFr": "Button-Text — Français",
+    "textIt": "Button-Text — Italiano",
+    "textEnPlaceholder": "See on wall"
+  },
+  "image": {
+    "eyebrow": "Posterbild",
+    "label": "Für die Postervorschau verwenden",
+    "optionFirstImage": "Erstes Produktbild verwenden",
+    "optionCustomField": "Bild aus benutzerdefiniertem Feld verwenden",
+    "customFieldHint": "Für die Vorschau wird ausschließlich die URL aus einem benutzerdefinierten Feld namens <code>seeonwall_image_url</code> verwendet — die Bildergalerie des Produkts wird vollständig ignoriert. Legen Sie es je Produkt unter Produktdaten → Benutzerdefinierte Felder im Editor an, oder setzen Sie es programmatisch mit <code>update_post_meta( $product_id, 'seeonwall_image_url', 'https://...' )</code>. Ist das Feld leer oder nicht vorhanden, erscheint der Button bei diesem Produkt nicht.",
+    "firstImageHint": "Standardmäßig wird das erste Bild aus der Galerie des Produkts für die Wandvorschau verwendet. Ist bei einem Produkt ein benutzerdefiniertes Feld namens <code>seeonwall_image_url</code> gesetzt, überschreibt es dort das erste Bild — praktisch, wenn das erste Galeriefoto keine saubere, flache Aufnahme des Posters ist (z. B. ein gerahmtes Mockup oder eine Raumszene)."
+  },
+  "footer": {
+    "privacy": "Produktbilder und -größen werden zum Rendern der Vorschauen an seeonwall.com gesendet — niemals Kundendaten. Ihre Admin-E-Mail-Adresse wird nur für Kontobenachrichtigungen und die Abrechnung verwendet. <link>Datenschutzerklärung ↗</link>",
+    "disconnect": "Verbindung dieses Shops trennen",
+    "disconnectConfirm": "Die Verbindung dieses Shops zu SeeOnWall trennen? Der Storefront-Button wird dann nicht mehr angezeigt."
+  },
+  "errors": {
+    "connect": "Verbindung zu SeeOnWall nicht möglich.",
+    "disconnect": "Trennen nicht möglich.",
+    "rebind": "Diese Domain konnte nicht erneut verbunden werden.",
+    "saveButtonSettings": "Button-Einstellungen konnten nicht gespeichert werden.",
+    "loadAccount": "SeeOnWall-Kontodaten konnten nicht geladen werden.",
+    "checkout": "Checkout konnte nicht gestartet werden.",
+    "portal": "Das Abonnement-Portal konnte nicht geöffnet werden.",
+    "dashboard": "Das Dashboard konnte nicht geöffnet werden."
+  }
+}

@@ -1,0 +1,116 @@
+{
+  "common": {
+    "save": "Guardar cambios",
+    "saving": "Guardando…",
+    "saved": "Guardado",
+    "reset": "Restablecer",
+    "opening": "Abriendo…"
+  },
+  "connect": {
+    "heroTitle": "Mira cada lámina en la pared — antes de que compren.",
+    "heroSub": "Tus clientes ven cualquier lámina a tamaño real en su propia pared, en las mismas páginas de producto. Menos dudas, menos devoluciones.",
+    "cta": "Conectar con SeeOnWall",
+    "ctaBusy": "Conectando…",
+    "fineprint": "Empieza gratis · sin registro · sin claves de API que copiar",
+    "step1Title": "Conecta esta tienda",
+    "step1Body": "Un clic demuestra que el dominio es tuyo y crea una cuenta gratuita.",
+    "step2Title": "El botón se activa",
+    "step2Body": "Aparece un botón «Ver en tu pared» en las páginas de producto, dimensionado a partir de las medidas de cada producto.",
+    "step3Title": "Compran con confianza",
+    "step3Body": "Ver el tamaño real en su propia pared convierte a quien solo mira en alguien que compra con seguridad.",
+    "privacy": "Al conectar se comparten la URL de tu tienda y el correo del administrador que conecta para crear la cuenta — ese correo se usa solo para avisos de cuenta y facturación, y nunca se muestra a los clientes. Las imágenes y medidas de los productos se envían para generar las vistas previas — nunca datos de clientes. <link>Política de privacidad ↗</link>"
+  },
+  "status": {
+    "connected": "Conectada"
+  },
+  "rebind": {
+    "title": "Vuelve a conectar esta tienda",
+    "body": "La URL de este sitio ya no coincide con el dominio con el que se conectó SeeOnWall ({{siteUrl}}). Vuelve a conectar para que el botón de vista previa siga funcionando.",
+    "cta": "Volver a conectar",
+    "ctaBusy": "Reconectando…"
+  },
+  "tiers": {
+    "FREE": "Gratis",
+    "BASIC": "Basic",
+    "PREMIUM": "Premium",
+    "ULTRA": "Ultra"
+  },
+  "statuses": {
+    "ACTIVE": "Activa",
+    "TRIALING": "En prueba",
+    "PAST_DUE": "Pago pendiente",
+    "PAUSED": "En pausa",
+    "CANCELED": "Cancelada"
+  },
+  "plan": {
+    "eyebrow": "Tu plan",
+    "renews": "Se renueva el {{date}}",
+    "openDashboard": "Abrir el panel ↗",
+    "upgrade": "Mejorar el plan",
+    "manage": "Gestionar la suscripción"
+  },
+  "usage": {
+    "eyebrow": "Uso de esta hora",
+    "sessions": "Sesiones de vista previa",
+    "photos": "Fotos subidas",
+    "views": "Vistas de láminas",
+    "downloads": "Descargas y compartidos",
+    "unlimited": "Sin límite",
+    "upgradeHint": "¿Necesitas límites más altos? Mejora tu plan para tener más margen."
+  },
+  "visibility": {
+    "eyebrow": "Visibilidad en los productos",
+    "label": "Mostrar el botón en",
+    "optionAllWithDimensions": "Todos los productos con dimensiones definidas",
+    "optionCustomField": "Solo los productos con la vista previa activada",
+    "customFieldHint": "El botón solo aparece en los productos que tienen un campo personalizado llamado <code>seeonwall_preview_enabled</code> con un valor verdadero (<code>yes</code>, <code>true</code>, <code>1</code> u <code>on</code>). Añádelo producto a producto en el editor, en Datos del producto → Campos personalizados, o defínelo por código con <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. El producto sigue necesitando un ancho y un alto en Datos del producto → Envío → Dimensiones: el campo personalizado solo decide qué productos participan, no aporta el tamaño físico de la lámina para la vista previa.",
+    "allWithDimensionsHint": "El botón aparece automáticamente en cada producto que tenga ancho y alto rellenos en Datos del producto → Envío → Dimensiones, sin configurar nada producto a producto. Los productos a los que les falte cualquiera de las dos medidas nunca muestran el botón, independientemente de este ajuste. ¿Necesitas un tamaño distinto del de envío (p. ej. porque el tamaño de impresión no es el de la caja)? Sobrescríbelo por producto con los filtros <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
+  },
+  "button": {
+    "eyebrow": "Botón en la tienda",
+    "position": "Posición en la página de producto",
+    "optionBeforeAddToCart": "Antes del botón Añadir al carrito",
+    "optionAfterAddToCart": "Después del botón Añadir al carrito",
+    "optionAfterSummary": "Después del resumen del producto",
+    "bgColor": "Color de fondo",
+    "textColor": "Color del texto",
+    "borderColor": "Color del borde",
+    "borderRadius": "Radio de esquina (px)",
+    "defaultsHint": "Deja un campo en blanco para mantener el aspecto por defecto.",
+    "framingHeading": "Enmarcado",
+    "framingHint": "Las vistas previas muestran la lámina sin marco. Define un ancho solo si tu precio incluye marco — en cualquier caso, los clientes pueden añadirlo o quitarlo ellos mismos.",
+    "frameCm": "Ancho de marco por defecto (cm)",
+    "frameCmPlaceholder": "Sin marco",
+    "frameColor": "Color de marco por defecto",
+    "textEn": "Texto del botón — English",
+    "textPl": "Texto del botón — Polski",
+    "textDe": "Texto del botón — Deutsch",
+    "textEs": "Texto del botón — Español",
+    "textFr": "Texto del botón — Français",
+    "textIt": "Texto del botón — Italiano",
+    "textEnPlaceholder": "See on wall"
+  },
+  "image": {
+    "eyebrow": "Imagen de la lámina",
+    "label": "Usar para la vista previa",
+    "optionFirstImage": "Usar la primera imagen del producto",
+    "optionCustomField": "Usar la imagen de un campo personalizado",
+    "customFieldHint": "Para la vista previa se usa únicamente la URL de un campo personalizado llamado <code>seeonwall_image_url</code>: la galería de imágenes del producto se ignora por completo. Añádelo producto a producto en el editor, en Datos del producto → Campos personalizados, o defínelo por código con <code>update_post_meta( $product_id, 'seeonwall_image_url', 'https://...' )</code>. Si el campo está vacío o no existe, el botón no aparece en ese producto.",
+    "firstImageHint": "Por defecto, para la vista previa en la pared se usa la primera imagen de la galería del producto. Si un producto tiene definido un campo personalizado llamado <code>seeonwall_image_url</code>, este sustituye a la primera imagen en ese producto — útil cuando la primera foto de la galería no es una toma plana y limpia de la lámina (p. ej. un mockup enmarcado o una escena de habitación)."
+  },
+  "footer": {
+    "privacy": "Las imágenes y medidas de los productos se envían a seeonwall.com para generar las vistas previas — nunca datos de clientes. Tu correo de administración se usa solo para avisos de cuenta y facturación. <link>Política de privacidad ↗</link>",
+    "disconnect": "Desconectar esta tienda",
+    "disconnectConfirm": "¿Desconectar esta tienda de SeeOnWall? El botón dejará de aparecer en la tienda."
+  },
+  "errors": {
+    "connect": "No se ha podido conectar con SeeOnWall.",
+    "disconnect": "No se ha podido desconectar.",
+    "rebind": "No se ha podido reconectar este dominio.",
+    "saveButtonSettings": "No se han podido guardar los ajustes del botón.",
+    "loadAccount": "No se han podido cargar los datos de la cuenta de SeeOnWall.",
+    "checkout": "No se ha podido iniciar el pago.",
+    "portal": "No se ha podido abrir el portal de suscripción.",
+    "dashboard": "No se ha podido abrir el panel."
+  }
+}

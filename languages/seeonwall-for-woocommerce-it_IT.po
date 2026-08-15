@@ -1,0 +1,85 @@
+# Italian translation for SeeOnWall for WooCommerce.
+# Copyright (C) 2026 Mateusz Dziurdziak
+# This file is distributed under the GPL v2 or later.
+#
+# Informal address (tu), matching the Italian catalogs of the other SeeOnWall
+# front-ends and WordPress' own Italian locale.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: SeeOnWall for WooCommerce 1.5.0\n"
+"Report-Msgid-Bugs-To: https://seeonwall.com\n"
+"POT-Creation-Date: 2026-08-15 14:32+0200\n"
+"PO-Revision-Date: 2026-08-15 15:40+0200\n"
+"Last-Translator: SeeOnWall <hello@seeonwall.com>\n"
+"Language-Team: Italian\n"
+"Language: it_IT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: seeonwall-for-woocommerce\n"
+
+#: seeonwall-for-woocommerce.php:97
+msgid "SeeOnWall requires WooCommerce to be installed and active."
+msgstr "SeeOnWall richiede che WooCommerce sia installato e attivo."
+
+#. translators: %d: HTTP status code
+#: includes/class-seeonwall-api.php:117
+#, php-format
+msgid "SeeOnWall backend request failed (HTTP %d)."
+msgstr "Richiesta al backend SeeOnWall non riuscita (HTTP %d)."
+
+#: includes/class-seeonwall-connect.php:132
+msgid "Could not start the connection."
+msgstr "Impossibile avviare il collegamento."
+
+#: includes/class-seeonwall-connect.php:148
+msgid "Could not verify domain ownership. Please try again."
+msgstr "Impossibile verificare la proprietà del dominio. Riprova."
+
+#: includes/class-seeonwall-connect.php:196
+msgid "Not connected yet."
+msgstr "Non ancora collegato."
+
+#: includes/class-seeonwall-connect.php:203
+msgid "Could not start the reconnection."
+msgstr "Impossibile avviare il ricollegamento."
+
+#: includes/class-seeonwall-connect.php:219
+msgid "Could not reconnect this domain."
+msgstr "Impossibile ricollegare questo dominio."
+
+#: includes/class-seeonwall-product-inset.php:49
+msgid "SeeOnWall artwork inset"
+msgstr "Area dell’immagine SeeOnWall"
+
+#: includes/class-seeonwall-product-inset.php:50
+msgid "e.g. 14.07,23.6,70.07,50.2"
+msgstr "es. 14.07,23.6,70.07,50.2"
+
+#: includes/class-seeonwall-product-inset.php:53
+msgid ""
+"Only needed if this product's poster image is a mockup — the print on a "
+"background, or in a frame. Give the rectangle the print itself occupies as "
+"left,top,width,height percentages of the image, so the wall preview shows it "
+"at its true size. Requires the SeeOnWall image URL custom field to be set: "
+"the inset is measured against that specific image and is ignored without it. "
+"Leave blank to use the whole image."
+msgstr ""
+"Serve solo se l’immagine di questo prodotto è un mockup — la stampa su uno "
+"sfondo o dentro una cornice. Indica il rettangolo occupato dalla stampa "
+"stessa come percentuali dell’immagine: sinistra,alto,larghezza,altezza, così "
+"l’anteprima a parete la mostra nelle sue dimensioni reali. Richiede che sia "
+"impostato il campo personalizzato con l’URL immagine di SeeOnWall: l’area è "
+"misurata su quella specifica immagine e senza di essa viene ignorata. Lascia "
+"vuoto per usare l’intera immagine."
+
+#: includes/class-seeonwall-settings.php:37
+#: includes/class-seeonwall-settings.php:38
+msgid "SeeOnWall"
+msgstr "SeeOnWall"
+
+#: includes/class-seeonwall-settings.php:126
+msgid "Not connected to SeeOnWall."
+msgstr "Non collegato a SeeOnWall."
