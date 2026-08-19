@@ -50,13 +50,15 @@
     "manage": "Gestionar la suscripción"
   },
   "usage": {
-    "eyebrow": "Uso de esta hora",
+    "eyebrow": "Uso actual",
     "sessions": "Sesiones de vista previa",
     "photos": "Fotos subidas",
     "views": "Vistas de láminas",
+    "viewsMonthly": "Vistas de láminas este mes",
     "downloads": "Descargas y compartidos",
     "unlimited": "Sin límite",
-    "upgradeHint": "¿Necesitas límites más altos? Mejora tu plan para tener más margen."
+    "upgradeHint": "¿Necesitas límites más altos? Mejora tu plan para tener más margen.",
+    "windowNote": "Los contadores se restablecen cada hora, salvo el total mensual de vistas de láminas."
   },
   "visibility": {
     "eyebrow": "Visibilidad en los productos",

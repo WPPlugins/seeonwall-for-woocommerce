@@ -50,13 +50,15 @@
     "manage": "Gérer l’abonnement"
   },
   "usage": {
-    "eyebrow": "Utilisation cette heure-ci",
+    "eyebrow": "Utilisation actuelle",
     "sessions": "Sessions d’aperçu",
     "photos": "Photos envoyées",
     "views": "Vues d’affiches",
+    "viewsMonthly": "Vues d’affiches ce mois-ci",
     "downloads": "Téléchargements et partages",
     "unlimited": "Illimité",
-    "upgradeHint": "Besoin de limites plus élevées ? Passez à une formule supérieure pour gagner de la marge."
+    "upgradeHint": "Besoin de limites plus élevées ? Passez à une formule supérieure pour gagner de la marge.",
+    "windowNote": "Les compteurs se réinitialisent toutes les heures, sauf le total mensuel de vues d’affiches."
   },
   "visibility": {
     "eyebrow": "Visibilité sur les produits",

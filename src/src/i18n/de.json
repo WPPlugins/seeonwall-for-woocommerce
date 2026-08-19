@@ -50,13 +50,15 @@
     "manage": "Abonnement verwalten"
   },
   "usage": {
-    "eyebrow": "Nutzung in dieser Stunde",
+    "eyebrow": "Aktuelle Nutzung",
     "sessions": "Vorschau-Sitzungen",
     "photos": "Foto-Uploads",
     "views": "Poster-Aufrufe",
+    "viewsMonthly": "Poster-Aufrufe diesen Monat",
     "downloads": "Downloads & Freigaben",
     "unlimited": "Unbegrenzt",
-    "upgradeHint": "Brauchen Sie höhere Limits? Ein Upgrade Ihres Plans schafft mehr Spielraum."
+    "upgradeHint": "Brauchen Sie höhere Limits? Ein Upgrade Ihres Plans schafft mehr Spielraum.",
+    "windowNote": "Die Zähler werden stündlich zurückgesetzt — außer den Poster-Aufrufen dieses Monats."
   },
   "visibility": {
     "eyebrow": "Produkt-Sichtbarkeit",

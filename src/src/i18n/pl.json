@@ -50,13 +50,15 @@
     "manage": "Zarządzaj subskrypcją"
   },
   "usage": {
-    "eyebrow": "Użycie w tej godzinie",
+    "eyebrow": "Bieżące użycie",
     "sessions": "Sesje podglądu",
     "photos": "Przesłane zdjęcia",
     "views": "Wyświetlenia plakatów",
+    "viewsMonthly": "Wyświetlenia plakatów w tym miesiącu",
     "downloads": "Pobrania i udostępnienia",
     "unlimited": "Bez limitu",
-    "upgradeHint": "Potrzebujesz wyższych limitów? Zmień plan na wyższy, aby zyskać zapas."
+    "upgradeHint": "Potrzebujesz wyższych limitów? Zmień plan na wyższy, aby zyskać zapas.",
+    "windowNote": "Liczniki resetują się co godzinę — poza miesięczną sumą wyświetleń plakatów."
   },
   "visibility": {
     "eyebrow": "Widoczność w produktach",

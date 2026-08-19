@@ -24,12 +24,15 @@ export interface RateLimitsResponse {
     sessionsPerHour: number
     photosPerHour: number
     viewsPerHour: number | null
+    /** Calendar-month poster-view ceiling, tracked alongside viewsPerHour. Null means unlimited (ULTRA tier, ADR 133). */
+    viewsPerMonth: number | null
     downloadsPerHour: number | null
   }
   usage: {
     sessionsThisHour: number
     photosThisHour: number
     viewsThisHour: number
+    viewsThisMonth: number
     downloadsThisHour: number
   }
 }

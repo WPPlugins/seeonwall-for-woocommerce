@@ -50,13 +50,15 @@
     "manage": "Manage subscription"
   },
   "usage": {
-    "eyebrow": "Usage this hour",
+    "eyebrow": "Current usage",
     "sessions": "Preview sessions",
     "photos": "Photo uploads",
     "views": "Poster views",
+    "viewsMonthly": "Poster views this month",
     "downloads": "Downloads & shares",
     "unlimited": "Unlimited",
-    "upgradeHint": "Need higher limits? Upgrade your plan for more headroom."
+    "upgradeHint": "Need higher limits? Upgrade your plan for more headroom.",
+    "windowNote": "Counters reset every hour, except the monthly poster-view total."
   },
   "visibility": {
     "eyebrow": "Product visibility",

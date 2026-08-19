@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.6.0
+Stable tag: 1.7.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,6 +92,25 @@ is handled, is described at https://seeonwall.com/report
 
 The plugin itself is free. A free tier is provisioned automatically on connect; paid tiers
 (higher limits, session sharing, white-labelling) are billed by SeeOnWall directly.
+
+= What are the usage limits, and where do I see them? =
+
+WooCommerce → SeeOnWall shows a live meter for each one under **Current usage**. Preview
+sessions, photo uploads and downloads & shares are capped per hour, and reset at the top of
+every hour.
+
+Poster views — one preview shown on a calibrated wall, counted once per shopper session per day
+however many devices it appears on — have two limits, and both are tracked. An hourly one absorbs a busy afternoon; a monthly one is what your plan is sized on.
+A view counts against both, and whichever runs out first stops further views from being
+counted. The monthly ceiling is 5,000 views on Basic and 25,000 on Premium; Free is 500, but for
+as long as the current promotional offer runs it matches Basic at 5,000. Ultra has no monthly
+ceiling — it is bounded by its hourly rate alone. The month resets at the start of each calendar
+month (UTC).
+
+Reaching a view limit does not break your store — the button still appears and still opens — but
+shoppers who get all the way to the preview are asked to try again later instead of seeing it,
+until the window resets or you upgrade. You can opt in to an email alert when a limit is reached
+from your SeeOnWall account settings.
 
 = Which product field sets the poster's physical size? =
 
@@ -183,6 +202,17 @@ delivered through translate.wordpress.org take precedence over the bundled ones,
 translations are picked up automatically.
 
 == Changelog ==
+
+= 1.7.0 =
+* **Poster views now have a monthly limit as well as an hourly one, and both are tracked.**
+  A view counts against each; whichever runs out first stops views from being counted, and
+  shoppers are asked to try again later instead of seeing the preview. The monthly ceiling is
+  5,000 views on Basic and 25,000 on Premium, resetting at the start of each month; Free is 500,
+  but matches Basic at 5,000 for as long as the current promotional offer runs. Ultra has no
+  monthly ceiling, and in exchange its hourly views — previously unlimited — are now capped at
+  50,000. The settings screen now shows a meter for the monthly total next to the hourly counters.
+* Your usage panel is now headed **Current usage** rather than "Usage this hour", because one of
+  its meters is no longer hourly. The four existing counters are unchanged.
 
 = 1.6.0 =
 * **New: match your theme's Add to cart button.** Under WooCommerce → SeeOnWall → Storefront
@@ -276,6 +306,12 @@ translations are picked up automatically.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.7.0 =
+Poster views now have a monthly limit alongside the hourly one, and both are tracked — 5,000 views
+a month on Basic, 25,000 on Premium, and 5,000 on Free while the current promotional offer runs.
+Ultra has no monthly limit; its hourly views are now capped at 50,000. Nothing to configure; the
+settings screen shows a meter for the monthly total.
 
 = 1.6.0 =
 Adds theme-button matching: the See on wall button can now copy your Add to cart button's shape

@@ -713,8 +713,12 @@ export function App() {
             <UsageMeter label={t('usage.sessions')} used={rateLimits.usage.sessionsThisHour} limit={rateLimits.limits.sessionsPerHour} />
             <UsageMeter label={t('usage.photos')} used={rateLimits.usage.photosThisHour} limit={rateLimits.limits.photosPerHour} />
             <UsageMeter label={t('usage.views')} used={rateLimits.usage.viewsThisHour} limit={rateLimits.limits.viewsPerHour} />
+            {/* The one meter windowed by month rather than hour (ADR 133) — the note below the
+                meters is what tells the two apart. */}
+            <UsageMeter label={t('usage.viewsMonthly')} used={rateLimits.usage.viewsThisMonth} limit={rateLimits.limits.viewsPerMonth} />
             <UsageMeter label={t('usage.downloads')} used={rateLimits.usage.downloadsThisHour} limit={rateLimits.limits.downloadsPerHour} />
           </div>
+          <p className="seeonwall-meters-hint">{t('usage.windowNote')}</p>
           {canUpgrade && <p className="seeonwall-meters-hint">{t('usage.upgradeHint')}</p>}
         </div>
       )}

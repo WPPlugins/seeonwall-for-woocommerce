@@ -50,13 +50,15 @@
     "manage": "Gestisci l’abbonamento"
   },
   "usage": {
-    "eyebrow": "Utilizzo di quest’ora",
+    "eyebrow": "Utilizzo attuale",
     "sessions": "Sessioni di anteprima",
     "photos": "Foto caricate",
     "views": "Visualizzazioni dei poster",
+    "viewsMonthly": "Visualizzazioni dei poster questo mese",
     "downloads": "Download e condivisioni",
     "unlimited": "Illimitato",
-    "upgradeHint": "Ti servono limiti più alti? Passa a un piano superiore per avere più margine."
+    "upgradeHint": "Ti servono limiti più alti? Passa a un piano superiore per avere più margine.",
+    "windowNote": "I contatori si azzerano ogni ora, tranne il totale mensile delle visualizzazioni dei poster."
   },
   "visibility": {
     "eyebrow": "Visibilità sui prodotti",
