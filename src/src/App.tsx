@@ -17,6 +17,7 @@ import type {
   AttachmentMode,
   ButtonPosition,
   ButtonSettings,
+  ButtonStyle,
   ImageSource,
   RateLimitsResponse,
   WooCommerceSubscriptionResponse,
@@ -48,7 +49,7 @@ const DEFAULT_RADIUS_PLACEHOLDER = '6'
 /** Black, the frame colour the visualizer falls back to when none is set. */
 const DEFAULT_FRAME_SWATCH = '#000000'
 /** Mirrors MAX_FRAME_WIDTH_CM in the visualizer and the plugin's PHP sanitiser. */
-const MAX_FRAME_WIDTH_CM = 25
+const MAX_FRAME_WIDTH_CM = 10
 
 /**
  * The per-language button labels are the storefront button's own text, so each field is
@@ -98,6 +99,26 @@ function ButtonCustomizer({
 
   function update<K extends keyof ButtonSettings>(key: K, value: ButtonSettings[K]) {
     setSettings((s) => ({ ...s, [key]: value }))
+    setSaved(false)
+  }
+
+  /**
+   * Turning colour matching on clears the three colour fields.
+   *
+   * An explicit colour beats a matched one — the snippet writes the matched values first and
+   * the merchant's on top — so a leftover colour would make the checkbox look broken: ticked,
+   * and the button keeps the old paint. Clearing states the intent once, and the fields stay
+   * on screen so a merchant who wants the theme's colours *except* one can type it back.
+   *
+   * Only on the way on. Unticking restores nothing, because there is nothing to restore that
+   * the merchant did not already see us clear.
+   */
+  function updateMatchColors(enabled: boolean) {
+    setSettings((s) => ({
+      ...s,
+      matchColors: enabled,
+      ...(enabled ? { bgColor: '', textColor: '', borderColor: '' } : {}),
+    }))
     setSaved(false)
   }
 
@@ -165,6 +186,35 @@ function ButtonCustomizer({
             ))}
           </select>
         </div>
+
+        <div className="seeonwall-field">
+          <label htmlFor="seeonwall-style">{t('button.style')}</label>
+          <select
+            id="seeonwall-style"
+            value={settings.buttonStyle}
+            onChange={(e) => update('buttonStyle', e.target.value as ButtonStyle)}
+          >
+            <option value="brand">{t('button.styleBrand')}</option>
+            <option value="match">{t('button.styleMatch')}</option>
+          </select>
+          <p className="seeonwall-field-hint">{t('button.styleHint')}</p>
+        </div>
+
+        {/* Only meaningful under 'match', and shown only there — a colour checkbox
+            that silently does nothing is worse than one that isn't offered. */}
+        {settings.buttonStyle === 'match' && (
+          <div className="seeonwall-field">
+            <label className="seeonwall-checkbox">
+              <input
+                type="checkbox"
+                checked={settings.matchColors}
+                onChange={(e) => updateMatchColors(e.target.checked)}
+              />
+              <span>{t('button.matchColors')}</span>
+            </label>
+            <p className="seeonwall-field-hint">{t('button.matchColorsHint')}</p>
+          </div>
+        )}
 
         <div className="seeonwall-field-row">
           <div className="seeonwall-field">

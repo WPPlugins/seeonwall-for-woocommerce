@@ -88,7 +88,13 @@
     "textEs": "Texte du bouton — Español",
     "textFr": "Texte du bouton — Français",
     "textIt": "Texte du bouton — Italiano",
-    "textEnPlaceholder": "See on wall"
+    "textEnPlaceholder": "See on wall",
+    "style": "Style du bouton",
+    "styleBrand": "Style de bouton par défaut",
+    "styleMatch": "Harmoniser avec « Ajouter au panier »",
+    "styleHint": "L'harmonisation reprend la police, la taille, les angles et l'espacement du bouton de votre thème, pour que le bouton s'accorde à votre boutique sans que vous cherchiez la moindre valeur.",
+    "matchColors": "Reprendre aussi les couleurs",
+    "matchColorsHint": "Désactivé par défaut — une couleur différente distingue les deux boutons. L'activer efface les couleurs ci-dessous ; redéfinissez-en une pour remplacer la couleur copiée."
   },
   "image": {
     "eyebrow": "Image de l’affiche",

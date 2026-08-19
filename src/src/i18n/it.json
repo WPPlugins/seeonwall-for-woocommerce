@@ -88,7 +88,13 @@
     "textEs": "Testo del pulsante — Español",
     "textFr": "Testo del pulsante — Français",
     "textIt": "Testo del pulsante — Italiano",
-    "textEnPlaceholder": "See on wall"
+    "textEnPlaceholder": "See on wall",
+    "style": "Stile del pulsante",
+    "styleBrand": "Stile predefinito del pulsante",
+    "styleMatch": "Abbina al pulsante «Aggiungi al carrello»",
+    "styleHint": "L'abbinamento copia carattere, dimensione, angoli e spaziatura del pulsante del tuo tema, così il pulsante si adatta al negozio senza che tu cerchi un solo valore.",
+    "matchColors": "Abbina anche i colori",
+    "matchColorsHint": "Disattivato per impostazione predefinita: un colore diverso rende i due pulsanti distinguibili. Attivarlo azzera i colori sotto; impostane uno di nuovo per sovrascrivere il colore copiato."
   },
   "image": {
     "eyebrow": "Immagine del poster",

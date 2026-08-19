@@ -37,8 +37,14 @@ class SeeOnWall_Button_Settings {
 	 */
 	const IMAGE_SOURCES = array( 'first_image', 'custom_field' );
 
+	/**
+	 * How the storefront button is styled (ADR 114). 'match' copies the shape and
+	 * typography of the theme's own Add to cart button at runtime; 'brand' uses ours.
+	 */
+	const BUTTON_STYLES = array( 'brand', 'match' );
+
 	/** Mirrors MAX_FRAME_WIDTH_CM in the visualizer — the widest frame its editor accepts. */
-	const MAX_FRAME_WIDTH_CM = 25;
+	const MAX_FRAME_WIDTH_CM = 10;
 
 	/**
 	 * Register the settings REST routes.
@@ -83,6 +89,9 @@ class SeeOnWall_Button_Settings {
 			'position'          => 'after_add_to_cart',
 			'attachmentMode'    => 'all_with_dimensions',
 			'imageSource'       => 'first_image',
+			// 'brand' keeps the look every existing install already has (ADR 114).
+			'buttonStyle'       => 'brand',
+			'matchColors'       => false,
 			'bgColor'           => '',
 			'textColor'         => '',
 			'borderColor'       => '',
@@ -151,10 +160,18 @@ class SeeOnWall_Button_Settings {
 			? $input['imageSource']
 			: $defaults['imageSource'];
 
+		$button_style = isset( $input['buttonStyle'] ) && in_array( $input['buttonStyle'], self::BUTTON_STYLES, true )
+			? $input['buttonStyle']
+			: $defaults['buttonStyle'];
+
 		return array(
 			'position'          => $position,
 			'attachmentMode'    => $attachment_mode,
 			'imageSource'       => $image_source,
+			'buttonStyle'       => $button_style,
+			// Cast rather than trust: the SPA sends a real boolean, but the REST route
+			// accepts any JSON body and the storefront branches on this value.
+			'matchColors'       => ! empty( $input['matchColors'] ),
 			'bgColor'           => self::sanitize_color( $input['bgColor'] ?? '' ),
 			'textColor'         => self::sanitize_color( $input['textColor'] ?? '' ),
 			'borderColor'       => self::sanitize_color( $input['borderColor'] ?? '' ),

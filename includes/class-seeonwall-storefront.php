@@ -328,6 +328,17 @@ class SeeOnWall_Storefront {
 		if ( $style['borderRadius'] ) {
 			$attributes['data-border-radius'] = $style['borderRadius'];
 		}
+		// Copy the theme's own Add to cart button (ADR 114). "auto" lets the snippet
+		// resolve it — its selector ladder already carries .single_add_to_cart_button,
+		// so WooCommerce needs no selector of its own. Colours are left to the settings
+		// above unless the merchant asked for those too, which keeps the two buttons
+		// tellable apart.
+		if ( 'match' === $style['buttonStyle'] ) {
+			$attributes['data-match-button'] = 'auto';
+			if ( $style['matchColors'] ) {
+				$attributes['data-match-colors'] = 'true';
+			}
+		}
 		// Previews are unframed unless the merchant opted in (ADR 087). The colour is
 		// meaningless without a width, so it only rides along with one.
 		if ( $style['frameDefaultCm'] ) {

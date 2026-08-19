@@ -88,7 +88,13 @@
     "textEs": "Button-Text — Español",
     "textFr": "Button-Text — Français",
     "textIt": "Button-Text — Italiano",
-    "textEnPlaceholder": "See on wall"
+    "textEnPlaceholder": "See on wall",
+    "style": "Button-Stil",
+    "styleBrand": "Standard-Button-Stil",
+    "styleMatch": "An „In den Warenkorb“ anpassen",
+    "styleHint": "Beim Anpassen werden Schriftart, Größe, Ecken und Abstände Ihres Theme-Buttons übernommen, sodass der Button zu Ihrem Shop passt, ohne dass Sie einen einzigen Wert nachschlagen müssen.",
+    "matchColors": "Auch die Farben übernehmen",
+    "matchColorsHint": "Standardmäßig aus — eine andere Farbe hält beide Buttons unterscheidbar. Beim Einschalten werden die Farben unten geleert; setzen Sie eine erneut, um die übernommene Farbe zu überschreiben."
   },
   "image": {
     "eyebrow": "Posterbild",

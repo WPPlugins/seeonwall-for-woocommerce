@@ -88,7 +88,13 @@
     "textEs": "Texto del botón — Español",
     "textFr": "Texto del botón — Français",
     "textIt": "Texto del botón — Italiano",
-    "textEnPlaceholder": "See on wall"
+    "textEnPlaceholder": "See on wall",
+    "style": "Estilo del botón",
+    "styleBrand": "Estilo de botón predeterminado",
+    "styleMatch": "Igualar mi botón «Añadir al carrito»",
+    "styleHint": "Igualar copia la tipografía, el tamaño, las esquinas y el espaciado del botón de tu tema, para que el botón encaje en tu tienda sin que consultes ni un solo valor.",
+    "matchColors": "Igualar también los colores",
+    "matchColorsHint": "Desactivado por defecto: un color distinto mantiene los dos botones diferenciados. Al activarlo se borran los colores de abajo; define uno de nuevo para anular el color copiado."
   },
   "image": {
     "eyebrow": "Imagen de la lámina",

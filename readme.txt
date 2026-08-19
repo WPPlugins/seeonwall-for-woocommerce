@@ -1,17 +1,17 @@
 === SeeOnWall – Wall Art Preview for WooCommerce ===
 Contributors: mateuszdziurdziak
-Tags: wall art, art preview, product visualization, room visualizer, woocommerce
+Tags: poster, wall art, art prints, product visualization, room visualizer
 Requires at least: 6.6
 Tested up to: 7.0
 Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Wall art preview for WooCommerce: shoppers see any poster at true size on a photo of their own wall, or in a room scene.
+Poster and wall art preview for WooCommerce: shoppers see any print at true size on a photo of their own wall, or in a room scene.
 
 == Description ==
 
@@ -184,6 +184,23 @@ translations are picked up automatically.
 
 == Changelog ==
 
+= 1.6.0 =
+* **New: match your theme's Add to cart button.** Under WooCommerce → SeeOnWall → Storefront
+  button, set **Button style** to "Match my Add to cart button" and the See on wall button copies
+  your theme button's font, size, corners and spacing — no CSS, no values to look up. Colours stay
+  ours by default so shoppers can still tell the two buttons apart; tick **Also match its colours**
+  if you want those copied too.
+* Enabling "Also match its colours" now clears the three colour fields, because a colour you set
+  yourself overrides the matched one. The fields stay on screen — set one again if you want your
+  theme's colours everywhere except, say, the border.
+* The frame width in the preview now stops at 10 cm instead of 25. On a 30x40 print the old
+  maximum drew a border wider than the print itself, which read as a bug rather than as a frame.
+  If you had saved a wider **Default frame width**, the preview shows 10; lower it in the settings
+  to match what your price actually includes.
+* The **Button style** option "SeeOnWall style" is now called "Default button style" — same
+  behaviour, clearer name next to the new matching option.
+* Shoppers can still widen, recolour or remove the frame inside the preview, exactly as before.
+
 = 1.5.0 =
 * The plugin now speaks your language. Everything the plugin shows you — the settings screen, the
   WooCommerce menu entry, the artwork inset field on the product editor, and its notices — follows
@@ -259,6 +276,11 @@ translations are picked up automatically.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.6.0 =
+Adds theme-button matching: the See on wall button can now copy your Add to cart button's shape
+and typography. The frame width maximum drops from 25 cm to 10 — check your Default frame width if
+you had set it higher.
 
 = 1.5.0 =
 The plugin is now translated into German, Polish, Spanish, French and Italian, following your

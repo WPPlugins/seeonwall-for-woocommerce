@@ -88,7 +88,13 @@
     "textEs": "Tekst przycisku — Español",
     "textFr": "Tekst przycisku — Français",
     "textIt": "Tekst przycisku — Italiano",
-    "textEnPlaceholder": "See on wall"
+    "textEnPlaceholder": "See on wall",
+    "style": "Styl przycisku",
+    "styleBrand": "Domyślny styl przycisku",
+    "styleMatch": "Dopasuj do przycisku „Dodaj do koszyka”",
+    "styleHint": "Dopasowanie kopiuje krój pisma, rozmiar, zaokrąglenia i odstępy przycisku Twojego motywu, dzięki czemu przycisk pasuje do sklepu bez sprawdzania choćby jednej wartości.",
+    "matchColors": "Dopasuj także kolory",
+    "matchColorsHint": "Domyślnie wyłączone — inny kolor pozwala odróżnić oba przyciski. Włączenie czyści kolory poniżej; ustaw je ponownie, aby nadpisać dopasowany kolor."
   },
   "image": {
     "eyebrow": "Zdjęcie plakatu",

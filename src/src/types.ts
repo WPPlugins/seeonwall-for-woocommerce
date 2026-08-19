@@ -57,10 +57,26 @@ export type AttachmentMode = 'all_with_dimensions' | 'custom_field'
 
 export type ImageSource = 'first_image' | 'custom_field'
 
+/**
+ * How the storefront button is styled (ADR 114).
+ *
+ * 'match' copies the shape and typography of the theme's own Add to cart button
+ * at runtime, which spares the merchant looking up a font, a size and a spacing
+ * in their theme's CSS. 'brand' is our own look, and the default.
+ */
+export type ButtonStyle = 'brand' | 'match'
+
 export interface ButtonSettings {
   position: ButtonPosition
   attachmentMode: AttachmentMode
   imageSource: ImageSource
+  buttonStyle: ButtonStyle
+  /**
+   * Under 'match', also copy the theme button's colours. Off by default: two
+   * identically-coloured buttons side by side leave the shopper unable to tell
+   * which one adds to the cart.
+   */
+  matchColors: boolean
   bgColor: string
   textColor: string
   borderColor: string
