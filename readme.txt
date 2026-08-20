@@ -2,12 +2,12 @@
 Contributors: mateuszdziurdziak
 Tags: poster, wall art, art prints, product visualization, room visualizer
 Requires at least: 6.6
-Tested up to: 7.0
+Tested up to: 7.1
 Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.7.0
+Stable tag: 1.7.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -203,6 +203,9 @@ translations are picked up automatically.
 
 == Changelog ==
 
+= 1.7.1 =
+* Listing only, no code changes. Declares compatibility with WordPress 7.1.
+
 = 1.7.0 =
 * **Poster views now have a monthly limit as well as an hourly one, and both are tracked.**
   A view counts against each; whichever runs out first stops views from being counted, and
@@ -306,6 +309,9 @@ translations are picked up automatically.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.7.1 =
+Listing only, no code changes. Declares compatibility with WordPress 7.1. Nothing to do.
 
 = 1.7.0 =
 Poster views now have a monthly limit alongside the hourly one, and both are tracked — 5,000 views
