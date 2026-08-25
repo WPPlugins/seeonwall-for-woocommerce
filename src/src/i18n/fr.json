@@ -96,7 +96,9 @@
     "styleMatch": "Harmoniser avec « Ajouter au panier »",
     "styleHint": "L'harmonisation reprend la police, la taille, les angles et l'espacement du bouton de votre thème, pour que le bouton s'accorde à votre boutique sans que vous cherchiez la moindre valeur.",
     "matchColors": "Reprendre aussi les couleurs",
-    "matchColorsHint": "Désactivé par défaut — une couleur différente distingue les deux boutons. L'activer efface les couleurs ci-dessous ; redéfinissez-en une pour remplacer la couleur copiée."
+    "matchColorsHint": "Désactivé par défaut — une couleur différente distingue les deux boutons. L'activer efface les couleurs ci-dessous ; redéfinissez-en une pour remplacer la couleur copiée.",
+    "framePresetsHint": "Les cadres que vend votre boutique se configurent dans le tableau de bord SeeOnWall, et l’aperçu les affiche à la place de nos couleurs génériques.",
+    "framePresetsCta": "Gérer les cadres"
   },
   "image": {
     "eyebrow": "Image de l’affiche",

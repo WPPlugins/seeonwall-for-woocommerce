@@ -47,6 +47,22 @@ class SeeOnWall_Api {
 	}
 
 	/**
+	 * GET from a public (unauthenticated) backend endpoint.
+	 *
+	 * @param string $path       Backend path beginning with '/api/'.
+	 * @param array  $query_args Optional query-string arguments appended to $path.
+	 * @param int    $timeout    Seconds to wait, for a caller in the render path of a page
+	 *                           that must not wait as long as {@see self::TIMEOUT_SECONDS}.
+	 * @return array|WP_Error Decoded JSON body on 2xx, or a WP_Error otherwise.
+	 */
+	public static function get_public( $path, $query_args = array(), $timeout = self::TIMEOUT_SECONDS ) {
+		if ( ! empty( $query_args ) ) {
+			$path = add_query_arg( $query_args, $path );
+		}
+		return self::request( 'GET', $path, null, null, $timeout );
+	}
+
+	/**
 	 * GET from a store-token-authenticated backend endpoint.
 	 *
 	 * @param string $path        Backend path beginning with '/api/'.
@@ -80,9 +96,10 @@ class SeeOnWall_Api {
 	 * @param string      $path        Backend path beginning with '/api/'.
 	 * @param array|null  $body        Request body, or null to send no body.
 	 * @param string|null $store_token Bearer token, or null for a public request.
+	 * @param int         $timeout     Seconds to wait for the backend.
 	 * @return array|WP_Error Decoded JSON body on 2xx, or a WP_Error otherwise.
 	 */
-	private static function request( $method, $path, $body, $store_token ) {
+	private static function request( $method, $path, $body, $store_token, $timeout = self::TIMEOUT_SECONDS ) {
 		$url = seeonwall_api_base_url() . $path;
 
 		$headers = array( 'Content-Type' => 'application/json' );
@@ -93,7 +110,7 @@ class SeeOnWall_Api {
 		$args = array(
 			'method'  => $method,
 			'headers' => $headers,
-			'timeout' => self::TIMEOUT_SECONDS,
+			'timeout' => $timeout,
 		);
 		if ( null !== $body ) {
 			$args['body'] = wp_json_encode( $body );

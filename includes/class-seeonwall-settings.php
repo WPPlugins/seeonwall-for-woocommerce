@@ -46,6 +46,11 @@ class SeeOnWall_Settings {
 	 * Render the mount point for the settings React SPA.
 	 */
 	public static function render_page() {
+		// This page holds the link to the frame catalogue, which the merchant edits in the
+		// dashboard. A merchant who comes back to this page has possibly changed the frames,
+		// so the storefront must read them again instead of waiting for the cache to end.
+		SeeOnWall_Frame_Presets::flush();
+
 		echo '<div id="seeonwall-settings-root"></div>';
 	}
 

@@ -68,9 +68,10 @@ class SeeOnWall_Storefront {
 	}
 
 	/**
-	 * Enqueue the variation-tracking script, but only for a product that actually has
-	 * several sizes to track (ADR 102). A simple product, or a variable one whose
-	 * variations all measure the same, has nothing for it to do.
+	 * Enqueue the variation-tracking script, but only for a product where the variation
+	 * changes something the button says: the size (ADR 102) or the frame (ADR 164). A simple
+	 * product, or a variable one whose variations all measure the same and name the same
+	 * frame, has nothing for it to do.
 	 *
 	 * Queried object rather than `global $product`, since that is not yet set this early
 	 * in the request — on a single product page the two are the same product.
@@ -89,7 +90,19 @@ class SeeOnWall_Storefront {
 		}
 
 		$variations = SeeOnWall_Variations::for_product( $product );
-		if ( count( $variations['sizes'] ) < 2 ) {
+
+		// The last gate of render_button(): a product with no size at all gets no button, and
+		// a script that keeps a button in step with the variations has nothing to keep. Until
+		// the frame gave a second reason to enqueue, the two-sizes test below said this too.
+		if ( ! $variations['sizes'] && ! ( self::poster_width_cm( $product ) && self::poster_height_cm( $product ) ) ) {
+			return;
+		}
+
+		$frames      = SeeOnWall_Frame_Presets::for_product( $product );
+		$sizes_vary  = count( $variations['sizes'] ) > 1;
+		$frames_vary = SeeOnWall_Frame_Presets::varies( $frames );
+
+		if ( ! $sizes_vary && ! $frames_vary ) {
 			return;
 		}
 
@@ -101,11 +114,18 @@ class SeeOnWall_Storefront {
 			array( 'in_footer' => true )
 		);
 
-		wp_localize_script(
-			self::VARIATIONS_HANDLE,
-			'seeonwallVariations',
-			array( 'sizes' => SeeOnWall_Variations::to_script_map( $variations['map'] ) )
-		);
+		// A map goes to the script only when its own value can change with the variation.
+		// render_button() has already written the value that does not change, and a script
+		// that rewrites it can only write it wrong for a variation the map does not hold.
+		$data = array();
+		if ( $sizes_vary ) {
+			$data['sizes'] = SeeOnWall_Variations::to_script_map( $variations['map'] );
+		}
+		if ( $frames_vary ) {
+			$data['frames'] = SeeOnWall_Frame_Presets::to_script_map( $frames['map'] );
+		}
+
+		wp_localize_script( self::VARIATIONS_HANDLE, 'seeonwallVariations', $data );
 	}
 
 	/**
@@ -197,7 +217,12 @@ class SeeOnWall_Storefront {
 		// previous one would crop the wrong picture (ADR 092).
 		$inset = self::image_url_from_meta( $product ) ? SeeOnWall_Product_Inset::get( $product ) : '';
 
-		echo self::button_html( $poster_url, $product->get_name(), $width_cm, $height_cm, $inset, $sizes_csv ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- button_html() escapes every attribute value individually.
+		// The frame the product is sold in, when every variation is sold in that one frame
+		// (ADR 164). When the frame changes with the variation this is '', and variations.js
+		// writes the name once the shopper selects one — the same rule as the size above.
+		$frame_preset = SeeOnWall_Frame_Presets::for_product( $product )['default'];
+
+		echo self::button_html( $poster_url, $product->get_name(), $width_cm, $height_cm, $inset, $sizes_csv, $frame_preset ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- button_html() escapes every attribute value individually.
 	}
 
 	/**
@@ -284,9 +309,10 @@ class SeeOnWall_Storefront {
 	 * @param float|null $height_cm  Poster height in cm, or null when only a size list is known.
 	 * @param string     $inset      Artwork inset for this product's image, or '' (ADR 092).
 	 * @param string     $sizes_csv  Every size this product is sold in, or '' (ADR 102).
+	 * @param string     $frame      Name of the frame this product is sold in, or '' (ADR 164).
 	 * @return string
 	 */
-	private static function button_html( $poster_url, $title, $width_cm, $height_cm, $inset = '', $sizes_csv = '' ) {
+	private static function button_html( $poster_url, $title, $width_cm, $height_cm, $inset = '', $sizes_csv = '', $frame = '' ) {
 		$style = SeeOnWall_Button_Settings::get();
 
 		// Values carry their own unit (ADR 094). convert_to_cm() has already turned
@@ -346,6 +372,14 @@ class SeeOnWall_Storefront {
 			if ( $style['frameDefaultColor'] ) {
 				$attributes['data-frame-default-color'] = $style['frameDefaultColor'];
 			}
+		}
+		// The frame of the shop that this product is sold in (ADR 162 section 6, ADR 164). It
+		// names a frame in the catalogue of the shop, and the preview opens with that frame at
+		// the width the merchant gave it. Both declarations can stand together: a name that
+		// matches the catalogue beats the width and the colour above, and a name that matches
+		// nothing is ignored, which leaves those two as they are.
+		if ( $frame ) {
+			$attributes['data-frame-preset'] = $frame;
 		}
 		// Artwork inset (ADR 092) — per product, because it describes one rectangle inside
 		// one image. Omitted entirely when unset, so the whole image is used as before.

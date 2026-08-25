@@ -96,7 +96,9 @@
     "styleMatch": "Abbina al pulsante «Aggiungi al carrello»",
     "styleHint": "L'abbinamento copia carattere, dimensione, angoli e spaziatura del pulsante del tuo tema, così il pulsante si adatta al negozio senza che tu cerchi un solo valore.",
     "matchColors": "Abbina anche i colori",
-    "matchColorsHint": "Disattivato per impostazione predefinita: un colore diverso rende i due pulsanti distinguibili. Attivarlo azzera i colori sotto; impostane uno di nuovo per sovrascrivere il colore copiato."
+    "matchColorsHint": "Disattivato per impostazione predefinita: un colore diverso rende i due pulsanti distinguibili. Attivarlo azzera i colori sotto; impostane uno di nuovo per sovrascrivere il colore copiato.",
+    "framePresetsHint": "Le cornici che vende il tuo negozio si configurano nella dashboard SeeOnWall, e l’anteprima le mostra al posto dei nostri colori generici.",
+    "framePresetsCta": "Gestisci le cornici"
   },
   "image": {
     "eyebrow": "Immagine del poster",

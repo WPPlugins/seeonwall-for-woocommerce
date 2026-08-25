@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.7.1
+Stable tag: 1.8.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -203,6 +203,24 @@ translations are picked up automatically.
 
 == Changelog ==
 
+= 1.8.0 =
+* **New: the preview can show the frames you sell instead of six generic colours.** List your
+  frames in the SeeOnWall dashboard — the name you use for each one, its colour and its width in
+  centimetres — and shoppers choose from that list inside the preview, at the width you entered.
+* **The preview opens on the frame the shopper has selected.** If you sell a poster framed in
+  several ways as variations, the preview follows the variation dropdown: pick Oak and it opens
+  in your oak frame, at your width. No setup and no new field — name a frame in the dashboard
+  the way it is named in your variations, and the two find each other. Any attribute works,
+  whatever you call it, in any of the six languages the plugin speaks.
+* WooCommerce → SeeOnWall → Storefront button now links to the frame list. The plugin signs you
+  in to the dashboard with one click, the same way it already does for your plan and analytics;
+  there is no second frame editor here to keep in step with that one.
+* Frame names show exactly as you type them, to shoppers in every storefront language, because
+  they name your products rather than translate a word.
+* Nothing changes until you add a frame: with an empty list the preview keeps the six colours it
+  had, and your Default frame width and Default frame colour work as before. Either way shoppers
+  can still widen, recolour or remove the frame inside the preview.
+
 = 1.7.1 =
 * Listing only, no code changes. Declares compatibility with WordPress 7.1.
 
@@ -309,6 +327,11 @@ translations are picked up automatically.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.8.0 =
+The preview can now offer the frames your shop sells, and it opens on the frame variation the
+shopper picked. Add your frames in the SeeOnWall dashboard — Storefront button links there — and
+name them as your variations name them. Leave the list empty and nothing changes.
 
 = 1.7.1 =
 Listing only, no code changes. Declares compatibility with WordPress 7.1. Nothing to do.

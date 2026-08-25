@@ -96,7 +96,9 @@
     "styleMatch": "Dopasuj do przycisku „Dodaj do koszyka”",
     "styleHint": "Dopasowanie kopiuje krój pisma, rozmiar, zaokrąglenia i odstępy przycisku Twojego motywu, dzięki czemu przycisk pasuje do sklepu bez sprawdzania choćby jednej wartości.",
     "matchColors": "Dopasuj także kolory",
-    "matchColorsHint": "Domyślnie wyłączone — inny kolor pozwala odróżnić oba przyciski. Włączenie czyści kolory poniżej; ustaw je ponownie, aby nadpisać dopasowany kolor."
+    "matchColorsHint": "Domyślnie wyłączone — inny kolor pozwala odróżnić oba przyciski. Włączenie czyści kolory poniżej; ustaw je ponownie, aby nadpisać dopasowany kolor.",
+    "framePresetsHint": "Ramy sprzedawane przez Twój sklep konfigurujesz w panelu SeeOnWall. Podgląd pokaże je zamiast naszych ogólnych kolorów.",
+    "framePresetsCta": "Zarządzaj ramami"
   },
   "image": {
     "eyebrow": "Zdjęcie plakatu",

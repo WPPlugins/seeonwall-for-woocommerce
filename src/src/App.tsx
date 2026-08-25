@@ -68,9 +68,12 @@ const BUTTON_TEXT_FIELDS = [
 function ButtonCustomizer({
   initial,
   onSaved,
+  onManageFrames,
 }: {
   initial: ButtonSettings
   onSaved: (settings: ButtonSettings) => void
+  /** Opens the frame catalogue in the admin portal through the single sign-on bridge. */
+  onManageFrames: () => void
 }) {
   const { t } = useTranslation()
 
@@ -286,6 +289,16 @@ function ButtonCustomizer({
 
         <h3 className="seeonwall-subheading">{t('button.framingHeading')}</h3>
         <p className="seeonwall-field-hint">{t('button.framingHint')}</p>
+
+        {/* The frame catalogue has no editor here. The plugin reaches the admin portal through
+            the single sign-on bridge, and a second editor in PHP is a second set of rules to
+            keep the same as the first (ADR 162). */}
+        <p className="seeonwall-field-hint">
+          {t('button.framePresetsHint')}{' '}
+          <button type="button" className="seeonwall-btn-text" onClick={onManageFrames}>
+            {t('button.framePresetsCta')}
+          </button>
+        </p>
 
         <div className="seeonwall-field-row">
           <div className="seeonwall-field">
@@ -723,7 +736,13 @@ export function App() {
         </div>
       )}
 
-      {buttonSettings && <ButtonCustomizer initial={buttonSettings} onSaved={setButtonSettings} />}
+      {buttonSettings && (
+        <ButtonCustomizer
+          initial={buttonSettings}
+          onSaved={setButtonSettings}
+          onManageFrames={() => openDashboard('/frames')}
+        />
+      )}
 
       <p className="seeonwall-privacy">
         <Trans i18nKey="footer.privacy" components={{ link: privacyLink }} />

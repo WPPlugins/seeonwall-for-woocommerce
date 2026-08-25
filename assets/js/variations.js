@@ -1,12 +1,20 @@
 /**
- * Keeps the SeeOnWall button's poster dimensions in step with the variation the shopper
- * has selected (ADR 102).
+ * Keeps the SeeOnWall button in step with the variation the shopper has selected: the poster
+ * dimensions (ADR 102) and the frame the poster is sold in (ADR 164).
  *
  * The button already carries `data-poster-sizes` — every size this product is sold in —
  * so the preview shows a size pill per variation whatever this script does. What this
  * adds is *which* pill opens selected: it rewrites `data-poster-width`/`-height` as the
  * shopper changes the variation, and the integration snippet re-reads those attributes at
  * click time.
+ *
+ * `data-frame-preset` works the same way, and it also has an effect while the preview is
+ * open: the snippet watches the attribute and sends a change into the open preview, which
+ * takes the new frame as long as the shopper has framed nothing themselves (ADR 162
+ * section 7).
+ *
+ * Each map arrives only when its own value can change with the variation. A product sold in
+ * one frame gets that frame written into the page by PHP, and this script must not touch it.
  *
  * Unlike the Shopify theme extension, which has to poll the hidden `[name="id"]` field
  * because no theme fires a dependable event, WooCommerce publishes `found_variation` and
@@ -18,7 +26,7 @@
 	'use strict';
 
 	var data = window.seeonwallVariations;
-	if ( ! data || ! data.sizes || ! window.jQuery ) {
+	if ( ! data || ( ! data.sizes && ! data.frames ) || ! window.jQuery ) {
 		return;
 	}
 
@@ -43,22 +51,43 @@
 	}
 
 	/**
-	 * Write (or clear) the selected size on the buttons of one product.
+	 * Write (or clear) the selected variation's values on the buttons of one product.
 	 *
-	 * The value states its own unit, so it is read as centimetres whatever unit the
+	 * The size states its own unit, so it is read as centimetres whatever unit the
 	 * shopper is shown measurements in (ADR 094).
 	 *
-	 * @param {Element}                     form The variations form the event came from.
-	 * @param {{w: string, h: string}|null} size Selected size in centimetres, or null.
+	 * @param {Element}     form        The variations form the event came from.
+	 * @param {number|null} variationId The selected variation, or null when there is none.
 	 */
-	function apply( form, size ) {
+	function apply( form, variationId ) {
+		var key = null === variationId ? null : String( variationId );
+
+		// A variation with no value of its own is absent from the map. Clear rather than
+		// leave the previous selection showing, which is a poster the shopper is no longer
+		// buying.
+		var size = data.sizes && key ? data.sizes[ key ] : null;
+		var frame = data.frames && key ? data.frames[ key ] : null;
+
 		buttonsFor( form ).each( function () {
-			if ( size ) {
-				this.setAttribute( 'data-poster-width', size.w + 'cm' );
-				this.setAttribute( 'data-poster-height', size.h + 'cm' );
-			} else {
-				this.removeAttribute( 'data-poster-width' );
-				this.removeAttribute( 'data-poster-height' );
+			if ( data.sizes ) {
+				if ( size ) {
+					this.setAttribute( 'data-poster-width', size.w + 'cm' );
+					this.setAttribute( 'data-poster-height', size.h + 'cm' );
+				} else {
+					this.removeAttribute( 'data-poster-width' );
+					this.removeAttribute( 'data-poster-height' );
+				}
+			}
+
+			if ( data.frames ) {
+				if ( frame ) {
+					this.setAttribute( 'data-frame-preset', frame );
+				} else {
+					// A removal is a change too: the snippet's observer reads the absent
+					// attribute as "this product names no frame" and tells an open preview
+					// so, which puts the preview back on the frame of the shop settings.
+					this.removeAttribute( 'data-frame-preset' );
+				}
 			}
 		} );
 	}
@@ -74,10 +103,7 @@
 			if ( ! variation || ! variation.variation_id ) {
 				return;
 			}
-			// A variation with no dimensions of its own is absent from the map. Clear
-			// rather than leave the previous selection's size showing, which would be
-			// a size the shopper is no longer buying.
-			apply( this, data.sizes[ String( variation.variation_id ) ] || null );
+			apply( this, variation.variation_id );
 		} )
 		.on( 'reset_data', 'form.variations_form', function () {
 			apply( this, null );

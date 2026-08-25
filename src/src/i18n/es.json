@@ -96,7 +96,9 @@
     "styleMatch": "Igualar mi botón «Añadir al carrito»",
     "styleHint": "Igualar copia la tipografía, el tamaño, las esquinas y el espaciado del botón de tu tema, para que el botón encaje en tu tienda sin que consultes ni un solo valor.",
     "matchColors": "Igualar también los colores",
-    "matchColorsHint": "Desactivado por defecto: un color distinto mantiene los dos botones diferenciados. Al activarlo se borran los colores de abajo; define uno de nuevo para anular el color copiado."
+    "matchColorsHint": "Desactivado por defecto: un color distinto mantiene los dos botones diferenciados. Al activarlo se borran los colores de abajo; define uno de nuevo para anular el color copiado.",
+    "framePresetsHint": "Los marcos que vende tu tienda se configuran en el panel de SeeOnWall, y la vista previa los muestra en lugar de nuestros colores genéricos.",
+    "framePresetsCta": "Gestionar marcos"
   },
   "image": {
     "eyebrow": "Imagen de la lámina",

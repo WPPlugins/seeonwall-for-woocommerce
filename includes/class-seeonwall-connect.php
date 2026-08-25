@@ -152,6 +152,11 @@ class SeeOnWall_Connect {
 		update_option( self::OPTION_STORE_TOKEN, $complete['storeToken'], false );
 		update_option( self::OPTION_CONNECTED_URL, $store_url );
 
+		// The frame names kept for the previous shop are not the frame names of this one
+		// (ADR 164). A site that connects to a different shop must not show the frames of the
+		// shop it left.
+		SeeOnWall_Frame_Presets::flush();
+
 		return new WP_REST_Response(
 			array(
 				'connected' => true,
@@ -178,6 +183,7 @@ class SeeOnWall_Connect {
 		delete_option( self::OPTION_SHOP_ID );
 		delete_option( self::OPTION_STORE_TOKEN );
 		delete_option( self::OPTION_CONNECTED_URL );
+		SeeOnWall_Frame_Presets::flush();
 
 		return new WP_REST_Response( array( 'connected' => false ), 200 );
 	}

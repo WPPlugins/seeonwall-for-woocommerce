@@ -96,7 +96,9 @@
     "styleMatch": "Match my Add to cart button",
     "styleHint": "Matching copies your theme button's font, size, corners and spacing, so the button fits your shop without you looking up a single value.",
     "matchColors": "Also match its colors",
-    "matchColorsHint": "Off by default — a different color keeps the two buttons tellable apart. Turning it on clears the colors below; set one again to override the matched color."
+    "matchColorsHint": "Off by default — a different color keeps the two buttons tellable apart. Turning it on clears the colors below; set one again to override the matched color.",
+    "framePresetsHint": "Frames your shop sells are set up in the SeeOnWall dashboard, and the preview shows them in place of our generic colours.",
+    "framePresetsCta": "Manage frames"
   },
   "image": {
     "eyebrow": "Poster image",
