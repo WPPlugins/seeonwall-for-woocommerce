@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.8.0
+Stable tag: 1.8.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -30,9 +30,10 @@ extension, not a standalone plugin.
    provisioned automatically.
 3. A "See on your wall" button appears on your product pages automatically, sized from your
    product's Dimensions (WooCommerce → Product data → Shipping).
-4. Upgrade to a paid plan any time from the SeeOnWall settings page for higher usage limits,
-   session sharing, and white-labelling — billed by SeeOnWall directly (Polar.sh), not through
-   WooCommerce.
+4. Upgrade to a paid plan any time from the SeeOnWall settings page: higher usage limits on
+   every paid plan, the seeonwall.com attribution removed from Basic up, shopper session
+   sharing from Premium up, and no monthly view ceiling on Ultra. Every paid plan starts with
+   a 14-day free trial, billed by SeeOnWall directly (Polar.sh), not through WooCommerce.
 
 = External service: SeeOnWall =
 
@@ -90,22 +91,32 @@ is handled, is described at https://seeonwall.com/report
 
 = Does this cost anything? =
 
-The plugin itself is free. A free tier is provisioned automatically on connect; paid tiers
-(higher limits, session sharing, white-labelling) are billed by SeeOnWall directly.
+The plugin is free, and so is the plan it connects you to: a free account is provisioned
+automatically on connect, with no card and no expiry. Paid plans buy higher limits (below),
+the seeonwall.com attribution removed from Basic up, shopper session sharing from Premium up,
+and no monthly view ceiling on Ultra. Every paid plan starts with a 14-day free trial and is
+billed by SeeOnWall directly, not through WooCommerce. The analytics dashboard — sessions,
+poster views, shares, downloads and the per-poster breakdown — is on every plan, Free
+included.
 
 = What are the usage limits, and where do I see them? =
 
-WooCommerce → SeeOnWall shows a live meter for each one under **Current usage**. Preview
-sessions, photo uploads and downloads & shares are capped per hour, and reset at the top of
-every hour.
+WooCommerce → SeeOnWall shows a live meter for each one under **Current usage**.
 
-Poster views — one preview shown on a calibrated wall, counted once per shopper session per day
-however many devices it appears on — have two limits, and both are tracked. An hourly one absorbs a busy afternoon; a monthly one is what your plan is sized on.
-A view counts against both, and whichever runs out first stops further views from being
-counted. The monthly ceiling is 5,000 views on Basic and 25,000 on Premium; Free is 500, but for
-as long as the current promotional offer runs it matches Basic at 5,000. Ultra has no monthly
-ceiling — it is bounded by its hourly rate alone. The month resets at the start of each calendar
-month (UTC).
+Per hour, resetting at the top of every hour, as Free / Basic / Premium / Ultra:
+
+* Preview sessions — 50 / 500 / 2,500 / 10,000
+* Photo uploads — 20 / 200 / 1,000 / 2,000
+* Downloads and shares — 25 / 250 / 1,000 / 2,000
+* Poster views — 100 / 2,500 / 10,000 / 50,000
+
+Poster views have a second, monthly budget on top of the hourly one: 500 a month on Free, 5,000
+on Basic, 25,000 on Premium. Ultra has no monthly ceiling — it is bounded by its hourly rate
+alone. The month resets at the start of each calendar month (UTC).
+
+A poster view is one preview shown on a calibrated wall, counted once per shopper session per
+day however many devices it appears on. It counts against the hourly and the monthly budget at
+the same time, and whichever runs out first stops further views from being counted.
 
 Reaching a view limit does not break your store — the button still appears and still opens — but
 shoppers who get all the way to the preview are asked to try again later instead of seeing it,
@@ -164,13 +175,18 @@ product that shares that template. Leave the field empty to use the whole image.
 
 = Do previews show the poster in a frame? =
 
-No — previews show the bare print, because that is what most shops sell. A shopper can add a
-frame themselves inside the preview if they want to picture one.
+Only if you say so. By default the preview shows the bare print, and the shopper can add,
+widen, recolour or remove a frame themselves.
 
-If your prices include a frame, set one from WooCommerce → SeeOnWall → Framing: enter a default
-frame width in centimetres (and optionally a colour) and every preview opens framed. Leave the
-width empty for unframed. Before version 1.1.0 every preview was drawn with a 2 cm black frame
-whether or not you sold frames; if you do sell framed prints, set the width here to restore that
+There are two ways to set what it opens with. WooCommerce → SeeOnWall → Framing takes one
+default frame width in centimetres (and optionally a colour) for the whole shop; leave the width
+empty for unframed. From version 1.8.0 you can instead list the frames you sell in the SeeOnWall
+dashboard — a name, a colour and a width each — and shoppers pick from those inside the preview
+rather than from six generic colours. Name them as your variations name them and the preview
+opens on the frame the shopper selected, following the variation dropdown.
+
+Before version 1.1.0 every preview was drawn with a 2 cm black frame whether or not you sold
+frames; if you do sell framed prints, set a default width or list your frames to restore that
 appearance.
 
 = What happens if I move my store to a new domain? =
@@ -202,6 +218,15 @@ delivered through translate.wordpress.org take precedence over the bundled ones,
 translations are picked up automatically.
 
 == Changelog ==
+
+= 1.8.1 =
+* Listing only, no code changes. The plan limits on this page were out of date. The Free plan's
+  promotional capacity has ended, so Free now runs on its own figures: 500 poster views a month
+  and 100 an hour, 50 preview sessions and 20 photo uploads an hour. Every plan's hourly limits
+  are now listed rather than described, and the answers about what a paid plan adds — branding
+  from Basic up, session sharing from Premium up, the 14-day trial, analytics on every plan
+  including Free — say which plan each one belongs to. The answer about frames now covers the
+  frame catalogue that 1.8.0 added.
 
 = 1.8.0 =
 * **New: the preview can show the frames you sell instead of six generic colours.** List your
@@ -327,6 +352,10 @@ translations are picked up automatically.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.8.1 =
+Listing only, no code changes. The usage limits and the plan answers on this page now match the
+current plans, and the frame answer covers the catalogue added in 1.8.0. Nothing to do.
 
 = 1.8.0 =
 The preview can now offer the frames your shop sells, and it opens on the frame variation the
