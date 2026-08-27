@@ -1,5 +1,7 @@
 {
   "common": {
+    "loading": "Chargement…",
+    "retry": "Réessayer",
     "save": "Enregistrer les modifications",
     "saving": "Enregistrement…",
     "saved": "Enregistré",
@@ -22,6 +24,12 @@
   },
   "status": {
     "connected": "Connectée"
+  },
+  "storefront": {
+    "eyebrow": "Vérifier la boutique",
+    "title": "Voir le bouton sur votre boutique",
+    "body": "Ouvrez votre boutique, puis un produit avec des dimensions, pour confirmer que le bouton d’aperçu y apparaît et vérifier sa position et son style.",
+    "cta": "Aperçu de la boutique"
   },
   "rebind": {
     "title": "Reconnectez cette boutique",
@@ -114,6 +122,11 @@
     "disconnectConfirm": "Déconnecter cette boutique de SeeOnWall ? Le bouton cessera d’apparaître sur la boutique."
   },
   "errors": {
+    "popupBlocked": "Votre navigateur a bloqué le nouvel onglet. Autorisez les fenêtres pop-up pour ce site, puis réessayez.",
+    "loadButtonSettings": "Impossible de charger les paramètres du bouton.",
+    "invalidRadius": "Le rayon des angles doit être supérieur ou égal à 0 pixel.",
+    "invalidFrameWidth": "La largeur du cadre doit être comprise entre 0 et 10 cm. Utilisez 0 pour aucun cadre.",
+    "invalidButtonText": "Le champ {{field}} doit contenir au maximum 120 caractères.",
     "connect": "Impossible de se connecter à SeeOnWall.",
     "disconnect": "Impossible de se déconnecter.",
     "rebind": "Impossible de reconnecter ce domaine.",
@@ -121,6 +134,7 @@
     "loadAccount": "Impossible de charger les données du compte SeeOnWall.",
     "checkout": "Impossible de démarrer le paiement.",
     "portal": "Impossible d’ouvrir le portail d’abonnement.",
-    "dashboard": "Impossible d’ouvrir le tableau de bord."
+    "dashboard": "Impossible d’ouvrir le tableau de bord.",
+    "storefront": "Impossible d’ouvrir la boutique."
   }
 }

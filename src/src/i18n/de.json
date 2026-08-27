@@ -1,5 +1,7 @@
 {
   "common": {
+    "loading": "Wird geladen …",
+    "retry": "Erneut versuchen",
     "save": "Änderungen speichern",
     "saving": "Wird gespeichert…",
     "saved": "Gespeichert",
@@ -22,6 +24,12 @@
   },
   "status": {
     "connected": "Verbunden"
+  },
+  "storefront": {
+    "eyebrow": "Shop prüfen",
+    "title": "Schaltfläche im Live-Shop ansehen",
+    "body": "Öffne deinen Shop und wähle ein Produkt mit Abmessungen, um zu prüfen, ob die Vorschau-Schaltfläche dort erscheint und ob Position und Gestaltung stimmen.",
+    "cta": "Shop-Vorschau"
   },
   "rebind": {
     "title": "Diesen Shop erneut verbinden",
@@ -114,6 +122,11 @@
     "disconnectConfirm": "Die Verbindung dieses Shops zu SeeOnWall trennen? Der Storefront-Button wird dann nicht mehr angezeigt."
   },
   "errors": {
+    "popupBlocked": "Dein Browser hat den neuen Tab blockiert. Erlaube Pop-ups für diese Website und versuche es erneut.",
+    "loadButtonSettings": "Die Schaltflächeneinstellungen konnten nicht geladen werden.",
+    "invalidRadius": "Der Eckenradius muss mindestens 0 Pixel betragen.",
+    "invalidFrameWidth": "Die Rahmenbreite muss zwischen 0 und 10 cm liegen. 0 bedeutet kein Rahmen.",
+    "invalidButtonText": "Das Feld {{field}} darf höchstens 120 Zeichen enthalten.",
     "connect": "Verbindung zu SeeOnWall nicht möglich.",
     "disconnect": "Trennen nicht möglich.",
     "rebind": "Diese Domain konnte nicht erneut verbunden werden.",
@@ -121,6 +134,7 @@
     "loadAccount": "SeeOnWall-Kontodaten konnten nicht geladen werden.",
     "checkout": "Checkout konnte nicht gestartet werden.",
     "portal": "Das Abonnement-Portal konnte nicht geöffnet werden.",
-    "dashboard": "Das Dashboard konnte nicht geöffnet werden."
+    "dashboard": "Das Dashboard konnte nicht geöffnet werden.",
+    "storefront": "Der Shop konnte nicht geöffnet werden."
   }
 }

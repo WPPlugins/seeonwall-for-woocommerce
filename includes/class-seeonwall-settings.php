@@ -97,6 +97,7 @@ class SeeOnWall_Settings {
 				'needsRebind'       => SeeOnWall_Connect::needs_rebind(),
 				'shopId'            => SeeOnWall_Connect::get_shop_id(),
 				'siteUrl'           => untrailingslashit( home_url() ),
+				'storefrontUrl'     => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url(),
 				'preferredLanguage' => substr( get_locale(), 0, 2 ),
 			)
 		);

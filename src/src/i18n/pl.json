@@ -1,5 +1,7 @@
 {
   "common": {
+    "loading": "Ładowanie…",
+    "retry": "Spróbuj ponownie",
     "save": "Zapisz zmiany",
     "saving": "Zapisywanie…",
     "saved": "Zapisano",
@@ -22,6 +24,12 @@
   },
   "status": {
     "connected": "Połączono"
+  },
+  "storefront": {
+    "eyebrow": "Sprawdzenie sklepu",
+    "title": "Zobacz przycisk w swoim sklepie",
+    "body": "Otwórz sklep i wejdź w produkt z wymiarami, aby sprawdzić, czy przycisk podglądu tam się pojawia, oraz jego położenie i wygląd.",
+    "cta": "Podgląd sklepu"
   },
   "rebind": {
     "title": "Połącz ten sklep ponownie",
@@ -114,6 +122,11 @@
     "disconnectConfirm": "Odłączyć ten sklep od SeeOnWall? Przycisk w sklepie przestanie się pojawiać."
   },
   "errors": {
+    "popupBlocked": "Przeglądarka zablokowała nową kartę. Zezwól tej stronie na wyskakujące okna i spróbuj ponownie.",
+    "loadButtonSettings": "Nie udało się wczytać ustawień przycisku.",
+    "invalidRadius": "Promień zaokrąglenia musi wynosić co najmniej 0 pikseli.",
+    "invalidFrameWidth": "Szerokość ramy musi wynosić od 0 do 10 cm. Wpisz 0, aby nie było ramy.",
+    "invalidButtonText": "Pole {{field}} może mieć maksymalnie 120 znaków.",
     "connect": "Nie udało się połączyć z SeeOnWall.",
     "disconnect": "Nie udało się odłączyć.",
     "rebind": "Nie udało się ponownie połączyć tej domeny.",
@@ -121,6 +134,7 @@
     "loadAccount": "Nie udało się załadować danych konta SeeOnWall.",
     "checkout": "Nie udało się rozpocząć płatności.",
     "portal": "Nie udało się otworzyć portalu subskrypcji.",
-    "dashboard": "Nie udało się otworzyć panelu."
+    "dashboard": "Nie udało się otworzyć panelu.",
+    "storefront": "Nie udało się otworzyć sklepu."
   }
 }

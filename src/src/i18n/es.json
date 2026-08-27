@@ -1,5 +1,7 @@
 {
   "common": {
+    "loading": "Cargando…",
+    "retry": "Reintentar",
     "save": "Guardar cambios",
     "saving": "Guardando…",
     "saved": "Guardado",
@@ -22,6 +24,12 @@
   },
   "status": {
     "connected": "Conectada"
+  },
+  "storefront": {
+    "eyebrow": "Comprobar tienda",
+    "title": "Ve el botón en tu tienda",
+    "body": "Abre tu tienda y entra en un producto con dimensiones para confirmar que el botón de vista previa aparece ahí, y comprobar su posición y estilo.",
+    "cta": "Vista previa de la tienda"
   },
   "rebind": {
     "title": "Vuelve a conectar esta tienda",
@@ -114,6 +122,11 @@
     "disconnectConfirm": "¿Desconectar esta tienda de SeeOnWall? El botón dejará de aparecer en la tienda."
   },
   "errors": {
+    "popupBlocked": "Tu navegador bloqueó la nueva pestaña. Permite las ventanas emergentes para este sitio e inténtalo de nuevo.",
+    "loadButtonSettings": "No se pudo cargar la configuración del botón.",
+    "invalidRadius": "El radio de esquina debe ser de 0 píxeles o más.",
+    "invalidFrameWidth": "El ancho del marco debe estar entre 0 y 10 cm. Usa 0 para no poner marco.",
+    "invalidButtonText": "El campo {{field}} debe tener 120 caracteres o menos.",
     "connect": "No se ha podido conectar con SeeOnWall.",
     "disconnect": "No se ha podido desconectar.",
     "rebind": "No se ha podido reconectar este dominio.",
@@ -121,6 +134,7 @@
     "loadAccount": "No se han podido cargar los datos de la cuenta de SeeOnWall.",
     "checkout": "No se ha podido iniciar el pago.",
     "portal": "No se ha podido abrir el portal de suscripción.",
-    "dashboard": "No se ha podido abrir el panel."
+    "dashboard": "No se ha podido abrir el panel.",
+    "storefront": "No se ha podido abrir la tienda."
   }
 }

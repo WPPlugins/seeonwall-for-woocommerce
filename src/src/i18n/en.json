@@ -1,5 +1,7 @@
 {
   "common": {
+    "loading": "Loading…",
+    "retry": "Retry",
     "save": "Save changes",
     "saving": "Saving…",
     "saved": "Saved",
@@ -22,6 +24,12 @@
   },
   "status": {
     "connected": "Connected"
+  },
+  "storefront": {
+    "eyebrow": "Storefront check",
+    "title": "See the button on your live shop",
+    "body": "Open your shop and pick a product with dimensions to confirm the preview button appears there, and that its placement and styling look right.",
+    "cta": "Preview storefront"
   },
   "rebind": {
     "title": "Reconnect this store",
@@ -114,6 +122,11 @@
     "disconnectConfirm": "Disconnect this store from SeeOnWall? The storefront button will stop appearing."
   },
   "errors": {
+    "popupBlocked": "Your browser blocked the new tab. Allow pop-ups for this site and try again.",
+    "loadButtonSettings": "Could not load button settings.",
+    "invalidRadius": "Corner radius must be 0 or greater.",
+    "invalidFrameWidth": "Frame width must be between 0 and 10 cm. Use 0 for no frame.",
+    "invalidButtonText": "The {{field}} must be 120 characters or fewer.",
     "connect": "Could not connect to SeeOnWall.",
     "disconnect": "Could not disconnect.",
     "rebind": "Could not reconnect this domain.",
@@ -121,6 +134,7 @@
     "loadAccount": "Failed to load SeeOnWall account data.",
     "checkout": "Could not start checkout.",
     "portal": "Could not open the subscription portal.",
-    "dashboard": "Could not open the dashboard."
+    "dashboard": "Could not open the dashboard.",
+    "storefront": "Could not open the storefront."
   }
 }

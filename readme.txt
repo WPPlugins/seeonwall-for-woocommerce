@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.8.1
+Stable tag: 1.8.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -197,8 +197,10 @@ detects the site URL no longer matches the domain it was connected under.
 == Screenshots ==
 
 1. The SeeOnWall settings page in WP-Admin.
-2. The "See on your wall" button on a product page.
-3. A wall preview in progress.
+2. A true-to-scale wall preview with bookmarks and recently viewed posters.
+3. The room-scene picker and QR flow for starting a preview.
+4. The SeeOnWall analytics dashboard with session and poster-view metrics.
+5. The mobile wall-preview experience for shoppers.
 
 == Source Code ==
 
@@ -218,6 +220,27 @@ delivered through translate.wordpress.org take precedence over the bundled ones,
 translations are picked up automatically.
 
 == Changelog ==
+
+= 1.8.2 =
+* **Fixed: Open dashboard, Upgrade plan and Manage subscription no longer get blocked.** These
+  buttons opened their tab only after the request behind them came back, which browsers treat as
+  a pop-up rather than as something you clicked. The tab now opens the moment you click and fills
+  in when the address is ready. If your browser blocks it anyway, the screen says so instead of
+  appearing to do nothing.
+* **Your plan and your button settings now say when they are loading, and when they failed.**
+  The plan used to read "Free" while it was still being fetched, so a paid store looked free for
+  a moment; the button settings simply stayed absent if the request failed. Both now show their
+  state, and the button settings offer Retry.
+* **Settings you cannot save are caught before saving.** Corner radius below zero, a frame width
+  outside 0-10 cm and button text over 120 characters now show a clear client-side message (with
+  the affected label field identified) before the request is sent.
+* The Corner radius field no longer stops at 50. It was the only field with a ceiling the plugin
+  does not enforce.
+* Buttons and fields now show a visible outline when reached by keyboard, and every action button
+  is at least 44 pixels tall for touch.
+* New screenshots on this listing: a preview on a real wall with the bookmarks and recently
+  viewed panels, the room-scene picker beside the QR code, the analytics dashboard, and the
+  preview as a shopper sees it on a phone.
 
 = 1.8.1 =
 * Listing only, no code changes. The plan limits on this page were out of date. The Free plan's
@@ -352,6 +375,11 @@ translations are picked up automatically.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.8.2 =
+Fixes the Open dashboard, Upgrade plan and Manage subscription buttons, which browsers could block
+because their tab opened too late. Settings now report loading and failure instead of showing a
+stale plan, and invalid values are caught before saving. Nothing to configure.
 
 = 1.8.1 =
 Listing only, no code changes. The usage limits and the plan answers on this page now match the

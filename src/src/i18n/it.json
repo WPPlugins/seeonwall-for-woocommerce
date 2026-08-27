@@ -1,5 +1,7 @@
 {
   "common": {
+    "loading": "Caricamento…",
+    "retry": "Riprova",
     "save": "Salva modifiche",
     "saving": "Salvataggio…",
     "saved": "Salvato",
@@ -22,6 +24,12 @@
   },
   "status": {
     "connected": "Collegato"
+  },
+  "storefront": {
+    "eyebrow": "Controlla il negozio",
+    "title": "Vedi il pulsante nel tuo negozio",
+    "body": "Apri il negozio e scegli un prodotto con dimensioni per verificare che il pulsante di anteprima compaia lì e controllarne posizione e stile.",
+    "cta": "Anteprima negozio"
   },
   "rebind": {
     "title": "Ricollega questo negozio",
@@ -114,6 +122,11 @@
     "disconnectConfirm": "Scollegare questo negozio da SeeOnWall? Il pulsante smetterà di comparire nel negozio."
   },
   "errors": {
+    "popupBlocked": "Il browser ha bloccato la nuova scheda. Consenti i popup per questo sito e riprova.",
+    "loadButtonSettings": "Impossibile caricare le impostazioni del pulsante.",
+    "invalidRadius": "Il raggio degli angoli deve essere pari o superiore a 0 pixel.",
+    "invalidFrameWidth": "La larghezza della cornice deve essere compresa tra 0 e 10 cm. Usa 0 per nessuna cornice.",
+    "invalidButtonText": "Il campo {{field}} deve contenere al massimo 120 caratteri.",
     "connect": "Impossibile collegarsi a SeeOnWall.",
     "disconnect": "Impossibile scollegare.",
     "rebind": "Impossibile ricollegare questo dominio.",
@@ -121,6 +134,7 @@
     "loadAccount": "Impossibile caricare i dati dell’account SeeOnWall.",
     "checkout": "Impossibile avviare il pagamento.",
     "portal": "Impossibile aprire il portale abbonamenti.",
-    "dashboard": "Impossibile aprire la dashboard."
+    "dashboard": "Impossibile aprire la dashboard.",
+    "storefront": "Impossibile aprire il negozio."
   }
 }

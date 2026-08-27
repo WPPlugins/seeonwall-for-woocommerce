@@ -30,3 +30,4 @@ delete_option( 'seeonwall_connected_store_url' );
 delete_option( 'seeonwall_button_settings' );
 delete_transient( 'seeonwall_pending_challenge' );
 delete_transient( 'seeonwall_frame_preset_names' );
+delete_transient( 'seeonwall_frame_presets_refresh' );

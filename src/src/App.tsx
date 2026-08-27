@@ -22,6 +22,8 @@ import type {
   RateLimitsResponse,
   WooCommerceSubscriptionResponse,
 } from './types'
+import { navigatePopup, openExternalPopup } from './navigation.mjs'
+import { validateButtonSettings } from './validation.mjs'
 
 const POSITION_OPTIONS: { value: ButtonPosition; labelKey: string }[] = [
   { value: 'before_add_to_cart', labelKey: 'button.optionBeforeAddToCart' },
@@ -126,6 +128,12 @@ function ButtonCustomizer({
   }
 
   async function handleSave() {
+    const validationError = validateButtonSettings(settings)
+    if (validationError) {
+      const invalidLabel = BUTTON_TEXT_FIELDS.find(({ key }) => settings[key].length > 120)
+      setError(t(validationError, invalidLabel ? { field: t(invalidLabel.labelKey) } : undefined))
+      return
+    }
     setBusy(true)
     setError(null)
     try {
@@ -277,7 +285,6 @@ function ButtonCustomizer({
               id="seeonwall-border-radius"
               type="number"
               min={0}
-              max={50}
               placeholder={DEFAULT_RADIUS_PLACEHOLDER}
               value={settings.borderRadius}
               onChange={(e) => update('borderRadius', e.target.value)}
@@ -342,6 +349,7 @@ function ButtonCustomizer({
               <input
                 id={`seeonwall-${key}`}
                 type="text"
+                maxLength={120}
                 placeholder={key === 'textEn' ? t('button.textEnPlaceholder') : undefined}
                 value={settings[key]}
                 onChange={(e) => update(key, e.target.value)}
@@ -474,6 +482,11 @@ export function App() {
   const [subscription, setSubscription] = useState<WooCommerceSubscriptionResponse | null>(null)
   const [rateLimits, setRateLimits] = useState<RateLimitsResponse | null>(null)
   const [buttonSettings, setButtonSettings] = useState<ButtonSettings | null>(null)
+  const [buttonSettingsLoading, setButtonSettingsLoading] = useState(connected)
+  const [buttonSettingsError, setButtonSettingsError] = useState(false)
+  const [settingsRetry, setSettingsRetry] = useState(0)
+  const [accountLoading, setAccountLoading] = useState(connected)
+  const [accountError, setAccountError] = useState(false)
 
   // Dates follow the admin language rather than the browser's, so the whole screen reads as one
   // locale even when a merchant's WordPress profile language differs from their browser's.
@@ -486,11 +499,14 @@ export function App() {
   useEffect(() => {
     if (!connected) return
     let cancelled = false
-    getButtonSettings().then((s) => !cancelled && setButtonSettings(s)).catch(() => {})
+    getButtonSettings()
+      .then((s) => !cancelled && setButtonSettings(s))
+      .catch(() => !cancelled && setButtonSettingsError(true))
+      .finally(() => !cancelled && setButtonSettingsLoading(false))
     return () => {
       cancelled = true
     }
-  }, [connected])
+  }, [connected, settingsRetry])
 
   useEffect(() => {
     if (!connected) return
@@ -499,7 +515,13 @@ export function App() {
     getSubscription()
       .then((s) => !cancelled && setSubscription(s))
       .catch((err: unknown) => {
-        if (!cancelled) setError(err instanceof ApiError ? err.message : t('errors.loadAccount'))
+        if (!cancelled) {
+          setAccountError(true)
+          setError(err instanceof ApiError ? err.message : t('errors.loadAccount'))
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setAccountLoading(false)
       })
     // Usage is secondary; a failure just hides that section rather than alarming the merchant.
     getRateLimits().then((r) => !cancelled && setRateLimits(r)).catch(() => {})
@@ -514,6 +536,10 @@ export function App() {
     setError(null)
     try {
       await connect()
+      setAccountLoading(true)
+      setAccountError(false)
+      setButtonSettingsLoading(true)
+      setButtonSettingsError(false)
       setConnected(true)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : t('errors.connect'))
@@ -554,12 +580,18 @@ export function App() {
   }
 
   async function handleUpgrade() {
+    const popup = openExternalPopup()
+    if (!popup) {
+      setError(t('errors.popupBlocked'))
+      return
+    }
     setBusy(true)
     setError(null)
     try {
       const session = await startCheckout(window.location.href)
-      window.open(session.checkoutUrl, '_blank', 'noopener')
+      navigatePopup(popup, session.checkoutUrl)
     } catch (err) {
+      popup.close()
       setError(err instanceof ApiError ? err.message : t('errors.checkout'))
     } finally {
       setBusy(false)
@@ -567,12 +599,18 @@ export function App() {
   }
 
   async function handleManage() {
+    const popup = openExternalPopup()
+    if (!popup) {
+      setError(t('errors.popupBlocked'))
+      return
+    }
     setBusy(true)
     setError(null)
     try {
       const session = await startPortal()
-      window.open(session.portalUrl, '_blank', 'noopener')
+      navigatePopup(popup, session.portalUrl)
     } catch (err) {
+      popup.close()
       setError(err instanceof ApiError ? err.message : t('errors.portal'))
     } finally {
       setBusy(false)
@@ -580,15 +618,35 @@ export function App() {
   }
 
   async function openDashboard(redirect?: string) {
+    const popup = openExternalPopup()
+    if (!popup) {
+      setError(t('errors.popupBlocked'))
+      return
+    }
     setBusy(true)
     setError(null)
     try {
       const ssoUrl = await getAdminDashboardUrl(redirect)
-      window.open(ssoUrl, '_blank', 'noopener')
+      navigatePopup(popup, ssoUrl)
     } catch (err) {
+      popup.close()
       setError(err instanceof ApiError ? err.message : t('errors.dashboard'))
     } finally {
       setBusy(false)
+    }
+  }
+
+  function openStorefront() {
+    const popup = openExternalPopup()
+    if (!popup) {
+      setError(t('errors.popupBlocked'))
+      return
+    }
+    try {
+      navigatePopup(popup, config.storefrontUrl || config.siteUrl)
+    } catch {
+      popup.close()
+      setError(t('errors.storefront'))
     }
   }
 
@@ -691,7 +749,11 @@ export function App() {
           <div>
             <p className="seeonwall-eyebrow">{t('plan.eyebrow')}</p>
             <p className="seeonwall-plan-tier">
-              {t(`tiers.${tier}`, { defaultValue: titleCase(tier) })}
+              {accountLoading
+                ? t('common.loading')
+                : accountError
+                  ? t('errors.loadAccount')
+                  : t(`tiers.${tier}`, { defaultValue: titleCase(tier) })}
               {subscription?.status && subscription.status !== 'ACTIVE' && (
                 <span className="seeonwall-plan-status">
                   {' · '}
@@ -736,13 +798,31 @@ export function App() {
         </div>
       )}
 
-      {buttonSettings && (
+      {buttonSettingsLoading && <div className="seeonwall-card"><p className="seeonwall-loading" role="status">{t('common.loading')}</p></div>}
+      {buttonSettingsError && (
+        <div className="seeonwall-card">
+          <p className="seeonwall-error" role="alert">{t('errors.loadButtonSettings')}</p>
+          <button className="seeonwall-btn seeonwall-btn-secondary" onClick={() => { setButtonSettingsLoading(true); setButtonSettingsError(false); setSettingsRetry((n) => n + 1) }}>{t('common.retry')}</button>
+        </div>
+      )}
+      {buttonSettings && !buttonSettingsLoading && (
         <ButtonCustomizer
           initial={buttonSettings}
           onSaved={setButtonSettings}
           onManageFrames={() => openDashboard('/frames')}
         />
       )}
+
+      <div className="seeonwall-card seeonwall-storefront-card">
+        <div>
+          <p className="seeonwall-eyebrow">{t('storefront.eyebrow')}</p>
+          <p className="seeonwall-storefront-title">{t('storefront.title')}</p>
+          <p className="seeonwall-field-hint">{t('storefront.body')}</p>
+        </div>
+        <button className="seeonwall-btn seeonwall-btn-secondary" disabled={busy} onClick={openStorefront}>
+          {t('storefront.cta')}
+        </button>
+      </div>
 
       <p className="seeonwall-privacy">
         <Trans i18nKey="footer.privacy" components={{ link: privacyLink }} />

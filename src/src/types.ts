@@ -8,6 +8,7 @@ export interface SeeOnWallSettingsConfig {
   needsRebind: boolean
   shopId: string | null
   siteUrl: string
+  storefrontUrl?: string
   preferredLanguage: string
 }
 

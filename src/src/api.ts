@@ -20,13 +20,14 @@ class ApiError extends Error {
 
 async function wpFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const { restUrl, nonce } = window.seeonwallSettings
+  const headers = new Headers({
+    'Content-Type': 'application/json',
+    'X-WP-Nonce': nonce,
+  })
+  new Headers(init?.headers).forEach((value, key) => headers.set(key, value))
   const response = await fetch(`${restUrl}${path}`, {
     ...init,
-    headers: {
-      'Content-Type': 'application/json',
-      'X-WP-Nonce': nonce,
-      ...init?.headers,
-    },
+    headers,
   })
 
   const body = await response.json().catch(() => null)
