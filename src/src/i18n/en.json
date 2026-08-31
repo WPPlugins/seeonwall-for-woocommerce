@@ -81,6 +81,17 @@
     "customFieldHint": "The button only appears on products that have a custom field named <code>seeonwall_preview_enabled</code> set to a truthy value (<code>yes</code>, <code>true</code>, <code>1</code>, or <code>on</code>). Add it per-product under Product data → Custom fields in the editor, or set it programmatically with <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. The product still needs a width and height filled in under Product data → Shipping → Dimensions — the custom field only decides which products opt in, it doesn’t supply the poster’s physical size for the preview.",
     "allWithDimensionsHint": "The button appears automatically on every product that has both a width and a height filled in under Product data → Shipping → Dimensions — no per-product setup needed. Products missing either dimension never show the button, regardless of this setting. Need a different size than the shipping dimensions (e.g. the print size differs from the shipping box)? Override it per-product with the <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code> filters."
   },
+  "size": {
+    "eyebrow": "Poster size",
+    "label": "Take the print size from",
+    "optionDimensions": "The product’s dimensions",
+    "optionPageField": "The size field on the product page",
+    "dimensionsHint": "The button uses the width and height under Product data → Shipping → Dimensions, or the dimensions of the variation the shopper selected. A product with neither shows no button, because the preview needs a real size to draw the print at.",
+    "pageFieldHint": "The button reads the sizes from the field shoppers choose a size in — a dropdown or a set of options, wherever it comes from. An option counts as a size when it reads like <code>60x40cm</code>, <code>18x24in</code> or <code>A4</code>; a price after it makes no difference. The preview opens at the size currently selected, and at the smallest one until the shopper picks. The product’s dimensions are still used when no field can be read.",
+    "selectorLabel": "Size field (optional)",
+    "selectorPlaceholder": "Found automatically when empty",
+    "selectorHint": "Leave this empty and the field is found automatically. Fill in a CSS selector — <code>select[name=\"size\"]</code>, for example — when the page offers sizes in more than one field, or when none is found. The browser console names the reason on any product page where the field cannot be read."
+  },
   "button": {
     "eyebrow": "Storefront button",
     "position": "Position on the product page",

@@ -20,6 +20,9 @@ class SeeOnWall_Storefront {
 
 	const SNIPPET_HANDLE = 'seeonwall-snippet';
 
+	/** Carries the one inline rule in {@see self::enqueue_spacing_rule()}. */
+	const SPACING_HANDLE = 'seeonwall-spacing';
+
 	/** Handle of the variation-tracking script (ADR 102). */
 	const VARIATIONS_HANDLE = 'seeonwall-variations';
 
@@ -64,7 +67,36 @@ class SeeOnWall_Storefront {
 			array( 'in_footer' => false )
 		);
 
+		self::enqueue_spacing_rule();
 		self::enqueue_variations_script();
+	}
+
+	/**
+	 * Give the spacing back to a mount that really has a button (ADR 185).
+	 *
+	 * A mount whose size only the page can state may or may not become a button, and
+	 * button_html() therefore reserves no space for it. This rule adds the space once the
+	 * button is in the mount, so the two cases look the same to the shopper.
+	 *
+	 * `:has()` is what makes that conditional, and a browser too old for it simply keeps the
+	 * mount with no margin. That is the safe half of the trade: a button sitting closer to Add
+	 * to cart than intended is not noticeable, while a gap held open beside Add to cart for a
+	 * button that never appears is.
+	 *
+	 * Registered with no source, which is how WordPress carries inline CSS that belongs to no
+	 * stylesheet.
+	 */
+	private static function enqueue_spacing_rule() {
+		if ( ! self::sizes_from() ) {
+			return;
+		}
+
+		wp_register_style( self::SPACING_HANDLE, false, array(), SEEONWALL_VERSION );
+		wp_enqueue_style( self::SPACING_HANDLE );
+		wp_add_inline_style(
+			self::SPACING_HANDLE,
+			'.seeonwall-button-spacing--when-shown:has(.seeonwall-btn){margin:14px 0;}'
+		);
 	}
 
 	/**
@@ -94,11 +126,22 @@ class SeeOnWall_Storefront {
 		// The last gate of render_button(): a product with no size at all gets no button, and
 		// a script that keeps a button in step with the variations has nothing to keep. Until
 		// the frame gave a second reason to enqueue, the two-sizes test below said this too.
-		if ( ! $variations['sizes'] && ! ( self::poster_width_cm( $product ) && self::poster_height_cm( $product ) ) ) {
+		//
+		// `sizes_from` satisfies this gate for the same reason it satisfies the one in
+		// render_button() (ADR 185): the size is on the page, so the product has a button
+		// even with no dimensions of its own. The frame of a variation still has to reach
+		// that button, and this script is what carries it.
+		if ( ! self::sizes_from()
+			&& ! $variations['sizes']
+			&& ! ( self::poster_width_cm( $product ) && self::poster_height_cm( $product ) ) ) {
 			return;
 		}
 
-		$frames      = SeeOnWall_Frame_Presets::for_product( $product );
+		$frames = SeeOnWall_Frame_Presets::for_product( $product );
+		// Still written under `sizes_from` (ADR 185), and never in competition with it: a
+		// product whose variations state sizes is one the server can size, and render_button()
+		// does not ask such a product to read the page at all. A catalogue can therefore hold
+		// both kinds of product, each sized the way it is measured.
 		$sizes_vary  = count( $variations['sizes'] ) > 1;
 		$frames_vary = SeeOnWall_Frame_Presets::varies( $frames );
 
@@ -207,7 +250,20 @@ class SeeOnWall_Storefront {
 			$height_cm = $only['h'];
 		}
 
-		if ( ! $sizes_csv && ( ! $width_cm || ! $height_cm ) ) {
+		// A product with no size gets no button, because the preview exists to show the print
+		// at its true size. Reading the page is the third way to have one: the sizes are in
+		// the control the shopper picks them with, and the snippet reads them there.
+		//
+		// Only for a product that has no size of its own, though. The setting is one choice
+		// for the whole store, while a size belongs to a product — and where the two disagree
+		// the product wins, because a merchant who measured a print measured the print, while
+		// an option label is a name a shopper reads. A poster whose variations measure 32x42
+		// and whose labels say "30x40cm" is sold at 32x42, and the snippet must not be told to
+		// prefer the label. So a product the server can size is never asked to read the page.
+		$knows_size = $sizes_csv || ( $width_cm && $height_cm );
+		$sizes_from = $knows_size ? '' : self::sizes_from();
+
+		if ( ! $sizes_from && ! $knows_size ) {
 			return;
 		}
 
@@ -222,7 +278,29 @@ class SeeOnWall_Storefront {
 		// writes the name once the shopper selects one — the same rule as the size above.
 		$frame_preset = SeeOnWall_Frame_Presets::for_product( $product )['default'];
 
-		echo self::button_html( $poster_url, $product->get_name(), $width_cm, $height_cm, $inset, $sizes_csv, $frame_preset ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- button_html() escapes every attribute value individually.
+		echo self::button_html( $poster_url, $product->get_name(), $width_cm, $height_cm, $inset, $sizes_csv, $frame_preset, $sizes_from ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- button_html() escapes every attribute value individually.
+	}
+
+	/**
+	 * What the button tells the snippet to read the sizes from (ADR 185), or '' when the
+	 * sizes come from the product record as they always have.
+	 *
+	 * An empty selector means "search the page": the snippet looks at the controls of the
+	 * add-to-cart form and takes the one whose options are sizes. A selector names the
+	 * control instead, which is the answer for a shop where the search finds nothing, or
+	 * finds more than one control that offers sizes.
+	 *
+	 * @return string 'auto', a CSS selector, or ''.
+	 */
+	private static function sizes_from() {
+		$settings = SeeOnWall_Button_Settings::get();
+
+		if ( 'page_field' !== $settings['sizeSource'] ) {
+			return '';
+		}
+
+		$selector = trim( (string) $settings['sizeSelector'] );
+		return '' !== $selector ? $selector : 'auto';
 	}
 
 	/**
@@ -310,9 +388,10 @@ class SeeOnWall_Storefront {
 	 * @param string     $inset      Artwork inset for this product's image, or '' (ADR 092).
 	 * @param string     $sizes_csv  Every size this product is sold in, or '' (ADR 102).
 	 * @param string     $frame      Name of the frame this product is sold in, or '' (ADR 164).
+	 * @param string     $sizes_from Where the snippet reads the sizes, or '' (ADR 185).
 	 * @return string
 	 */
-	private static function button_html( $poster_url, $title, $width_cm, $height_cm, $inset = '', $sizes_csv = '', $frame = '' ) {
+	private static function button_html( $poster_url, $title, $width_cm, $height_cm, $inset = '', $sizes_csv = '', $frame = '', $sizes_from = '' ) {
 		$style = SeeOnWall_Button_Settings::get();
 
 		// Values carry their own unit (ADR 094). convert_to_cm() has already turned
@@ -335,6 +414,13 @@ class SeeOnWall_Storefront {
 		// unit, so this is unaffected by data-size-unit below.
 		if ( $sizes_csv ) {
 			$attributes['data-poster-sizes'] = $sizes_csv;
+		}
+
+		// The control on the page, when the sizes live there (ADR 185). It wins over the two
+		// values above at the moment the shopper clicks, because it holds what the shopper
+		// selected and they hold what the server knew when it rendered the page.
+		if ( $sizes_from ) {
+			$attributes['data-sizes-from'] = $sizes_from;
 		}
 
 		$size_unit = self::display_size_unit();
@@ -436,6 +522,16 @@ class SeeOnWall_Storefront {
 		// injection point (before/after add-to-cart, or after the summary), so it's on us to
 		// keep the button from sitting flush against neighbouring theme elements. Inline style
 		// so it holds regardless of the active theme's CSS.
+		//
+		// Except when only the page can say whether there is a button at all (ADR 185). The
+		// server has no size for such a product, so it cannot know that the snippet will find
+		// one either, and a margin reserved for a button that never appears is a gap beside
+		// Add to cart on every product the control does not describe. The rule that
+		// enqueue_spacing_rule() adds gives the space back once a button is really there.
+		if ( $sizes_from ) {
+			return '<div class="seeonwall-button-spacing seeonwall-button-spacing--when-shown">' . $html . '</div>';
+		}
+
 		return '<div class="seeonwall-button-spacing" style="margin: 14px 0;">' . $html . '</div>';
 	}
 

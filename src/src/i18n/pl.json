@@ -81,6 +81,17 @@
     "customFieldHint": "Przycisk pojawia się tylko w produktach, które mają pole niestandardowe o nazwie <code>seeonwall_preview_enabled</code> ustawione na wartość prawdziwą (<code>yes</code>, <code>true</code>, <code>1</code> lub <code>on</code>). Dodaj je dla każdego produktu w edytorze w sekcji Dane produktu → Pola niestandardowe albo ustaw programowo przez <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. Produkt nadal potrzebuje wypełnionej szerokości i wysokości w Dane produktu → Wysyłka → Wymiary — pole niestandardowe decyduje tylko o tym, które produkty biorą udział, nie podaje fizycznego rozmiaru plakatu do podglądu.",
     "allWithDimensionsHint": "Przycisk pojawia się automatycznie w każdym produkcie, który ma wypełnioną zarówno szerokość, jak i wysokość w Dane produktu → Wysyłka → Wymiary — bez konfiguracji dla każdego produktu. Produkty z brakującym którymkolwiek wymiarem nigdy nie pokazują przycisku, niezależnie od tego ustawienia. Potrzebujesz innego rozmiaru niż wymiary wysyłkowe (np. rozmiar wydruku różni się od kartonu)? Nadpisz go dla danego produktu filtrami <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
   },
+  "size": {
+    "eyebrow": "Rozmiar plakatu",
+    "label": "Pobieraj rozmiar wydruku z",
+    "optionDimensions": "Wymiarów produktu",
+    "optionPageField": "Pola rozmiaru na stronie produktu",
+    "dimensionsHint": "Przycisk używa szerokości i wysokości z Dane produktu → Wysyłka → Wymiary albo wymiarów wariantu wybranego przez klienta. Produkt bez jednego i drugiego nie pokazuje przycisku, bo podgląd potrzebuje rzeczywistego rozmiaru, żeby narysować wydruk.",
+    "pageFieldHint": "Przycisk odczytuje rozmiary z pola, w którym klient wybiera rozmiar — listy rozwijanej lub grupy opcji, niezależnie od tego, skąd pochodzi. Opcja liczy się jako rozmiar, gdy wygląda jak <code>60x40cm</code>, <code>18x24in</code> albo <code>A4</code>; cena po niej nie przeszkadza. Podgląd otwiera się w aktualnie wybranym rozmiarze, a do momentu wyboru — w najmniejszym. Wymiary produktu nadal służą jako zapas, gdy żadnego pola nie da się odczytać.",
+    "selectorLabel": "Pole rozmiaru (opcjonalnie)",
+    "selectorPlaceholder": "Puste: znajdziemy je automatycznie",
+    "selectorHint": "Zostaw puste, a pole zostanie znalezione automatycznie. Wpisz selektor CSS — na przykład <code>select[name=\"size\"]</code> — gdy strona podaje rozmiary w więcej niż jednym polu albo gdy żadne nie zostanie znalezione. Konsola przeglądarki podaje powód na każdej stronie produktu, na której pola nie da się odczytać."
+  },
   "button": {
     "eyebrow": "Przycisk w sklepie",
     "position": "Pozycja na stronie produktu",

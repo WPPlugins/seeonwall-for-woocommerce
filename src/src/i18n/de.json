@@ -81,6 +81,17 @@
     "customFieldHint": "Der Button erscheint nur bei Produkten, die ein benutzerdefiniertes Feld namens <code>seeonwall_preview_enabled</code> mit einem wahren Wert haben (<code>yes</code>, <code>true</code>, <code>1</code> oder <code>on</code>). Legen Sie es je Produkt unter Produktdaten → Benutzerdefinierte Felder im Editor an, oder setzen Sie es programmatisch mit <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. Das Produkt braucht weiterhin eine Breite und eine Höhe unter Produktdaten → Versand → Abmessungen — das benutzerdefinierte Feld entscheidet nur, welche Produkte teilnehmen, es liefert nicht die physische Größe des Posters für die Vorschau.",
     "allWithDimensionsHint": "Der Button erscheint automatisch bei jedem Produkt, bei dem sowohl eine Breite als auch eine Höhe unter Produktdaten → Versand → Abmessungen eingetragen ist — ohne Einrichtung je Produkt. Produkte, bei denen eines der Maße fehlt, zeigen den Button nie, unabhängig von dieser Einstellung. Brauchen Sie eine andere Größe als die Versandmaße (z. B. weil die Druckgröße vom Versandkarton abweicht)? Überschreiben Sie sie je Produkt mit den Filtern <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
   },
+  "size": {
+    "eyebrow": "Postergröße",
+    "label": "Druckgröße übernehmen aus",
+    "optionDimensions": "Den Maßen des Produkts",
+    "optionPageField": "Dem Größenfeld auf der Produktseite",
+    "dimensionsHint": "Der Button verwendet Breite und Höhe unter Produktdaten → Versand → Maße oder die Maße der vom Kunden gewählten Variante. Ein Produkt ohne beides zeigt keinen Button, denn die Vorschau braucht eine echte Größe, um den Druck darzustellen.",
+    "pageFieldHint": "Der Button liest die Größen aus dem Feld, in dem Kunden eine Größe wählen — einer Auswahlliste oder einer Optionsgruppe, gleich woher sie stammt. Eine Option gilt als Größe, wenn sie wie <code>60x40cm</code>, <code>18x24in</code> oder <code>A4</code> aussieht; ein Preis dahinter stört nicht. Die Vorschau öffnet in der aktuell gewählten Größe und bis zur Wahl in der kleinsten. Die Maße des Produkts dienen weiterhin als Rückfall, wenn kein Feld lesbar ist.",
+    "selectorLabel": "Größenfeld (optional)",
+    "selectorPlaceholder": "Leer: wird automatisch gefunden",
+    "selectorHint": "Bleibt dies leer, wird das Feld automatisch gefunden. Tragen Sie einen CSS-Selektor ein — zum Beispiel <code>select[name=\"size\"]</code> —, wenn die Seite Größen in mehr als einem Feld anbietet oder keines gefunden wird. Die Browser-Konsole nennt den Grund auf jeder Produktseite, auf der das Feld nicht lesbar ist."
+  },
   "button": {
     "eyebrow": "Storefront-Button",
     "position": "Position auf der Produktseite",

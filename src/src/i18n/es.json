@@ -81,6 +81,17 @@
     "customFieldHint": "El botón solo aparece en los productos que tienen un campo personalizado llamado <code>seeonwall_preview_enabled</code> con un valor verdadero (<code>yes</code>, <code>true</code>, <code>1</code> u <code>on</code>). Añádelo producto a producto en el editor, en Datos del producto → Campos personalizados, o defínelo por código con <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. El producto sigue necesitando un ancho y un alto en Datos del producto → Envío → Dimensiones: el campo personalizado solo decide qué productos participan, no aporta el tamaño físico de la lámina para la vista previa.",
     "allWithDimensionsHint": "El botón aparece automáticamente en cada producto que tenga ancho y alto rellenos en Datos del producto → Envío → Dimensiones, sin configurar nada producto a producto. Los productos a los que les falte cualquiera de las dos medidas nunca muestran el botón, independientemente de este ajuste. ¿Necesitas un tamaño distinto del de envío (p. ej. porque el tamaño de impresión no es el de la caja)? Sobrescríbelo por producto con los filtros <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
   },
+  "size": {
+    "eyebrow": "Tamaño del póster",
+    "label": "Tomar el tamaño de impresión de",
+    "optionDimensions": "Las dimensiones del producto",
+    "optionPageField": "El campo de tamaño de la página del producto",
+    "dimensionsHint": "El botón usa el ancho y el alto de Datos del producto → Envío → Dimensiones, o las dimensiones de la variación que eligió el comprador. Un producto sin ninguna de las dos no muestra el botón, porque la vista previa necesita un tamaño real para dibujar la impresión.",
+    "pageFieldHint": "El botón lee los tamaños del campo donde el comprador elige uno: una lista desplegable o un grupo de opciones, venga de donde venga. Una opción cuenta como tamaño cuando se lee como <code>60x40cm</code>, <code>18x24in</code> o <code>A4</code>; un precio detrás no lo impide. La vista previa se abre en el tamaño seleccionado y, hasta que el comprador elija, en el más pequeño. Las dimensiones del producto siguen sirviendo de reserva cuando no se puede leer ningún campo.",
+    "selectorLabel": "Campo de tamaño (opcional)",
+    "selectorPlaceholder": "Vacío: se busca automáticamente",
+    "selectorHint": "Déjalo vacío y el campo se busca automáticamente. Escribe un selector CSS — por ejemplo <code>select[name=\"size\"]</code> — cuando la página ofrezca tamaños en más de un campo o cuando no se encuentre ninguno. La consola del navegador indica el motivo en cada página de producto donde el campo no se puede leer."
+  },
   "button": {
     "eyebrow": "Botón en la tienda",
     "position": "Posición en la página de producto",

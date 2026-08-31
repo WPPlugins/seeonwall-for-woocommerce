@@ -82,10 +82,30 @@ export type ButtonStyle = 'brand' | 'match'
  */
 export type ButtonVariant = 'solid' | 'outline' | 'glyph' | 'icon'
 
+/**
+ * Where the button gets the physical size of the print (ADR 185).
+ *
+ * 'dimensions' reads the product record: the width and the height of the
+ * product, or of the variation the shopper selected. It is the only source the
+ * plugin had before, and it stays the default.
+ *
+ * 'page_field' reads the size control on the product page instead — the
+ * dropdown or the option group the shopper picks a size from. A product whose
+ * sizes live only in such a control has no dimensions in its record, so the
+ * button has no size to show and never appears.
+ */
+export type SizeSource = 'dimensions' | 'page_field'
+
 export interface ButtonSettings {
   position: ButtonPosition
   attachmentMode: AttachmentMode
   imageSource: ImageSource
+  sizeSource: SizeSource
+  /**
+   * CSS selector naming the size control, or '' to search the page for it.
+   * Only read under 'page_field'.
+   */
+  sizeSelector: string
   buttonStyle: ButtonStyle
   buttonVariant: ButtonVariant
   /**

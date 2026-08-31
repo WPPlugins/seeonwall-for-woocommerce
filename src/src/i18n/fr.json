@@ -81,6 +81,17 @@
     "customFieldHint": "Le bouton n’apparaît que sur les produits ayant un champ personnalisé nommé <code>seeonwall_preview_enabled</code> défini sur une valeur vraie (<code>yes</code>, <code>true</code>, <code>1</code> ou <code>on</code>). Ajoutez-le produit par produit dans l’éditeur, sous Données du produit → Champs personnalisés, ou définissez-le par code avec <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. Le produit doit toujours avoir une largeur et une hauteur renseignées sous Données du produit → Expédition → Dimensions : le champ personnalisé décide seulement quels produits participent, il ne fournit pas la taille physique de l’affiche pour l’aperçu.",
     "allWithDimensionsHint": "Le bouton apparaît automatiquement sur chaque produit dont la largeur et la hauteur sont renseignées sous Données du produit → Expédition → Dimensions — rien à configurer produit par produit. Les produits auxquels il manque l’une des deux mesures n’affichent jamais le bouton, quel que soit ce réglage. Besoin d’une taille différente de celle de l’expédition (par exemple parce que le format d’impression diffère du carton) ? Remplacez-la produit par produit avec les filtres <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
   },
+  "size": {
+    "eyebrow": "Taille de l’affiche",
+    "label": "Prendre la taille d’impression dans",
+    "optionDimensions": "Les dimensions du produit",
+    "optionPageField": "Le champ de taille de la page produit",
+    "dimensionsHint": "Le bouton utilise la largeur et la hauteur sous Données produit → Expédition → Dimensions, ou les dimensions de la variation choisie par l’acheteur. Un produit qui n’a ni l’une ni l’autre n’affiche pas de bouton, car l’aperçu a besoin d’une taille réelle pour dessiner l’impression.",
+    "pageFieldHint": "Le bouton lit les tailles dans le champ où l’acheteur en choisit une : une liste déroulante ou un groupe d’options, quelle qu’en soit l’origine. Une option compte comme taille lorsqu’elle se lit comme <code>60x40cm</code>, <code>18x24in</code> ou <code>A4</code> ; un prix à la suite n’y change rien. L’aperçu s’ouvre à la taille sélectionnée et, tant que l’acheteur n’a pas choisi, à la plus petite. Les dimensions du produit servent toujours de repli lorsqu’aucun champ n’est lisible.",
+    "selectorLabel": "Champ de taille (facultatif)",
+    "selectorPlaceholder": "Vide : recherché automatiquement",
+    "selectorHint": "Laissez ce champ vide et il sera trouvé automatiquement. Saisissez un sélecteur CSS — par exemple <code>select[name=\"size\"]</code> — lorsque la page propose des tailles dans plusieurs champs ou qu’aucun n’est trouvé. La console du navigateur en donne la raison sur chaque page produit où le champ ne peut pas être lu."
+  },
   "button": {
     "eyebrow": "Bouton de la boutique",
     "position": "Position sur la page produit",

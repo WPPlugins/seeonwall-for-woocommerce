@@ -25,6 +25,7 @@ import type {
   ButtonVariant,
   ImageSource,
   RateLimitsResponse,
+  SizeSource,
   WooCommerceSubscriptionResponse,
 } from './types'
 import { navigatePopup, openExternalPopup } from './navigation.mjs'
@@ -74,6 +75,11 @@ const COLOR_REACH: Record<ButtonVariant, { background: boolean; text: boolean; b
   glyph: { background: false, text: true, border: false, radius: false },
   icon: { background: false, text: true, border: true, radius: true },
 }
+
+const SIZE_SOURCE_OPTIONS: { value: SizeSource; labelKey: string }[] = [
+  { value: 'dimensions', labelKey: 'size.optionDimensions' },
+  { value: 'page_field', labelKey: 'size.optionPageField' },
+]
 
 const IMAGE_SOURCE_OPTIONS: { value: ImageSource; labelKey: string }[] = [
   { value: 'first_image', labelKey: 'image.optionFirstImage' },
@@ -222,6 +228,54 @@ function ButtonCustomizer({
             components={{ code: <code /> }}
           />
         </p>
+      </div>
+
+      <div className="seeonwall-card">
+        <p className="seeonwall-eyebrow">{t('size.eyebrow')}</p>
+
+        <div className="seeonwall-field">
+          <label htmlFor="seeonwall-size-source">{t('size.label')}</label>
+          <select
+            id="seeonwall-size-source"
+            value={settings.sizeSource}
+            onChange={(e) => update('sizeSource', e.target.value as SizeSource)}
+          >
+            {SIZE_SOURCE_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {t(opt.labelKey)}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <p className="seeonwall-field-hint">
+          <Trans
+            i18nKey={
+              settings.sizeSource === 'page_field' ? 'size.pageFieldHint' : 'size.dimensionsHint'
+            }
+            components={{ code: <code /> }}
+          />
+        </p>
+
+        {settings.sizeSource === 'page_field' && (
+          <>
+            <div className="seeonwall-field">
+              <label htmlFor="seeonwall-size-selector">{t('size.selectorLabel')}</label>
+              <input
+                id="seeonwall-size-selector"
+                type="text"
+                maxLength={200}
+                placeholder={t('size.selectorPlaceholder')}
+                value={settings.sizeSelector}
+                onChange={(e) => update('sizeSelector', e.target.value)}
+              />
+            </div>
+
+            <p className="seeonwall-field-hint">
+              <Trans i18nKey="size.selectorHint" components={{ code: <code /> }} />
+            </p>
+          </>
+        )}
       </div>
 
       <div className="seeonwall-card">

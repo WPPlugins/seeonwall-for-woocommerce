@@ -53,6 +53,28 @@ class SeeOnWall_Button_Settings {
 	 */
 	const BUTTON_VARIANTS = array( 'solid', 'outline', 'glyph', 'icon' );
 
+	/**
+	 * Where the button gets the size of the print (ADR 185).
+	 *
+	 * `dimensions`: the width and the height of the product, or of its variations. This is
+	 * the only source the plugin had before, and it stays the default.
+	 * `page_field`: the size control that the shopper uses on the product page. A shop that
+	 * sells one artwork in several sizes through an add-on plugin keeps the sizes there and
+	 * not in the product record, so the product has no dimensions to read.
+	 *
+	 * The snippet does the reading, because the control is HTML and not product data. This
+	 * setting decides what the button tells it to read.
+	 */
+	const SIZE_SOURCES = array( 'dimensions', 'page_field' );
+
+	/**
+	 * The longest CSS selector the size-control setting accepts.
+	 *
+	 * A selector is written by hand into a text field, and the value goes into an attribute
+	 * on the product page. A limit keeps a paste of a whole page out of the markup.
+	 */
+	const MAX_SIZE_SELECTOR_LENGTH = 200;
+
 	/** Mirrors MAX_FRAME_WIDTH_CM in the visualizer — the widest frame its editor accepts. */
 	const MAX_FRAME_WIDTH_CM = 10;
 
@@ -99,6 +121,11 @@ class SeeOnWall_Button_Settings {
 			'position'          => 'after_add_to_cart',
 			'attachmentMode'    => 'all_with_dimensions',
 			'imageSource'       => 'first_image',
+			// The product record is where every existing install keeps its sizes (ADR 185).
+			'sizeSource'        => 'dimensions',
+			// Empty means "search the page". A selector is the answer for a shop where the
+			// search finds nothing, or more than one thing.
+			'sizeSelector'      => '',
 			// 'brand' keeps the look every existing install already has (ADR 114).
 			'buttonStyle'       => 'brand',
 			// 'solid' is the shape every existing install already shows (ADR 184).
@@ -172,6 +199,10 @@ class SeeOnWall_Button_Settings {
 			? $input['imageSource']
 			: $defaults['imageSource'];
 
+		$size_source = isset( $input['sizeSource'] ) && in_array( $input['sizeSource'], self::SIZE_SOURCES, true )
+			? $input['sizeSource']
+			: $defaults['sizeSource'];
+
 		$button_style = isset( $input['buttonStyle'] ) && in_array( $input['buttonStyle'], self::BUTTON_STYLES, true )
 			? $input['buttonStyle']
 			: $defaults['buttonStyle'];
@@ -184,6 +215,8 @@ class SeeOnWall_Button_Settings {
 			'position'          => $position,
 			'attachmentMode'    => $attachment_mode,
 			'imageSource'       => $image_source,
+			'sizeSource'        => $size_source,
+			'sizeSelector'      => self::sanitize_size_selector( $input['sizeSelector'] ?? '' ),
 			'buttonStyle'       => $button_style,
 			'buttonVariant'     => $button_variant,
 			// Cast rather than trust: the SPA sends a real boolean, but the REST route
@@ -202,6 +235,56 @@ class SeeOnWall_Button_Settings {
 			'frameDefaultCm'    => self::sanitize_frame_width( $input['frameDefaultCm'] ?? '' ),
 			'frameDefaultColor' => self::sanitize_color( $input['frameDefaultColor'] ?? '' ),
 		);
+	}
+
+	/**
+	 * Validate the CSS selector that names the size control (ADR 185).
+	 *
+	 * The value goes into a `data-` attribute, and the snippet gives it to
+	 * `querySelector`. An invalid selector is therefore a problem for the snippet and not
+	 * for the page: the snippet catches it, reports it in the console and shows no button.
+	 * That leaves this to remove what an attribute cannot hold. `esc_attr` escapes the rest
+	 * at render time, which is what lets a selector keep the characters it needs — quotes in
+	 * `input[name="size"]`, and `>` in `.field > select`.
+	 *
+	 * `>` is a combinator, and removing it silently changes which control the selector names:
+	 * `.field > select` would become `.field select`, which also matches a control further
+	 * down. `<` is the only character stripped, because no selector contains one.
+	 *
+	 * @param mixed $value Raw selector.
+	 * @return string Empty string when unset, else the trimmed selector.
+	 */
+	private static function sanitize_size_selector( $value ) {
+		// The REST route accepts any JSON body, so an array or an object can arrive here. Every
+		// other field in sanitize() is read through a function that refuses one; casting this to
+		// a string instead would raise a PHP notice and store the word "Array".
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+
+		$value = trim( preg_replace( '/[\r\n\t<]+/', ' ', (string) $value ) );
+		if ( '' === $value ) {
+			return '';
+		}
+
+		// Characters and not bytes, to match the length the settings field counts and to keep
+		// the cut from landing inside a multi-byte character.
+		//
+		// A host with no mbstring extension normally still has `mb_substr`, because WordPress
+		// supplies its own in wp-includes/compat.php and loads that file before any plugin
+		// runs. The fallback below owes nothing to either: it cuts on characters through a
+		// UTF-8 aware pattern, which needs only PCRE. A pattern that cannot read the value as
+		// UTF-8 returns false, and the cut is then made on bytes — the value is a CSS selector
+		// and is ASCII in every ordinary case.
+		if ( function_exists( 'mb_substr' ) ) {
+			return mb_substr( $value, 0, self::MAX_SIZE_SELECTOR_LENGTH );
+		}
+
+		if ( preg_match( '/^.{0,' . self::MAX_SIZE_SELECTOR_LENGTH . '}/us', $value, $matches ) ) {
+			return $matches[0];
+		}
+
+		return substr( $value, 0, self::MAX_SIZE_SELECTOR_LENGTH );
 	}
 
 	/**

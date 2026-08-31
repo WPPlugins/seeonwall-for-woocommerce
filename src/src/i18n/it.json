@@ -81,6 +81,17 @@
     "customFieldHint": "Il pulsante compare solo sui prodotti che hanno un campo personalizzato chiamato <code>seeonwall_preview_enabled</code> impostato su un valore vero (<code>yes</code>, <code>true</code>, <code>1</code> oppure <code>on</code>). Aggiungilo prodotto per prodotto nell’editor, in Dati prodotto → Campi personalizzati, oppure impostalo via codice con <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. Il prodotto deve comunque avere larghezza e altezza compilate in Dati prodotto → Spedizione → Dimensioni: il campo personalizzato decide solo quali prodotti partecipano, non fornisce la misura fisica del poster per l’anteprima.",
     "allWithDimensionsHint": "Il pulsante compare automaticamente su ogni prodotto che ha sia larghezza sia altezza compilate in Dati prodotto → Spedizione → Dimensioni — senza configurare nulla prodotto per prodotto. I prodotti a cui manca una delle due misure non mostrano mai il pulsante, a prescindere da questa impostazione. Ti serve una misura diversa da quella di spedizione (ad esempio perché il formato di stampa non coincide con la scatola)? Sovrascrivila per singolo prodotto con i filtri <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
   },
+  "size": {
+    "eyebrow": "Dimensione del poster",
+    "label": "Prendi la dimensione di stampa da",
+    "optionDimensions": "Le dimensioni del prodotto",
+    "optionPageField": "Il campo dimensione nella pagina prodotto",
+    "dimensionsHint": "Il pulsante usa larghezza e altezza da Dati prodotto → Spedizione → Dimensioni, oppure le dimensioni della variante scelta dall’acquirente. Un prodotto che non ha né l’una né l’altra non mostra il pulsante, perché l’anteprima ha bisogno di una dimensione reale per disegnare la stampa.",
+    "pageFieldHint": "Il pulsante legge le dimensioni dal campo in cui l’acquirente ne sceglie una: un menu a tendina o un gruppo di opzioni, da qualunque parte provenga. Un’opzione vale come dimensione quando si legge come <code>60x40cm</code>, <code>18x24in</code> o <code>A4</code>; un prezzo dopo non lo impedisce. L’anteprima si apre nella dimensione selezionata e, finché l’acquirente non sceglie, nella più piccola. Le dimensioni del prodotto restano la riserva quando nessun campo è leggibile.",
+    "selectorLabel": "Campo dimensione (facoltativo)",
+    "selectorPlaceholder": "Vuoto: viene trovato automaticamente",
+    "selectorHint": "Lascia vuoto e il campo viene trovato automaticamente. Inserisci un selettore CSS — per esempio <code>select[name=\"size\"]</code> — quando la pagina offre dimensioni in più di un campo o quando non ne viene trovato nessuno. La console del browser indica il motivo in ogni pagina prodotto in cui il campo non può essere letto."
+  },
   "button": {
     "eyebrow": "Pulsante nel negozio",
     "position": "Posizione nella pagina prodotto",

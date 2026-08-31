@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.10.0
+Stable tag: 1.11.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -231,6 +231,18 @@ delivered through translate.wordpress.org take precedence over the bundled ones,
 translations are picked up automatically.
 
 == Changelog ==
+
+= 1.11.0 =
+* **New: read the print size from the size field on your product page.** Under WooCommerce →
+  SeeOnWall → Poster size, **Take the print size from** now offers the size field shoppers choose
+  in, as well as the product's dimensions. If you sell one artwork in several sizes through a
+  product add-on plugin, the sizes live in that field and not in Shipping → Dimensions, so the
+  button never appeared. It appears now, and the preview opens at the size the shopper picked.
+* **The field is found for you.** Options count as sizes when they read like `60x40cm`, `18x24in`
+  or `A4`, and a price after the size makes no difference. Where a page offers sizes in more than
+  one field, name the one you mean with a CSS selector.
+* **Nothing changes unless you change it.** The setting starts on the product's dimensions, which
+  is how every store works today.
 
 = 1.10.0 =
 * **New: choose the shape of the See on wall button.** Under WooCommerce → SeeOnWall → Storefront
