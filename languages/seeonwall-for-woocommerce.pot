@@ -18,7 +18,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SeeOnWall for WooCommerce 1.5.0\n"
 "Report-Msgid-Bugs-To: https://seeonwall.com\n"
-"POT-Creation-Date: 2026-08-15 14:32+0200\n"
+"POT-Creation-Date: 2026-08-31 13:38+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -33,28 +33,51 @@ msgid "SeeOnWall requires WooCommerce to be installed and active."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/class-seeonwall-api.php:117
+#: includes/class-seeonwall-api.php:134
 #, php-format
 msgid "SeeOnWall backend request failed (HTTP %d)."
 msgstr ""
 
-#: includes/class-seeonwall-connect.php:132
+#: includes/class-seeonwall-connect.php:173
+#: includes/class-seeonwall-connect.php:236
+#: includes/class-seeonwall-connect.php:327
 msgid "Could not start the connection."
 msgstr ""
 
-#: includes/class-seeonwall-connect.php:148
+#: includes/class-seeonwall-connect.php:189
+#: includes/class-seeonwall-connect.php:359
 msgid "Could not verify domain ownership. Please try again."
 msgstr ""
 
-#: includes/class-seeonwall-connect.php:196
+#: includes/class-seeonwall-connect.php:294
+msgid "Could not check the connection request."
+msgstr ""
+
+#: includes/class-seeonwall-connect.php:318
+msgid "This connection request has expired. Please start again."
+msgstr ""
+
+#: includes/class-seeonwall-connect.php:349
+msgid ""
+"That SeeOnWall account is already connected to another store. Each store "
+"needs its own account."
+msgstr ""
+
+#: includes/class-seeonwall-connect.php:350
+msgid ""
+"This store is still connected to another SeeOnWall account. Disconnect it "
+"there first."
+msgstr ""
+
+#: includes/class-seeonwall-connect.php:427
 msgid "Not connected yet."
 msgstr ""
 
-#: includes/class-seeonwall-connect.php:203
+#: includes/class-seeonwall-connect.php:434
 msgid "Could not start the reconnection."
 msgstr ""
 
-#: includes/class-seeonwall-connect.php:219
+#: includes/class-seeonwall-connect.php:450
 msgid "Could not reconnect this domain."
 msgstr ""
 
@@ -81,6 +104,6 @@ msgstr ""
 msgid "SeeOnWall"
 msgstr ""
 
-#: includes/class-seeonwall-settings.php:126
+#: includes/class-seeonwall-settings.php:132
 msgid "Not connected to SeeOnWall."
 msgstr ""

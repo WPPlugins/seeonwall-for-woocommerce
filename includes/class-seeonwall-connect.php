@@ -26,6 +26,7 @@ class SeeOnWall_Connect {
 	const OPTION_STORE_TOKEN   = 'seeonwall_store_token';
 	const OPTION_CONNECTED_URL = 'seeonwall_connected_store_url';
 	const TRANSIENT_CHALLENGE  = 'seeonwall_pending_challenge';
+	const TRANSIENT_LINK_CODE  = 'seeonwall_pending_link_code';
 
 	/**
 	 * Hook REST route registration onto `rest_api_init`.
@@ -64,6 +65,46 @@ class SeeOnWall_Connect {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( __CLASS__, 'handle_disconnect' ),
+				'permission_callback' => array( __CLASS__, 'require_manage_woocommerce' ),
+			)
+		);
+
+		register_rest_route(
+			'seeonwall/v1',
+			'/link-start',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'handle_link_start' ),
+				'permission_callback' => array( __CLASS__, 'require_manage_woocommerce' ),
+			)
+		);
+
+		register_rest_route(
+			'seeonwall/v1',
+			'/link-status',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( __CLASS__, 'handle_link_status' ),
+				'permission_callback' => array( __CLASS__, 'require_manage_woocommerce' ),
+			)
+		);
+
+		register_rest_route(
+			'seeonwall/v1',
+			'/link-complete',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'handle_link_complete' ),
+				'permission_callback' => array( __CLASS__, 'require_manage_woocommerce' ),
+			)
+		);
+
+		register_rest_route(
+			'seeonwall/v1',
+			'/link-cancel',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'handle_link_cancel' ),
 				'permission_callback' => array( __CLASS__, 'require_manage_woocommerce' ),
 			)
 		);
@@ -148,14 +189,7 @@ class SeeOnWall_Connect {
 			return self::error_response( $complete, __( 'Could not verify domain ownership. Please try again.', 'seeonwall-for-woocommerce' ) );
 		}
 
-		update_option( self::OPTION_SHOP_ID, sanitize_text_field( $complete['shopId'] ) );
-		update_option( self::OPTION_STORE_TOKEN, $complete['storeToken'], false );
-		update_option( self::OPTION_CONNECTED_URL, $store_url );
-
-		// The frame names kept for the previous shop are not the frame names of this one
-		// (ADR 164). A site that connects to a different shop must not show the frames of the
-		// shop it left.
-		SeeOnWall_Frame_Presets::flush();
+		self::store_connection( $complete['shopId'], $complete['storeToken'], $store_url );
 
 		return new WP_REST_Response(
 			array(
@@ -164,6 +198,197 @@ class SeeOnWall_Connect {
 			),
 			200
 		);
+	}
+
+	/**
+	 * Persists a freshly issued connection, whichever handshake produced it.
+	 *
+	 * @param string $shop_id     Shop the previews belong to.
+	 * @param string $store_token Bearer token issued to this installation.
+	 * @param string $store_url   Store URL the token was issued for.
+	 */
+	private static function store_connection( $shop_id, $store_token, $store_url ) {
+		update_option( self::OPTION_SHOP_ID, sanitize_text_field( $shop_id ) );
+		update_option( self::OPTION_STORE_TOKEN, $store_token, false );
+		update_option( self::OPTION_CONNECTED_URL, $store_url );
+
+		// The frame names kept for the previous shop are not the frame names of this one
+		// (ADR 164). A site that connects to a different shop must not show the frames of the
+		// shop it left.
+		SeeOnWall_Frame_Presets::flush();
+	}
+
+	/**
+	 * Starts "I already have a SeeOnWall account" (ADR 183): asks the backend for a link code
+	 * and hands back the URL the merchant approves it at.
+	 *
+	 * The code stays here, in a transient, and never reaches the browser — the merchant's tab
+	 * only carries the approval URL. Completing still needs a fresh domain-ownership challenge,
+	 * so a leaked approval URL cannot connect anything on its own.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public static function handle_link_start() {
+		$store_url = untrailingslashit( home_url() );
+
+		$start = SeeOnWall_Api::post_public( '/api/woocommerce/register/link/start', array( 'storeUrl' => $store_url ) );
+		if ( is_wp_error( $start ) ) {
+			return self::error_response( $start, __( 'Could not start the connection.', 'seeonwall-for-woocommerce' ) );
+		}
+
+		// 15 minutes, matching the backend's link-request TTL. The approval URL is stored beside
+		// the code so a merchant who reloads wp-admin mid-flow is put back where they were,
+		// rather than starting a request they may already have approved. Both keys are required
+		// by {@see self::get_pending_link()}.
+		set_transient(
+			self::TRANSIENT_LINK_CODE,
+			array(
+				'code'        => $start['linkCode'],
+				'approvalUrl' => $start['approvalUrl'],
+			),
+			15 * MINUTE_IN_SECONDS
+		);
+
+		return new WP_REST_Response(
+			array(
+				'approvalUrl' => $start['approvalUrl'],
+				'storeUrl'    => $store_url,
+			),
+			200
+		);
+	}
+
+	/**
+	 * Whether the merchant has approved the pending link request yet. Polled by the settings
+	 * screen while the approval tab is open.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public static function handle_link_status() {
+		$pending = self::get_pending_link();
+		if ( ! $pending ) {
+			return new WP_REST_Response(
+				array(
+					'pending'  => false,
+					'approved' => false,
+				),
+				200
+			);
+		}
+
+		$status = SeeOnWall_Api::post_public( '/api/woocommerce/register/link/status', array( 'linkCode' => $pending['code'] ) );
+		if ( is_wp_error( $status ) ) {
+			// A 404 means the request expired or was already used; anything else is a transport
+			// problem the next poll may well survive, so only the former clears local state.
+			$data = $status->get_error_data();
+			if ( is_array( $data ) && isset( $data['status'] ) && 404 === (int) $data['status'] ) {
+				delete_transient( self::TRANSIENT_LINK_CODE );
+				return new WP_REST_Response(
+					array(
+						'pending'  => false,
+						'approved' => false,
+					),
+					200
+				);
+			}
+			return self::error_response( $status, __( 'Could not check the connection request.', 'seeonwall-for-woocommerce' ) );
+		}
+
+		return new WP_REST_Response(
+			array(
+				'pending'     => true,
+				'approved'    => (bool) $status['approved'],
+				'approvalUrl' => $pending['approvalUrl'],
+			),
+			200
+		);
+	}
+
+	/**
+	 * Finishes an approved link: proves domain ownership exactly as {@see self::handle_connect}
+	 * does, but sends the approved link code with it, so the backend binds this store to the
+	 * merchant's existing account rather than provisioning a new one.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public static function handle_link_complete() {
+		$pending = self::get_pending_link();
+		if ( ! $pending ) {
+			return new WP_REST_Response(
+				array( 'message' => __( 'This connection request has expired. Please start again.', 'seeonwall-for-woocommerce' ) ),
+				410
+			);
+		}
+
+		$store_url = untrailingslashit( home_url() );
+
+		$start = SeeOnWall_Api::post_public( '/api/woocommerce/register/start', array( 'storeUrl' => $store_url ) );
+		if ( is_wp_error( $start ) ) {
+			return self::error_response( $start, __( 'Could not start the connection.', 'seeonwall-for-woocommerce' ) );
+		}
+
+		set_transient( self::TRANSIENT_CHALLENGE, $start['challenge'], 10 * MINUTE_IN_SECONDS );
+
+		$complete = SeeOnWall_Api::post_public(
+			'/api/woocommerce/register/complete',
+			array(
+				'challengeId' => $start['challengeId'],
+				'linkCode'    => $pending['code'],
+				'email'       => self::current_user_email(),
+			)
+		);
+		delete_transient( self::TRANSIENT_CHALLENGE );
+
+		if ( is_wp_error( $complete ) ) {
+			$data   = $complete->get_error_data();
+			$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 502;
+			if ( 409 === $status ) {
+				$reason = is_array( $data ) && isset( $data['reason'] ) ? $data['reason'] : '';
+				// Two different conflicts, two different things for the merchant to do.
+				$message = 'account-connected' === $reason
+					? __( 'That SeeOnWall account is already connected to another store. Each store needs its own account.', 'seeonwall-for-woocommerce' )
+					: __( 'This store is still connected to another SeeOnWall account. Disconnect it there first.', 'seeonwall-for-woocommerce' );
+				return new WP_REST_Response( array( 'message' => $message ), 409 );
+			}
+			// 425 Too Early: the approval has not happened yet. The settings screen keeps
+			// polling rather than treating it as a failure.
+			if ( 425 === $status ) {
+				return new WP_REST_Response( array( 'approved' => false ), 425 );
+			}
+			delete_transient( self::TRANSIENT_LINK_CODE );
+			return self::error_response( $complete, __( 'Could not verify domain ownership. Please try again.', 'seeonwall-for-woocommerce' ) );
+		}
+
+		delete_transient( self::TRANSIENT_LINK_CODE );
+		self::store_connection( $complete['shopId'], $complete['storeToken'], $store_url );
+
+		return new WP_REST_Response(
+			array(
+				'connected' => true,
+				'shopId'    => $complete['shopId'],
+			),
+			200
+		);
+	}
+
+	/**
+	 * The pending link request, or false when there is none. Older builds stored a bare code
+	 * string; a transient written by one of those is treated as expired rather than half-read.
+	 *
+	 * @return array|false
+	 */
+	private static function get_pending_link() {
+		$pending = get_transient( self::TRANSIENT_LINK_CODE );
+		if ( ! is_array( $pending ) || empty( $pending['code'] ) || empty( $pending['approvalUrl'] ) ) {
+			return false;
+		}
+		return $pending;
+	}
+
+	/** Abandons a pending link request — the merchant closed the approval tab or changed course. */
+	public static function handle_link_cancel() {
+		delete_transient( self::TRANSIENT_LINK_CODE );
+		return new WP_REST_Response( array( 'pending' => false ), 200 );
 	}
 
 	/**

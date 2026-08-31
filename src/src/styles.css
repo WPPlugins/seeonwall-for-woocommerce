@@ -563,6 +563,42 @@
   cursor: default;
 }
 
+/* ── "I already have an account" (ADR 183) ── */
+
+/* The link-existing action sits under the primary CTA, so it must read as the quieter of two
+   ways forward — not as the destructive action the shared text button styles hover into. */
+.seeonwall-link-existing:hover:not(:disabled) {
+  color: var(--sow-ink);
+}
+
+.seeonwall-link-waiting {
+  margin-top: 16px;
+  padding: 14px 16px;
+  border: 1px dashed var(--sow-line);
+  border-radius: 6px;
+  text-align: left;
+}
+
+.seeonwall-link-waiting-title {
+  margin: 0 0 4px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--sow-ink);
+}
+
+.seeonwall-link-waiting-body {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--sow-muted);
+  line-height: 1.5;
+}
+
+.seeonwall-link-waiting-actions {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
 /* ── Motion / responsive ── */
 
 @keyframes seeonwall-rise {

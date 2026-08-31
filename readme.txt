@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.8.3
+Stable tag: 1.9.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -221,6 +221,13 @@ translations are picked up automatically.
 
 == Changelog ==
 
+= 1.9.0 =
+* **Already have a SeeOnWall account? Connect this store to it.** Until now, connecting always
+  created a new account, so a merchant who had signed up on seeonwall.com first ended up with two —
+  and their store ran on the free tier of the wrong one. The connect screen now offers to link this
+  store to the account you already have: approve it once in the tab that opens, and your store runs
+  on the plan you already pay for.
+
 = 1.8.3 =
 * **Fixed: the settings page stayed blank.** The page script referred to `require`, which does not
   exist in the browser, so it stopped before it drew anything and the connection could not be made.
@@ -380,6 +387,11 @@ translations are picked up automatically.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.9.0 =
+Adds "Already have a SeeOnWall account?" to the connect screen, so a store can join the account you
+already pay for instead of getting a new free one. Nothing to configure if you are already
+connected.
 
 = 1.8.3 =
 Fixes a blank SeeOnWall settings page. Update to reach the page and connect your store. Nothing to

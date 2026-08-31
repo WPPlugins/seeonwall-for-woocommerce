@@ -20,7 +20,12 @@
     "step2Body": "Ein „An Ihrer Wand ansehen“-Button erscheint auf den Produktseiten, dimensioniert aus den Maßen des jeweiligen Produkts.",
     "step3Title": "Käufer entscheiden sich sicher",
     "step3Body": "Wer die echte Größe an der eigenen Wand sieht, wird vom Stöbernden zum überzeugten Käufer.",
-    "privacy": "Beim Verbinden werden Ihre Shop-URL und die E-Mail-Adresse des verbindenden Administrators übermittelt, um das Konto einzurichten — die E-Mail-Adresse wird nur für Kontobenachrichtigungen und die Abrechnung verwendet und Käufern nie angezeigt. Produktbilder und -größen werden zum Rendern der Vorschauen gesendet — niemals Kundendaten. <link>Datenschutzerklärung ↗</link>"
+    "privacy": "Beim Verbinden werden Ihre Shop-URL und die E-Mail-Adresse des verbindenden Administrators übermittelt, um das Konto einzurichten — die E-Mail-Adresse wird nur für Kontobenachrichtigungen und die Abrechnung verwendet und Käufern nie angezeigt. Produktbilder und -größen werden zum Rendern der Vorschauen gesendet — niemals Kundendaten. <link>Datenschutzerklärung ↗</link>",
+    "linkExisting": "Sie haben schon ein SeeOnWall-Konto? Diesen Shop damit verbinden",
+    "linkWaitingTitle": "Warten auf Ihre Bestätigung",
+    "linkWaitingBody": "Es hat sich ein Tab auf seeonwall.com geöffnet. Melden Sie sich dort an und bestätigen Sie diesen Shop — diese Seite schließt die Verbindung dann selbst ab.",
+    "linkReopen": "Bestätigungsseite erneut öffnen",
+    "linkCancel": "Abbrechen"
   },
   "status": {
     "connected": "Verbunden"
@@ -135,6 +140,8 @@
     "checkout": "Checkout konnte nicht gestartet werden.",
     "portal": "Das Abonnement-Portal konnte nicht geöffnet werden.",
     "dashboard": "Das Dashboard konnte nicht geöffnet werden.",
-    "storefront": "Der Shop konnte nicht geöffnet werden."
+    "storefront": "Der Shop konnte nicht geöffnet werden.",
+    "link": "Die Verbindung mit Ihrem bestehenden Konto konnte nicht gestartet werden.",
+    "linkExpired": "Die Verbindungsanfrage ist abgelaufen. Bitte erneut versuchen."
   }
 }

@@ -20,7 +20,12 @@
     "step2Body": "Na stronach produktów pojawia się przycisk „Zobacz na swojej ścianie”, skalowany na podstawie wymiarów każdego produktu.",
     "step3Title": "Kupujący decydują pewniej",
     "step3Body": "Widok prawdziwej skali na własnej ścianie zamienia przeglądających w pewnych swojego wyboru kupujących.",
-    "privacy": "Podczas łączenia przekazujemy adres URL sklepu i e-mail łączącego administratora, aby założyć konto — e-mail służy wyłącznie do powiadomień o koncie i rozliczeń, nigdy nie jest pokazywany kupującym. Zdjęcia i rozmiary produktów są wysyłane w celu wygenerowania podglądów — nigdy dane klientów. <link>Polityka prywatności ↗</link>"
+    "privacy": "Podczas łączenia przekazujemy adres URL sklepu i e-mail łączącego administratora, aby założyć konto — e-mail służy wyłącznie do powiadomień o koncie i rozliczeń, nigdy nie jest pokazywany kupującym. Zdjęcia i rozmiary produktów są wysyłane w celu wygenerowania podglądów — nigdy dane klientów. <link>Polityka prywatności ↗</link>",
+    "linkExisting": "Masz już konto SeeOnWall? Połącz z nim ten sklep",
+    "linkWaitingTitle": "Czekamy na Twoje potwierdzenie",
+    "linkWaitingBody": "Otworzyła się karta na seeonwall.com. Zaloguj się tam i zatwierdź ten sklep — ta strona sama dokończy łączenie.",
+    "linkReopen": "Otwórz stronę zatwierdzania ponownie",
+    "linkCancel": "Anuluj"
   },
   "status": {
     "connected": "Połączono"
@@ -135,6 +140,8 @@
     "checkout": "Nie udało się rozpocząć płatności.",
     "portal": "Nie udało się otworzyć portalu subskrypcji.",
     "dashboard": "Nie udało się otworzyć panelu.",
-    "storefront": "Nie udało się otworzyć sklepu."
+    "storefront": "Nie udało się otworzyć sklepu.",
+    "link": "Nie udało się rozpocząć łączenia z istniejącym kontem.",
+    "linkExpired": "Żądanie połączenia wygasło. Spróbuj ponownie."
   }
 }

@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SeeOnWall for WooCommerce 1.5.0\n"
 "Report-Msgid-Bugs-To: https://seeonwall.com\n"
-"POT-Creation-Date: 2026-08-15 14:32+0200\n"
+"POT-Creation-Date: 2026-08-31 13:38+0200\n"
 "PO-Revision-Date: 2026-08-15 15:40+0200\n"
 "Last-Translator: SeeOnWall <hello@seeonwall.com>\n"
 "Language-Team: French\n"
@@ -25,28 +25,53 @@ msgid "SeeOnWall requires WooCommerce to be installed and active."
 msgstr "SeeOnWall nécessite que WooCommerce soit installé et activé."
 
 #. translators: %d: HTTP status code
-#: includes/class-seeonwall-api.php:117
+#: includes/class-seeonwall-api.php:134
 #, php-format
 msgid "SeeOnWall backend request failed (HTTP %d)."
 msgstr "Échec de la requête vers le backend SeeOnWall (HTTP %d)."
 
-#: includes/class-seeonwall-connect.php:132
+#: includes/class-seeonwall-connect.php:173
+#: includes/class-seeonwall-connect.php:236
+#: includes/class-seeonwall-connect.php:327
 msgid "Could not start the connection."
 msgstr "Impossible de démarrer la connexion."
 
-#: includes/class-seeonwall-connect.php:148
+#: includes/class-seeonwall-connect.php:189
+#: includes/class-seeonwall-connect.php:359
 msgid "Could not verify domain ownership. Please try again."
 msgstr "Impossible de vérifier la propriété du domaine. Veuillez réessayer."
 
-#: includes/class-seeonwall-connect.php:196
+#: includes/class-seeonwall-connect.php:294
+msgid "Could not check the connection request."
+msgstr "Impossible de vérifier la demande de connexion."
+
+#: includes/class-seeonwall-connect.php:318
+msgid "This connection request has expired. Please start again."
+msgstr "Cette demande de connexion a expiré. Veuillez recommencer."
+
+#: includes/class-seeonwall-connect.php:349
+msgid ""
+"That SeeOnWall account is already connected to another store. Each store "
+"needs its own account."
+msgstr "Ce compte SeeOnWall est déjà connecté à une autre boutique. Chaque boutique a besoin de son propre compte."
+
+#: includes/class-seeonwall-connect.php:350
+msgid ""
+"This store is still connected to another SeeOnWall account. Disconnect it "
+"there first."
+msgstr ""
+"Cette boutique est encore connectée à un autre compte SeeOnWall. Déconnectez-"
+"la d'abord de ce compte."
+
+#: includes/class-seeonwall-connect.php:427
 msgid "Not connected yet."
 msgstr "Pas encore connecté."
 
-#: includes/class-seeonwall-connect.php:203
+#: includes/class-seeonwall-connect.php:434
 msgid "Could not start the reconnection."
 msgstr "Impossible de démarrer la reconnexion."
 
-#: includes/class-seeonwall-connect.php:219
+#: includes/class-seeonwall-connect.php:450
 msgid "Could not reconnect this domain."
 msgstr "Impossible de reconnecter ce domaine."
 
@@ -80,6 +105,6 @@ msgstr ""
 msgid "SeeOnWall"
 msgstr "SeeOnWall"
 
-#: includes/class-seeonwall-settings.php:126
+#: includes/class-seeonwall-settings.php:132
 msgid "Not connected to SeeOnWall."
 msgstr "Non connecté à SeeOnWall."

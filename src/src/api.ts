@@ -47,6 +47,32 @@ export function disconnect() {
   return wpFetch<{ connected: boolean }>('disconnect', { method: 'POST' })
 }
 
+/**
+ * Starts "I already have a SeeOnWall account" (ADR 183). The link code stays server-side in the
+ * plugin; the browser only ever receives the URL the merchant approves at.
+ */
+export function linkStart() {
+  return wpFetch<{ approvalUrl: string; storeUrl: string }>('link-start', { method: 'POST' })
+}
+
+/**
+ * Whether the merchant has approved yet. `pending: false` means the request is gone — expired,
+ * already used, or never started. `approvalUrl` comes back with it so a reloaded settings page can
+ * pick a waiting request back up.
+ */
+export function linkStatus() {
+  return wpFetch<{ pending: boolean; approved: boolean; approvalUrl?: string }>('link-status')
+}
+
+/** Finishes an approved link. Answers 425 while the approval has not happened yet. */
+export function linkComplete() {
+  return wpFetch<{ connected: boolean; shopId: string }>('link-complete', { method: 'POST' })
+}
+
+export function linkCancel() {
+  return wpFetch<{ pending: boolean }>('link-cancel', { method: 'POST' })
+}
+
 export function rebind() {
   return wpFetch<{ connected: boolean }>('rebind', { method: 'POST' })
 }

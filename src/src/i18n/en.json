@@ -20,7 +20,12 @@
     "step2Body": "A “See on your wall” button appears on product pages, sized from each product’s dimensions.",
     "step3Title": "Buyers commit with confidence",
     "step3Body": "Seeing the real scale on their wall turns browsers into confident buyers.",
-    "privacy": "On connect, your store URL and the connecting admin’s email are shared to provision the account — the email is used only for account notifications and billing, never shown to shoppers. Product images and sizes are sent to render previews — never customer data. <link>Privacy policy ↗</link>"
+    "privacy": "On connect, your store URL and the connecting admin’s email are shared to provision the account — the email is used only for account notifications and billing, never shown to shoppers. Product images and sizes are sent to render previews — never customer data. <link>Privacy policy ↗</link>",
+    "linkExisting": "Already have a SeeOnWall account? Connect this store to it",
+    "linkWaitingTitle": "Waiting for your approval",
+    "linkWaitingBody": "A tab opened on seeonwall.com. Sign in there and approve this store — this page finishes the connection on its own.",
+    "linkReopen": "Open the approval page again",
+    "linkCancel": "Cancel"
   },
   "status": {
     "connected": "Connected"
@@ -135,6 +140,8 @@
     "checkout": "Could not start checkout.",
     "portal": "Could not open the subscription portal.",
     "dashboard": "Could not open the dashboard.",
-    "storefront": "Could not open the storefront."
+    "storefront": "Could not open the storefront.",
+    "link": "Could not start connecting to your existing account.",
+    "linkExpired": "The connection request expired. Please try again."
   }
 }

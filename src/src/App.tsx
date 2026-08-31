@@ -4,6 +4,10 @@ import {
   ApiError,
   connect,
   disconnect,
+  linkCancel,
+  linkComplete,
+  linkStart,
+  linkStatus,
   getAdminDashboardUrl,
   getButtonSettings,
   getRateLimits,
@@ -472,6 +476,13 @@ function UsageMeter({ label, used, limit }: { label: string; used: number; limit
   )
 }
 
+/**
+ * How often the settings screen asks whether the merchant has approved the link in the other tab
+ * (ADR 183). Five seconds keeps the wait from feeling stalled while staying far inside the
+ * backend's poll budget for the whole 15-minute life of a request.
+ */
+const LINK_POLL_INTERVAL_MS = 5000
+
 export function App() {
   const { t, i18n } = useTranslation()
   const config = window.seeonwallSettings
@@ -487,6 +498,9 @@ export function App() {
   const [settingsRetry, setSettingsRetry] = useState(0)
   const [accountLoading, setAccountLoading] = useState(connected)
   const [accountError, setAccountError] = useState(false)
+  // "I already have a SeeOnWall account" (ADR 183). Non-null while a link request is waiting for
+  // the merchant to approve it in the tab we opened.
+  const [linkPending, setLinkPending] = useState<{ approvalUrl: string } | null>(null)
 
   // Dates follow the admin language rather than the browser's, so the whole screen reads as one
   // locale even when a merchant's WordPress profile language differs from their browser's.
@@ -545,6 +559,120 @@ export function App() {
       setError(err instanceof ApiError ? err.message : t('errors.connect'))
     } finally {
       setBusy(false)
+    }
+  }
+
+  // Picks a link request back up after a reload. wp-admin is a full page load on every visit, so
+  // without this a merchant who reloaded — or approved and then came back — would face the connect
+  // screen again while their approval sat there unused.
+  useEffect(() => {
+    if (connected) return
+    let cancelled = false
+    linkStatus()
+      .then((status) => {
+        if (cancelled || !status.pending || !status.approvalUrl) return
+        setLinkPending({ approvalUrl: status.approvalUrl })
+      })
+      .catch(() => {
+        // Nothing to resume is the normal case; a failure here is indistinguishable from it.
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [connected])
+
+  // Watches for the approval the merchant gives in the other tab, then finishes the handshake.
+  // A failed poll is not a failed link — wp-admin sessions and networks blink, and the request
+  // lives for 15 minutes — so only an expired request ends the wait.
+  useEffect(() => {
+    if (!linkPending) return
+    let cancelled = false
+    let timer = 0
+
+    async function poll() {
+      try {
+        const status = await linkStatus()
+        if (cancelled) return
+        if (!status.pending) {
+          setLinkPending(null)
+          setError(t('errors.linkExpired'))
+          return
+        }
+        if (status.approved) {
+          await linkComplete()
+          if (cancelled) return
+          setLinkPending(null)
+          setAccountLoading(true)
+          setAccountError(false)
+          setButtonSettingsLoading(true)
+          setButtonSettingsError(false)
+          setConnected(true)
+          return
+        }
+      } catch (err) {
+        // 409: the store still answers to another account, and no amount of waiting fixes that.
+        if (err instanceof ApiError && err.status === 409) {
+          if (cancelled) return
+          setLinkPending(null)
+          setError(err.message)
+          return
+        }
+      }
+      if (!cancelled) timer = window.setTimeout(poll, LINK_POLL_INTERVAL_MS)
+    }
+
+    timer = window.setTimeout(poll, LINK_POLL_INTERVAL_MS)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [linkPending, t])
+
+  async function handleStartLink() {
+    // Opened from the click itself, before the await, or the popup blocker eats it.
+    const popup = openExternalPopup()
+    if (!popup) {
+      setError(t('errors.popupBlocked'))
+      return
+    }
+    setBusy(true)
+    setError(null)
+    try {
+      const { approvalUrl } = await linkStart()
+      // Recorded before the navigation is attempted: the request is already live on the server
+      // for 15 minutes, so losing the waiting screen because the merchant closed the popup would
+      // strand a request they can still approve — the reopen button exists for exactly that.
+      setLinkPending({ approvalUrl })
+      try {
+        navigatePopup(popup, approvalUrl)
+      } catch {
+        setError(t('errors.popupBlocked'))
+      }
+    } catch (err) {
+      popup.close()
+      setError(err instanceof ApiError ? err.message : t('errors.link'))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function handleReopenApproval() {
+    if (!linkPending) return
+    const popup = openExternalPopup()
+    if (!popup) {
+      setError(t('errors.popupBlocked'))
+      return
+    }
+    navigatePopup(popup, linkPending.approvalUrl)
+  }
+
+  async function handleCancelLink() {
+    setLinkPending(null)
+    setError(null)
+    try {
+      await linkCancel()
+    } catch {
+      // The request expires on its own; what the merchant sees is the local state.
     }
   }
 
@@ -672,6 +800,25 @@ export function App() {
             {busy ? t('connect.ctaBusy') : t('connect.cta')}
           </button>
           <p className="seeonwall-hero-fineprint">{t('connect.fineprint')}</p>
+
+          {linkPending ? (
+            <div className="seeonwall-link-waiting">
+              <p className="seeonwall-link-waiting-title">{t('connect.linkWaitingTitle')}</p>
+              <p className="seeonwall-link-waiting-body">{t('connect.linkWaitingBody')}</p>
+              <div className="seeonwall-link-waiting-actions">
+                <button className="seeonwall-btn-text" onClick={handleReopenApproval}>
+                  {t('connect.linkReopen')}
+                </button>
+                <button className="seeonwall-btn-text" onClick={handleCancelLink}>
+                  {t('connect.linkCancel')}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <button className="seeonwall-btn-text seeonwall-link-existing" disabled={busy} onClick={handleStartLink}>
+              {t('connect.linkExisting')}
+            </button>
+          )}
         </div>
 
         <ol className="seeonwall-steps">

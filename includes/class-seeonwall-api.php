@@ -137,6 +137,9 @@ class SeeOnWall_Api {
 				array(
 					'status' => $status,
 					'body'   => $decoded,
+					// Error responses from the backend carry no body by convention, so the few
+					// that distinguish between causes say which one in this header.
+					'reason' => wp_remote_retrieve_header( $response, 'x-rejection-reason' ),
 				)
 			);
 		}

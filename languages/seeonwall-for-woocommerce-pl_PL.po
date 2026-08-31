@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SeeOnWall for WooCommerce 1.5.0\n"
 "Report-Msgid-Bugs-To: https://seeonwall.com\n"
-"POT-Creation-Date: 2026-08-15 14:32+0200\n"
+"POT-Creation-Date: 2026-08-31 13:38+0200\n"
 "PO-Revision-Date: 2026-08-15 14:32+0200\n"
 "Last-Translator: SeeOnWall <hello@seeonwall.com>\n"
 "Language-Team: Polish\n"
@@ -26,28 +26,53 @@ msgid "SeeOnWall requires WooCommerce to be installed and active."
 msgstr "SeeOnWall wymaga zainstalowanego i aktywnego WooCommerce."
 
 #. translators: %d: HTTP status code
-#: includes/class-seeonwall-api.php:117
+#: includes/class-seeonwall-api.php:134
 #, php-format
 msgid "SeeOnWall backend request failed (HTTP %d)."
 msgstr "Żądanie do backendu SeeOnWall nie powiodło się (HTTP %d)."
 
-#: includes/class-seeonwall-connect.php:132
+#: includes/class-seeonwall-connect.php:173
+#: includes/class-seeonwall-connect.php:236
+#: includes/class-seeonwall-connect.php:327
 msgid "Could not start the connection."
 msgstr "Nie udało się rozpocząć połączenia."
 
-#: includes/class-seeonwall-connect.php:148
+#: includes/class-seeonwall-connect.php:189
+#: includes/class-seeonwall-connect.php:359
 msgid "Could not verify domain ownership. Please try again."
 msgstr "Nie udało się potwierdzić własności domeny. Spróbuj ponownie."
 
-#: includes/class-seeonwall-connect.php:196
+#: includes/class-seeonwall-connect.php:294
+msgid "Could not check the connection request."
+msgstr "Nie udało się sprawdzić żądania połączenia."
+
+#: includes/class-seeonwall-connect.php:318
+msgid "This connection request has expired. Please start again."
+msgstr "To żądanie połączenia wygasło. Zacznij od nowa."
+
+#: includes/class-seeonwall-connect.php:349
+msgid ""
+"That SeeOnWall account is already connected to another store. Each store "
+"needs its own account."
+msgstr "To konto SeeOnWall jest już połączone z innym sklepem. Każdy sklep potrzebuje własnego konta."
+
+#: includes/class-seeonwall-connect.php:350
+msgid ""
+"This store is still connected to another SeeOnWall account. Disconnect it "
+"there first."
+msgstr ""
+"Ten sklep jest nadal połączony z innym kontem SeeOnWall. Najpierw go tam "
+"odłącz."
+
+#: includes/class-seeonwall-connect.php:427
 msgid "Not connected yet."
 msgstr "Jeszcze nie połączono."
 
-#: includes/class-seeonwall-connect.php:203
+#: includes/class-seeonwall-connect.php:434
 msgid "Could not start the reconnection."
 msgstr "Nie udało się rozpocząć ponownego połączenia."
 
-#: includes/class-seeonwall-connect.php:219
+#: includes/class-seeonwall-connect.php:450
 msgid "Could not reconnect this domain."
 msgstr "Nie udało się ponownie połączyć tej domeny."
 
@@ -68,10 +93,10 @@ msgid ""
 "the inset is measured against that specific image and is ignored without it. "
 "Leave blank to use the whole image."
 msgstr ""
-"Potrzebne tylko wtedy, gdy zdjęcie plakatu w tym produkcie to makieta — wydruk "
-"na tle lub w ramie. Podaj prostokąt zajmowany przez sam wydruk jako wartości "
-"procentowe obrazu: lewo,góra,szerokość,wysokość. Dzięki temu podgląd na "
-"ścianie pokaże go w prawdziwej skali. Wymaga ustawionego pola "
+"Potrzebne tylko wtedy, gdy zdjęcie plakatu w tym produkcie to makieta — "
+"wydruk na tle lub w ramie. Podaj prostokąt zajmowany przez sam wydruk jako "
+"wartości procentowe obrazu: lewo,góra,szerokość,wysokość. Dzięki temu "
+"podgląd na ścianie pokaże go w prawdziwej skali. Wymaga ustawionego pola "
 "niestandardowego z adresem URL obrazu SeeOnWall: obszar odnosi się dokładnie "
 "do tego obrazu i bez niego jest ignorowany. Pozostaw puste, aby użyć całego "
 "obrazu."
@@ -81,6 +106,6 @@ msgstr ""
 msgid "SeeOnWall"
 msgstr "SeeOnWall"
 
-#: includes/class-seeonwall-settings.php:126
+#: includes/class-seeonwall-settings.php:132
 msgid "Not connected to SeeOnWall."
 msgstr "Brak połączenia z SeeOnWall."

@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SeeOnWall for WooCommerce 1.5.0\n"
 "Report-Msgid-Bugs-To: https://seeonwall.com\n"
-"POT-Creation-Date: 2026-08-15 14:32+0200\n"
+"POT-Creation-Date: 2026-08-31 13:38+0200\n"
 "PO-Revision-Date: 2026-08-15 14:32+0200\n"
 "Last-Translator: SeeOnWall <hello@seeonwall.com>\n"
 "Language-Team: Spanish\n"
@@ -25,28 +25,54 @@ msgid "SeeOnWall requires WooCommerce to be installed and active."
 msgstr "SeeOnWall necesita que WooCommerce esté instalado y activo."
 
 #. translators: %d: HTTP status code
-#: includes/class-seeonwall-api.php:117
+#: includes/class-seeonwall-api.php:134
 #, php-format
 msgid "SeeOnWall backend request failed (HTTP %d)."
 msgstr "La petición al backend de SeeOnWall ha fallado (HTTP %d)."
 
-#: includes/class-seeonwall-connect.php:132
+#: includes/class-seeonwall-connect.php:173
+#: includes/class-seeonwall-connect.php:236
+#: includes/class-seeonwall-connect.php:327
 msgid "Could not start the connection."
 msgstr "No se ha podido iniciar la conexión."
 
-#: includes/class-seeonwall-connect.php:148
+#: includes/class-seeonwall-connect.php:189
+#: includes/class-seeonwall-connect.php:359
 msgid "Could not verify domain ownership. Please try again."
-msgstr "No se ha podido verificar la propiedad del dominio. Inténtalo de nuevo."
+msgstr ""
+"No se ha podido verificar la propiedad del dominio. Inténtalo de nuevo."
 
-#: includes/class-seeonwall-connect.php:196
+#: includes/class-seeonwall-connect.php:294
+msgid "Could not check the connection request."
+msgstr "No se ha podido comprobar la solicitud de conexión."
+
+#: includes/class-seeonwall-connect.php:318
+msgid "This connection request has expired. Please start again."
+msgstr "Esta solicitud de conexión ha caducado. Vuelve a empezar."
+
+#: includes/class-seeonwall-connect.php:349
+msgid ""
+"That SeeOnWall account is already connected to another store. Each store "
+"needs its own account."
+msgstr "Esa cuenta de SeeOnWall ya está conectada a otra tienda. Cada tienda necesita su propia cuenta."
+
+#: includes/class-seeonwall-connect.php:350
+msgid ""
+"This store is still connected to another SeeOnWall account. Disconnect it "
+"there first."
+msgstr ""
+"Esta tienda sigue conectada a otra cuenta de SeeOnWall. Desconéctala allí "
+"primero."
+
+#: includes/class-seeonwall-connect.php:427
 msgid "Not connected yet."
 msgstr "Todavía no está conectado."
 
-#: includes/class-seeonwall-connect.php:203
+#: includes/class-seeonwall-connect.php:434
 msgid "Could not start the reconnection."
 msgstr "No se ha podido iniciar la reconexión."
 
-#: includes/class-seeonwall-connect.php:219
+#: includes/class-seeonwall-connect.php:450
 msgid "Could not reconnect this domain."
 msgstr "No se ha podido reconectar este dominio."
 
@@ -67,19 +93,19 @@ msgid ""
 "the inset is measured against that specific image and is ignored without it. "
 "Leave blank to use the whole image."
 msgstr ""
-"Solo hace falta si la imagen de este producto es un mockup: la lámina sobre un "
-"fondo o dentro de un marco. Indica el rectángulo que ocupa la lámina en sí "
-"como porcentajes de la imagen: izquierda,arriba,ancho,alto. Así la vista "
-"previa en la pared la muestra a su tamaño real. Requiere que esté definido el "
-"campo personalizado con la URL de imagen de SeeOnWall: el área se mide sobre "
-"esa imagen concreta y sin ella se ignora. Déjalo en blanco para usar la "
-"imagen completa."
+"Solo hace falta si la imagen de este producto es un mockup: la lámina sobre "
+"un fondo o dentro de un marco. Indica el rectángulo que ocupa la lámina en "
+"sí como porcentajes de la imagen: izquierda,arriba,ancho,alto. Así la vista "
+"previa en la pared la muestra a su tamaño real. Requiere que esté definido "
+"el campo personalizado con la URL de imagen de SeeOnWall: el área se mide "
+"sobre esa imagen concreta y sin ella se ignora. Déjalo en blanco para usar "
+"la imagen completa."
 
 #: includes/class-seeonwall-settings.php:37
 #: includes/class-seeonwall-settings.php:38
 msgid "SeeOnWall"
 msgstr "SeeOnWall"
 
-#: includes/class-seeonwall-settings.php:126
+#: includes/class-seeonwall-settings.php:132
 msgid "Not connected to SeeOnWall."
 msgstr "Sin conexión con SeeOnWall."

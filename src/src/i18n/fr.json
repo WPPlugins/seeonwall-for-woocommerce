@@ -20,7 +20,12 @@
     "step2Body": "Un bouton « Voir sur votre mur » apparaît sur les pages produit, dimensionné à partir des dimensions de chaque produit.",
     "step3Title": "Vos client·es achètent en confiance",
     "step3Body": "Voir la taille réelle sur son propre mur transforme un simple visiteur en acheteur convaincu.",
-    "privacy": "À la connexion, l’URL de votre boutique et l’adresse e-mail de l’administrateur qui se connecte sont transmises pour créer le compte — cet e-mail sert uniquement aux notifications de compte et à la facturation, il n’est jamais montré aux client·es. Les images et les dimensions des produits sont envoyées pour générer les aperçus — jamais de données clients. <link>Politique de confidentialité ↗</link>"
+    "privacy": "À la connexion, l’URL de votre boutique et l’adresse e-mail de l’administrateur qui se connecte sont transmises pour créer le compte — cet e-mail sert uniquement aux notifications de compte et à la facturation, il n’est jamais montré aux client·es. Les images et les dimensions des produits sont envoyées pour générer les aperçus — jamais de données clients. <link>Politique de confidentialité ↗</link>",
+    "linkExisting": "Vous avez déjà un compte SeeOnWall ? Connectez-y cette boutique",
+    "linkWaitingTitle": "En attente de votre approbation",
+    "linkWaitingBody": "Un onglet s'est ouvert sur seeonwall.com. Connectez-vous et approuvez cette boutique : cette page termine la connexion toute seule.",
+    "linkReopen": "Rouvrir la page d'approbation",
+    "linkCancel": "Annuler"
   },
   "status": {
     "connected": "Connectée"
@@ -135,6 +140,8 @@
     "checkout": "Impossible de démarrer le paiement.",
     "portal": "Impossible d’ouvrir le portail d’abonnement.",
     "dashboard": "Impossible d’ouvrir le tableau de bord.",
-    "storefront": "Impossible d’ouvrir la boutique."
+    "storefront": "Impossible d’ouvrir la boutique.",
+    "link": "Impossible de lancer la connexion à votre compte existant.",
+    "linkExpired": "La demande de connexion a expiré. Veuillez réessayer."
   }
 }

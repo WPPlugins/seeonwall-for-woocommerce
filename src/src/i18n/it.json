@@ -20,7 +20,12 @@
     "step2Body": "Sulle pagine prodotto compare un pulsante «Vedi sulla tua parete», dimensionato in base alle misure di ogni prodotto.",
     "step3Title": "I clienti acquistano con sicurezza",
     "step3Body": "Vedere le dimensioni reali sulla propria parete trasforma chi guarda in chi compra convinto.",
-    "privacy": "Al collegamento vengono condivisi l’URL del negozio e l’email dell’amministratore che effettua il collegamento, per creare l’account — quell’email serve solo per le notifiche dell’account e la fatturazione, e non viene mai mostrata ai clienti. Immagini e misure dei prodotti vengono inviate per generare le anteprime — mai dati dei clienti. <link>Informativa sulla privacy ↗</link>"
+    "privacy": "Al collegamento vengono condivisi l’URL del negozio e l’email dell’amministratore che effettua il collegamento, per creare l’account — quell’email serve solo per le notifiche dell’account e la fatturazione, e non viene mai mostrata ai clienti. Immagini e misure dei prodotti vengono inviate per generare le anteprime — mai dati dei clienti. <link>Informativa sulla privacy ↗</link>",
+    "linkExisting": "Hai già un account SeeOnWall? Collega questo negozio",
+    "linkWaitingTitle": "In attesa della tua approvazione",
+    "linkWaitingBody": "Si è aperta una scheda su seeonwall.com. Accedi e approva questo negozio: questa pagina completa il collegamento da sola.",
+    "linkReopen": "Riapri la pagina di approvazione",
+    "linkCancel": "Annulla"
   },
   "status": {
     "connected": "Collegato"
@@ -135,6 +140,8 @@
     "checkout": "Impossibile avviare il pagamento.",
     "portal": "Impossibile aprire il portale abbonamenti.",
     "dashboard": "Impossibile aprire la dashboard.",
-    "storefront": "Impossibile aprire il negozio."
+    "storefront": "Impossibile aprire il negozio.",
+    "link": "Impossibile avviare il collegamento con il tuo account esistente.",
+    "linkExpired": "La richiesta di collegamento è scaduta. Riprova."
   }
 }
