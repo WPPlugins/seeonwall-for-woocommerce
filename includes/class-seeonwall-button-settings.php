@@ -43,6 +43,16 @@ class SeeOnWall_Button_Settings {
 	 */
 	const BUTTON_STYLES = array( 'brand', 'match' );
 
+	/**
+	 * Which parts of the storefront button are painted (ADR 184). 'solid' is the filled
+	 * button, and the only shape any install had before. 'outline' keeps the box without
+	 * the fill, 'glyph' drops the box, and 'icon' drops the label from the page as well.
+	 *
+	 * A separate axis from BUTTON_STYLES: the shape says which parts are painted, the
+	 * style says what colour they are.
+	 */
+	const BUTTON_VARIANTS = array( 'solid', 'outline', 'glyph', 'icon' );
+
 	/** Mirrors MAX_FRAME_WIDTH_CM in the visualizer — the widest frame its editor accepts. */
 	const MAX_FRAME_WIDTH_CM = 10;
 
@@ -91,6 +101,8 @@ class SeeOnWall_Button_Settings {
 			'imageSource'       => 'first_image',
 			// 'brand' keeps the look every existing install already has (ADR 114).
 			'buttonStyle'       => 'brand',
+			// 'solid' is the shape every existing install already shows (ADR 184).
+			'buttonVariant'     => 'solid',
 			'matchColors'       => false,
 			'bgColor'           => '',
 			'textColor'         => '',
@@ -164,11 +176,16 @@ class SeeOnWall_Button_Settings {
 			? $input['buttonStyle']
 			: $defaults['buttonStyle'];
 
+		$button_variant = isset( $input['buttonVariant'] ) && in_array( $input['buttonVariant'], self::BUTTON_VARIANTS, true )
+			? $input['buttonVariant']
+			: $defaults['buttonVariant'];
+
 		return array(
 			'position'          => $position,
 			'attachmentMode'    => $attachment_mode,
 			'imageSource'       => $image_source,
 			'buttonStyle'       => $button_style,
+			'buttonVariant'     => $button_variant,
 			// Cast rather than trust: the SPA sends a real boolean, but the REST route
 			// accepts any JSON body and the storefront branches on this value.
 			'matchColors'       => ! empty( $input['matchColors'] ),

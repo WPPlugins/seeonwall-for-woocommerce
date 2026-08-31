@@ -342,16 +342,30 @@ class SeeOnWall_Storefront {
 			$attributes['data-size-unit'] = $size_unit;
 		}
 
-		if ( $style['bgColor'] ) {
+		// Only the colour settings the chosen shape can use (ADR 184). A shape says which parts
+		// of the button are painted, so it also says which colours have somewhere to land: the
+		// three chrome-free shapes paint no fill, and 'glyph' draws no box, so it has neither a
+		// border nor corners. The snippet's stylesheet hard-codes those away, so the attribute
+		// cannot win — it would only sit in the page source looking like the reason.
+		//
+		// The settings screen hides the same fields, and the Shopify mount drops the same
+		// attributes. All three read one table, or the same shape looks different depending on
+		// where the merchant set it up.
+		$paints_fill = 'solid' === $style['buttonVariant'];
+		$paints_box  = 'glyph' !== $style['buttonVariant'];
+
+		if ( $style['bgColor'] && $paints_fill ) {
 			$attributes['data-bg-color'] = $style['bgColor'];
 		}
+		// The text colour is in every shape. It paints the label, the mark, and — where the
+		// merchant set no border colour — the outline's border through currentColor.
 		if ( $style['textColor'] ) {
 			$attributes['data-text-color'] = $style['textColor'];
 		}
-		if ( $style['borderColor'] ) {
+		if ( $style['borderColor'] && $paints_box ) {
 			$attributes['data-border-color'] = $style['borderColor'];
 		}
-		if ( $style['borderRadius'] ) {
+		if ( $style['borderRadius'] && $paints_box ) {
 			$attributes['data-border-radius'] = $style['borderRadius'];
 		}
 		// Copy the theme's own Add to cart button (ADR 114). "auto" lets the snippet
@@ -364,6 +378,12 @@ class SeeOnWall_Storefront {
 			if ( $style['matchColors'] ) {
 				$attributes['data-match-colors'] = 'true';
 			}
+		}
+		// Which parts of the button are painted (ADR 184). Declared only away from 'solid':
+		// the snippet reads a missing attribute as 'solid', so a merchant who never picked a
+		// shape keeps exactly the markup their product page has today.
+		if ( 'solid' !== $style['buttonVariant'] ) {
+			$attributes['data-button-variant'] = $style['buttonVariant'];
 		}
 		// Previews are unframed unless the merchant opted in (ADR 087). The colour is
 		// meaningless without a width, so it only rides along with one.

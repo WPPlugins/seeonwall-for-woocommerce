@@ -110,6 +110,12 @@
     "styleHint": "L'abbinamento copia carattere, dimensione, angoli e spaziatura del pulsante del tuo tema, così il pulsante si adatta al negozio senza che tu cerchi un solo valore.",
     "matchColors": "Abbina anche i colori",
     "matchColorsHint": "Disattivato per impostazione predefinita: un colore diverso rende i due pulsanti distinguibili. Attivarlo azzera i colori sotto; impostane uno di nuovo per sovrascrivere il colore copiato.",
+    "shape": "Forma del pulsante",
+    "shapeSolid": "Pieno",
+    "shapeOutline": "Contorno",
+    "shapeGlyph": "Icona e testo",
+    "shapeIcon": "Solo icona",
+    "shapeHint": "Ogni forma usa le impostazioni di colore che può applicare. Le forme senza riempimento ignorano il colore di sfondo e «Icona e testo» usa solo il colore del testo, che colora sia l’icona sia l’etichetta. Con «Solo icona», il testo del pulsante resta come descrizione comando ed etichetta per i lettori di schermo.",
     "framePresetsHint": "Le cornici che vende il tuo negozio si configurano nella dashboard SeeOnWall, e l’anteprima le mostra al posto dei nostri colori generici.",
     "framePresetsCta": "Gestisci le cornici"
   },

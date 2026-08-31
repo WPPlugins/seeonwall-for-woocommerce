@@ -70,11 +70,24 @@ export type ImageSource = 'first_image' | 'custom_field'
  */
 export type ButtonStyle = 'brand' | 'match'
 
+/**
+ * Which parts of the storefront button are painted (ADR 184).
+ *
+ * 'solid' is the filled button, and the only shape any install had before.
+ * 'outline' keeps the box without the fill, 'glyph' drops the box, and 'icon'
+ * drops the label from the page as well.
+ *
+ * A separate axis from ButtonStyle: the shape says which parts are painted, the
+ * style says what colour they are.
+ */
+export type ButtonVariant = 'solid' | 'outline' | 'glyph' | 'icon'
+
 export interface ButtonSettings {
   position: ButtonPosition
   attachmentMode: AttachmentMode
   imageSource: ImageSource
   buttonStyle: ButtonStyle
+  buttonVariant: ButtonVariant
   /**
    * Under 'match', also copy the theme button's colours. Off by default: two
    * identically-coloured buttons side by side leave the shopper unable to tell

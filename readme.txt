@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.9.0
+Stable tag: 1.10.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -189,6 +189,17 @@ Before version 1.1.0 every preview was drawn with a 2 cm black frame whether or 
 frames; if you do sell framed prints, set a default width or list your frames to restore that
 appearance.
 
+= Can I change how the button looks? =
+
+Yes — WooCommerce → SeeOnWall → Storefront button. **Button shape** decides how much the button
+draws: Solid is the filled button, Outline is the same box without the fill, Icon and text is a
+small picture mark with the words beside it, and Icon only is the mark alone, which fits next to
+Add to cart rather than under it. **Button style** can copy your theme's Add to cart button, and
+the colour and corner settings cover the rest — each shape shows only the ones it can use, since
+a shape with no fill has no background to paint. The shapes without a fill take their colour from
+the text around them, so they suit a light or a dark theme with nothing to set. Button text can be
+set for each storefront language.
+
 = What happens if I move my store to a new domain? =
 
 Open WooCommerce → SeeOnWall — a "Reconnect" prompt appears automatically when the plugin
@@ -220,6 +231,21 @@ delivered through translate.wordpress.org take precedence over the bundled ones,
 translations are picked up automatically.
 
 == Changelog ==
+
+= 1.10.0 =
+* **New: choose the shape of the See on wall button.** Under WooCommerce → SeeOnWall → Storefront
+  button, **Button shape** now offers four: Solid, the filled button you have today; Outline, the
+  same box without the fill; Icon and text, a small picture mark and the words with no box at all;
+  and Icon only, the mark on its own, which fits beside Add to cart rather than under it. A product
+  page that already stacks quantity, Add to cart and Buy now has little room for a fifth full-width
+  button, and the quieter shapes let See on wall read as the secondary action it is. Your button
+  keeps its current look — the setting starts on Solid.
+* **The shapes without a fill follow your theme.** Their text, border and mark take the colour of
+  the copy around them, so they suit a light or a dark theme with nothing to set. Set a text colour
+  and it paints both the mark and the label.
+* **The colour settings now match the shape you picked.** A shape with no fill has no background to
+  paint, so the background colour is hidden rather than left there doing nothing; the same goes for
+  the border and corner settings on Icon and text.
 
 = 1.9.0 =
 * **Already have a SeeOnWall account? Connect this store to it.** Until now, connecting always
@@ -387,6 +413,11 @@ translations are picked up automatically.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.10.0 =
+Adds a Button shape setting: Solid, Outline, Icon and text, or Icon only, so See on wall can sit
+quietly beside Add to cart instead of competing with it. Your button keeps its current look —
+nothing to configure.
 
 = 1.9.0 =
 Adds "Already have a SeeOnWall account?" to the connect screen, so a store can join the account you

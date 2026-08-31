@@ -110,6 +110,12 @@
     "styleHint": "L'harmonisation reprend la police, la taille, les angles et l'espacement du bouton de votre thème, pour que le bouton s'accorde à votre boutique sans que vous cherchiez la moindre valeur.",
     "matchColors": "Reprendre aussi les couleurs",
     "matchColorsHint": "Désactivé par défaut — une couleur différente distingue les deux boutons. L'activer efface les couleurs ci-dessous ; redéfinissez-en une pour remplacer la couleur copiée.",
+    "shape": "Forme du bouton",
+    "shapeSolid": "Plein",
+    "shapeOutline": "Contour",
+    "shapeGlyph": "Icône et texte",
+    "shapeIcon": "Icône seule",
+    "shapeHint": "Chaque forme reprend les réglages de couleur qu’elle peut appliquer. Les formes sans fond ignorent la couleur de fond, et « Icône et texte » n’utilise que la couleur du texte, qui colore à la fois l’icône et le libellé. Avec « Icône seule », le texte du bouton reste l’infobulle et l’étiquette pour les lecteurs d’écran.",
     "framePresetsHint": "Les cadres que vend votre boutique se configurent dans le tableau de bord SeeOnWall, et l’aperçu les affiche à la place de nos couleurs génériques.",
     "framePresetsCta": "Gérer les cadres"
   },

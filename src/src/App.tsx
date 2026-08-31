@@ -22,6 +22,7 @@ import type {
   ButtonPosition,
   ButtonSettings,
   ButtonStyle,
+  ButtonVariant,
   ImageSource,
   RateLimitsResponse,
   WooCommerceSubscriptionResponse,
@@ -39,6 +40,40 @@ const ATTACHMENT_MODE_OPTIONS: { value: AttachmentMode; labelKey: string }[] = [
   { value: 'all_with_dimensions', labelKey: 'visibility.optionAllWithDimensions' },
   { value: 'custom_field', labelKey: 'visibility.optionCustomField' },
 ]
+
+/**
+ * The shapes the storefront button can take (ADR 184). Ordered from the most painted
+ * to the least, so the list reads as one scale rather than four unrelated choices.
+ */
+const BUTTON_VARIANT_OPTIONS: { value: ButtonVariant; labelKey: string }[] = [
+  { value: 'solid', labelKey: 'button.shapeSolid' },
+  { value: 'outline', labelKey: 'button.shapeOutline' },
+  { value: 'glyph', labelKey: 'button.shapeGlyph' },
+  { value: 'icon', labelKey: 'button.shapeIcon' },
+]
+
+/**
+ * Which of the colour settings each shape can actually use (ADR 184).
+ *
+ * A shape says which parts of the button are painted, so it also decides which colours have
+ * somewhere to land. The three chrome-free shapes paint no fill, so the background colour
+ * reaches nothing in any of them; `glyph` draws no box at all, so its border and its corners
+ * are not there to be coloured or rounded either.
+ *
+ * Stated once and read four times below, so the fields on screen cannot drift apart from each
+ * other. A picker a merchant can move while nothing on the button changes is worse than a
+ * picker they cannot find. The plugin's PHP drops the same attributes, and the admin portal's
+ * markup builder emits from the same table.
+ *
+ * The text colour is in every row. It is the one that always has work to do — it paints the
+ * label, the mark, and (where no border colour is set) the outline's border via currentColor.
+ */
+const COLOR_REACH: Record<ButtonVariant, { background: boolean; text: boolean; border: boolean; radius: boolean }> = {
+  solid: { background: true, text: true, border: true, radius: true },
+  outline: { background: false, text: true, border: true, radius: true },
+  glyph: { background: false, text: true, border: false, radius: false },
+  icon: { background: false, text: true, border: true, radius: true },
+}
 
 const IMAGE_SOURCE_OPTIONS: { value: ImageSource; labelKey: string }[] = [
   { value: 'first_image', labelKey: 'image.optionFirstImage' },
@@ -105,6 +140,11 @@ function ButtonCustomizer({
     setPrevInitial(initial)
     setSettings(normalize(initial))
   }
+
+  // Which colour fields the chosen shape can use. Falls back to the filled shape, which is
+  // what the snippet reads an unknown value as, so a settings row written by an older plugin
+  // shows the pickers rather than crashing the screen.
+  const reach = COLOR_REACH[settings.buttonVariant] ?? COLOR_REACH.solid
 
   function update<K extends keyof ButtonSettings>(key: K, value: ButtonSettings[K]) {
     setSettings((s) => ({ ...s, [key]: value }))
@@ -231,24 +271,47 @@ function ButtonCustomizer({
           </div>
         )}
 
-        <div className="seeonwall-field-row">
-          <div className="seeonwall-field">
-            <label htmlFor="seeonwall-bg-color">{t('button.bgColor')}</label>
-            <div className="seeonwall-color-field">
-              <input
-                id="seeonwall-bg-color"
-                type="color"
-                value={settings.bgColor || DEFAULT_BG_SWATCH}
-                onChange={(e) => update('bgColor', e.target.value)}
-              />
-              {settings.bgColor && (
-                <button type="button" className="seeonwall-btn-text" onClick={() => update('bgColor', '')}>
-                  {t('common.reset')}
-                </button>
-              )}
-            </div>
-          </div>
+        <div className="seeonwall-field">
+          <label htmlFor="seeonwall-shape">{t('button.shape')}</label>
+          <select
+            id="seeonwall-shape"
+            value={settings.buttonVariant}
+            onChange={(e) => update('buttonVariant', e.target.value as ButtonVariant)}
+          >
+            {BUTTON_VARIANT_OPTIONS.map((opt) => (
+              <option key={opt.value} value={opt.value}>
+                {t(opt.labelKey)}
+              </option>
+            ))}
+          </select>
+          <p className="seeonwall-field-hint">{t('button.shapeHint')}</p>
+        </div>
 
+        {/* Only the colour fields the chosen shape can use (COLOR_REACH). The plugin's PHP
+            drops the matching attributes, so a field kept on screen here would be a picker
+            the merchant can move while the storefront button never changes. */}
+        <div className="seeonwall-field-row">
+          {reach.background && (
+            <div className="seeonwall-field">
+              <label htmlFor="seeonwall-bg-color">{t('button.bgColor')}</label>
+              <div className="seeonwall-color-field">
+                <input
+                  id="seeonwall-bg-color"
+                  type="color"
+                  value={settings.bgColor || DEFAULT_BG_SWATCH}
+                  onChange={(e) => update('bgColor', e.target.value)}
+                />
+                {settings.bgColor && (
+                  <button type="button" className="seeonwall-btn-text" onClick={() => update('bgColor', '')}>
+                    {t('common.reset')}
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* Never hidden: `text` is true in every COLOR_REACH row, so a condition here would
+              be one that cannot fail. It is the colour every shape uses. */}
           <div className="seeonwall-field">
             <label htmlFor="seeonwall-text-color">{t('button.textColor')}</label>
             <div className="seeonwall-color-field">
@@ -266,34 +329,38 @@ function ButtonCustomizer({
             </div>
           </div>
 
-          <div className="seeonwall-field">
-            <label htmlFor="seeonwall-border-color">{t('button.borderColor')}</label>
-            <div className="seeonwall-color-field">
-              <input
-                id="seeonwall-border-color"
-                type="color"
-                value={settings.borderColor || DEFAULT_BORDER_SWATCH}
-                onChange={(e) => update('borderColor', e.target.value)}
-              />
-              {settings.borderColor && (
-                <button type="button" className="seeonwall-btn-text" onClick={() => update('borderColor', '')}>
-                  {t('common.reset')}
-                </button>
-              )}
+          {reach.border && (
+            <div className="seeonwall-field">
+              <label htmlFor="seeonwall-border-color">{t('button.borderColor')}</label>
+              <div className="seeonwall-color-field">
+                <input
+                  id="seeonwall-border-color"
+                  type="color"
+                  value={settings.borderColor || DEFAULT_BORDER_SWATCH}
+                  onChange={(e) => update('borderColor', e.target.value)}
+                />
+                {settings.borderColor && (
+                  <button type="button" className="seeonwall-btn-text" onClick={() => update('borderColor', '')}>
+                    {t('common.reset')}
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
+          )}
 
-          <div className="seeonwall-field">
-            <label htmlFor="seeonwall-border-radius">{t('button.borderRadius')}</label>
-            <input
-              id="seeonwall-border-radius"
-              type="number"
-              min={0}
-              placeholder={DEFAULT_RADIUS_PLACEHOLDER}
-              value={settings.borderRadius}
-              onChange={(e) => update('borderRadius', e.target.value)}
-            />
-          </div>
+          {reach.radius && (
+            <div className="seeonwall-field">
+              <label htmlFor="seeonwall-border-radius">{t('button.borderRadius')}</label>
+              <input
+                id="seeonwall-border-radius"
+                type="number"
+                min={0}
+                placeholder={DEFAULT_RADIUS_PLACEHOLDER}
+                value={settings.borderRadius}
+                onChange={(e) => update('borderRadius', e.target.value)}
+              />
+            </div>
+          )}
         </div>
 
         <p className="seeonwall-field-hint">{t('button.defaultsHint')}</p>

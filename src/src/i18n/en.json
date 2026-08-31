@@ -110,6 +110,12 @@
     "styleHint": "Matching copies your theme button's font, size, corners and spacing, so the button fits your shop without you looking up a single value.",
     "matchColors": "Also match its colors",
     "matchColorsHint": "Off by default — a different color keeps the two buttons tellable apart. Turning it on clears the colors below; set one again to override the matched color.",
+    "shape": "Button shape",
+    "shapeSolid": "Solid",
+    "shapeOutline": "Outline",
+    "shapeGlyph": "Icon and text",
+    "shapeIcon": "Icon only",
+    "shapeHint": "Every shape takes the colour settings it can use. The shapes with no fill ignore the background colour; Icon and text uses the text colour alone, which paints both the mark and the label. With Icon only, the button text stays as the tooltip and the screen-reader label.",
     "framePresetsHint": "Frames your shop sells are set up in the SeeOnWall dashboard, and the preview shows them in place of our generic colours.",
     "framePresetsCta": "Manage frames"
   },

@@ -110,6 +110,12 @@
     "styleHint": "Beim Anpassen werden Schriftart, Größe, Ecken und Abstände Ihres Theme-Buttons übernommen, sodass der Button zu Ihrem Shop passt, ohne dass Sie einen einzigen Wert nachschlagen müssen.",
     "matchColors": "Auch die Farben übernehmen",
     "matchColorsHint": "Standardmäßig aus — eine andere Farbe hält beide Buttons unterscheidbar. Beim Einschalten werden die Farben unten geleert; setzen Sie eine erneut, um die übernommene Farbe zu überschreiben.",
+    "shape": "Button-Form",
+    "shapeSolid": "Gefüllt",
+    "shapeOutline": "Umrandet",
+    "shapeGlyph": "Symbol mit Text",
+    "shapeIcon": "Nur Symbol",
+    "shapeHint": "Jede Form übernimmt die Farbeinstellungen, die sie verwenden kann. Formen ohne Füllung ignorieren die Hintergrundfarbe, und „Symbol mit Text“ nutzt allein die Textfarbe, die sowohl das Symbol als auch die Beschriftung färbt. Bei „Nur Symbol“ bleibt der Button-Text als Tooltip und als Beschriftung für Screenreader erhalten.",
     "framePresetsHint": "Die Rahmen, die Ihr Shop verkauft, richten Sie im SeeOnWall-Dashboard ein. Die Vorschau zeigt sie dann statt unserer allgemeinen Farben.",
     "framePresetsCta": "Rahmen verwalten"
   },

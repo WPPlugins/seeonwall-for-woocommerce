@@ -4,7 +4,7 @@ import { validateButtonSettings } from './validation.mjs'
 
 const base = {
   position: 'after_add_to_cart', attachmentMode: 'all_with_dimensions', imageSource: 'first_image',
-  buttonStyle: 'brand', matchColors: false, bgColor: '', textColor: '', borderColor: '', borderRadius: '',
+  buttonStyle: 'brand', buttonVariant: 'solid', matchColors: false, bgColor: '', textColor: '', borderColor: '', borderRadius: '',
   textEn: '', textPl: '', textDe: '', textEs: '', textFr: '', textIt: '', frameDefaultCm: '', frameDefaultColor: '',
 }
 
