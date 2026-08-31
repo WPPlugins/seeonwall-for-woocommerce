@@ -10,6 +10,14 @@ export default defineConfig({
   server: {
     port: 5178,
   },
+  resolve: {
+    alias: {
+      // react-i18next imports the CommonJS `use-sync-external-store/shim`, whose `require("react")`
+      // survives into the IIFE bundle and throws `ReferenceError: require is not defined` in
+      // wp-admin. Point it at an ESM module that re-exports the hook from React.
+      'use-sync-external-store/shim': resolve(__dirname, 'src/shims/use-sync-external-store-shim.ts'),
+    },
+  },
   // Vite's normal app-build mode replaces `process.env.NODE_ENV` (which React checks
   // internally) automatically; library/IIFE mode does not, leaving a bare `process` reference
   // that throws `ReferenceError: process is not defined` in the browser — there's no Node

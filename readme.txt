@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.8.2
+Stable tag: 1.8.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -221,6 +221,11 @@ translations are picked up automatically.
 
 == Changelog ==
 
+= 1.8.3 =
+* **Fixed: the settings page stayed blank.** The page script referred to `require`, which does not
+  exist in the browser, so it stopped before it drew anything and the connection could not be made.
+  The reference is gone and the page loads.
+
 = 1.8.2 =
 * **Fixed: Open dashboard, Upgrade plan and Manage subscription no longer get blocked.** These
   buttons opened their tab only after the request behind them came back, which browsers treat as
@@ -375,6 +380,10 @@ translations are picked up automatically.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.8.3 =
+Fixes a blank SeeOnWall settings page. Update to reach the page and connect your store. Nothing to
+configure.
 
 = 1.8.2 =
 Fixes the Open dashboard, Upgrade plan and Manage subscription buttons, which browsers could block
