@@ -5,6 +5,10 @@
  * already consumed by every other seeonwall integration (Shopify, direct script tag).
  * No snippet changes, no new backend rendering path.
  *
+ * The merchant chooses where the div goes (ADR 199). A list of places on the product
+ * template covers the usual answers, the `[seeonwall_button]` shortcode covers the rest,
+ * and two filters let a developer name any action at all.
+ *
  * @package SeeOnWall
  */
 
@@ -26,29 +30,74 @@ class SeeOnWall_Storefront {
 	/** Handle of the variation-tracking script (ADR 102). */
 	const VARIATIONS_HANDLE = 'seeonwall-variations';
 
+	/** The shortcode that puts the button where the merchant writes it (ADR 199). */
+	const SHORTCODE = 'seeonwall_button';
+
 	/**
-	 * Register the storefront hooks. The button's position on the product page is
-	 * merchant-configurable (see SeeOnWall_Button_Settings::POSITIONS) — resolved once here
-	 * at boot rather than inside render_button(), since add_action() needs the hook name
-	 * up front.
+	 * Register the storefront hooks.
+	 *
+	 * The placement itself is registered on `wp_loaded` and not here. This class boots on
+	 * `plugins_loaded`, and the functions.php file of the theme runs after that. A theme
+	 * must be able to use the placement filters, so the placement must resolve later than
+	 * the theme.
 	 */
 	public static function init() {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_snippet' ) );
 		add_filter( 'script_loader_tag', array( __CLASS__, 'add_snippet_attributes' ), 10, 2 );
+		add_shortcode( self::SHORTCODE, array( __CLASS__, 'render_shortcode' ) );
+		add_action( 'wp_loaded', array( __CLASS__, 'register_placement' ) );
+	}
 
-		switch ( SeeOnWall_Button_Settings::get()['position'] ) {
-			case 'before_add_to_cart':
-				add_action( 'woocommerce_before_add_to_cart_button', array( __CLASS__, 'render_button' ) );
-				break;
-			case 'after_summary':
-				// Priority 35: after the add-to-cart form (30), before product meta (40).
-				add_action( 'woocommerce_single_product_summary', array( __CLASS__, 'render_button' ), 35 );
-				break;
-			case 'after_add_to_cart':
-			default:
-				add_action( 'woocommerce_after_add_to_cart_button', array( __CLASS__, 'render_button' ) );
-				break;
+	/**
+	 * Attach the button to the action the merchant chose (ADR 199).
+	 *
+	 * The setting names a place on the product template, and
+	 * {@see SeeOnWall_Button_Settings::POSITION_HOOKS} turns that name into an action and a
+	 * priority. Two filters let a developer name an action that the list does not offer, or
+	 * move the button within an action the list does offer. An empty action name attaches
+	 * nothing, which is what the `manual` setting stores and what a filter can also return.
+	 */
+	public static function register_placement() {
+		$position = SeeOnWall_Button_Settings::get()['position'];
+		$hooks    = SeeOnWall_Button_Settings::POSITION_HOOKS;
+
+		// A stored value the table does not hold falls back to the default position, which is
+		// what every other setting does. `get()` fills a missing key but not an invalid value,
+		// so a value written by another version or by `update_option` arrives here unchanged.
+		// A fallback of "no action" would remove the button from the whole store in silence.
+		$entry = isset( $hooks[ $position ] )
+			? $hooks[ $position ]
+			: $hooks[ SeeOnWall_Button_Settings::defaults()['position'] ];
+
+		/**
+		 * Filters the WooCommerce action the button is rendered on.
+		 *
+		 * Return '' to render no button automatically, which leaves the `[seeonwall_button]`
+		 * shortcode and {@see SeeOnWall_Storefront::mount_html()} as the ways to place one.
+		 *
+		 * Add this filter before `wp_loaded`.
+		 *
+		 * @param string $hook     Action name, or '' for no automatic placement.
+		 * @param string $position The position setting the name came from.
+		 */
+		$hook = apply_filters( 'seeonwall_button_hook', $entry[0], $position );
+
+		/**
+		 * Filters the priority the button is rendered at on its action.
+		 *
+		 * Add this filter before `wp_loaded`.
+		 *
+		 * @param int    $priority Action priority.
+		 * @param string $position The position setting the priority came from.
+		 */
+		$priority = apply_filters( 'seeonwall_button_priority', $entry[1], $position );
+
+		$hook = trim( (string) $hook );
+		if ( '' === $hook ) {
+			return;
 		}
+
+		add_action( $hook, array( __CLASS__, 'render_button' ), (int) $priority );
 	}
 
 	/**
@@ -59,6 +108,20 @@ class SeeOnWall_Storefront {
 			return;
 		}
 
+		self::enqueue_snippet_script();
+		self::enqueue_spacing_rule();
+		self::enqueue_variations_script();
+	}
+
+	/**
+	 * Enqueue the snippet itself, which is the part a mount cannot do without.
+	 *
+	 * The shortcode calls this too. A shortcode that names a product with the `id` attribute
+	 * can stand on a page that is not a product page, and {@see self::enqueue_snippet()} does
+	 * not run there. WordPress prints a script enqueued this late in the footer, and the
+	 * snippet finds the mount from there in the same way.
+	 */
+	private static function enqueue_snippet_script() {
 		wp_enqueue_script(
 			self::SNIPPET_HANDLE,
 			seeonwall_api_base_url() . '/seeonwall.js',
@@ -66,9 +129,6 @@ class SeeOnWall_Storefront {
 			SEEONWALL_VERSION,
 			array( 'in_footer' => false )
 		);
-
-		self::enqueue_spacing_rule();
-		self::enqueue_variations_script();
 	}
 
 	/**
@@ -114,7 +174,7 @@ class SeeOnWall_Storefront {
 			return;
 		}
 
-		// The same gates render_button() applies. Without them a product the merchant has
+		// The same gates mount_html() applies. Without them a product the merchant has
 		// excluded, or one with no poster image, would still pay for the script and its
 		// inline size map with no button on the page for it to act on.
 		if ( ! self::is_eligible( $product ) || ! self::resolve_poster_url( $product ) ) {
@@ -123,12 +183,12 @@ class SeeOnWall_Storefront {
 
 		$variations = SeeOnWall_Variations::for_product( $product );
 
-		// The last gate of render_button(): a product with no size at all gets no button, and
+		// The last gate of mount_html(): a product with no size at all gets no button, and
 		// a script that keeps a button in step with the variations has nothing to keep. Until
 		// the frame gave a second reason to enqueue, the two-sizes test below said this too.
 		//
 		// `sizes_from` satisfies this gate for the same reason it satisfies the one in
-		// render_button() (ADR 185): the size is on the page, so the product has a button
+		// mount_html() (ADR 185): the size is on the page, so the product has a button
 		// even with no dimensions of its own. The frame of a variation still has to reach
 		// that button, and this script is what carries it.
 		if ( ! self::sizes_from()
@@ -139,7 +199,7 @@ class SeeOnWall_Storefront {
 
 		$frames = SeeOnWall_Frame_Presets::for_product( $product );
 		// Still written under `sizes_from` (ADR 185), and never in competition with it: a
-		// product whose variations state sizes is one the server can size, and render_button()
+		// product whose variations state sizes is one the server can size, and mount_html()
 		// does not ask such a product to read the page at all. A catalogue can therefore hold
 		// both kinds of product, each sized the way it is measured.
 		$sizes_vary  = count( $variations['sizes'] ) > 1;
@@ -158,7 +218,7 @@ class SeeOnWall_Storefront {
 		);
 
 		// A map goes to the script only when its own value can change with the variation.
-		// render_button() has already written the value that does not change, and a script
+		// mount_html() has already written the value that does not change, and a script
 		// that rewrites it can only write it wrong for a variation the map does not hold.
 		$data = array();
 		if ( $sizes_vary ) {
@@ -197,10 +257,12 @@ class SeeOnWall_Storefront {
 	}
 
 	/**
-	 * Render the `.seeonwall-button` placeholder after the add-to-cart button on product pages.
+	 * Print the `.seeonwall-button` mount for the product of the current page.
+	 *
+	 * The action this runs on is the merchant's choice. See {@see self::register_placement()}.
 	 */
 	public static function render_button() {
-		if ( ! is_product() || ! SeeOnWall_Connect::is_connected() ) {
+		if ( ! is_product() ) {
 			return;
 		}
 
@@ -209,15 +271,96 @@ class SeeOnWall_Storefront {
 			return;
 		}
 
+		echo self::mount_html( $product ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- button_html() escapes every attribute value individually.
+	}
+
+	/**
+	 * Render the `[seeonwall_button]` shortcode (ADR 199).
+	 *
+	 * The shortcode puts a button where a hook cannot: in the product description, in a page
+	 * builder, or on a landing page that names one product. It renders wherever the merchant
+	 * writes it, and the `manual` position is what stops an automatic button from also
+	 * appearing.
+	 *
+	 * @param array|string $atts Shortcode attributes. `id` names a product, and the product of
+	 *                           the current page is used when it is absent.
+	 * @return string The mount markup, or '' when this product gets no button.
+	 */
+	public static function render_shortcode( $atts ) {
+		$atts    = shortcode_atts( array( 'id' => '' ), $atts, self::SHORTCODE );
+		$product = self::shortcode_product( $atts['id'] );
+
+		if ( ! $product instanceof WC_Product ) {
+			return '';
+		}
+
+		$html = self::mount_html( $product );
+		if ( '' === $html ) {
+			return '';
+		}
+
+		self::enqueue_snippet_script();
+
+		return $html;
+	}
+
+	/**
+	 * Find the product a shortcode is about, if the shortcode may render it.
+	 *
+	 * @param mixed $id The `id` attribute, or '' when the shortcode names no product.
+	 * @return WC_Product|null Null when no product matches, or when the named product is not
+	 *                         published.
+	 */
+	private static function shortcode_product( $id ) {
+		$id = absint( $id );
+
+		if ( $id ) {
+			$product = wc_get_product( $id );
+			if ( ! $product instanceof WC_Product ) {
+				return null;
+			}
+
+			// Published products only. A shortcode is public, and a person who can write a post
+			// does not necessarily have permission to see the catalogue. Without this test, an
+			// `id` puts the title and the image of a draft product into a public page.
+			//
+			// The status of the product and not `is_visible()`: a product hidden from the
+			// catalogue is still a product the merchant can feature on a landing page.
+			return 'publish' === get_post_status( $product->get_id() ) ? $product : null;
+		}
+
+		// The global is what WooCommerce sets for the product of the page. It also holds the
+		// product of the current loop item, thus a shortcode in a product description renders
+		// for that product on the page of that product.
+		return isset( $GLOBALS['product'] ) && $GLOBALS['product'] instanceof WC_Product
+			? $GLOBALS['product']
+			: null;
+	}
+
+	/**
+	 * Build the mount markup for one product, or '' when the product gets no button.
+	 *
+	 * Public because it is the way to place a button from code. Print the return value on any
+	 * hook or in any template, and the result is the same button the settings screen
+	 * configures.
+	 *
+	 * @param WC_Product $product The product to build a button for.
+	 * @return string
+	 */
+	public static function mount_html( WC_Product $product ) {
+		if ( ! SeeOnWall_Connect::is_connected() ) {
+			return '';
+		}
+
 		if ( ! self::is_eligible( $product ) ) {
-			return;
+			return '';
 		}
 
 		$poster_url = self::resolve_poster_url( $product );
 		// Matches the snippet's own "missing data-poster-url -> skip" behaviour: no image,
 		// no button, rather than rendering a broken preview.
 		if ( ! $poster_url ) {
-			return;
+			return '';
 		}
 
 		$width_cm  = self::poster_width_cm( $product );
@@ -264,7 +407,7 @@ class SeeOnWall_Storefront {
 		$sizes_from = $knows_size ? '' : self::sizes_from();
 
 		if ( ! $sizes_from && ! $knows_size ) {
-			return;
+			return '';
 		}
 
 		// The inset is only valid for the image it was measured against, so it rides along
@@ -278,7 +421,17 @@ class SeeOnWall_Storefront {
 		// writes the name once the shopper selects one — the same rule as the size above.
 		$frame_preset = SeeOnWall_Frame_Presets::for_product( $product )['default'];
 
-		echo self::button_html( $poster_url, $product->get_name(), $width_cm, $height_cm, $inset, $sizes_csv, $frame_preset, $sizes_from ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- button_html() escapes every attribute value individually.
+		$html = self::button_html( $poster_url, $product->get_name(), $width_cm, $height_cm, $inset, $sizes_csv, $frame_preset, $sizes_from );
+
+		/**
+		 * Filters the mount markup of one product.
+		 *
+		 * The value is printed as it is. A filter that changes it must escape what it adds.
+		 *
+		 * @param string     $html    The mount markup.
+		 * @param WC_Product $product The product the markup is for.
+		 */
+		return (string) apply_filters( 'seeonwall_button_html', $html, $product );
 	}
 
 	/**
@@ -306,7 +459,7 @@ class SeeOnWall_Storefront {
 	/**
 	 * Whether the button should be attached to this product at all, per the merchant's
 	 * `attachmentMode` choice in SeeOnWall_Button_Settings. This gates *whether* the button is
-	 * considered for a product — the width/height presence check in render_button() still
+	 * considered for a product — the width/height presence check in mount_html() still
 	 * applies afterwards regardless of mode, since the button always needs a physical size.
 	 *
 	 * @param WC_Product $product The product being rendered.

@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.11.0
+Stable tag: 1.12.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -150,6 +150,42 @@ variation with dimensions. Switch to "Only products with the preview enabled" to
 per-product instead, via a `seeonwall_preview_enabled` custom field/meta set to a truthy value —
 dimensions are still required either way.
 
+= Where on the product page does the button appear, and can I move it? =
+
+By default, right after the Add to cart button. WooCommerce → SeeOnWall → Storefront button →
+**Position on the product page** offers nine spots on the standard product template: after the
+title, the price, the short description, before or after Add to cart, after the product summary,
+after the product meta, and before or after the product tabs.
+
+= My theme puts things somewhere else. Can I put the button exactly where I want? =
+
+Yes, from version 1.12.0. Set **Position on the product page** to "Place it myself with a
+shortcode", which stops the plugin adding a button of its own, then write `[seeonwall_button]`
+wherever you want it — in the product description, in a page builder block, or in a template.
+The button that appears is the one your settings describe: same shape, colours, text, size and
+frame.
+
+On a page that is not a product page — a landing page featuring one print, say — name the
+product: `[seeonwall_button id="123"]`, using the product's ID. Published products only: an ID
+naming a draft or a pending product renders nothing, so an unreleased print cannot reach a public
+page this way.
+
+The shortcode works under any position setting, not only "Place it myself". Under the others it
+adds a *second* button rather than moving the first, so pick "Place it myself" when the shortcode
+is meant to be the only one.
+
+= Can a developer put the button on a hook the list doesn't offer? =
+
+Yes. `seeonwall_button_hook` and `seeonwall_button_priority` filter the action and priority the
+button is rendered on; return `''` from the first for no automatic placement at all. Add them
+before `wp_loaded` — a theme's functions.php is early enough.
+
+    add_filter( 'seeonwall_button_hook', fn() => 'my_theme_after_gallery' );
+
+`seeonwall_button_html` filters the markup itself, and
+`SeeOnWall_Storefront::mount_html( $product )` returns that markup for any product, so a template
+can print the button directly. Both are the same markup the settings screen configures.
+
 = Which image does the button preview? =
 
 Configurable from WooCommerce → SeeOnWall → Poster image. By default, the product's first
@@ -231,6 +267,21 @@ delivered through translate.wordpress.org take precedence over the bundled ones,
 translations are picked up automatically.
 
 == Changelog ==
+
+= 1.12.0 =
+* **New: nine places to put the See on wall button on the product page, instead of three.**
+  WooCommerce → SeeOnWall → Storefront button, **Position on the product page** now also offers
+  after the title, after the price, after the short description, after the product meta, and
+  before or after the product tabs. Your button does not move — the setting starts where it
+  already is.
+* **New: put the button exactly where you want it with a shortcode.** Choose "Place it myself with
+  a shortcode" and write `[seeonwall_button]` in the product description, in a page builder block,
+  or in a template. A theme that lays out its product page its own way, or a page builder that
+  never fires the standard hooks, no longer limits where the button can go. On a page that is not
+  a product page, name the product: `[seeonwall_button id="123"]`.
+* **New: two filters for developers.** `seeonwall_button_hook` and `seeonwall_button_priority`
+  place the button on any action at all, and `SeeOnWall_Storefront::mount_html( $product )` returns
+  the markup for a template to print directly.
 
 = 1.11.0 =
 * **New: read the print size from the size field on your product page.** Under WooCommerce →
@@ -425,6 +476,11 @@ translations are picked up automatically.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.12.0 =
+Adds six more places to put the See on wall button on the product page, and a
+`[seeonwall_button]` shortcode for putting it anywhere else. Your button stays where it is —
+nothing to configure.
 
 = 1.10.0 =
 Adds a Button shape setting: Solid, Outline, Icon and text, or Icon only, so See on wall can sit

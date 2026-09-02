@@ -53,9 +53,29 @@ export interface PortalSessionResponse {
   portalUrl: string
 }
 
-// Mirrors SeeOnWall_Button_Settings::defaults() in class-seeonwall-button-settings.php.
-// Empty string color/text fields mean "use the integration snippet's built-in default".
-export type ButtonPosition = 'before_add_to_cart' | 'after_add_to_cart' | 'after_summary'
+/**
+ * Where the storefront button goes on the product page (ADR 199).
+ *
+ * Each value except 'manual' names a place on the standard WooCommerce
+ * product template, and POSITION_HOOKS in class-seeonwall-button-settings.php
+ * turns it into an action and a priority.
+ *
+ * 'manual' adds no button by itself. The merchant writes the
+ * `[seeonwall_button]` shortcode where the button must go, which reaches the
+ * places a template hook cannot: a page builder, a landing page, or a spot
+ * inside the product description.
+ */
+export type ButtonPosition =
+  | 'after_title'
+  | 'after_price'
+  | 'after_excerpt'
+  | 'before_add_to_cart'
+  | 'after_add_to_cart'
+  | 'after_summary'
+  | 'after_meta'
+  | 'before_tabs'
+  | 'after_tabs'
+  | 'manual'
 
 export type AttachmentMode = 'all_with_dimensions' | 'custom_field'
 
@@ -96,6 +116,8 @@ export type ButtonVariant = 'solid' | 'outline' | 'glyph' | 'icon'
  */
 export type SizeSource = 'dimensions' | 'page_field'
 
+// Mirrors SeeOnWall_Button_Settings::defaults() in class-seeonwall-button-settings.php.
+// Empty string color/text fields mean "use the integration snippet's built-in default".
 export interface ButtonSettings {
   position: ButtonPosition
   attachmentMode: AttachmentMode

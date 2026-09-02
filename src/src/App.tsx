@@ -31,10 +31,23 @@ import type {
 import { navigatePopup, openExternalPopup } from './navigation.mjs'
 import { validateButtonSettings } from './validation.mjs'
 
+/**
+ * Where the button goes on the product page (ADR 199). Listed in the order the places
+ * appear down the page, so the list reads as one route through the template rather than
+ * nine unrelated names. 'manual' is last because it leaves the page and hands the choice
+ * to the shortcode.
+ */
 const POSITION_OPTIONS: { value: ButtonPosition; labelKey: string }[] = [
+  { value: 'after_title', labelKey: 'button.optionAfterTitle' },
+  { value: 'after_price', labelKey: 'button.optionAfterPrice' },
+  { value: 'after_excerpt', labelKey: 'button.optionAfterExcerpt' },
   { value: 'before_add_to_cart', labelKey: 'button.optionBeforeAddToCart' },
   { value: 'after_add_to_cart', labelKey: 'button.optionAfterAddToCart' },
   { value: 'after_summary', labelKey: 'button.optionAfterSummary' },
+  { value: 'after_meta', labelKey: 'button.optionAfterMeta' },
+  { value: 'before_tabs', labelKey: 'button.optionBeforeTabs' },
+  { value: 'after_tabs', labelKey: 'button.optionAfterTabs' },
+  { value: 'manual', labelKey: 'button.optionManual' },
 ]
 
 const ATTACHMENT_MODE_OPTIONS: { value: AttachmentMode; labelKey: string }[] = [
@@ -294,6 +307,14 @@ function ButtonCustomizer({
               </option>
             ))}
           </select>
+          <p className="seeonwall-field-hint">
+            <Trans
+              i18nKey={
+                settings.position === 'manual' ? 'button.positionManualHint' : 'button.positionHint'
+              }
+              components={{ code: <code /> }}
+            />
+          </p>
         </div>
 
         <div className="seeonwall-field">

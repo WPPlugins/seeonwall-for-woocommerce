@@ -18,7 +18,37 @@ class SeeOnWall_Button_Settings {
 
 	const OPTION_KEY = 'seeonwall_button_settings';
 
-	const POSITIONS = array( 'before_add_to_cart', 'after_add_to_cart', 'after_summary' );
+	/**
+	 * Where the storefront button goes, as a WooCommerce action and a priority (ADR 199).
+	 *
+	 * Each key is a place on the standard product template. Each value names the action that
+	 * WooCommerce fires there, and the priority that puts the button after the template
+	 * function of that place. The priorities come from WooCommerce core: the summary hook
+	 * runs the title at 5, the price at 10, the short description at 20, the add-to-cart form
+	 * at 30 and the meta at 40, and the after-summary hook runs the tabs at 10, the upsells at
+	 * 15 and the related products at 20.
+	 *
+	 * `manual` names no action. The merchant puts the `[seeonwall_button]` shortcode where the
+	 * button must go, and no automatic placement competes with it. See
+	 * {@see SeeOnWall_Storefront::register_placement()}, which also lets a developer replace
+	 * the action and the priority with the `seeonwall_button_hook` and
+	 * `seeonwall_button_priority` filters.
+	 *
+	 * The keys are also the values the settings screen offers, so a key added here is a
+	 * position `sanitize()` accepts.
+	 */
+	const POSITION_HOOKS = array(
+		'after_title'        => array( 'woocommerce_single_product_summary', 6 ),
+		'after_price'        => array( 'woocommerce_single_product_summary', 11 ),
+		'after_excerpt'      => array( 'woocommerce_single_product_summary', 21 ),
+		'before_add_to_cart' => array( 'woocommerce_before_add_to_cart_button', 10 ),
+		'after_add_to_cart'  => array( 'woocommerce_after_add_to_cart_button', 10 ),
+		'after_summary'      => array( 'woocommerce_single_product_summary', 35 ),
+		'after_meta'         => array( 'woocommerce_single_product_summary', 41 ),
+		'before_tabs'        => array( 'woocommerce_after_single_product_summary', 5 ),
+		'after_tabs'         => array( 'woocommerce_after_single_product_summary', 12 ),
+		'manual'             => array( '', 10 ),
+	);
 
 	/**
 	 * Which products get the storefront button — see SeeOnWall_Storefront::is_eligible().
@@ -187,9 +217,12 @@ class SeeOnWall_Button_Settings {
 	private static function sanitize( array $input ) {
 		$defaults = self::defaults();
 
-		$position = isset( $input['position'] ) && in_array( $input['position'], self::POSITIONS, true )
-			? $input['position']
-			: $defaults['position'];
+		// `is_string` first: the REST route accepts any JSON body, and `array_key_exists`
+		// raises a TypeError for an array key.
+		$position = isset( $input['position'] ) && is_string( $input['position'] )
+			&& array_key_exists( $input['position'], self::POSITION_HOOKS )
+				? $input['position']
+				: $defaults['position'];
 
 		$attachment_mode = isset( $input['attachmentMode'] ) && in_array( $input['attachmentMode'], self::ATTACHMENT_MODES, true )
 			? $input['attachmentMode']
