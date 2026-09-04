@@ -20,12 +20,162 @@ class SeeOnWall_Settings {
 	const PAGE_SLUG = 'seeonwall';
 
 	/**
+	 * User meta that records a merchant dismissing the setup notice.
+	 *
+	 * Per user, not per site: a store with several administrators has one of them do the
+	 * connecting, and the notice is the prompt to do it. Dismissing it is a statement about
+	 * that person's own screen, not an instruction to hide the prompt from colleagues.
+	 */
+	const DISMISS_META = 'seeonwall_setup_notice_dismissed';
+
+	/**
+	 * Query argument and nonce action for the dismiss link.
+	 */
+	const DISMISS_ACTION = 'seeonwall_dismiss_setup_notice';
+
+	/**
 	 * Register the admin-menu, asset-enqueue, and proxy-route hooks.
 	 */
 	public static function init() {
 		add_action( 'admin_menu', array( __CLASS__, 'register_menu' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
 		add_action( 'rest_api_init', array( __CLASS__, 'register_proxy_route' ) );
+		add_action( 'admin_notices', array( __CLASS__, 'render_setup_notice' ) );
+		add_action( 'admin_init', array( __CLASS__, 'maybe_dismiss_setup_notice' ) );
+		add_filter(
+			'plugin_action_links_' . plugin_basename( SEEONWALL_PLUGIN_FILE ),
+			array( __CLASS__, 'add_action_links' )
+		);
+	}
+
+	/**
+	 * The admin URL of this plugin's settings page.
+	 *
+	 * @return string
+	 */
+	public static function page_url() {
+		return admin_url( 'admin.php?page=' . self::PAGE_SLUG );
+	}
+
+	/**
+	 * Put a link to the settings page on the plugin's row on the Plugins screen.
+	 *
+	 * The label follows the state, because the two are different errands: a store that has
+	 * never connected is being sent to a one-click handshake, not to a screen of settings.
+	 *
+	 * @param string[] $links The plugin's existing action links.
+	 * @return string[] The links, with ours first.
+	 */
+	public static function add_action_links( $links ) {
+		$label = SeeOnWall_Connect::is_connected()
+			? __( 'Settings', 'seeonwall-for-woocommerce' )
+			: __( 'Connect', 'seeonwall-for-woocommerce' );
+
+		array_unshift(
+			$links,
+			sprintf(
+				'<a href="%s">%s</a>',
+				esc_url( self::page_url() ),
+				esc_html( $label )
+			)
+		);
+
+		return $links;
+	}
+
+	/**
+	 * Prompt a merchant who has activated the plugin but not yet connected the store.
+	 *
+	 * Shown on the two screens an activation lands on, and nowhere else: the plugin's own
+	 * page already says all of this, and every other screen belongs to some other errand.
+	 * The notice retires itself once the store is connected, so most merchants never need
+	 * the dismiss link at all.
+	 */
+	public static function render_setup_notice() {
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+
+		$screen = get_current_screen();
+		if ( ! $screen || ! in_array( $screen->id, array( 'plugins', 'dashboard' ), true ) ) {
+			return;
+		}
+
+		if ( SeeOnWall_Connect::is_connected() ) {
+			return;
+		}
+
+		if ( get_user_meta( get_current_user_id(), self::DISMISS_META, true ) ) {
+			return;
+		}
+
+		$dismiss_url = wp_nonce_url(
+			add_query_arg( self::DISMISS_ACTION, '1', self::current_admin_url() ),
+			self::DISMISS_ACTION
+		);
+
+		$message = sprintf(
+			'<p><strong>%s</strong> %s</p><p><a class="button button-primary" href="%s">%s</a> <a href="%s">%s</a></p>',
+			esc_html__( 'SeeOnWall is active.', 'seeonwall-for-woocommerce' ),
+			esc_html__( 'Connect your store to put a "See on your wall" button on your product pages. It takes one click — there is no signup and no API key to copy.', 'seeonwall-for-woocommerce' ),
+			esc_url( self::page_url() ),
+			esc_html__( 'Connect to SeeOnWall', 'seeonwall-for-woocommerce' ),
+			esc_url( $dismiss_url ),
+			esc_html__( 'Dismiss', 'seeonwall-for-woocommerce' )
+		);
+
+		wp_admin_notice(
+			$message,
+			array(
+				'type'           => 'info',
+				'paragraph_wrap' => false,
+			)
+		);
+	}
+
+	/**
+	 * Record a dismissal, then reload the screen without the dismiss arguments in the URL.
+	 */
+	public static function maybe_dismiss_setup_notice() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- the nonce is checked below, once this is known to be a dismissal at all.
+		if ( ! isset( $_GET[ self::DISMISS_ACTION ] ) ) {
+			return;
+		}
+
+		if ( ! current_user_can( 'manage_woocommerce' ) ) {
+			return;
+		}
+
+		check_admin_referer( self::DISMISS_ACTION );
+
+		update_user_meta( get_current_user_id(), self::DISMISS_META, 1 );
+
+		wp_safe_redirect(
+			remove_query_arg( array( self::DISMISS_ACTION, '_wpnonce' ), self::current_admin_url() )
+		);
+		exit;
+	}
+
+	/**
+	 * The admin URL of the request being served.
+	 *
+	 * Built from the referer where there is one, so a dismissal returns to the screen the
+	 * link was clicked on, and from REQUEST_URI otherwise. `admin_url()` is the last resort,
+	 * which keeps the redirect on this site whatever the request carried.
+	 *
+	 * @return string
+	 */
+	private static function current_admin_url() {
+		$referer = wp_get_referer();
+		if ( $referer ) {
+			return $referer;
+		}
+
+		$uri = isset( $_SERVER['REQUEST_URI'] )
+			? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) )
+			: '';
+
+		return $uri ? $uri : admin_url();
 	}
 
 	/**

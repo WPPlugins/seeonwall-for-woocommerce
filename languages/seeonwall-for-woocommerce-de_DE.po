@@ -7,9 +7,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: SeeOnWall for WooCommerce 1.13.0\n"
+"Project-Id-Version: SeeOnWall for WooCommerce 1.14.0\n"
 "Report-Msgid-Bugs-To: https://seeonwall.com\n"
-"POT-Creation-Date: 2026-08-31 13:38+0200\n"
+"POT-Creation-Date: 2026-09-05 00:08+0200\n"
 "PO-Revision-Date: 2026-08-15 14:32+0200\n"
 "Last-Translator: SeeOnWall <hello@seeonwall.com>\n"
 "Language-Team: German\n"
@@ -20,7 +20,7 @@ msgstr ""
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 "X-Domain: seeonwall-for-woocommerce\n"
 
-#: seeonwall-for-woocommerce.php:97
+#: seeonwall-for-woocommerce.php:99
 msgid "SeeOnWall requires WooCommerce to be installed and active."
 msgstr "SeeOnWall benötigt ein installiertes und aktiviertes WooCommerce."
 
@@ -55,7 +55,9 @@ msgstr "Diese Verbindungsanfrage ist abgelaufen. Bitte beginnen Sie erneut."
 msgid ""
 "That SeeOnWall account is already connected to another store. Each store "
 "needs its own account."
-msgstr "Dieses SeeOnWall-Konto ist bereits mit einem anderen Shop verbunden. Jeder Shop braucht ein eigenes Konto."
+msgstr ""
+"Dieses SeeOnWall-Konto ist bereits mit einem anderen Shop verbunden. Jeder "
+"Shop braucht ein eigenes Konto."
 
 #: includes/class-seeonwall-connect.php:350
 msgid ""
@@ -76,6 +78,117 @@ msgstr "Die erneute Verbindung konnte nicht gestartet werden."
 #: includes/class-seeonwall-connect.php:450
 msgid "Could not reconnect this domain."
 msgstr "Diese Domain konnte nicht erneut verbunden werden."
+
+#: includes/class-seeonwall-privacy.php:42
+msgid ""
+"This plugin connects your store to SeeOnWall, a hosted service that draws "
+"your posters on a photo of the shopper's own wall. The plugin itself stores "
+"no personal data and sets no cookies, but it loads the viewer from "
+"seeonwall.com on your product pages, and shoppers who use the viewer send "
+"data to that service directly. The suggested text below covers what leaves "
+"your site and what the service does with it. Check it against the plan you "
+"are on and edit it to match how you describe other services in your policy."
+msgstr ""
+"Dieses Plugin verbindet Ihren Shop mit SeeOnWall, einem gehosteten Dienst, "
+"der Ihre Poster auf ein Foto der Wand des Käufers zeichnet. Das Plugin "
+"selbst speichert keine personenbezogenen Daten und setzt keine Cookies, lädt "
+"aber den Viewer von seeonwall.com auf Ihren Produktseiten, und Käufer, die "
+"den Viewer nutzen, senden Daten direkt an diesen Dienst. Der Textvorschlag "
+"unten beschreibt, was Ihre Website verlässt und was der Dienst damit tut. "
+"Prüfen Sie ihn anhand Ihres Tarifs und passen Sie ihn daran an, wie Sie "
+"andere Dienste in Ihrer Datenschutzerklärung beschreiben."
+
+#: includes/class-seeonwall-privacy.php:46
+msgid ""
+"SeeOnWall acts as a processor for the wall photos your shoppers upload. "
+"Depending on where you and your shoppers are, you may need a data processing "
+"agreement with the service and an entry for it in your record of processing "
+"activities."
+msgstr ""
+"SeeOnWall handelt als Auftragsverarbeiter für die Wandfotos, die Ihre Käufer "
+"hochladen. Je nachdem, wo Sie und Ihre Käufer sich befinden, benötigen Sie "
+"möglicherweise einen Auftragsverarbeitungsvertrag mit dem Dienst sowie einen "
+"Eintrag dazu in Ihrem Verzeichnis von Verarbeitungstätigkeiten."
+
+#: includes/class-seeonwall-privacy.php:50
+msgid "Suggested text:"
+msgstr "Textvorschlag:"
+
+#: includes/class-seeonwall-privacy.php:52
+msgid ""
+"Our product pages offer a \"See on your wall\" preview, provided by "
+"SeeOnWall (seeonwall.com). To make the preview work, your browser loads a "
+"script from seeonwall.com, and the poster image address and physical "
+"dimensions of the product you are looking at are passed to it. This happens "
+"on every product page that offers the preview, whether or not you open it."
+msgstr ""
+"Unsere Produktseiten bieten eine Vorschau „An der Wand sehen“ an, "
+"bereitgestellt von SeeOnWall (seeonwall.com). Damit die Vorschau "
+"funktioniert, lädt Ihr Browser ein Skript von seeonwall.com, und die Adresse "
+"des Posterbilds sowie die physischen Maße des Produkts, das Sie ansehen, "
+"werden an dieses Skript übergeben. Das geschieht auf jeder Produktseite, die "
+"die Vorschau anbietet, unabhängig davon, ob Sie sie öffnen."
+
+#: includes/class-seeonwall-privacy.php:56
+msgid ""
+"If you open the preview, you interact with SeeOnWall directly rather than "
+"with this store. You can either pick a stock room scene, which uploads "
+"nothing at all, or upload or take a photo of your own wall. A wall photo you "
+"upload is stored by SeeOnWall in a Cloudflare R2 bucket in the European "
+"Union and analysed by Google Vertex AI, through Google's EU Data Boundary "
+"endpoint, to find the corners of the wall so the poster can be drawn at the "
+"right size. The photo stays within the EU for its whole lifetime and is "
+"never used to train models."
+msgstr ""
+"Wenn Sie die Vorschau öffnen, interagieren Sie direkt mit SeeOnWall und "
+"nicht mit diesem Shop. Sie können entweder eine vorgefertigte Raumszene "
+"wählen, wobei überhaupt nichts hochgeladen wird, oder ein Foto Ihrer eigenen "
+"Wand hochladen bzw. aufnehmen. Ein von Ihnen hochgeladenes Wandfoto wird von "
+"SeeOnWall in einem Cloudflare-R2-Bucket in der Europäischen Union "
+"gespeichert und von Google Vertex AI über Googles EU-Data-Boundary-Endpunkt "
+"analysiert, um die Ecken der Wand zu finden, damit das Poster in der "
+"richtigen Größe gezeichnet werden kann. Das Foto bleibt während seiner "
+"gesamten Lebensdauer in der EU und wird niemals zum Trainieren von Modellen "
+"verwendet."
+
+#: includes/class-seeonwall-privacy.php:60
+msgid ""
+"You do not need an account to use the preview. A preview session, including "
+"the wall photo, is deleted automatically seven days after it is created. "
+"Cloudflare Turnstile is used to check that uploads come from a person rather "
+"than a bot."
+msgstr ""
+"Für die Vorschau benötigen Sie kein Konto. Eine Vorschau-Sitzung wird "
+"einschließlich des Wandfotos sieben Tage nach ihrer Erstellung automatisch "
+"gelöscht. Cloudflare Turnstile wird eingesetzt, um zu prüfen, dass Uploads "
+"von einem Menschen und nicht von einem Bot stammen."
+
+#. translators: 1: privacy policy URL, 2: sub-processor list URL.
+#: includes/class-seeonwall-privacy.php:66
+#, php-format
+msgid ""
+"What SeeOnWall collects and how long it keeps it is described in its privacy "
+"policy at %1$s, and the companies it relies on to run the service are listed "
+"at %2$s."
+msgstr ""
+"Was SeeOnWall erhebt und wie lange es das speichert, ist in der "
+"Datenschutzerklärung unter %1$s beschrieben; die Unternehmen, auf die sich "
+"der Dienst dabei stützt, sind unter %2$s aufgeführt."
+
+#: includes/class-seeonwall-privacy.php:73
+msgid ""
+"If you have connected the plugin to SeeOnWall, the email address of the "
+"WordPress administrator who clicked Connect was sent to the service to "
+"create the account, and is used for account notices and billing. That is "
+"your data as the store owner, not your shoppers', so it does not belong in "
+"the text above."
+msgstr ""
+"Wenn Sie das Plugin mit SeeOnWall verbunden haben, wurde die E-Mail-Adresse "
+"des WordPress-Administrators, der auf „Verbinden“ geklickt hat, zur "
+"Kontoerstellung an den Dienst übermittelt und wird für "
+"Kontobenachrichtigungen und die Abrechnung verwendet. Das sind Ihre Daten "
+"als Shop-Betreiber, nicht die Ihrer Käufer, und gehören daher nicht in den "
+"obigen Text."
 
 #: includes/class-seeonwall-product-inset.php:49
 msgid "SeeOnWall artwork inset"
@@ -102,11 +215,35 @@ msgstr ""
 "SeeOnWall-Bild-URL gesetzt ist: Der Ausschnitt bezieht sich auf genau dieses "
 "Bild und wird ohne es ignoriert. Leer lassen, um das ganze Bild zu verwenden."
 
-#: includes/class-seeonwall-settings.php:37
-#: includes/class-seeonwall-settings.php:38
+#: includes/class-seeonwall-settings.php:71
+msgid "Settings"
+msgstr "Einstellungen"
+
+#: includes/class-seeonwall-settings.php:72
+msgid "Connect"
+msgstr "Verbinden"
+
+#: includes/class-seeonwall-settings.php:119
+msgid "SeeOnWall is active."
+msgstr "SeeOnWall ist aktiv."
+
+#: includes/class-seeonwall-settings.php:120
+msgid "Connect your store to put a \"See on your wall\" button on your product pages. It takes one click — there is no signup and no API key to copy."
+msgstr "Verbinden Sie Ihren Shop, um einen Button „An der Wand sehen“ auf Ihre Produktseiten zu bringen. Das geht mit einem Klick — ohne Registrierung und ohne API-Schlüssel zum Kopieren."
+
+#: includes/class-seeonwall-settings.php:122
+msgid "Connect to SeeOnWall"
+msgstr "Mit SeeOnWall verbinden"
+
+#: includes/class-seeonwall-settings.php:124
+msgid "Dismiss"
+msgstr "Ausblenden"
+
+#: includes/class-seeonwall-settings.php:187
+#: includes/class-seeonwall-settings.php:188
 msgid "SeeOnWall"
 msgstr "SeeOnWall"
 
-#: includes/class-seeonwall-settings.php:132
+#: includes/class-seeonwall-settings.php:282
 msgid "Not connected to SeeOnWall."
 msgstr "Nicht mit SeeOnWall verbunden."

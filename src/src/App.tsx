@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useId, useState } from 'react'
+import type React from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import {
   ApiError,
@@ -443,7 +444,7 @@ function ButtonCustomizer({
 
         <p className="seeonwall-field-hint">{t('button.defaultsHint')}</p>
 
-        <h3 className="seeonwall-subheading">{t('button.framingHeading')}</h3>
+        <h2 className="seeonwall-subheading">{t('button.framingHeading')}</h2>
         <p className="seeonwall-field-hint">{t('button.framingHint')}</p>
 
         {/* The frame catalogue has no editor here. The plugin reaches the admin portal through
@@ -537,12 +538,20 @@ function ButtonCustomizer({
       </div>
 
       <div className="seeonwall-save-bar">
-        {error && <p className="seeonwall-error">{error}</p>}
+        {error && (
+          <p className="seeonwall-error" role="alert">
+            {error}
+          </p>
+        )}
         <div className="seeonwall-btn-row">
           <button className="seeonwall-btn seeonwall-btn-primary" disabled={busy} onClick={handleSave}>
             {busy ? t('common.saving') : t('common.save')}
           </button>
-          {saved && !busy && <span className="seeonwall-saved-hint">{t('common.saved')}</span>}
+          {saved && !busy && (
+            <span className="seeonwall-saved-hint" role="status">
+              {t('common.saved')}
+            </span>
+          )}
         </div>
       </div>
     </>
@@ -556,8 +565,8 @@ function LogoMark({ size = 32 }: { size?: number }) {
       width={size}
       height={size}
       viewBox="0 0 512 512"
-      role="img"
-      aria-label="SeeOnWall"
+      aria-hidden="true"
+      focusable="false"
       className="seeonwall-logo"
     >
       <rect x="56" y="56" width="400" height="400" fill="none" stroke="currentColor" strokeWidth="20" />
@@ -600,18 +609,38 @@ function titleCase(value: string): string {
 
 function UsageMeter({ label, used, limit }: { label: string; used: number; limit: number | null }) {
   const { t } = useTranslation()
+  const labelId = useId()
   const unlimited = limit === null
   const pct = unlimited || limit === 0 ? 0 : Math.min(100, Math.round((used / limit) * 100))
   const near = pct >= 80
+
+  // A tier with no ceiling has no progress to report, and a progressbar with no maximum would
+  // announce a percentage of nothing. The bar stays as the decoration it is, and the figures
+  // beside it — which say "unlimited" in words — carry the meaning.
+  const progress: React.HTMLAttributes<HTMLDivElement> = unlimited
+    ? {}
+    : {
+        role: 'progressbar',
+        'aria-labelledby': labelId,
+        'aria-valuemin': 0,
+        'aria-valuemax': limit,
+        'aria-valuenow': used,
+        // Without this the reading is the bare percentage. The counts are what the merchant
+        // acts on, and they are what the meter shows in print.
+        'aria-valuetext': `${used} / ${limit}`,
+      }
+
   return (
     <div className="seeonwall-meter">
       <div className="seeonwall-meter-head">
-        <span className="seeonwall-meter-label">{label}</span>
+        <span className="seeonwall-meter-label" id={labelId}>
+          {label}
+        </span>
         <span className="seeonwall-meter-value">
           {used} <span className="seeonwall-meter-limit">/ {unlimited ? t('usage.unlimited') : limit}</span>
         </span>
       </div>
-      <div className="seeonwall-meter-track">
+      <div className="seeonwall-meter-track" {...progress}>
         <div
           className={`seeonwall-meter-fill${near ? ' seeonwall-meter-fill-near' : ''}`}
           style={{ width: `${unlimited ? 2 : pct}%` }}
@@ -934,13 +963,17 @@ export function App() {
       <div className="seeonwall-panels">
         <div className="seeonwall-hero">
           <CornerBrackets />
-          <div className="seeonwall-hero-brand">
+          <h1 className="seeonwall-hero-brand">
             <LogoMark size={28} />
             <span>SeeOnWall</span>
-          </div>
-          <h1 className="seeonwall-hero-title">{t('connect.heroTitle')}</h1>
+          </h1>
+          <h2 className="seeonwall-hero-title">{t('connect.heroTitle')}</h2>
           <p className="seeonwall-hero-sub">{t('connect.heroSub')}</p>
-          {error && <p className="seeonwall-error">{error}</p>}
+          {error && (
+            <p className="seeonwall-error" role="alert">
+              {error}
+            </p>
+          )}
           <button className="seeonwall-btn seeonwall-btn-primary" disabled={busy} onClick={handleConnect}>
             {busy ? t('connect.ctaBusy') : t('connect.cta')}
           </button>
@@ -1008,10 +1041,10 @@ export function App() {
   return (
     <div className="seeonwall-panels">
       <div className="seeonwall-topbar">
-        <div className="seeonwall-hero-brand">
+        <h1 className="seeonwall-hero-brand">
           <LogoMark size={26} />
           <span>SeeOnWall</span>
-        </div>
+        </h1>
         <span className="seeonwall-status">
           <span className="seeonwall-status-dot" aria-hidden="true" />
           {t('status.connected')}
@@ -1032,7 +1065,9 @@ export function App() {
 
       {error && (
         <div className="seeonwall-banner seeonwall-banner-error">
-          <p className="seeonwall-error">{error}</p>
+          <p className="seeonwall-error" role="alert">
+            {error}
+          </p>
         </div>
       )}
 

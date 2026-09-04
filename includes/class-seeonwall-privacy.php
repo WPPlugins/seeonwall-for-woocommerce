@@ -1,0 +1,78 @@
+<?php
+/**
+ * Suggested privacy policy text for the Privacy Policy Guide (Settings → Privacy).
+ *
+ * WordPress asks every plugin that sends data to a third party or enqueues a third-party
+ * script to put copy-ready wording in front of the site owner, because only the site owner
+ * can publish it. This plugin does both: it loads the viewer from seeonwall.com and passes
+ * poster data to it, and shoppers can upload a photo of their wall to that service.
+ *
+ * @package SeeOnWall
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Adds the plugin's section to the Privacy Policy Guide.
+ */
+class SeeOnWall_Privacy {
+
+	/**
+	 * Register the hook.
+	 */
+	public static function init() {
+		add_action( 'admin_init', array( __CLASS__, 'add_privacy_policy_content' ) );
+	}
+
+	/**
+	 * Add the suggested text to the Privacy Policy Guide.
+	 *
+	 * The text is added whether or not the store is connected. An owner writes the privacy
+	 * policy before the store goes live, which is before the first shopper ever opens a
+	 * preview, so waiting for a connection would show the wording only after it was needed.
+	 *
+	 * Paragraphs marked `privacy-policy-tutorial` are instructions to the owner and are left
+	 * behind when the suggested text is copied into the policy.
+	 */
+	public static function add_privacy_policy_content() {
+		$content =
+			'<p class="privacy-policy-tutorial">'
+			. esc_html__( 'This plugin connects your store to SeeOnWall, a hosted service that draws your posters on a photo of the shopper\'s own wall. The plugin itself stores no personal data and sets no cookies, but it loads the viewer from seeonwall.com on your product pages, and shoppers who use the viewer send data to that service directly. The suggested text below covers what leaves your site and what the service does with it. Check it against the plan you are on and edit it to match how you describe other services in your policy.', 'seeonwall-for-woocommerce' )
+			. '</p>'
+
+			. '<p class="privacy-policy-tutorial">'
+			. esc_html__( 'SeeOnWall acts as a processor for the wall photos your shoppers upload. Depending on where you and your shoppers are, you may need a data processing agreement with the service and an entry for it in your record of processing activities.', 'seeonwall-for-woocommerce' )
+			. '</p>'
+
+			. '<p><strong class="privacy-policy-tutorial">'
+			. esc_html__( 'Suggested text:', 'seeonwall-for-woocommerce' )
+			. ' </strong>'
+			. esc_html__( 'Our product pages offer a "See on your wall" preview, provided by SeeOnWall (seeonwall.com). To make the preview work, your browser loads a script from seeonwall.com, and the poster image address and physical dimensions of the product you are looking at are passed to it. This happens on every product page that offers the preview, whether or not you open it.', 'seeonwall-for-woocommerce' )
+			. '</p>'
+
+			. '<p>'
+			. esc_html__( 'If you open the preview, you interact with SeeOnWall directly rather than with this store. You can either pick a stock room scene, which uploads nothing at all, or upload or take a photo of your own wall. A wall photo you upload is stored by SeeOnWall in a Cloudflare R2 bucket in the European Union and analysed by Google Vertex AI, through Google\'s EU Data Boundary endpoint, to find the corners of the wall so the poster can be drawn at the right size. The photo stays within the EU for its whole lifetime and is never used to train models.', 'seeonwall-for-woocommerce' )
+			. '</p>'
+
+			. '<p>'
+			. esc_html__( 'You do not need an account to use the preview. A preview session, including the wall photo, is deleted automatically seven days after it is created. Cloudflare Turnstile is used to check that uploads come from a person rather than a bot.', 'seeonwall-for-woocommerce' )
+			. '</p>'
+
+			. '<p>'
+			. sprintf(
+				/* translators: 1: privacy policy URL, 2: sub-processor list URL. */
+				esc_html__( 'What SeeOnWall collects and how long it keeps it is described in its privacy policy at %1$s, and the companies it relies on to run the service are listed at %2$s.', 'seeonwall-for-woocommerce' ),
+				'<a href="https://seeonwall.com/privacy">https://seeonwall.com/privacy</a>',
+				'<a href="https://seeonwall.com/subprocessors">https://seeonwall.com/subprocessors</a>'
+			)
+			. '</p>'
+
+			. '<p class="privacy-policy-tutorial">'
+			. esc_html__( 'If you have connected the plugin to SeeOnWall, the email address of the WordPress administrator who clicked Connect was sent to the service to create the account, and is used for account notices and billing. That is your data as the store owner, not your shoppers\', so it does not belong in the text above.', 'seeonwall-for-woocommerce' )
+			. '</p>';
+
+		wp_add_privacy_policy_content( 'SeeOnWall', wp_kses_post( $content ) );
+	}
+}

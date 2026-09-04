@@ -50,5 +50,6 @@ class SeeOnWall_Plugin {
 		SeeOnWall_Button_Settings::init();
 		SeeOnWall_Product_Inset::init();
 		SeeOnWall_Storefront::init();
+		SeeOnWall_Privacy::init();
 	}
 }

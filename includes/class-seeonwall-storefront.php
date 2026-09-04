@@ -120,6 +120,17 @@ class SeeOnWall_Storefront {
 	 * can stand on a page that is not a product page, and {@see self::enqueue_snippet()} does
 	 * not run there. WordPress prints a script enqueued this late in the footer, and the
 	 * snippet finds the mount from there in the same way.
+	 *
+	 * Head plus `defer`, rather than the footer: the browser starts the seeonwall.com fetch
+	 * as soon as it reads the head, but runs nothing until the document is parsed, so a slow
+	 * response cannot hold up the page. The footer would delay the fetch itself for no gain.
+	 *
+	 * The snippet is written for this. It reads its `data-*` configuration by querying for
+	 * the tag as well as from `document.currentScript`, and it defers its own auto-init until
+	 * the DOM is ready. Nothing on the page waits on it either: the variation script writes
+	 * `data-poster-width` and friends onto the `.seeonwall-button` mount, which is the element
+	 * the snippet injects the button *into* and never replaces, and the snippet reads those
+	 * attributes at click time. Whichever of the two runs first, the other still sees its work.
 	 */
 	private static function enqueue_snippet_script() {
 		wp_enqueue_script(
@@ -127,7 +138,10 @@ class SeeOnWall_Storefront {
 			seeonwall_api_base_url() . '/seeonwall.js',
 			array(),
 			SEEONWALL_VERSION,
-			array( 'in_footer' => false )
+			array(
+				'in_footer' => false,
+				'strategy'  => 'defer',
+			)
 		);
 	}
 

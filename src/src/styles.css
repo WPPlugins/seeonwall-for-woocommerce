@@ -47,6 +47,9 @@
 /* ── Brand lockup ── */
 
 .seeonwall-hero-brand {
+  /* The page heading in both states, so the browser's and wp-admin's own h1 metrics have to
+     go; everything the lockup looks like is set here. */
+  margin: 0;
   display: flex;
   align-items: center;
   gap: 9px;
