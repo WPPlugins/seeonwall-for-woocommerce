@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.12.0
+Stable tag: 1.13.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -260,13 +260,26 @@ ships (the `react` / `react-dom` script handles).
 
 == Translations ==
 
-The plugin ships translations for German, Polish, Spanish, French and Italian, covering both the
-PHP strings and the React settings screen. It follows your WordPress admin language (Users →
-Profile → Language), including regional variants such as de_AT, es_MX and fr_CA. Translations
-delivered through translate.wordpress.org take precedence over the bundled ones, so community
-translations are picked up automatically.
+The plugin ships translations for German, Polish, Spanish, French, Italian and Portuguese,
+covering both the PHP strings and the React settings screen. It follows your WordPress admin
+language (Users → Profile → Language), including regional variants such as de_AT, es_MX, fr_CA,
+pt_BR and pt_AO. The Portuguese catalog is European Portuguese, and Brazilian and Angolan
+locales resolve to it rather than falling back to English. Translations delivered through
+translate.wordpress.org take precedence over the bundled ones, so community translations are
+picked up automatically.
 
 == Changelog ==
+
+= 1.13.0 =
+* **New: the plugin speaks Portuguese.** Everything the plugin shows you — the settings screen,
+  the WooCommerce menu entry, the artwork inset field on the product editor, and its notices —
+  now follows a Portuguese WordPress admin language, alongside the five languages already
+  included. European Portuguese, with pt_BR and pt_AO resolving to it rather than falling back
+  to English.
+* **New: a Portuguese storefront button label.** WooCommerce → SeeOnWall → Storefront button
+  now has a **Button text — Português** field alongside the other languages. Shoppers browsing
+  your store in Portuguese see the button, and the whole wall preview, in Portuguese.
+* No action needed. Stores running WordPress in another language see no change.
 
 = 1.12.0 =
 * **New: nine places to put the See on wall button on the product page, instead of three.**
@@ -476,6 +489,10 @@ translations are picked up automatically.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 1.13.0 =
+Adds Portuguese: the settings screen follows a Portuguese WordPress admin language, and the
+storefront button gets a Portuguese label field. Nothing to configure.
 
 = 1.12.0 =
 Adds six more places to put the See on wall button on the product page, and a

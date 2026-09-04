@@ -1,0 +1,112 @@
+# European Portuguese translation for SeeOnWall for WooCommerce.
+# Copyright (C) 2026 Mateusz Dziurdziak
+# This file is distributed under the GPL v2 or later.
+#
+# Formal address (você / third person), matching the Portuguese catalogs of the
+# other SeeOnWall front-ends, which address merchants formally throughout.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: SeeOnWall for WooCommerce 1.13.0\n"
+"Report-Msgid-Bugs-To: https://seeonwall.com\n"
+"POT-Creation-Date: 2026-08-31 13:38+0200\n"
+"PO-Revision-Date: 2026-09-04 10:00+0200\n"
+"Last-Translator: SeeOnWall <hello@seeonwall.com>\n"
+"Language-Team: Portuguese\n"
+"Language: pt_PT\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Domain: seeonwall-for-woocommerce\n"
+
+#: seeonwall-for-woocommerce.php:97
+msgid "SeeOnWall requires WooCommerce to be installed and active."
+msgstr "O SeeOnWall exige que o WooCommerce esteja instalado e ativo."
+
+#. translators: %d: HTTP status code
+#: includes/class-seeonwall-api.php:134
+#, php-format
+msgid "SeeOnWall backend request failed (HTTP %d)."
+msgstr "O pedido ao servidor do SeeOnWall falhou (HTTP %d)."
+
+#: includes/class-seeonwall-connect.php:173
+#: includes/class-seeonwall-connect.php:236
+#: includes/class-seeonwall-connect.php:327
+msgid "Could not start the connection."
+msgstr "Não foi possível iniciar a ligação."
+
+#: includes/class-seeonwall-connect.php:189
+#: includes/class-seeonwall-connect.php:359
+msgid "Could not verify domain ownership. Please try again."
+msgstr "Não foi possível confirmar a propriedade do domínio. Tente de novo."
+
+#: includes/class-seeonwall-connect.php:294
+msgid "Could not check the connection request."
+msgstr "Não foi possível verificar o pedido de ligação."
+
+#: includes/class-seeonwall-connect.php:318
+msgid "This connection request has expired. Please start again."
+msgstr "Este pedido de ligação expirou. Comece de novo."
+
+#: includes/class-seeonwall-connect.php:349
+msgid ""
+"That SeeOnWall account is already connected to another store. Each store "
+"needs its own account."
+msgstr ""
+"Essa conta SeeOnWall já está ligada a outra loja. Cada loja precisa da sua "
+"própria conta."
+
+#: includes/class-seeonwall-connect.php:350
+msgid ""
+"This store is still connected to another SeeOnWall account. Disconnect it "
+"there first."
+msgstr ""
+"Esta loja ainda está ligada a outra conta SeeOnWall. Desligue-a primeiro "
+"nessa conta."
+
+#: includes/class-seeonwall-connect.php:427
+msgid "Not connected yet."
+msgstr "Ainda não está ligada."
+
+#: includes/class-seeonwall-connect.php:434
+msgid "Could not start the reconnection."
+msgstr "Não foi possível iniciar a nova ligação."
+
+#: includes/class-seeonwall-connect.php:450
+msgid "Could not reconnect this domain."
+msgstr "Não foi possível voltar a ligar este domínio."
+
+#: includes/class-seeonwall-product-inset.php:49
+msgid "SeeOnWall artwork inset"
+msgstr "Área da obra do SeeOnWall"
+
+#: includes/class-seeonwall-product-inset.php:50
+msgid "e.g. 14.07,23.6,70.07,50.2"
+msgstr "por exemplo, 14.07,23.6,70.07,50.2"
+
+#: includes/class-seeonwall-product-inset.php:53
+msgid ""
+"Only needed if this product's poster image is a mockup — the print on a "
+"background, or in a frame. Give the rectangle the print itself occupies as "
+"left,top,width,height percentages of the image, so the wall preview shows it "
+"at its true size. Requires the SeeOnWall image URL custom field to be set: "
+"the inset is measured against that specific image and is ignored without it. "
+"Leave blank to use the whole image."
+msgstr ""
+"Só é preciso se a imagem de poster deste produto for um mockup — a impressão "
+"sobre um fundo ou dentro de uma moldura. Indique o retângulo que a própria "
+"impressão ocupa, em percentagens da imagem: esquerda,topo,largura,altura, "
+"para que a pré-visualização na parede a mostre ao tamanho real. Exige que o "
+"campo personalizado com o URL da imagem do SeeOnWall esteja definido: a área "
+"é medida nessa imagem em concreto e, sem ela, é ignorada. Deixe vazio para "
+"usar a imagem inteira."
+
+#: includes/class-seeonwall-settings.php:37
+#: includes/class-seeonwall-settings.php:38
+msgid "SeeOnWall"
+msgstr "SeeOnWall"
+
+#: includes/class-seeonwall-settings.php:132
+msgid "Not connected to SeeOnWall."
+msgstr "Não está ligada ao SeeOnWall."

@@ -6,6 +6,7 @@ import de from './de.json'
 import es from './es.json'
 import fr from './fr.json'
 import it from './it.json'
+import pt from './pt.json'
 
 /**
  * Language resolution for the WooCommerce settings screen:
@@ -25,7 +26,7 @@ import it from './it.json'
  * the PHP strings.
  */
 
-const supportedLngs = ['en', 'pl', 'de', 'es', 'fr', 'it']
+const supportedLngs = ['en', 'pl', 'de', 'es', 'fr', 'it', 'pt']
 
 function detectLanguage(): string {
   const preferred = window.seeonwallSettings?.preferredLanguage?.slice(0, 2).toLowerCase()
@@ -40,6 +41,7 @@ void i18n.use(initReactI18next).init({
     es: { translation: es },
     fr: { translation: fr },
     it: { translation: it },
+    pt: { translation: pt },
   },
   lng: detectLanguage(),
   fallbackLng: 'en',

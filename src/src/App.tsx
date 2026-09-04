@@ -123,6 +123,9 @@ const BUTTON_TEXT_FIELDS = [
   { key: 'textEs', labelKey: 'button.textEs' },
   { key: 'textFr', labelKey: 'button.textFr' },
   { key: 'textIt', labelKey: 'button.textIt' },
+  { key: 'textPt', labelKey: 'button.textPt' },
+  { key: 'textNl', labelKey: 'button.textNl' },
+  { key: 'textSv', labelKey: 'button.textSv' },
 ] as const
 
 function ButtonCustomizer({
