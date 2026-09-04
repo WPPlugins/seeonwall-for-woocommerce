@@ -4,6 +4,16 @@ The full release history for SeeOnWall for WooCommerce. The current release is a
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.15.0 =
+* **The settings screen is built from WordPress' own parts.** Standard headings, settings
+  tables, notices and buttons, in place of the panel's own cards, colours and button styles —
+  so it reads and behaves like every other screen in wp-admin. The nine per-language button
+  labels now fold away until you open them, and each one shows the text the button uses in
+  that language while you leave it empty.
+* **Fixed:** the Product visibility hint said a product always needs shipping dimensions to
+  show the button. It does not, when Poster size reads the size from the product page.
+* No action needed. Nothing to configure, and no existing setting changes.
+
 = 1.14.0 =
 * **New: a link to SeeOnWall on the Plugins screen.** The plugin's row now goes straight to
   WooCommerce → SeeOnWall — labelled **Connect** until the store is connected, **Settings**
@@ -244,6 +254,10 @@ small.
 
 
 == Upgrade Notice ==
+
+= 1.15.0 =
+Rebuilds the settings screen out of WordPress' own headings, tables, notices and buttons.
+Nothing to configure, and no existing setting changes.
 
 = 1.14.0 =
 Adds a Connect/Settings link on the Plugins screen and copy-ready privacy policy text under

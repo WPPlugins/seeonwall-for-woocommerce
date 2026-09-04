@@ -78,8 +78,8 @@
     "label": "Pokazuj przycisk w",
     "optionAllWithDimensions": "Wszystkich produktach z ustawionymi wymiarami",
     "optionCustomField": "Tylko produktach z włączonym podglądem",
-    "customFieldHint": "Przycisk pojawia się tylko w produktach, które mają pole niestandardowe o nazwie <code>seeonwall_preview_enabled</code> ustawione na wartość prawdziwą (<code>yes</code>, <code>true</code>, <code>1</code> lub <code>on</code>). Dodaj je dla każdego produktu w edytorze w sekcji Dane produktu → Pola niestandardowe albo ustaw programowo przez <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. Produkt nadal potrzebuje wypełnionej szerokości i wysokości w Dane produktu → Wysyłka → Wymiary — pole niestandardowe decyduje tylko o tym, które produkty biorą udział, nie podaje fizycznego rozmiaru plakatu do podglądu.",
-    "allWithDimensionsHint": "Przycisk pojawia się automatycznie w każdym produkcie, który ma wypełnioną zarówno szerokość, jak i wysokość w Dane produktu → Wysyłka → Wymiary — bez konfiguracji dla każdego produktu. Produkty z brakującym którymkolwiek wymiarem nigdy nie pokazują przycisku, niezależnie od tego ustawienia. Potrzebujesz innego rozmiaru niż wymiary wysyłkowe (np. rozmiar wydruku różni się od kartonu)? Nadpisz go dla danego produktu filtrami <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
+    "customFieldHint": "Przycisk pojawia się tylko w produktach, które mają pole niestandardowe o nazwie <code>seeonwall_preview_enabled</code> ustawione na wartość prawdziwą (<code>yes</code>, <code>true</code>, <code>1</code> lub <code>on</code>). Dodaj je dla każdego produktu w edytorze w sekcji Dane produktu → Pola niestandardowe albo ustaw programowo przez <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. Produkt nadal potrzebuje rozmiaru — szerokości i wysokości w Dane produktu → Wysyłka → Wymiary albo pola rozmiaru na stronie produktu, gdy Rozmiar plakatu poniżej czyta go stamtąd — ponieważ pole niestandardowe decyduje tylko o tym, które produkty biorą udział, nie podaje fizycznego rozmiaru plakatu do podglądu.",
+    "allWithDimensionsHint": "Przycisk pojawia się automatycznie w każdym produkcie, który ma wypełnioną zarówno szerokość, jak i wysokość w Dane produktu → Wysyłka → Wymiary — bez konfiguracji dla każdego produktu. Produkty z brakującym którymkolwiek wymiarem nie pokazują przycisku — chyba że Rozmiar plakatu poniżej jest ustawiony na „Pola rozmiaru na stronie produktu”, bo wtedy rozmiar pochodzi stamtąd. Potrzebujesz innego rozmiaru niż wymiary wysyłkowe (np. rozmiar wydruku różni się od kartonu)? Nadpisz go dla danego produktu filtrami <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
   },
   "size": {
     "eyebrow": "Rozmiar plakatu",
@@ -117,6 +117,7 @@
     "frameCm": "Domyślna szerokość ramy (cm)",
     "frameCmPlaceholder": "Bez ramy",
     "frameColor": "Domyślny kolor ramy",
+    "textHeading": "Tekst przycisku — wszystkie języki",
     "textEn": "Tekst przycisku — English",
     "textPl": "Tekst przycisku — Polski",
     "textDe": "Tekst przycisku — Deutsch",
@@ -126,7 +127,6 @@
     "textPt": "Tekst przycisku — Português",
     "textNl": "Tekst przycisku — Nederlands",
     "textSv": "Tekst przycisku — Svenska",
-    "textEnPlaceholder": "See on wall",
     "style": "Styl przycisku",
     "styleBrand": "Domyślny styl przycisku",
     "styleMatch": "Dopasuj do przycisku „Dodaj do koszyka”",

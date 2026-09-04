@@ -78,8 +78,8 @@
     "label": "Afficher le bouton sur",
     "optionAllWithDimensions": "Tous les produits dont les dimensions sont renseignées",
     "optionCustomField": "Uniquement les produits où l’aperçu est activé",
-    "customFieldHint": "Le bouton n’apparaît que sur les produits ayant un champ personnalisé nommé <code>seeonwall_preview_enabled</code> défini sur une valeur vraie (<code>yes</code>, <code>true</code>, <code>1</code> ou <code>on</code>). Ajoutez-le produit par produit dans l’éditeur, sous Données du produit → Champs personnalisés, ou définissez-le par code avec <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. Le produit doit toujours avoir une largeur et une hauteur renseignées sous Données du produit → Expédition → Dimensions : le champ personnalisé décide seulement quels produits participent, il ne fournit pas la taille physique de l’affiche pour l’aperçu.",
-    "allWithDimensionsHint": "Le bouton apparaît automatiquement sur chaque produit dont la largeur et la hauteur sont renseignées sous Données du produit → Expédition → Dimensions — rien à configurer produit par produit. Les produits auxquels il manque l’une des deux mesures n’affichent jamais le bouton, quel que soit ce réglage. Besoin d’une taille différente de celle de l’expédition (par exemple parce que le format d’impression diffère du carton) ? Remplacez-la produit par produit avec les filtres <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
+    "customFieldHint": "Le bouton n’apparaît que sur les produits ayant un champ personnalisé nommé <code>seeonwall_preview_enabled</code> défini sur une valeur vraie (<code>yes</code>, <code>true</code>, <code>1</code> ou <code>on</code>). Ajoutez-le produit par produit dans l’éditeur, sous Données du produit → Champs personnalisés, ou définissez-le par code avec <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. Le produit doit toujours avoir une taille : sa largeur et sa hauteur sous Données du produit → Expédition → Dimensions, ou le champ de taille de la page produit lorsque Taille de l’affiche, plus bas, l’y lit. Le champ personnalisé décide seulement quels produits participent, il ne fournit pas la taille physique de l’affiche pour l’aperçu.",
+    "allWithDimensionsHint": "Le bouton apparaît automatiquement sur chaque produit dont la largeur et la hauteur sont renseignées sous Données du produit → Expédition → Dimensions — rien à configurer produit par produit. Les produits auxquels il manque l’une des deux mesures n’affichent pas le bouton — sauf si Taille de l’affiche, plus bas, est réglé sur « Le champ de taille de la page produit », qui fournit alors la taille. Besoin d’une taille différente de celle de l’expédition (par exemple parce que le format d’impression diffère du carton) ? Remplacez-la produit par produit avec les filtres <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
   },
   "size": {
     "eyebrow": "Taille de l’affiche",
@@ -117,6 +117,7 @@
     "frameCm": "Largeur de cadre par défaut (cm)",
     "frameCmPlaceholder": "Sans cadre",
     "frameColor": "Couleur de cadre par défaut",
+    "textHeading": "Texte du bouton — toutes les langues",
     "textEn": "Texte du bouton — English",
     "textPl": "Texte du bouton — Polski",
     "textDe": "Texte du bouton — Deutsch",
@@ -126,7 +127,6 @@
     "textPt": "Texte du bouton — Português",
     "textNl": "Texte du bouton — Nederlands",
     "textSv": "Texte du bouton — Svenska",
-    "textEnPlaceholder": "See on wall",
     "style": "Style du bouton",
     "styleBrand": "Style de bouton par défaut",
     "styleMatch": "Harmoniser avec « Ajouter au panier »",

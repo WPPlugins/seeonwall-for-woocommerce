@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.14.0
+Stable tag: 1.15.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -140,11 +140,10 @@ product. Reference: https://seeonwall.com/docs#woocommerce-hooks
 
 == Screenshots ==
 
-1. The SeeOnWall settings page in WP-Admin.
-2. A true-to-scale wall preview with bookmarks and recently viewed posters.
-3. The room-scene picker and QR flow.
-4. The analytics dashboard.
-5. The mobile wall preview.
+1. A true-to-scale wall preview with bookmarks and recently viewed posters.
+2. The room-scene picker and QR flow.
+3. The analytics dashboard.
+4. The mobile wall preview.
 
 == Source Code ==
 
@@ -162,14 +161,12 @@ resolving to it rather than to English. translate.wordpress.org translations tak
 
 == Changelog ==
 
-= 1.14.0 =
-* **New: a Connect/Settings link on the Plugins screen**, plus a prompt for a store that has
-  activated the plugin but not connected it. It retires itself on connect, and can be dismissed.
-* **New: copy-ready privacy policy text** under Settings → Privacy → Privacy Policy Guide: what
-  the plugin sends, what shoppers send once they open the preview, and where wall photos live.
-* **Faster product pages.** The preview script no longer blocks the page while it loads.
-* **Better with a screen reader:** a real page heading in both states, usage meters that report
-  their figures, and errors and confirmations announced as they appear.
+= 1.15.0 =
+* **A settings screen built from WordPress' own components** — standard headings, settings
+  tables, notices and buttons, with the per-language button labels folded away until you need
+  them, each showing the text that language uses by default.
+* **Fixed:** the Product visibility hint claimed a product always needs shipping dimensions
+  to show the button. It does not, when Poster size reads the size from the product page.
 * No action needed.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
@@ -177,6 +174,6 @@ https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.14.0 =
-Adds a Connect/Settings link on the Plugins screen and copy-ready privacy policy text under
-Settings → Privacy. The preview script no longer blocks product-page loading.
+= 1.15.0 =
+Rebuilds the settings screen out of WordPress' own headings, tables, notices and buttons.
+Nothing to configure, and no existing setting changes.

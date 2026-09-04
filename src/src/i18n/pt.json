@@ -78,8 +78,8 @@
     "label": "Mostrar o botão em",
     "optionAllWithDimensions": "Todos os produtos com medidas definidas",
     "optionCustomField": "Apenas os produtos com a pré-visualização ativada",
-    "customFieldHint": "O botão só aparece nos produtos que tenham um campo personalizado com o nome <code>seeonwall_preview_enabled</code> definido com um valor verdadeiro (<code>yes</code>, <code>true</code>, <code>1</code> ou <code>on</code>). Acrescente-o produto a produto em Dados do produto → Campos personalizados, no editor, ou defina-o por código com <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. O produto continua a precisar de uma largura e de uma altura preenchidas em Dados do produto → Envio → Dimensões — o campo personalizado só decide que produtos aderem, não fornece o tamanho físico do poster para a pré-visualização.",
-    "allWithDimensionsHint": "O botão aparece automaticamente em todos os produtos que tenham largura e altura preenchidas em Dados do produto → Envio → Dimensões — sem configuração produto a produto. Os produtos a que falte uma das medidas nunca mostram o botão, seja qual for esta definição. Precisa de um tamanho diferente das dimensões de envio (por exemplo, a impressão não tem a medida da caixa)? Substitua-o produto a produto com os filtros <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
+    "customFieldHint": "O botão só aparece nos produtos que tenham um campo personalizado com o nome <code>seeonwall_preview_enabled</code> definido com um valor verdadeiro (<code>yes</code>, <code>true</code>, <code>1</code> ou <code>on</code>). Acrescente-o produto a produto em Dados do produto → Campos personalizados, no editor, ou defina-o por código com <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. O produto continua a precisar de uma medida — a largura e a altura em Dados do produto → Envio → Dimensões, ou o campo de tamanho na página do produto quando Tamanho do poster, mais abaixo, a lê aí — porque o campo personalizado só decide que produtos aderem, não fornece o tamanho físico do poster para a pré-visualização.",
+    "allWithDimensionsHint": "O botão aparece automaticamente em todos os produtos que tenham largura e altura preenchidas em Dados do produto → Envio → Dimensões — sem configuração produto a produto. Os produtos a que falte uma das medidas não mostram o botão — a não ser que Tamanho do poster, mais abaixo, esteja em «O campo de tamanho na página do produto», que passa então a dar a medida. Precisa de um tamanho diferente das dimensões de envio (por exemplo, a impressão não tem a medida da caixa)? Substitua-o produto a produto com os filtros <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
   },
   "size": {
     "eyebrow": "Tamanho do poster",
@@ -117,6 +117,7 @@
     "frameCm": "Largura predefinida da moldura (cm)",
     "frameCmPlaceholder": "Sem moldura",
     "frameColor": "Cor predefinida da moldura",
+    "textHeading": "Texto do botão — todos os idiomas",
     "textEn": "Texto do botão — English",
     "textPl": "Texto do botão — Polski",
     "textDe": "Texto do botão — Deutsch",
@@ -126,7 +127,6 @@
     "textPt": "Texto do botão — Português",
     "textNl": "Texto do botão — Nederlands",
     "textSv": "Texto do botão — Svenska",
-    "textEnPlaceholder": "See on wall",
     "style": "Estilo do botão",
     "styleBrand": "Estilo de botão predefinido",
     "styleMatch": "Combinar com o meu botão Adicionar ao carrinho",

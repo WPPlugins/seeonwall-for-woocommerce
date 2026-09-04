@@ -78,8 +78,8 @@
     "label": "Show the button on",
     "optionAllWithDimensions": "All products with dimensions set",
     "optionCustomField": "Only products with the preview enabled",
-    "customFieldHint": "The button only appears on products that have a custom field named <code>seeonwall_preview_enabled</code> set to a truthy value (<code>yes</code>, <code>true</code>, <code>1</code>, or <code>on</code>). Add it per-product under Product data → Custom fields in the editor, or set it programmatically with <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. The product still needs a width and height filled in under Product data → Shipping → Dimensions — the custom field only decides which products opt in, it doesn’t supply the poster’s physical size for the preview.",
-    "allWithDimensionsHint": "The button appears automatically on every product that has both a width and a height filled in under Product data → Shipping → Dimensions — no per-product setup needed. Products missing either dimension never show the button, regardless of this setting. Need a different size than the shipping dimensions (e.g. the print size differs from the shipping box)? Override it per-product with the <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code> filters."
+    "customFieldHint": "The button only appears on products that have a custom field named <code>seeonwall_preview_enabled</code> set to a truthy value (<code>yes</code>, <code>true</code>, <code>1</code>, or <code>on</code>). Add it per-product under Product data → Custom fields in the editor, or set it programmatically with <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. The product still needs a size — its width and height under Product data → Shipping → Dimensions, or the size field on the product page when Poster size below reads it there — because the custom field only decides which products opt in, it doesn’t supply the poster’s physical size for the preview.",
+    "allWithDimensionsHint": "The button appears automatically on every product that has both a width and a height filled in under Product data → Shipping → Dimensions — no per-product setup needed. Products missing either dimension show no button — unless Poster size below is set to “The size field on the product page”, which supplies the size instead. Need a different size than the shipping dimensions (e.g. the print size differs from the shipping box)? Override it per-product with the <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code> filters."
   },
   "size": {
     "eyebrow": "Poster size",
@@ -117,6 +117,7 @@
     "frameCm": "Default frame width (cm)",
     "frameCmPlaceholder": "No frame",
     "frameColor": "Default frame color",
+    "textHeading": "Button text — all languages",
     "textEn": "Button text — English",
     "textPl": "Button text — Polski",
     "textDe": "Button text — Deutsch",
@@ -126,7 +127,6 @@
     "textPt": "Button text — Português",
     "textNl": "Button text — Nederlands",
     "textSv": "Button text — Svenska",
-    "textEnPlaceholder": "See on wall",
     "style": "Button style",
     "styleBrand": "Default button style",
     "styleMatch": "Match my Add to cart button",

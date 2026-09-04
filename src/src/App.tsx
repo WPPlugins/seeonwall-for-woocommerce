@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type React from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import {
@@ -116,18 +116,94 @@ const MAX_FRAME_WIDTH_CM = 10
  * The per-language button labels are the storefront button's own text, so each field is
  * labelled in the language it holds rather than in the admin's language — a Polish-speaking
  * merchant still needs to know which box is the German one.
+ *
+ * The placeholder is what the button actually says in that language while the field is empty,
+ * so an untouched row shows the default instead of an empty box. Mirrors TRANSLATIONS in
+ * integration-snippet/src/i18n.ts, which is the code that paints the label.
  */
 const BUTTON_TEXT_FIELDS = [
-  { key: 'textEn', labelKey: 'button.textEn' },
-  { key: 'textPl', labelKey: 'button.textPl' },
-  { key: 'textDe', labelKey: 'button.textDe' },
-  { key: 'textEs', labelKey: 'button.textEs' },
-  { key: 'textFr', labelKey: 'button.textFr' },
-  { key: 'textIt', labelKey: 'button.textIt' },
-  { key: 'textPt', labelKey: 'button.textPt' },
-  { key: 'textNl', labelKey: 'button.textNl' },
-  { key: 'textSv', labelKey: 'button.textSv' },
+  { key: 'textEn', labelKey: 'button.textEn', placeholder: 'See on wall' },
+  { key: 'textPl', labelKey: 'button.textPl', placeholder: 'Zobacz na ścianie' },
+  { key: 'textDe', labelKey: 'button.textDe', placeholder: 'An der Wand sehen' },
+  { key: 'textEs', labelKey: 'button.textEs', placeholder: 'Ver en la pared' },
+  { key: 'textFr', labelKey: 'button.textFr', placeholder: 'Voir sur le mur' },
+  { key: 'textIt', labelKey: 'button.textIt', placeholder: 'Vedi sulla parete' },
+  { key: 'textPt', labelKey: 'button.textPt', placeholder: 'Ver na parede' },
+  { key: 'textNl', labelKey: 'button.textNl', placeholder: 'Bekijk aan de muur' },
+  { key: 'textSv', labelKey: 'button.textSv', placeholder: 'Se på väggen' },
 ] as const
+
+/**
+ * One row of a WordPress settings table: the label in the header cell, the control and its
+ * description in the body cell. wp-admin styles `.form-table`, so no CSS of ours is involved.
+ */
+function Row({ label, htmlFor, children }: { label?: string; htmlFor?: string; children: React.ReactNode }) {
+  return (
+    <tr>
+      <th scope="row">{label && (htmlFor ? <label htmlFor={htmlFor}>{label}</label> : label)}</th>
+      <td>{children}</td>
+    </tr>
+  )
+}
+
+/** A settings section: the `<h2>` + `.form-table` pair every WordPress settings screen uses. */
+function Section({
+  title,
+  description,
+  children,
+}: {
+  title: string
+  description?: React.ReactNode
+  children: React.ReactNode
+}) {
+  return (
+    <>
+      <h2>{title}</h2>
+      {description && <p className="description">{description}</p>}
+      <table className="form-table" role="presentation">
+        <tbody>{children}</tbody>
+      </table>
+    </>
+  )
+}
+
+/** A wp-admin notice. `inline` keeps it where it is written instead of at the top of the page. */
+function Notice({ kind, children }: { kind: 'error' | 'warning' | 'success' | 'info'; children: React.ReactNode }) {
+  return <div className={`notice notice-${kind} inline`}>{children}</div>
+}
+
+/** A colour picker with the Reset that clears it back to the snippet's own default. */
+function ColorField({
+  id,
+  value,
+  fallback,
+  disabled,
+  onChange,
+}: {
+  id: string
+  value: string
+  fallback: string
+  disabled?: boolean
+  onChange: (value: string) => void
+}) {
+  const { t } = useTranslation()
+  return (
+    <>
+      <input
+        id={id}
+        type="color"
+        value={value || fallback}
+        disabled={disabled}
+        onChange={(e) => onChange(e.target.value)}
+      />
+      {value && (
+        <button type="button" className="button-link" onClick={() => onChange('')}>
+          {t('common.reset')}
+        </button>
+      )}
+    </>
+  )
+}
 
 function ButtonCustomizer({
   initial,
@@ -151,6 +227,9 @@ function ButtonCustomizer({
   })
 
   const [settings, setSettings] = useState(() => normalize(initial))
+  // Folded unless this shop already overrides a label — then the values are shown rather
+  // than hidden behind a fold nobody was told to open.
+  const [textFieldsOpen] = useState(() => BUTTON_TEXT_FIELDS.some(({ key }) => initial[key]))
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
@@ -216,12 +295,11 @@ function ButtonCustomizer({
   }
 
   return (
-    <>
-      <div className="seeonwall-card">
-        <p className="seeonwall-eyebrow">{t('visibility.eyebrow')}</p>
-
-        <div className="seeonwall-field">
-          <label htmlFor="seeonwall-attachment-mode">{t('visibility.label')}</label>
+    // Wraps the whole form so the sticky Save below unpins at the end of it, rather than
+    // riding over the sections that follow.
+    <div className="seeonwall-form">
+      <Section title={t('visibility.eyebrow')}>
+        <Row label={t('visibility.label')} htmlFor="seeonwall-attachment-mode">
           <select
             id="seeonwall-attachment-mode"
             value={settings.attachmentMode}
@@ -233,25 +311,21 @@ function ButtonCustomizer({
               </option>
             ))}
           </select>
-        </div>
+          <p className="description">
+            <Trans
+              i18nKey={
+                settings.attachmentMode === 'custom_field'
+                  ? 'visibility.customFieldHint'
+                  : 'visibility.allWithDimensionsHint'
+              }
+              components={{ code: <code /> }}
+            />
+          </p>
+        </Row>
+      </Section>
 
-        <p className="seeonwall-field-hint">
-          <Trans
-            i18nKey={
-              settings.attachmentMode === 'custom_field'
-                ? 'visibility.customFieldHint'
-                : 'visibility.allWithDimensionsHint'
-            }
-            components={{ code: <code /> }}
-          />
-        </p>
-      </div>
-
-      <div className="seeonwall-card">
-        <p className="seeonwall-eyebrow">{t('size.eyebrow')}</p>
-
-        <div className="seeonwall-field">
-          <label htmlFor="seeonwall-size-source">{t('size.label')}</label>
+      <Section title={t('size.eyebrow')}>
+        <Row label={t('size.label')} htmlFor="seeonwall-size-source">
           <select
             id="seeonwall-size-source"
             value={settings.sizeSource}
@@ -263,43 +337,34 @@ function ButtonCustomizer({
               </option>
             ))}
           </select>
-        </div>
-
-        <p className="seeonwall-field-hint">
-          <Trans
-            i18nKey={
-              settings.sizeSource === 'page_field' ? 'size.pageFieldHint' : 'size.dimensionsHint'
-            }
-            components={{ code: <code /> }}
-          />
-        </p>
+          <p className="description">
+            <Trans
+              i18nKey={settings.sizeSource === 'page_field' ? 'size.pageFieldHint' : 'size.dimensionsHint'}
+              components={{ code: <code /> }}
+            />
+          </p>
+        </Row>
 
         {settings.sizeSource === 'page_field' && (
-          <>
-            <div className="seeonwall-field">
-              <label htmlFor="seeonwall-size-selector">{t('size.selectorLabel')}</label>
-              <input
-                id="seeonwall-size-selector"
-                type="text"
-                maxLength={200}
-                placeholder={t('size.selectorPlaceholder')}
-                value={settings.sizeSelector}
-                onChange={(e) => update('sizeSelector', e.target.value)}
-              />
-            </div>
-
-            <p className="seeonwall-field-hint">
+          <Row label={t('size.selectorLabel')} htmlFor="seeonwall-size-selector">
+            <input
+              id="seeonwall-size-selector"
+              type="text"
+              className="regular-text"
+              maxLength={200}
+              placeholder={t('size.selectorPlaceholder')}
+              value={settings.sizeSelector}
+              onChange={(e) => update('sizeSelector', e.target.value)}
+            />
+            <p className="description">
               <Trans i18nKey="size.selectorHint" components={{ code: <code /> }} />
             </p>
-          </>
+          </Row>
         )}
-      </div>
+      </Section>
 
-      <div className="seeonwall-card">
-        <p className="seeonwall-eyebrow">{t('button.eyebrow')}</p>
-
-        <div className="seeonwall-field">
-          <label htmlFor="seeonwall-position">{t('button.position')}</label>
+      <Section title={t('button.eyebrow')}>
+        <Row label={t('button.position')} htmlFor="seeonwall-position">
           <select
             id="seeonwall-position"
             value={settings.position}
@@ -311,7 +376,7 @@ function ButtonCustomizer({
               </option>
             ))}
           </select>
-          <p className="seeonwall-field-hint">
+          <p className="description">
             <Trans
               i18nKey={
                 settings.position === 'manual' ? 'button.positionManualHint' : 'button.positionHint'
@@ -319,10 +384,9 @@ function ButtonCustomizer({
               components={{ code: <code /> }}
             />
           </p>
-        </div>
+        </Row>
 
-        <div className="seeonwall-field">
-          <label htmlFor="seeonwall-style">{t('button.style')}</label>
+        <Row label={t('button.style')} htmlFor="seeonwall-style">
           <select
             id="seeonwall-style"
             value={settings.buttonStyle}
@@ -331,27 +395,27 @@ function ButtonCustomizer({
             <option value="brand">{t('button.styleBrand')}</option>
             <option value="match">{t('button.styleMatch')}</option>
           </select>
-          <p className="seeonwall-field-hint">{t('button.styleHint')}</p>
-        </div>
+          <p className="description">{t('button.styleHint')}</p>
+        </Row>
 
         {/* Only meaningful under 'match', and shown only there — a colour checkbox
             that silently does nothing is worse than one that isn't offered. */}
         {settings.buttonStyle === 'match' && (
-          <div className="seeonwall-field">
-            <label className="seeonwall-checkbox">
+          <Row>
+            <label htmlFor="seeonwall-match-colors">
               <input
+                id="seeonwall-match-colors"
                 type="checkbox"
                 checked={settings.matchColors}
                 onChange={(e) => updateMatchColors(e.target.checked)}
-              />
-              <span>{t('button.matchColors')}</span>
+              />{' '}
+              {t('button.matchColors')}
             </label>
-            <p className="seeonwall-field-hint">{t('button.matchColorsHint')}</p>
-          </div>
+            <p className="description">{t('button.matchColorsHint')}</p>
+          </Row>
         )}
 
-        <div className="seeonwall-field">
-          <label htmlFor="seeonwall-shape">{t('button.shape')}</label>
+        <Row label={t('button.shape')} htmlFor="seeonwall-shape">
           <select
             id="seeonwall-shape"
             value={settings.buttonVariant}
@@ -363,157 +427,131 @@ function ButtonCustomizer({
               </option>
             ))}
           </select>
-          <p className="seeonwall-field-hint">{t('button.shapeHint')}</p>
-        </div>
+          <p className="description">{t('button.shapeHint')}</p>
+        </Row>
 
         {/* Only the colour fields the chosen shape can use (COLOR_REACH). The plugin's PHP
             drops the matching attributes, so a field kept on screen here would be a picker
             the merchant can move while the storefront button never changes. */}
-        <div className="seeonwall-field-row">
-          {reach.background && (
-            <div className="seeonwall-field">
-              <label htmlFor="seeonwall-bg-color">{t('button.bgColor')}</label>
-              <div className="seeonwall-color-field">
+        {reach.background && (
+          <Row label={t('button.bgColor')} htmlFor="seeonwall-bg-color">
+            <ColorField
+              id="seeonwall-bg-color"
+              value={settings.bgColor}
+              fallback={DEFAULT_BG_SWATCH}
+              onChange={(v) => update('bgColor', v)}
+            />
+          </Row>
+        )}
+
+        {/* Never hidden: `text` is true in every COLOR_REACH row, so a condition here would
+            be one that cannot fail. It is the colour every shape uses. */}
+        <Row label={t('button.textColor')} htmlFor="seeonwall-text-color">
+          <ColorField
+            id="seeonwall-text-color"
+            value={settings.textColor}
+            fallback={DEFAULT_TEXT_SWATCH}
+            onChange={(v) => update('textColor', v)}
+          />
+        </Row>
+
+        {reach.border && (
+          <Row label={t('button.borderColor')} htmlFor="seeonwall-border-color">
+            <ColorField
+              id="seeonwall-border-color"
+              value={settings.borderColor}
+              fallback={DEFAULT_BORDER_SWATCH}
+              onChange={(v) => update('borderColor', v)}
+            />
+          </Row>
+        )}
+
+        {reach.radius && (
+          <Row label={t('button.borderRadius')} htmlFor="seeonwall-border-radius">
+            <input
+              id="seeonwall-border-radius"
+              type="number"
+              className="small-text"
+              min={0}
+              placeholder={DEFAULT_RADIUS_PLACEHOLDER}
+              value={settings.borderRadius}
+              onChange={(e) => update('borderRadius', e.target.value)}
+            />
+          </Row>
+        )}
+
+        <Row>
+          <p className="description">{t('button.defaultsHint')}</p>
+        </Row>
+
+      </Section>
+
+      {/* Nine fields most shops never touch, so they start folded away — `<details>` is the
+          browser's own disclosure, which needs no script and no state of ours. Read once, at
+          mount: re-deriving it on every keystroke would slam the section shut on a merchant
+          who just cleared the last field. */}
+      <details open={textFieldsOpen}>
+        <summary>{t('button.textHeading')}</summary>
+        <table className="form-table" role="presentation">
+          <tbody>
+            {BUTTON_TEXT_FIELDS.map(({ key, labelKey, placeholder }) => (
+              <Row key={key} label={t(labelKey)} htmlFor={`seeonwall-${key}`}>
                 <input
-                  id="seeonwall-bg-color"
-                  type="color"
-                  value={settings.bgColor || DEFAULT_BG_SWATCH}
-                  onChange={(e) => update('bgColor', e.target.value)}
+                  id={`seeonwall-${key}`}
+                  type="text"
+                  className="regular-text"
+                  maxLength={120}
+                  placeholder={placeholder}
+                  value={settings[key]}
+                  onChange={(e) => update(key, e.target.value)}
                 />
-                {settings.bgColor && (
-                  <button type="button" className="seeonwall-btn-text" onClick={() => update('bgColor', '')}>
-                    {t('common.reset')}
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
+              </Row>
+            ))}
+          </tbody>
+        </table>
+      </details>
 
-          {/* Never hidden: `text` is true in every COLOR_REACH row, so a condition here would
-              be one that cannot fail. It is the colour every shape uses. */}
-          <div className="seeonwall-field">
-            <label htmlFor="seeonwall-text-color">{t('button.textColor')}</label>
-            <div className="seeonwall-color-field">
-              <input
-                id="seeonwall-text-color"
-                type="color"
-                value={settings.textColor || DEFAULT_TEXT_SWATCH}
-                onChange={(e) => update('textColor', e.target.value)}
-              />
-              {settings.textColor && (
-                <button type="button" className="seeonwall-btn-text" onClick={() => update('textColor', '')}>
-                  {t('common.reset')}
-                </button>
-              )}
-            </div>
-          </div>
+      <Section title={t('button.framingHeading')} description={t('button.framingHint')}>
+        <Row label={t('button.frameCm')} htmlFor="seeonwall-frame-cm">
+          <input
+            id="seeonwall-frame-cm"
+            type="number"
+            className="small-text"
+            min={0}
+            max={MAX_FRAME_WIDTH_CM}
+            step={0.5}
+            placeholder={t('button.frameCmPlaceholder')}
+            value={settings.frameDefaultCm}
+            onChange={(e) => update('frameDefaultCm', e.target.value)}
+          />
+        </Row>
 
-          {reach.border && (
-            <div className="seeonwall-field">
-              <label htmlFor="seeonwall-border-color">{t('button.borderColor')}</label>
-              <div className="seeonwall-color-field">
-                <input
-                  id="seeonwall-border-color"
-                  type="color"
-                  value={settings.borderColor || DEFAULT_BORDER_SWATCH}
-                  onChange={(e) => update('borderColor', e.target.value)}
-                />
-                {settings.borderColor && (
-                  <button type="button" className="seeonwall-btn-text" onClick={() => update('borderColor', '')}>
-                    {t('common.reset')}
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
-          {reach.radius && (
-            <div className="seeonwall-field">
-              <label htmlFor="seeonwall-border-radius">{t('button.borderRadius')}</label>
-              <input
-                id="seeonwall-border-radius"
-                type="number"
-                min={0}
-                placeholder={DEFAULT_RADIUS_PLACEHOLDER}
-                value={settings.borderRadius}
-                onChange={(e) => update('borderRadius', e.target.value)}
-              />
-            </div>
-          )}
-        </div>
-
-        <p className="seeonwall-field-hint">{t('button.defaultsHint')}</p>
-
-        <h2 className="seeonwall-subheading">{t('button.framingHeading')}</h2>
-        <p className="seeonwall-field-hint">{t('button.framingHint')}</p>
+        <Row label={t('button.frameColor')} htmlFor="seeonwall-frame-color">
+          <ColorField
+            id="seeonwall-frame-color"
+            value={settings.frameDefaultColor}
+            fallback={DEFAULT_FRAME_SWATCH}
+            /* Parsed, not truthiness: "0" is a non-empty string but means no frame. */
+            disabled={!(parseFloat(settings.frameDefaultCm) > 0)}
+            onChange={(v) => update('frameDefaultColor', v)}
+          />
+        </Row>
 
         {/* The frame catalogue has no editor here. The plugin reaches the admin portal through
             the single sign-on bridge, and a second editor in PHP is a second set of rules to
             keep the same as the first (ADR 162). */}
-        <p className="seeonwall-field-hint">
-          {t('button.framePresetsHint')}{' '}
-          <button type="button" className="seeonwall-btn-text" onClick={onManageFrames}>
-            {t('button.framePresetsCta')}
-          </button>
-        </p>
+        <Row>
+          <p className="description">
+            {t('button.framePresetsHint')}{' '}
+            <button type="button" className="button-link" onClick={onManageFrames}>
+              {t('button.framePresetsCta')}
+            </button>
+          </p>
+        </Row>
+      </Section>
 
-        <div className="seeonwall-field-row">
-          <div className="seeonwall-field">
-            <label htmlFor="seeonwall-frame-cm">{t('button.frameCm')}</label>
-            <input
-              id="seeonwall-frame-cm"
-              type="number"
-              min={0}
-              max={MAX_FRAME_WIDTH_CM}
-              step={0.5}
-              placeholder={t('button.frameCmPlaceholder')}
-              value={settings.frameDefaultCm}
-              onChange={(e) => update('frameDefaultCm', e.target.value)}
-            />
-          </div>
-
-          <div className="seeonwall-field">
-            <label htmlFor="seeonwall-frame-color">{t('button.frameColor')}</label>
-            <div className="seeonwall-color-field">
-              <input
-                id="seeonwall-frame-color"
-                type="color"
-                value={settings.frameDefaultColor || DEFAULT_FRAME_SWATCH}
-                onChange={(e) => update('frameDefaultColor', e.target.value)}
-                /* Parsed, not truthiness: "0" is a non-empty string but means no frame. */
-                disabled={!(parseFloat(settings.frameDefaultCm) > 0)}
-              />
-              {settings.frameDefaultColor && (
-                <button type="button" className="seeonwall-btn-text" onClick={() => update('frameDefaultColor', '')}>
-                  {t('common.reset')}
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
-
-        <div className="seeonwall-field-row">
-          {BUTTON_TEXT_FIELDS.map(({ key, labelKey }) => (
-            <div className="seeonwall-field" key={key}>
-              <label htmlFor={`seeonwall-${key}`}>{t(labelKey)}</label>
-              <input
-                id={`seeonwall-${key}`}
-                type="text"
-                maxLength={120}
-                placeholder={key === 'textEn' ? t('button.textEnPlaceholder') : undefined}
-                value={settings[key]}
-                onChange={(e) => update(key, e.target.value)}
-              />
-            </div>
-          ))}
-        </div>
-      </div>
-
-      <div className="seeonwall-card">
-        <p className="seeonwall-eyebrow">{t('image.eyebrow')}</p>
-
-        <div className="seeonwall-field">
-          <label htmlFor="seeonwall-image-source">{t('image.label')}</label>
+      <Section title={t('image.eyebrow')}>
+        <Row label={t('image.label')} htmlFor="seeonwall-image-source">
           <select
             id="seeonwall-image-source"
             value={settings.imageSource}
@@ -525,80 +563,34 @@ function ButtonCustomizer({
               </option>
             ))}
           </select>
-        </div>
-
-        <p className="seeonwall-field-hint">
-          <Trans
-            i18nKey={
-              settings.imageSource === 'custom_field' ? 'image.customFieldHint' : 'image.firstImageHint'
-            }
-            components={{ code: <code /> }}
-          />
-        </p>
-      </div>
-
-      <div className="seeonwall-save-bar">
-        {error && (
-          <p className="seeonwall-error" role="alert">
-            {error}
+          <p className="description">
+            <Trans
+              i18nKey={
+                settings.imageSource === 'custom_field' ? 'image.customFieldHint' : 'image.firstImageHint'
+              }
+              components={{ code: <code /> }}
+            />
           </p>
+        </Row>
+      </Section>
+
+      {error && (
+        <Notice kind="error">
+          <p role="alert">{error}</p>
+        </Notice>
+      )}
+
+      <p className="submit">
+        <button type="button" className="button button-primary" disabled={busy} onClick={handleSave}>
+          {busy ? t('common.saving') : t('common.save')}
+        </button>
+        {saved && !busy && (
+          <span className="seeonwall-saved" role="status">
+            {t('common.saved')}
+          </span>
         )}
-        <div className="seeonwall-btn-row">
-          <button className="seeonwall-btn seeonwall-btn-primary" disabled={busy} onClick={handleSave}>
-            {busy ? t('common.saving') : t('common.save')}
-          </button>
-          {saved && !busy && (
-            <span className="seeonwall-saved-hint" role="status">
-              {t('common.saved')}
-            </span>
-          )}
-        </div>
-      </div>
-    </>
-  )
-}
-
-/** The SeeOnWall mark (terracotta on transparent), scaled from frontend-landing/public/logo.svg. */
-function LogoMark({ size = 32 }: { size?: number }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 512 512"
-      aria-hidden="true"
-      focusable="false"
-      className="seeonwall-logo"
-    >
-      <rect x="56" y="56" width="400" height="400" fill="none" stroke="currentColor" strokeWidth="20" />
-      <g fill="currentColor">
-        <path d="M110 110 h70 v70 h-70 z M122 122 v46 h46 v-46 z M134 134 h22 v22 h-22 z" />
-        <path d="M332 110 h70 v70 h-70 z M344 122 v46 h46 v-46 z M356 134 h22 v22 h-22 z" />
-        <path d="M110 332 h70 v70 h-70 z M122 344 v46 h46 v-46 z M134 356 h22 v22 h-22 z" />
-        <rect x="210" y="110" width="30" height="30" />
-        <rect x="270" y="110" width="30" height="30" />
-        <rect x="210" y="155" width="85" height="25" />
-        <rect x="110" y="210" width="25" height="90" />
-        <rect x="155" y="210" width="25" height="25" />
-        <rect x="220" y="220" width="70" height="70" opacity="0.8" />
-        <rect x="332" y="210" width="70" height="25" />
-        <rect x="332" y="255" width="25" height="50" />
-        <rect x="377" y="255" width="25" height="25" />
-        <rect x="210" y="332" width="90" height="25" />
-        <rect x="210" y="377" width="165" height="25" />
-      </g>
-    </svg>
-  )
-}
-
-/** Four L-brackets framing the hero — echoes a picture frame and the app's wall-corner calibration. */
-function CornerBrackets() {
-  return (
-    <>
-      <span className="seeonwall-corner seeonwall-corner-tl" aria-hidden="true" />
-      <span className="seeonwall-corner seeonwall-corner-tr" aria-hidden="true" />
-      <span className="seeonwall-corner seeonwall-corner-bl" aria-hidden="true" />
-      <span className="seeonwall-corner seeonwall-corner-br" aria-hidden="true" />
-    </>
+      </p>
+    </div>
   )
 }
 
@@ -607,46 +599,20 @@ function titleCase(value: string): string {
   return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase().replace(/_/g, ' ')
 }
 
+/** One usage row. `<progress>` carries its own progressbar semantics, so no ARIA is needed. */
 function UsageMeter({ label, used, limit }: { label: string; used: number; limit: number | null }) {
   const { t } = useTranslation()
-  const labelId = useId()
   const unlimited = limit === null
-  const pct = unlimited || limit === 0 ? 0 : Math.min(100, Math.round((used / limit) * 100))
-  const near = pct >= 80
-
-  // A tier with no ceiling has no progress to report, and a progressbar with no maximum would
-  // announce a percentage of nothing. The bar stays as the decoration it is, and the figures
-  // beside it — which say "unlimited" in words — carry the meaning.
-  const progress: React.HTMLAttributes<HTMLDivElement> = unlimited
-    ? {}
-    : {
-        role: 'progressbar',
-        'aria-labelledby': labelId,
-        'aria-valuemin': 0,
-        'aria-valuemax': limit,
-        'aria-valuenow': used,
-        // Without this the reading is the bare percentage. The counts are what the merchant
-        // acts on, and they are what the meter shows in print.
-        'aria-valuetext': `${used} / ${limit}`,
-      }
+  const near = !unlimited && limit > 0 && used / limit >= 0.8
 
   return (
-    <div className="seeonwall-meter">
-      <div className="seeonwall-meter-head">
-        <span className="seeonwall-meter-label" id={labelId}>
-          {label}
-        </span>
-        <span className="seeonwall-meter-value">
-          {used} <span className="seeonwall-meter-limit">/ {unlimited ? t('usage.unlimited') : limit}</span>
-        </span>
-      </div>
-      <div className="seeonwall-meter-track" {...progress}>
-        <div
-          className={`seeonwall-meter-fill${near ? ' seeonwall-meter-fill-near' : ''}`}
-          style={{ width: `${unlimited ? 2 : pct}%` }}
-        />
-      </div>
-    </div>
+    <tr>
+      <td>{label}</td>
+      <td className={near ? 'seeonwall-near' : undefined}>
+        {used} / {unlimited ? t('usage.unlimited') : limit}
+      </td>
+      <td>{!unlimited && limit > 0 && <progress max={limit} value={used} />}</td>
+    </tr>
   )
 }
 
@@ -960,73 +926,68 @@ export function App() {
 
   if (!connected) {
     return (
-      <div className="seeonwall-panels">
-        <div className="seeonwall-hero">
-          <CornerBrackets />
-          <h1 className="seeonwall-hero-brand">
-            <LogoMark size={28} />
-            <span>SeeOnWall</span>
-          </h1>
-          <h2 className="seeonwall-hero-title">{t('connect.heroTitle')}</h2>
-          <p className="seeonwall-hero-sub">{t('connect.heroSub')}</p>
-          {error && (
-            <p className="seeonwall-error" role="alert">
-              {error}
-            </p>
-          )}
-          <button className="seeonwall-btn seeonwall-btn-primary" disabled={busy} onClick={handleConnect}>
+      <>
+        <h2>{t('connect.heroTitle')}</h2>
+        <p>{t('connect.heroSub')}</p>
+        {error && (
+          <Notice kind="error">
+            <p role="alert">{error}</p>
+          </Notice>
+        )}
+        <p className="submit">
+          <button type="button" className="button button-primary" disabled={busy} onClick={handleConnect}>
             {busy ? t('connect.ctaBusy') : t('connect.cta')}
           </button>
-          <p className="seeonwall-hero-fineprint">{t('connect.fineprint')}</p>
+        </p>
+        <p className="description">{t('connect.fineprint')}</p>
 
-          {linkPending ? (
-            <div className="seeonwall-link-waiting">
-              <p className="seeonwall-link-waiting-title">{t('connect.linkWaitingTitle')}</p>
-              <p className="seeonwall-link-waiting-body">{t('connect.linkWaitingBody')}</p>
-              <div className="seeonwall-link-waiting-actions">
-                <button className="seeonwall-btn-text" onClick={handleReopenApproval}>
-                  {t('connect.linkReopen')}
-                </button>
-                <button className="seeonwall-btn-text" onClick={handleCancelLink}>
-                  {t('connect.linkCancel')}
-                </button>
-              </div>
-            </div>
-          ) : (
-            <button className="seeonwall-btn-text seeonwall-link-existing" disabled={busy} onClick={handleStartLink}>
+        {linkPending ? (
+          <Notice kind="info">
+            <p>
+              <strong>{t('connect.linkWaitingTitle')}</strong>
+              <br />
+              {t('connect.linkWaitingBody')}
+            </p>
+            <p>
+              <button type="button" className="button-link" onClick={handleReopenApproval}>
+                {t('connect.linkReopen')}
+              </button>
+              {' | '}
+              <button type="button" className="button-link" onClick={handleCancelLink}>
+                {t('connect.linkCancel')}
+              </button>
+            </p>
+          </Notice>
+        ) : (
+          <p>
+            <button type="button" className="button-link" disabled={busy} onClick={handleStartLink}>
               {t('connect.linkExisting')}
             </button>
-          )}
-        </div>
+          </p>
+        )}
 
-        <ol className="seeonwall-steps">
+        <ol>
           <li>
-            <span className="seeonwall-step-num">1</span>
-            <div>
-              <strong>{t('connect.step1Title')}</strong>
-              <p>{t('connect.step1Body')}</p>
-            </div>
+            <strong>{t('connect.step1Title')}</strong>
+            <br />
+            {t('connect.step1Body')}
           </li>
           <li>
-            <span className="seeonwall-step-num">2</span>
-            <div>
-              <strong>{t('connect.step2Title')}</strong>
-              <p>{t('connect.step2Body')}</p>
-            </div>
+            <strong>{t('connect.step2Title')}</strong>
+            <br />
+            {t('connect.step2Body')}
           </li>
           <li>
-            <span className="seeonwall-step-num">3</span>
-            <div>
-              <strong>{t('connect.step3Title')}</strong>
-              <p>{t('connect.step3Body')}</p>
-            </div>
+            <strong>{t('connect.step3Title')}</strong>
+            <br />
+            {t('connect.step3Body')}
           </li>
         </ol>
 
-        <p className="seeonwall-privacy">
+        <p className="description">
           <Trans i18nKey="connect.privacy" components={{ link: privacyLink }} />
         </p>
-      </div>
+      </>
     )
   }
 
@@ -1039,98 +1000,107 @@ export function App() {
   const renewDate = subscription?.currentPeriodEnd ? formatRenewDate(subscription.currentPeriodEnd) : null
 
   return (
-    <div className="seeonwall-panels">
-      <div className="seeonwall-topbar">
-        <h1 className="seeonwall-hero-brand">
-          <LogoMark size={26} />
-          <span>SeeOnWall</span>
-        </h1>
-        <span className="seeonwall-status">
-          <span className="seeonwall-status-dot" aria-hidden="true" />
-          {t('status.connected')}
-        </span>
-      </div>
+    <>
+      <Notice kind="success">
+        <p>{t('status.connected')}</p>
+      </Notice>
 
       {needsRebind && (
-        <div className="seeonwall-banner seeonwall-banner-warning">
-          <div>
+        <Notice kind="warning">
+          <p>
             <strong>{t('rebind.title')}</strong>
-            <p>{t('rebind.body', { siteUrl: config.siteUrl })}</p>
-          </div>
-          <button className="seeonwall-btn seeonwall-btn-secondary" disabled={busy} onClick={handleRebind}>
-            {busy ? t('rebind.ctaBusy') : t('rebind.cta')}
-          </button>
-        </div>
+            <br />
+            {t('rebind.body', { siteUrl: config.siteUrl })}
+          </p>
+          <p>
+            <button type="button" className="button" disabled={busy} onClick={handleRebind}>
+              {busy ? t('rebind.ctaBusy') : t('rebind.cta')}
+            </button>
+          </p>
+        </Notice>
       )}
 
       {error && (
-        <div className="seeonwall-banner seeonwall-banner-error">
-          <p className="seeonwall-error" role="alert">
-            {error}
-          </p>
-        </div>
+        <Notice kind="error">
+          <p role="alert">{error}</p>
+        </Notice>
       )}
 
-      <div className="seeonwall-card">
-        <div className="seeonwall-plan">
-          <div>
-            <p className="seeonwall-eyebrow">{t('plan.eyebrow')}</p>
-            <p className="seeonwall-plan-tier">
-              {accountLoading
-                ? t('common.loading')
-                : accountError
-                  ? t('errors.loadAccount')
-                  : t(`tiers.${tier}`, { defaultValue: titleCase(tier) })}
-              {subscription?.status && subscription.status !== 'ACTIVE' && (
-                <span className="seeonwall-plan-status">
-                  {' · '}
-                  {t(`statuses.${subscription.status}`, { defaultValue: titleCase(subscription.status) })}
-                </span>
-              )}
-            </p>
-            {renewDate && <p className="seeonwall-plan-renew">{t('plan.renews', { date: renewDate })}</p>}
-          </div>
-          <div className="seeonwall-btn-row">
-            <button className="seeonwall-btn seeonwall-btn-primary" disabled={busy} onClick={() => openDashboard()}>
-              {busy ? t('common.opening') : t('plan.openDashboard')}
-            </button>
-            {canUpgrade && (
-              <button className="seeonwall-btn seeonwall-btn-secondary" disabled={busy} onClick={handleUpgrade}>
-                {t('plan.upgrade')}
-              </button>
-            )}
-            {canManage && (
-              <button className="seeonwall-btn seeonwall-btn-secondary" disabled={busy} onClick={handleManage}>
-                {busy ? t('common.opening') : t('plan.manage')}
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
+      <h2>{t('plan.eyebrow')}</h2>
+      <p>
+        <strong>
+          {accountLoading
+            ? t('common.loading')
+            : accountError
+              ? t('errors.loadAccount')
+              : t(`tiers.${tier}`, { defaultValue: titleCase(tier) })}
+        </strong>
+        {subscription?.status && subscription.status !== 'ACTIVE' && (
+          <>
+            {' · '}
+            {t(`statuses.${subscription.status}`, { defaultValue: titleCase(subscription.status) })}
+          </>
+        )}
+        {renewDate && (
+          <>
+            <br />
+            <span className="description">{t('plan.renews', { date: renewDate })}</span>
+          </>
+        )}
+      </p>
+      <p className="submit">
+        <button type="button" className="button button-primary" disabled={busy} onClick={() => openDashboard()}>
+          {busy ? t('common.opening') : t('plan.openDashboard')}
+        </button>{' '}
+        {canUpgrade && (
+          <button type="button" className="button" disabled={busy} onClick={handleUpgrade}>
+            {t('plan.upgrade')}
+          </button>
+        )}
+        {canManage && (
+          <button type="button" className="button" disabled={busy} onClick={handleManage}>
+            {busy ? t('common.opening') : t('plan.manage')}
+          </button>
+        )}
+      </p>
 
       {rateLimits && (
-        <div className="seeonwall-card">
-          <p className="seeonwall-eyebrow">{t('usage.eyebrow')}</p>
-          <div className="seeonwall-meters">
-            <UsageMeter label={t('usage.sessions')} used={rateLimits.usage.sessionsThisHour} limit={rateLimits.limits.sessionsPerHour} />
-            <UsageMeter label={t('usage.photos')} used={rateLimits.usage.photosThisHour} limit={rateLimits.limits.photosPerHour} />
-            <UsageMeter label={t('usage.views')} used={rateLimits.usage.viewsThisHour} limit={rateLimits.limits.viewsPerHour} />
-            {/* The one meter windowed by month rather than hour (ADR 133) — the note below the
-                meters is what tells the two apart. */}
-            <UsageMeter label={t('usage.viewsMonthly')} used={rateLimits.usage.viewsThisMonth} limit={rateLimits.limits.viewsPerMonth} />
-            <UsageMeter label={t('usage.downloads')} used={rateLimits.usage.downloadsThisHour} limit={rateLimits.limits.downloadsPerHour} />
-          </div>
-          <p className="seeonwall-meters-hint">{t('usage.windowNote')}</p>
-          {canUpgrade && <p className="seeonwall-meters-hint">{t('usage.upgradeHint')}</p>}
-        </div>
+        <>
+          <h2>{t('usage.eyebrow')}</h2>
+          <table className="widefat striped seeonwall-usage">
+            <tbody>
+              <UsageMeter label={t('usage.sessions')} used={rateLimits.usage.sessionsThisHour} limit={rateLimits.limits.sessionsPerHour} />
+              <UsageMeter label={t('usage.photos')} used={rateLimits.usage.photosThisHour} limit={rateLimits.limits.photosPerHour} />
+              <UsageMeter label={t('usage.views')} used={rateLimits.usage.viewsThisHour} limit={rateLimits.limits.viewsPerHour} />
+              {/* The one meter windowed by month rather than hour (ADR 133) — the note below the
+                  table is what tells the two apart. */}
+              <UsageMeter label={t('usage.viewsMonthly')} used={rateLimits.usage.viewsThisMonth} limit={rateLimits.limits.viewsPerMonth} />
+              <UsageMeter label={t('usage.downloads')} used={rateLimits.usage.downloadsThisHour} limit={rateLimits.limits.downloadsPerHour} />
+            </tbody>
+          </table>
+          <p className="description">{t('usage.windowNote')}</p>
+          {canUpgrade && <p className="description">{t('usage.upgradeHint')}</p>}
+        </>
       )}
 
-      {buttonSettingsLoading && <div className="seeonwall-card"><p className="seeonwall-loading" role="status">{t('common.loading')}</p></div>}
+      {buttonSettingsLoading && <p role="status">{t('common.loading')}</p>}
       {buttonSettingsError && (
-        <div className="seeonwall-card">
-          <p className="seeonwall-error" role="alert">{t('errors.loadButtonSettings')}</p>
-          <button className="seeonwall-btn seeonwall-btn-secondary" onClick={() => { setButtonSettingsLoading(true); setButtonSettingsError(false); setSettingsRetry((n) => n + 1) }}>{t('common.retry')}</button>
-        </div>
+        <Notice kind="error">
+          <p role="alert">{t('errors.loadButtonSettings')}</p>
+          <p>
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                setButtonSettingsLoading(true)
+                setButtonSettingsError(false)
+                setSettingsRetry((n) => n + 1)
+              }}
+            >
+              {t('common.retry')}
+            </button>
+          </p>
+        </Notice>
       )}
       {buttonSettings && !buttonSettingsLoading && (
         <ButtonCustomizer
@@ -1140,26 +1110,29 @@ export function App() {
         />
       )}
 
-      <div className="seeonwall-card seeonwall-storefront-card">
-        <div>
-          <p className="seeonwall-eyebrow">{t('storefront.eyebrow')}</p>
-          <p className="seeonwall-storefront-title">{t('storefront.title')}</p>
-          <p className="seeonwall-field-hint">{t('storefront.body')}</p>
-        </div>
-        <button className="seeonwall-btn seeonwall-btn-secondary" disabled={busy} onClick={openStorefront}>
+      <h2>{t('storefront.eyebrow')}</h2>
+      <p>
+        <strong>{t('storefront.title')}</strong>
+        <br />
+        {t('storefront.body')}
+      </p>
+      <p className="submit">
+        <button type="button" className="button" disabled={busy} onClick={openStorefront}>
           {t('storefront.cta')}
         </button>
-      </div>
+      </p>
 
-      <p className="seeonwall-privacy">
+      <hr />
+
+      <p className="description">
         <Trans i18nKey="footer.privacy" components={{ link: privacyLink }} />
       </p>
 
-      <div className="seeonwall-footer">
-        <button className="seeonwall-btn-text" disabled={busy} onClick={handleDisconnect}>
+      <p>
+        <button type="button" className="button-link button-link-delete" disabled={busy} onClick={handleDisconnect}>
           {t('footer.disconnect')}
         </button>
-      </div>
-    </div>
+      </p>
+    </>
   )
 }

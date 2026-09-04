@@ -201,7 +201,10 @@ class SeeOnWall_Settings {
 		// so the storefront must read them again instead of waiting for the cache to end.
 		SeeOnWall_Frame_Presets::flush();
 
-		echo '<div id="seeonwall-settings-root"></div>';
+		// The standard wp-admin page shell: `.wrap` plus the page title, so the screen sits in
+		// WordPress' own chrome and admin notices land where merchants expect them.
+		echo '<div class="wrap"><h1>' . esc_html__( 'SeeOnWall', 'seeonwall-for-woocommerce' ) . '</h1>';
+		echo '<div id="seeonwall-settings-root"></div></div>';
 	}
 
 	/**

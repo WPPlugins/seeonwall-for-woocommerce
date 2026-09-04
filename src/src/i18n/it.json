@@ -78,8 +78,8 @@
     "label": "Mostra il pulsante su",
     "optionAllWithDimensions": "Tutti i prodotti con le dimensioni impostate",
     "optionCustomField": "Solo i prodotti con l’anteprima attivata",
-    "customFieldHint": "Il pulsante compare solo sui prodotti che hanno un campo personalizzato chiamato <code>seeonwall_preview_enabled</code> impostato su un valore vero (<code>yes</code>, <code>true</code>, <code>1</code> oppure <code>on</code>). Aggiungilo prodotto per prodotto nell’editor, in Dati prodotto → Campi personalizzati, oppure impostalo via codice con <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. Il prodotto deve comunque avere larghezza e altezza compilate in Dati prodotto → Spedizione → Dimensioni: il campo personalizzato decide solo quali prodotti partecipano, non fornisce la misura fisica del poster per l’anteprima.",
-    "allWithDimensionsHint": "Il pulsante compare automaticamente su ogni prodotto che ha sia larghezza sia altezza compilate in Dati prodotto → Spedizione → Dimensioni — senza configurare nulla prodotto per prodotto. I prodotti a cui manca una delle due misure non mostrano mai il pulsante, a prescindere da questa impostazione. Ti serve una misura diversa da quella di spedizione (ad esempio perché il formato di stampa non coincide con la scatola)? Sovrascrivila per singolo prodotto con i filtri <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
+    "customFieldHint": "Il pulsante compare solo sui prodotti che hanno un campo personalizzato chiamato <code>seeonwall_preview_enabled</code> impostato su un valore vero (<code>yes</code>, <code>true</code>, <code>1</code> oppure <code>on</code>). Aggiungilo prodotto per prodotto nell’editor, in Dati prodotto → Campi personalizzati, oppure impostalo via codice con <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. Il prodotto deve comunque avere una misura: larghezza e altezza in Dati prodotto → Spedizione → Dimensioni, oppure il campo dimensione nella pagina prodotto quando Dimensione del poster, più sotto, la legge lì. Il campo personalizzato decide solo quali prodotti partecipano, non fornisce la misura fisica del poster per l’anteprima.",
+    "allWithDimensionsHint": "Il pulsante compare automaticamente su ogni prodotto che ha sia larghezza sia altezza compilate in Dati prodotto → Spedizione → Dimensioni — senza configurare nulla prodotto per prodotto. I prodotti a cui manca una delle due misure non mostrano il pulsante, a meno che Dimensione del poster, più sotto, non sia impostato su «Il campo dimensione nella pagina prodotto», che allora fornisce la misura. Ti serve una misura diversa da quella di spedizione (ad esempio perché il formato di stampa non coincide con la scatola)? Sovrascrivila per singolo prodotto con i filtri <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
   },
   "size": {
     "eyebrow": "Dimensione del poster",
@@ -117,6 +117,7 @@
     "frameCm": "Larghezza cornice predefinita (cm)",
     "frameCmPlaceholder": "Senza cornice",
     "frameColor": "Colore cornice predefinito",
+    "textHeading": "Testo del pulsante — tutte le lingue",
     "textEn": "Testo del pulsante — English",
     "textPl": "Testo del pulsante — Polski",
     "textDe": "Testo del pulsante — Deutsch",
@@ -126,7 +127,6 @@
     "textPt": "Testo del pulsante — Português",
     "textNl": "Testo del pulsante — Nederlands",
     "textSv": "Testo del pulsante — Svenska",
-    "textEnPlaceholder": "See on wall",
     "style": "Stile del pulsante",
     "styleBrand": "Stile predefinito del pulsante",
     "styleMatch": "Abbina al pulsante «Aggiungi al carrello»",
