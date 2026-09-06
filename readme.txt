@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.16.0
+Stable tag: 1.17.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,7 +38,7 @@ on every poster you sell, now and in the future.
 * **Zero per-product setup.** The button reads each product's Dimensions field, and new products
   are picked up automatically. No theme surgery, no shortcode per item.
 * **Placement and styling you control.** Nine positions on the product template, or the
-  `[seeonwall_button]` shortcode. Label, colour and shape are settings, in nine shopper languages.
+  `[seeonwall_button]` shortcode. Label, colour and shape are settings, in ten shopper languages.
 * **Analytics on every plan, Free included.** Sessions, views, shares and downloads, plus a
   per-poster breakdown: how many shoppers opened each artwork, and how many got it onto a wall.
 * **A storefront that stays fast.** One small deferred script that never blocks your page, no
@@ -139,13 +139,10 @@ SeeOnWall dashboard and shoppers pick from those.
 
 = Which editors, themes and page builders does it work with? =
 
-**Product editor.** The SeeOnWall tab lives in the classic product editor's Product data box,
-where every WooCommerce product setting lives. Under WooCommerce's block-based Product Editor
-(a beta feature you switch on under WooCommerce → Settings → Advanced → Features) the tab is not
-shown; the same per-product settings — button on/off, poster image, artwork area, print sizes —
-are reachable from WooCommerce → SeeOnWall → Products, from quick edit and bulk edit on the
-products list, and through the CSV columns. A native panel for the block-based editor is planned
-for when that editor leaves beta.
+**Product editor.** The SeeOnWall tab lives in the product editor's Product data box, next to
+General, Inventory and Shipping. The same per-product settings — button on/off, poster image,
+artwork area, print sizes — are also reachable from WooCommerce → SeeOnWall → Products, from
+quick edit and bulk edit on the products list, and through the CSV columns.
 
 **Themes and templates.** The button attaches to WooCommerce's standard product-template hooks,
 so it appears on classic themes (Storefront and the like) and on block themes whose Single
@@ -160,9 +157,10 @@ Builder, Oxygen and every other builder with a shortcode or code element take
 `[seeonwall_button]` — set Position to "Place it myself with a shortcode" so no second button
 appears. See https://seeonwall.com/docs#woocommerce-hooks
 
-**Versions.** Tested in CI on every change against the two most recent WordPress and WooCommerce
-majors — the PHP suite and the browser suite both boot a real WordPress + WooCommerce. The
-plugin needs WordPress 6.6+ and WooCommerce 8.0+, and declares HPOS compatibility.
+**Versions.** Tested in CI on every change against the two most recent WordPress releases and
+the two most recent WooCommerce releases — the PHP suite and the browser suite both boot a
+real WordPress + WooCommerce for each. The plugin needs WordPress 6.6+ and WooCommerce 8.0+,
+and declares HPOS compatibility.
 
 = Can a developer change the button's placement or markup? =
 
@@ -194,31 +192,17 @@ resolving to it rather than to English. translate.wordpress.org translations tak
 
 == Changelog ==
 
-= 1.16.0 =
-* **New: a SeeOnWall tab on every product** — whether the button shows, which image the wall
-  preview uses, and the artwork inside a mockup photo, with a status card that says why a
-  product has no button and offers the fix. The real button is right there to test.
-* **New:** pick the poster image from the media library; mark the artwork by dragging a box.
-* **New:** list the print sizes of a simple product on the SeeOnWall tab; shoppers pick
-  between them in the preview.
-* **New: a SeeOnWall button block and an Elementor widget** for templates that don't fire the
-  classic hooks.
-* **New: a Products tab** under WooCommerce → SeeOnWall — every product with its status and
-  the reason, filterable by status, with the button switch inline.
-* **New:** switch a single product off; a SeeOnWall column, quick edit, bulk edit and CSV
-  columns for whole catalogues.
-* **Performance:** product pages never wait for seeonwall.com — the frame catalogue is
-  refreshed by a background job, not inside a page render.
-* **Security:** the settings page reaches the SeeOnWall backend through named routes, one per
-  call, instead of a generic pass-through.
-* No action needed. Existing custom fields keep working and appear in the tab.
+= 1.17.0 =
+* **New: Norwegian.** Shoppers whose store page is in Norwegian get the wall preview and the
+  button in Norwegian Bokmål, alongside the nine languages already shipped.
+* **New:** a Norwegian field in Button text, so you can word the label yourself.
+* No action needed. The settings screen stays in your WordPress admin language.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.16.0 =
-Adds a SeeOnWall tab to the product editor: button on/off, poster image from the media library,
-a drag-to-mark artwork area, and a status card that says why a product has no button. Existing
-custom fields keep working.
+= 1.17.0 =
+Adds Norwegian for shoppers: the wall preview and the button speak Norwegian Bokmål, and Button
+text has a Norwegian field. Nothing to change after updating.

@@ -586,6 +586,9 @@ class SeeOnWall_Storefront {
 		if ( $style['textSv'] ) {
 			$attributes['data-button-text-sv'] = $style['textSv'];
 		}
+		if ( $style['textNb'] ) {
+			$attributes['data-button-text-nb'] = $style['textNb'];
+		}
 
 		$html = '<div class="seeonwall-button"';
 		foreach ( $attributes as $name => $value ) {

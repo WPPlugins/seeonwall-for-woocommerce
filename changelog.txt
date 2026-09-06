@@ -4,6 +4,14 @@ The full release history for SeeOnWall for WooCommerce. The current release is a
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.17.0 =
+* **New: Norwegian.** The wall preview and the "See on wall" button speak Norwegian Bokmål, so
+  a store page in Norwegian no longer falls back to English. That is the tenth shopper
+  language; the settings screen still follows your WordPress admin language, which Norwegian
+  is not one of.
+* **New: a Norwegian field in Button text.** Word the Norwegian label yourself, the same way
+  as the other nine. Left empty, the button reads "Se på veggen".
+
 = 1.16.0 =
 * **New: a SeeOnWall tab on every product.** Product data → SeeOnWall holds everything that is
   decided per product, in one place: whether the button shows, which image the wall preview
