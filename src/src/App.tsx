@@ -30,6 +30,7 @@ import type {
   WooCommerceSubscriptionResponse,
 } from './types'
 import { navigatePopup, openExternalPopup } from './navigation.mjs'
+import { ProductsPage } from './products/ProductsPage'
 import { validateButtonSettings } from './validation.mjs'
 
 /**
@@ -205,17 +206,28 @@ function ColorField({
   )
 }
 
+/** The five groups of button settings, split across two tabs (ADR 208). */
+type CustomizerSection = 'visibility' | 'size' | 'image' | 'button' | 'framing'
+
 function ButtonCustomizer({
   initial,
   onSaved,
   onManageFrames,
+  sections,
 }: {
   initial: ButtonSettings
   onSaved: (settings: ButtonSettings) => void
   /** Opens the frame catalogue in the admin portal through the single sign-on bridge. */
   onManageFrames: () => void
+  /**
+   * Which groups this instance shows. The settings are one option and one save, whichever
+   * tab the merchant is on: an instance posts every field, edited or not, so a save from the
+   * Button tab never clears what the Settings tab holds.
+   */
+  sections: CustomizerSection[]
 }) {
   const { t } = useTranslation()
+  const show = (section: CustomizerSection) => sections.includes(section)
 
   // The server always returns/expects a bare digit string for borderRadius on the wire
   // (it appends "px" only in its own stored representation) — normalize once on load so
@@ -288,7 +300,7 @@ function ButtonCustomizer({
       onSaved(result)
       setSaved(true)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('errors.saveButtonSettings'))
+      setError(errorText(err, t('errors.saveButtonSettings')))
     } finally {
       setBusy(false)
     }
@@ -298,281 +310,294 @@ function ButtonCustomizer({
     // Wraps the whole form so the sticky Save below unpins at the end of it, rather than
     // riding over the sections that follow.
     <div className="seeonwall-form">
-      <Section title={t('visibility.eyebrow')}>
-        <Row label={t('visibility.label')} htmlFor="seeonwall-attachment-mode">
-          <select
-            id="seeonwall-attachment-mode"
-            value={settings.attachmentMode}
-            onChange={(e) => update('attachmentMode', e.target.value as AttachmentMode)}
-          >
-            {ATTACHMENT_MODE_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {t(opt.labelKey)}
-              </option>
-            ))}
-          </select>
-          <p className="description">
-            <Trans
-              i18nKey={
-                settings.attachmentMode === 'custom_field'
-                  ? 'visibility.customFieldHint'
-                  : 'visibility.allWithDimensionsHint'
-              }
-              components={{ code: <code /> }}
-            />
-          </p>
-        </Row>
-      </Section>
-
-      <Section title={t('size.eyebrow')}>
-        <Row label={t('size.label')} htmlFor="seeonwall-size-source">
-          <select
-            id="seeonwall-size-source"
-            value={settings.sizeSource}
-            onChange={(e) => update('sizeSource', e.target.value as SizeSource)}
-          >
-            {SIZE_SOURCE_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {t(opt.labelKey)}
-              </option>
-            ))}
-          </select>
-          <p className="description">
-            <Trans
-              i18nKey={settings.sizeSource === 'page_field' ? 'size.pageFieldHint' : 'size.dimensionsHint'}
-              components={{ code: <code /> }}
-            />
-          </p>
-        </Row>
-
-        {settings.sizeSource === 'page_field' && (
-          <Row label={t('size.selectorLabel')} htmlFor="seeonwall-size-selector">
-            <input
-              id="seeonwall-size-selector"
-              type="text"
-              className="regular-text"
-              maxLength={200}
-              placeholder={t('size.selectorPlaceholder')}
-              value={settings.sizeSelector}
-              onChange={(e) => update('sizeSelector', e.target.value)}
-            />
+      {show('visibility') && (
+        <Section title={t('visibility.eyebrow')}>
+          <Row label={t('visibility.label')} htmlFor="seeonwall-attachment-mode">
+            <select
+              id="seeonwall-attachment-mode"
+              value={settings.attachmentMode}
+              onChange={(e) => update('attachmentMode', e.target.value as AttachmentMode)}
+            >
+              {ATTACHMENT_MODE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {t(opt.labelKey)}
+                </option>
+              ))}
+            </select>
             <p className="description">
-              <Trans i18nKey="size.selectorHint" components={{ code: <code /> }} />
+              <Trans
+                i18nKey={
+                  settings.attachmentMode === 'custom_field'
+                    ? 'visibility.customFieldHint'
+                    : 'visibility.allWithDimensionsHint'
+                }
+                components={{ code: <code /> }}
+              />
             </p>
           </Row>
-        )}
-      </Section>
+        </Section>
+      )}
 
-      <Section title={t('button.eyebrow')}>
-        <Row label={t('button.position')} htmlFor="seeonwall-position">
-          <select
-            id="seeonwall-position"
-            value={settings.position}
-            onChange={(e) => update('position', e.target.value as ButtonPosition)}
-          >
-            {POSITION_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {t(opt.labelKey)}
-              </option>
-            ))}
-          </select>
-          <p className="description">
-            <Trans
-              i18nKey={
-                settings.position === 'manual' ? 'button.positionManualHint' : 'button.positionHint'
-              }
-              components={{ code: <code /> }}
-            />
-          </p>
-        </Row>
+      {show('size') && (
+        <Section title={t('size.eyebrow')}>
+          <Row label={t('size.label')} htmlFor="seeonwall-size-source">
+            <select
+              id="seeonwall-size-source"
+              value={settings.sizeSource}
+              onChange={(e) => update('sizeSource', e.target.value as SizeSource)}
+            >
+              {SIZE_SOURCE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {t(opt.labelKey)}
+                </option>
+              ))}
+            </select>
+            <p className="description">
+              <Trans
+                i18nKey={settings.sizeSource === 'page_field' ? 'size.pageFieldHint' : 'size.dimensionsHint'}
+                components={{ code: <code /> }}
+              />
+            </p>
+          </Row>
 
-        <Row label={t('button.style')} htmlFor="seeonwall-style">
-          <select
-            id="seeonwall-style"
-            value={settings.buttonStyle}
-            onChange={(e) => update('buttonStyle', e.target.value as ButtonStyle)}
-          >
-            <option value="brand">{t('button.styleBrand')}</option>
-            <option value="match">{t('button.styleMatch')}</option>
-          </select>
-          <p className="description">{t('button.styleHint')}</p>
-        </Row>
-
-        {/* Only meaningful under 'match', and shown only there — a colour checkbox
-            that silently does nothing is worse than one that isn't offered. */}
-        {settings.buttonStyle === 'match' && (
-          <Row>
-            <label htmlFor="seeonwall-match-colors">
+          {settings.sizeSource === 'page_field' && (
+            <Row label={t('size.selectorLabel')} htmlFor="seeonwall-size-selector">
               <input
-                id="seeonwall-match-colors"
-                type="checkbox"
-                checked={settings.matchColors}
-                onChange={(e) => updateMatchColors(e.target.checked)}
-              />{' '}
-              {t('button.matchColors')}
-            </label>
-            <p className="description">{t('button.matchColorsHint')}</p>
+                id="seeonwall-size-selector"
+                type="text"
+                className="regular-text"
+                maxLength={200}
+                placeholder={t('size.selectorPlaceholder')}
+                value={settings.sizeSelector}
+                onChange={(e) => update('sizeSelector', e.target.value)}
+              />
+              <p className="description">
+                <Trans i18nKey="size.selectorHint" components={{ code: <code /> }} />
+              </p>
+            </Row>
+          )}
+        </Section>
+      )}
+
+      {show('button') && (
+        <Section title={t('button.eyebrow')}>
+          <Row label={t('button.position')} htmlFor="seeonwall-position">
+            <select
+              id="seeonwall-position"
+              value={settings.position}
+              onChange={(e) => update('position', e.target.value as ButtonPosition)}
+            >
+              {POSITION_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {t(opt.labelKey)}
+                </option>
+              ))}
+            </select>
+            <p className="description">
+              <Trans
+                i18nKey={
+                  settings.position === 'manual' ? 'button.positionManualHint' : 'button.positionHint'
+                }
+                components={{ code: <code /> }}
+              />
+            </p>
           </Row>
-        )}
 
-        <Row label={t('button.shape')} htmlFor="seeonwall-shape">
-          <select
-            id="seeonwall-shape"
-            value={settings.buttonVariant}
-            onChange={(e) => update('buttonVariant', e.target.value as ButtonVariant)}
-          >
-            {BUTTON_VARIANT_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {t(opt.labelKey)}
-              </option>
-            ))}
-          </select>
-          <p className="description">{t('button.shapeHint')}</p>
-        </Row>
+          <Row label={t('button.style')} htmlFor="seeonwall-style">
+            <select
+              id="seeonwall-style"
+              value={settings.buttonStyle}
+              onChange={(e) => update('buttonStyle', e.target.value as ButtonStyle)}
+            >
+              <option value="brand">{t('button.styleBrand')}</option>
+              <option value="match">{t('button.styleMatch')}</option>
+            </select>
+            <p className="description">{t('button.styleHint')}</p>
+          </Row>
 
-        {/* Only the colour fields the chosen shape can use (COLOR_REACH). The plugin's PHP
-            drops the matching attributes, so a field kept on screen here would be a picker
-            the merchant can move while the storefront button never changes. */}
-        {reach.background && (
-          <Row label={t('button.bgColor')} htmlFor="seeonwall-bg-color">
+          {/* Only meaningful under 'match', and shown only there — a colour checkbox
+              that silently does nothing is worse than one that isn't offered. */}
+          {settings.buttonStyle === 'match' && (
+            <Row>
+              <label htmlFor="seeonwall-match-colors">
+                <input
+                  id="seeonwall-match-colors"
+                  type="checkbox"
+                  checked={settings.matchColors}
+                  onChange={(e) => updateMatchColors(e.target.checked)}
+                />{' '}
+                {t('button.matchColors')}
+              </label>
+              <p className="description">{t('button.matchColorsHint')}</p>
+            </Row>
+          )}
+
+          <Row label={t('button.shape')} htmlFor="seeonwall-shape">
+            <select
+              id="seeonwall-shape"
+              value={settings.buttonVariant}
+              onChange={(e) => update('buttonVariant', e.target.value as ButtonVariant)}
+            >
+              {BUTTON_VARIANT_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {t(opt.labelKey)}
+                </option>
+              ))}
+            </select>
+            <p className="description">{t('button.shapeHint')}</p>
+          </Row>
+
+          {/* Only the colour fields the chosen shape can use (COLOR_REACH). The plugin's PHP
+              drops the matching attributes, so a field kept on screen here would be a picker
+              the merchant can move while the storefront button never changes. */}
+          {reach.background && (
+            <Row label={t('button.bgColor')} htmlFor="seeonwall-bg-color">
+              <ColorField
+                id="seeonwall-bg-color"
+                value={settings.bgColor}
+                fallback={DEFAULT_BG_SWATCH}
+                onChange={(v) => update('bgColor', v)}
+              />
+            </Row>
+          )}
+
+          {/* Never hidden: `text` is true in every COLOR_REACH row, so a condition here would
+              be one that cannot fail. It is the colour every shape uses. */}
+          <Row label={t('button.textColor')} htmlFor="seeonwall-text-color">
             <ColorField
-              id="seeonwall-bg-color"
-              value={settings.bgColor}
-              fallback={DEFAULT_BG_SWATCH}
-              onChange={(v) => update('bgColor', v)}
+              id="seeonwall-text-color"
+              value={settings.textColor}
+              fallback={DEFAULT_TEXT_SWATCH}
+              onChange={(v) => update('textColor', v)}
             />
           </Row>
-        )}
 
-        {/* Never hidden: `text` is true in every COLOR_REACH row, so a condition here would
-            be one that cannot fail. It is the colour every shape uses. */}
-        <Row label={t('button.textColor')} htmlFor="seeonwall-text-color">
-          <ColorField
-            id="seeonwall-text-color"
-            value={settings.textColor}
-            fallback={DEFAULT_TEXT_SWATCH}
-            onChange={(v) => update('textColor', v)}
-          />
-        </Row>
+          {reach.border && (
+            <Row label={t('button.borderColor')} htmlFor="seeonwall-border-color">
+              <ColorField
+                id="seeonwall-border-color"
+                value={settings.borderColor}
+                fallback={DEFAULT_BORDER_SWATCH}
+                onChange={(v) => update('borderColor', v)}
+              />
+            </Row>
+          )}
 
-        {reach.border && (
-          <Row label={t('button.borderColor')} htmlFor="seeonwall-border-color">
-            <ColorField
-              id="seeonwall-border-color"
-              value={settings.borderColor}
-              fallback={DEFAULT_BORDER_SWATCH}
-              onChange={(v) => update('borderColor', v)}
-            />
+          {reach.radius && (
+            <Row label={t('button.borderRadius')} htmlFor="seeonwall-border-radius">
+              <input
+                id="seeonwall-border-radius"
+                type="number"
+                className="small-text"
+                min={0}
+                placeholder={DEFAULT_RADIUS_PLACEHOLDER}
+                value={settings.borderRadius}
+                onChange={(e) => update('borderRadius', e.target.value)}
+              />
+            </Row>
+          )}
+
+          <Row>
+            <p className="description">{t('button.defaultsHint')}</p>
           </Row>
-        )}
 
-        {reach.radius && (
-          <Row label={t('button.borderRadius')} htmlFor="seeonwall-border-radius">
-            <input
-              id="seeonwall-border-radius"
-              type="number"
-              className="small-text"
-              min={0}
-              placeholder={DEFAULT_RADIUS_PLACEHOLDER}
-              value={settings.borderRadius}
-              onChange={(e) => update('borderRadius', e.target.value)}
-            />
-          </Row>
-        )}
-
-        <Row>
-          <p className="description">{t('button.defaultsHint')}</p>
-        </Row>
-
-      </Section>
+        </Section>
+      )}
 
       {/* Nine fields most shops never touch, so they start folded away — `<details>` is the
           browser's own disclosure, which needs no script and no state of ours. Read once, at
           mount: re-deriving it on every keystroke would slam the section shut on a merchant
           who just cleared the last field. */}
-      <details open={textFieldsOpen}>
-        <summary>{t('button.textHeading')}</summary>
-        <table className="form-table" role="presentation">
-          <tbody>
-            {BUTTON_TEXT_FIELDS.map(({ key, labelKey, placeholder }) => (
-              <Row key={key} label={t(labelKey)} htmlFor={`seeonwall-${key}`}>
-                <input
-                  id={`seeonwall-${key}`}
-                  type="text"
-                  className="regular-text"
-                  maxLength={120}
-                  placeholder={placeholder}
-                  value={settings[key]}
-                  onChange={(e) => update(key, e.target.value)}
-                />
-              </Row>
-            ))}
-          </tbody>
-        </table>
-      </details>
+      {show('button') && (
+        <details open={textFieldsOpen}>
+          <summary>{t('button.textHeading')}</summary>
+          <p className="description">{t('button.textHint')}</p>
+          <table className="form-table" role="presentation">
+            <tbody>
+              {BUTTON_TEXT_FIELDS.map(({ key, labelKey, placeholder }) => (
+                <Row key={key} label={t(labelKey)} htmlFor={`seeonwall-${key}`}>
+                  <input
+                    id={`seeonwall-${key}`}
+                    type="text"
+                    className="regular-text"
+                    maxLength={120}
+                    placeholder={placeholder}
+                    value={settings[key]}
+                    onChange={(e) => update(key, e.target.value)}
+                  />
+                </Row>
+              ))}
+            </tbody>
+          </table>
+        </details>
+      )}
 
-      <Section title={t('button.framingHeading')} description={t('button.framingHint')}>
-        <Row label={t('button.frameCm')} htmlFor="seeonwall-frame-cm">
-          <input
-            id="seeonwall-frame-cm"
-            type="number"
-            className="small-text"
-            min={0}
-            max={MAX_FRAME_WIDTH_CM}
-            step={0.5}
-            placeholder={t('button.frameCmPlaceholder')}
-            value={settings.frameDefaultCm}
-            onChange={(e) => update('frameDefaultCm', e.target.value)}
-          />
-        </Row>
-
-        <Row label={t('button.frameColor')} htmlFor="seeonwall-frame-color">
-          <ColorField
-            id="seeonwall-frame-color"
-            value={settings.frameDefaultColor}
-            fallback={DEFAULT_FRAME_SWATCH}
-            /* Parsed, not truthiness: "0" is a non-empty string but means no frame. */
-            disabled={!(parseFloat(settings.frameDefaultCm) > 0)}
-            onChange={(v) => update('frameDefaultColor', v)}
-          />
-        </Row>
-
-        {/* The frame catalogue has no editor here. The plugin reaches the admin portal through
-            the single sign-on bridge, and a second editor in PHP is a second set of rules to
-            keep the same as the first (ADR 162). */}
-        <Row>
-          <p className="description">
-            {t('button.framePresetsHint')}{' '}
-            <button type="button" className="button-link" onClick={onManageFrames}>
-              {t('button.framePresetsCta')}
-            </button>
-          </p>
-        </Row>
-      </Section>
-
-      <Section title={t('image.eyebrow')}>
-        <Row label={t('image.label')} htmlFor="seeonwall-image-source">
-          <select
-            id="seeonwall-image-source"
-            value={settings.imageSource}
-            onChange={(e) => update('imageSource', e.target.value as ImageSource)}
-          >
-            {IMAGE_SOURCE_OPTIONS.map((opt) => (
-              <option key={opt.value} value={opt.value}>
-                {t(opt.labelKey)}
-              </option>
-            ))}
-          </select>
-          <p className="description">
-            <Trans
-              i18nKey={
-                settings.imageSource === 'custom_field' ? 'image.customFieldHint' : 'image.firstImageHint'
-              }
-              components={{ code: <code /> }}
+      {show('framing') && (
+        <Section title={t('button.framingHeading')} description={t('button.framingHint')}>
+          <Row label={t('button.frameCm')} htmlFor="seeonwall-frame-cm">
+            <input
+              id="seeonwall-frame-cm"
+              type="number"
+              className="small-text"
+              min={0}
+              max={MAX_FRAME_WIDTH_CM}
+              step={0.5}
+              placeholder={t('button.frameCmPlaceholder')}
+              value={settings.frameDefaultCm}
+              onChange={(e) => update('frameDefaultCm', e.target.value)}
             />
-          </p>
-        </Row>
-      </Section>
+          </Row>
+
+          <Row label={t('button.frameColor')} htmlFor="seeonwall-frame-color">
+            <ColorField
+              id="seeonwall-frame-color"
+              value={settings.frameDefaultColor}
+              fallback={DEFAULT_FRAME_SWATCH}
+              /* Parsed, not truthiness: "0" is a non-empty string but means no frame. */
+              disabled={!(parseFloat(settings.frameDefaultCm) > 0)}
+              onChange={(v) => update('frameDefaultColor', v)}
+            />
+          </Row>
+
+          {/* The frame catalogue has no editor here. The plugin reaches the admin portal through
+              the single sign-on bridge, and a second editor in PHP is a second set of rules to
+              keep the same as the first (ADR 162). */}
+          <Row>
+            <p className="description">
+              {t('button.framePresetsHint')}{' '}
+              <button type="button" className="button-link" onClick={onManageFrames}>
+                {t('button.framePresetsCta')}
+              </button>
+            </p>
+          </Row>
+        </Section>
+      )}
+
+      {show('image') && (
+        <Section title={t('image.eyebrow')}>
+          <Row label={t('image.label')} htmlFor="seeonwall-image-source">
+            <select
+              id="seeonwall-image-source"
+              value={settings.imageSource}
+              onChange={(e) => update('imageSource', e.target.value as ImageSource)}
+            >
+              {IMAGE_SOURCE_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {t(opt.labelKey)}
+                </option>
+              ))}
+            </select>
+            <p className="description">
+              <Trans
+                i18nKey={
+                  settings.imageSource === 'custom_field' ? 'image.customFieldHint' : 'image.firstImageHint'
+                }
+                components={{ code: <code /> }}
+              />
+            </p>
+          </Row>
+        </Section>
+      )}
 
       {error && (
         <Notice kind="error">
@@ -592,6 +617,16 @@ function ButtonCustomizer({
       </p>
     </div>
   )
+}
+
+/**
+ * What to show a merchant when a request fails: the plugin's own message where there is one,
+ * and our translated wording where there is not.
+ *
+ * `ApiError.message` is empty unless the REST route said something — see wpFetch in api.ts.
+ */
+function errorText(err: unknown, fallback: string): string {
+  return err instanceof ApiError && err.message ? err.message : fallback
 }
 
 /** Title-cases a raw backend enum, for tiers/statuses added after this catalog was written. */
@@ -650,6 +685,14 @@ export function App() {
     return date.toLocaleDateString(i18n.language, { year: 'numeric', month: 'long', day: 'numeric' })
   }
 
+  // The tab strip (ADR 208) is printed by PHP under the page title, hidden until the store is
+  // connected. Connecting and disconnecting happen here without a reload, so the strip follows
+  // the connection state rather than the state the page was printed with.
+  useEffect(() => {
+    const tabs = document.getElementById('seeonwall-tabs')
+    if (tabs) tabs.hidden = !connected
+  }, [connected])
+
   useEffect(() => {
     if (!connected) return
     let cancelled = false
@@ -671,7 +714,7 @@ export function App() {
       .catch((err: unknown) => {
         if (!cancelled) {
           setAccountError(true)
-          setError(err instanceof ApiError ? err.message : t('errors.loadAccount'))
+          setError(errorText(err, t('errors.loadAccount')))
         }
       })
       .finally(() => {
@@ -696,7 +739,7 @@ export function App() {
       setButtonSettingsError(false)
       setConnected(true)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('errors.connect'))
+      setError(errorText(err, t('errors.connect')))
     } finally {
       setBusy(false)
     }
@@ -754,7 +797,7 @@ export function App() {
         if (err instanceof ApiError && err.status === 409) {
           if (cancelled) return
           setLinkPending(null)
-          setError(err.message)
+          setError(errorText(err, t('errors.link')))
           return
         }
       }
@@ -790,7 +833,7 @@ export function App() {
       }
     } catch (err) {
       popup.close()
-      setError(err instanceof ApiError ? err.message : t('errors.link'))
+      setError(errorText(err, t('errors.link')))
     } finally {
       setBusy(false)
     }
@@ -828,7 +871,7 @@ export function App() {
       setSubscription(null)
       setRateLimits(null)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('errors.disconnect'))
+      setError(errorText(err, t('errors.disconnect')))
     } finally {
       setBusy(false)
     }
@@ -841,7 +884,7 @@ export function App() {
       await rebind()
       setNeedsRebind(false)
     } catch (err) {
-      setError(err instanceof ApiError ? err.message : t('errors.rebind'))
+      setError(errorText(err, t('errors.rebind')))
     } finally {
       setBusy(false)
     }
@@ -860,7 +903,7 @@ export function App() {
       navigatePopup(popup, session.checkoutUrl)
     } catch (err) {
       popup.close()
-      setError(err instanceof ApiError ? err.message : t('errors.checkout'))
+      setError(errorText(err, t('errors.checkout')))
     } finally {
       setBusy(false)
     }
@@ -879,7 +922,7 @@ export function App() {
       navigatePopup(popup, session.portalUrl)
     } catch (err) {
       popup.close()
-      setError(err instanceof ApiError ? err.message : t('errors.portal'))
+      setError(errorText(err, t('errors.portal')))
     } finally {
       setBusy(false)
     }
@@ -898,7 +941,7 @@ export function App() {
       navigatePopup(popup, ssoUrl)
     } catch (err) {
       popup.close()
-      setError(err instanceof ApiError ? err.message : t('errors.dashboard'))
+      setError(errorText(err, t('errors.dashboard')))
     } finally {
       setBusy(false)
     }
@@ -918,9 +961,22 @@ export function App() {
     }
   }
 
+  /**
+   * The privacy-policy link the two `<Trans>` blocks below thread the catalog's own wording
+   * through.
+   *
+   * The catalogs name it `<a>` rather than something descriptive like `<link>`, and that is not
+   * a style choice: `<Trans>` parses the translated string as HTML, and `link` is one of HTML's
+   * void elements. `<link>Privacy policy</link>` therefore parses as an empty `<link/>` followed
+   * by bare text — which rendered an anchor with no content beside an unclickable label, and no
+   * accessible name for a screen reader to announce.
+   *
+   * The child is required too. `<Trans>` substitutes into an element that has children of its
+   * own; a self-closing one is left empty.
+   */
   const privacyLink = (
     <a href="https://seeonwall.com/privacy" target="_blank" rel="noopener noreferrer">
-      {/* Replaced by the catalog's link text; the href is what matters here. */}
+      Privacy policy
     </a>
   )
 
@@ -985,8 +1041,61 @@ export function App() {
         </ol>
 
         <p className="description">
-          <Trans i18nKey="connect.privacy" components={{ link: privacyLink }} />
+          <Trans i18nKey="connect.privacy" components={{ a: privacyLink }} />
         </p>
+      </>
+    )
+  }
+
+  // Which tab this page is: Products is its own screen; Button carries the storefront button's
+  // appearance; Settings keeps the account, the usage, and the catalogue rules.
+  const tab = config.tab ?? 'settings'
+
+  if (tab === 'products') {
+    return <ProductsPage dimensionUnit={config.dimensionUnit ?? 'cm'} />
+  }
+
+  const customizerStatus = (
+    <>
+      {buttonSettingsLoading && <p role="status">{t('common.loading')}</p>}
+      {buttonSettingsError && (
+        <Notice kind="error">
+          <p role="alert">{t('errors.loadButtonSettings')}</p>
+          <p>
+            <button
+              type="button"
+              className="button"
+              onClick={() => {
+                setButtonSettingsLoading(true)
+                setButtonSettingsError(false)
+                setSettingsRetry((n) => n + 1)
+              }}
+            >
+              {t('common.retry')}
+            </button>
+          </p>
+        </Notice>
+      )}
+    </>
+  )
+
+  if (tab === 'button') {
+    return (
+      <>
+        {error && (
+          <Notice kind="error">
+            <p role="alert">{error}</p>
+          </Notice>
+        )}
+        {customizerStatus}
+        {buttonSettings && !buttonSettingsLoading && (
+          <ButtonCustomizer
+            initial={buttonSettings}
+            onSaved={setButtonSettings}
+            onManageFrames={() => openDashboard('/frames')}
+            sections={['button', 'framing']}
+          />
+        )}
       </>
     )
   }
@@ -1083,31 +1192,19 @@ export function App() {
         </>
       )}
 
-      {buttonSettingsLoading && <p role="status">{t('common.loading')}</p>}
-      {buttonSettingsError && (
-        <Notice kind="error">
-          <p role="alert">{t('errors.loadButtonSettings')}</p>
-          <p>
-            <button
-              type="button"
-              className="button"
-              onClick={() => {
-                setButtonSettingsLoading(true)
-                setButtonSettingsError(false)
-                setSettingsRetry((n) => n + 1)
-              }}
-            >
-              {t('common.retry')}
-            </button>
-          </p>
-        </Notice>
-      )}
+      {customizerStatus}
       {buttonSettings && !buttonSettingsLoading && (
         <ButtonCustomizer
           initial={buttonSettings}
           onSaved={setButtonSettings}
           onManageFrames={() => openDashboard('/frames')}
+          sections={['visibility', 'size', 'image']}
         />
+      )}
+      {config.buttonUrl && (
+        <p className="description">
+          <a href={config.buttonUrl}>{t('button.tabLink')}</a>
+        </p>
       )}
 
       <h2>{t('storefront.eyebrow')}</h2>
@@ -1125,7 +1222,7 @@ export function App() {
       <hr />
 
       <p className="description">
-        <Trans i18nKey="footer.privacy" components={{ link: privacyLink }} />
+        <Trans i18nKey="footer.privacy" components={{ a: privacyLink }} />
       </p>
 
       <p>

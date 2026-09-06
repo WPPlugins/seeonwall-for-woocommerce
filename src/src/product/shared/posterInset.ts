@@ -1,0 +1,90 @@
+// GENERATED FILE — DO NOT EDIT.
+// Copied from frontend-visualizer/src/utils/posterInset.ts
+// by shopify/scripts/sync-poster-inset.mjs. Edit the source and re-run
+// `npm run sync-inset` in shopify/.
+import type { CSSProperties } from 'react'
+
+/**
+ * The sub-rectangle of a product image that holds the actual artwork, declared by the
+ * merchant (ADR 092).
+ *
+ * Percentages of the source image, never pixels, so the value survives CDN resizing —
+ * the same convention calibration and placement already use.
+ */
+export interface PosterInset {
+  left: number
+  top: number
+  width: number
+  height: number
+}
+
+/**
+ * Plain decimal only. `Number()` accepts `0x10` and `0b11`, which Kotlin's
+ * `toDoubleOrNull` rejects (and vice versa for `1d`), so relying on the built-ins would
+ * let one value crop on the canvas and not in the composited download. Must stay in
+ * lockstep with `PosterInset.DECIMAL` on the backend.
+ */
+const DECIMAL = /^-?(?:\d+(?:\.\d+)?|\.\d+)$/
+
+/**
+ * Parses `"left,top,width,height"`, returning null when the value is absent or
+ * malformed in any way.
+ *
+ * Deliberately total: this arrives from a merchant-authored theme setting by way of a
+ * query parameter, so a typo must degrade to the uncropped rendering we do today
+ * rather than to a broken preview.
+ */
+export function parsePosterInset(raw: string | null | undefined): PosterInset | null {
+  if (!raw) return null
+
+  const parts = raw.split(',')
+  if (parts.length !== 4) return null
+
+  const tokens = parts.map((p) => p.trim())
+  if (!tokens.every((tok) => DECIMAL.test(tok))) return null
+  const values = tokens.map(Number)
+  if (values.some((v) => !Number.isFinite(v))) return null
+
+  const [left, top, width, height] = values
+  if (left < 0 || top < 0) return null
+  if (width <= 0 || height <= 0) return null
+  // Tolerance absorbs a merchant rounding 33.333333 to 33.3333 four times over.
+  if (left + width > 100.0001 || top + height > 100.0001) return null
+
+  return { left, top, width, height }
+}
+
+/** Canonical string form — must match the backend's `PosterInset.serialize()`. */
+export function serializePosterInset(inset: PosterInset): string {
+  return [inset.left, inset.top, inset.width, inset.height]
+    .map((v) => v.toFixed(4))
+    .join(',')
+}
+
+/**
+ * Inline styles that make the inset region fill its container.
+ *
+ * The image is blown up so that the selected sub-rectangle is exactly container-sized,
+ * then shifted so that sub-rectangle's origin lands at the container's origin; the
+ * container clips the rest. Scaling this way rather than with `transform: scale()`
+ * keeps `object-fit: fill` doing its job — the artwork is still stretched to the exact
+ * physical proportions the centimetres dictate, which is what the preview promises.
+ *
+ * Self-sufficient by design: it sets `position` itself rather than assuming the call
+ * site's stylesheet already positions the image. An earlier version relied on that, and
+ * the second call site's image is `position: static`, where `left`/`top` are inert — the
+ * artwork scaled up but never shifted, so the crop silently showed the mockup's top-left
+ * corner. `right`/`bottom` are cleared for the opposite reason: a stylesheet that does
+ * set `inset: 0` would otherwise over-constrain the box.
+ */
+export function posterInsetImageStyle(inset: PosterInset): CSSProperties {
+  return {
+    position: 'absolute',
+    width: `${(10000 / inset.width).toFixed(4)}%`,
+    height: `${(10000 / inset.height).toFixed(4)}%`,
+    left: `${(-100 * inset.left / inset.width).toFixed(4)}%`,
+    top: `${(-100 * inset.top / inset.height).toFixed(4)}%`,
+    right: 'auto',
+    bottom: 'auto',
+  }
+}

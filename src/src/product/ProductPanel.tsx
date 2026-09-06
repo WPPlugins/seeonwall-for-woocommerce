@@ -1,0 +1,669 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type React from 'react'
+import { useTranslation } from 'react-i18next'
+import type { Draft, DraftImage, DraftSize, PreviewState, SeeOnWallProductConfig } from './types'
+import {
+  declaredSizeCm,
+  deriveStatus,
+  effectiveImage,
+  effectiveSize,
+  initialDraft,
+  isDirty,
+  isValidDraftSize,
+  serializeDraftSizes,
+  type Check,
+} from './status'
+import { displayUnit, formatSize } from './format'
+import { mediaAvailable, pickImage } from './media'
+import { loadBitmap } from './imagePixels'
+import { detectArtworkInset } from './shared/artworkDetect'
+import { parsePosterInset, serializePosterInset, type PosterInset } from './shared/posterInset'
+import { defaultInset, toStorableInset } from './shared/insetGeometry'
+import { InsetEditor } from './InsetEditor'
+
+interface ProductPanelProps {
+  config: SeeOnWallProductConfig
+  /** The server-rendered test button, to be moved into the status card. Null when none. */
+  testMount: HTMLElement | null
+}
+
+type DetectNote = '' | 'detecting' | 'detected' | 'noBorder' | 'unavailable'
+
+/** Longest side, in px, the detector reads. Enough for a border trim; cheap on a 4000px file. */
+const DETECT_MAX_SIDE = 512
+
+/**
+ * The SeeOnWall tab (ADR 208).
+ *
+ * Owns the draft — the three per-product values as the merchant is editing them — and mirrors
+ * every change into the plain form fields PHP printed underneath, so WooCommerce's own Update
+ * button saves it. Everything on screen is derived from the draft and from the status the
+ * server resolved for the saved product.
+ */
+export function ProductPanel({ config, testMount }: ProductPanelProps) {
+  const { t } = useTranslation()
+  const [draft, setDraft] = useState<Draft>(() => initialDraft(config))
+  const [urlDraft, setUrlDraft] = useState('')
+  const [urlOpen, setUrlOpen] = useState(false)
+  const [detectNote, setDetectNote] = useState<DetectNote>('')
+
+  const unit = displayUnit(config.store.dimensionUnit)
+  const derived = useMemo(() => deriveStatus(config, draft), [config, draft])
+  const dirty = isDirty(config, draft)
+  const image = derived.image
+  const declared = declaredSizeCm(config.status)
+  const inset = parsePosterInset(draft.inset)
+
+  // Mirror the draft into the form fields WooCommerce submits (ADR 208). The fields are
+  // the contract; this component is one way of filling them in.
+  useEffect(() => {
+    setField(config.fields.enabled, draft.enabled)
+    setField(config.fields.imageId, draft.image?.kind === 'library' ? String(draft.image.id) : '')
+    setField(config.fields.imageUrl, draft.image?.kind === 'url' ? draft.image.url : '')
+    setField(config.fields.inset, draft.inset)
+    setField(config.fields.sizes, serializeDraftSizes(draft.sizes))
+  }, [config.fields, draft])
+
+  const setEnabled = (enabled: PreviewState) => setDraft((d) => ({ ...d, enabled }))
+
+  // Which image a detection was started for, so a result that arrives after the merchant
+  // swapped the image is dropped rather than stamped onto the new one — the rectangle is
+  // only meaningful against the image it was measured on (ADR 092), and setImage() clears
+  // the inset for exactly that reason. A ref, not state: the check runs after an await.
+  const detectingFor = useRef<string | null>(null)
+
+  // A different image invalidates the rectangle measured on the previous one (ADR 092).
+  const setImage = (next: DraftImage | null) => {
+    detectingFor.current = null
+    setDraft((d) => {
+      const same =
+        (next === null && d.image === null) ||
+        (next?.kind === 'library' && d.image?.kind === 'library' && next.id === d.image.id) ||
+        (next?.kind === 'url' && d.image?.kind === 'url' && next.url === d.image.url)
+      return same ? d : { ...d, image: next, inset: '' }
+    })
+    setDetectNote('')
+  }
+
+  const setInset = useCallback((next: PosterInset | null) => {
+    setDraft((d) => ({ ...d, inset: next ? serializePosterInset(next) : '' }))
+  }, [])
+
+  const choose = async () => {
+    const picked = await pickImage({ title: t('product.image.pickerTitle'), button: t('product.image.pickerButton') })
+    if (picked) setImage(picked)
+  }
+
+  const pinGallery = () => {
+    if (!config.gallery) return
+    const { id, url, thumb, width, height, title } = config.gallery
+    setImage({ kind: 'library', id, url, thumb, width, height, title })
+  }
+
+  const applyUrl = () => {
+    const url = urlDraft.trim()
+    if (!/^https?:\/\/\S+/i.test(url)) return
+    setImage({ kind: 'url', url })
+    setUrlOpen(false)
+    setUrlDraft('')
+  }
+
+  const detect = async () => {
+    if (!image?.declared) return
+    const target = image.url
+    detectingFor.current = target
+    setDetectNote('detecting')
+    const bitmap = await loadBitmap(target, DETECT_MAX_SIDE)
+    if (detectingFor.current !== target) return
+    detectingFor.current = null
+    // Only for the image the detection was started on: the draft is read at this moment.
+    const apply = (inset: PosterInset | null, note: DetectNote) => {
+      setDraft((d) => {
+        const current = d.image?.kind === 'url' || d.image?.kind === 'library' ? d.image.url : null
+        if (current !== target) return d
+        return { ...d, inset: inset ? serializePosterInset(inset) : '' }
+      })
+      setDetectNote(note)
+    }
+    if (!bitmap) {
+      apply(defaultInset(), 'unavailable')
+      return
+    }
+    const result = detectArtworkInset(bitmap)
+    if (result.quality === 'detected') apply(result.inset, 'detected')
+    else apply(defaultInset(), 'noBorder')
+  }
+
+  const setSizes = (sizes: DraftSize[]) => setDraft((d) => ({ ...d, sizes }))
+
+  const goToTab = (selector: string) => {
+    const link = document.querySelector<HTMLAnchorElement>(selector)
+    link?.click()
+  }
+
+  return (
+    <div className="sow-panel">
+      <StatusCard derived={derived} dirty={dirty} testMount={testMount} config={config} />
+
+      <ul className="sow-checks" aria-label={t('product.checks.title')}>
+        {derived.checks.map((check) => (
+          <CheckRow
+            key={check.id}
+            check={check}
+            config={config}
+            draft={draft}
+            unit={unit}
+            onEnable={() => setEnabled('yes')}
+            onGoToSizes={() => goToTab(config.productType === 'variable' ? '.variations_options a' : '.shipping_options a')}
+          />
+        ))}
+      </ul>
+
+      <section className="sow-section">
+        <h4>{t('product.visibility.title')}</h4>
+        <div className="sow-radios" role="radiogroup" aria-label={t('product.visibility.title')}>
+          <RadioOption
+            name="sow-visibility"
+            value=""
+            current={draft.enabled}
+            onChange={setEnabled}
+            label={t('product.visibility.follow')}
+            detail={t(
+              config.store.attachmentMode === 'custom_field'
+                ? 'product.visibility.followOptInDetail'
+                : 'product.visibility.followAllDetail',
+            )}
+          />
+          <RadioOption name="sow-visibility" value="yes" current={draft.enabled} onChange={setEnabled} label={t('product.visibility.always')} />
+          <RadioOption name="sow-visibility" value="no" current={draft.enabled} onChange={setEnabled} label={t('product.visibility.never')} />
+        </div>
+        <p className="description">
+          <a href={config.settingsUrl}>{t('product.visibility.storeLink')}</a>
+        </p>
+      </section>
+
+      <section className="sow-section">
+        <h4>{t('product.sizes.title')}</h4>
+        <SizesSection config={config} sizes={draft.sizes} unit={unit} onChange={setSizes} onGoToSizes={() => goToTab(config.productType === 'variable' ? '.variations_options a' : '.shipping_options a')} />
+      </section>
+
+      <section className="sow-section">
+        <h4>{t('product.image.title')}</h4>
+        <p className="description">{t('product.image.intro')}</p>
+
+        <div className="sow-image">
+          <div className="sow-image__thumb" aria-hidden="true">
+            {image ? <img src={thumbOf(draft.image, image.url)} alt="" /> : <span className="sow-image__empty" />}
+          </div>
+          <div className="sow-image__body">
+            <p className="sow-image__state">
+              {config.meta.imageMissing && draft.image === null && (
+                <span className="sow-warn">{t('product.image.missing')} </span>
+              )}
+              {image?.source === 'library' && (
+                <>
+                  {t('product.image.usingLibrary')}
+                  {titleOf(draft.image) && <> — <em>{titleOf(draft.image)}</em></>}
+                </>
+              )}
+              {image?.source === 'url' && (
+                <>
+                  {t('product.image.usingUrl')} <code className="sow-image__url">{image.url}</code>
+                </>
+              )}
+              {image?.source === 'gallery' && t('product.image.usingGallery')}
+              {image === null && t(config.store.imageSource === 'custom_field' ? 'product.image.customFieldOnly' : 'product.image.usingGalleryNone')}
+            </p>
+            <p className="sow-actions">
+              <button type="button" className="button" onClick={choose} disabled={!mediaAvailable()}>
+                {image?.declared ? t('product.image.replace') : t('product.image.choose')}
+              </button>
+              {image?.source === 'gallery' && (
+                <button type="button" className="button" onClick={pinGallery}>
+                  {t('product.image.pinGallery')}
+                </button>
+              )}
+              {!urlOpen && (
+                <button type="button" className="button-link" onClick={() => setUrlOpen(true)}>
+                  {t('product.image.useUrl')}
+                </button>
+              )}
+              {image?.declared && (
+                <button type="button" className="button-link" onClick={() => setImage(null)}>
+                  {t(config.store.imageSource === 'custom_field' ? 'product.image.remove' : 'product.image.clear')}
+                </button>
+              )}
+            </p>
+            {image?.source === 'gallery' && <p className="description">{t('product.image.pinGalleryHint')}</p>}
+            {!mediaAvailable() && <p className="description">{t('product.image.noMedia')}</p>}
+            {urlOpen && (
+              <p className="sow-urlform">
+                <label className="screen-reader-text" htmlFor="sow-image-url">{t('product.image.urlLabel')}</label>
+                <input
+                  id="sow-image-url"
+                  type="url"
+                  className="regular-text"
+                  placeholder={t('product.image.urlPlaceholder')}
+                  value={urlDraft}
+                  onChange={(e) => setUrlDraft(e.target.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      e.preventDefault()
+                      applyUrl()
+                    }
+                  }}
+                />
+                <button type="button" className="button" onClick={applyUrl} disabled={!/^https?:\/\/\S+/i.test(urlDraft.trim())}>
+                  {t('product.image.urlApply')}
+                </button>
+                <button type="button" className="button-link" onClick={() => { setUrlOpen(false); setUrlDraft('') }}>
+                  {t('common.cancel')}
+                </button>
+              </p>
+            )}
+          </div>
+        </div>
+      </section>
+
+      <section className="sow-section">
+        <h4>{t('product.inset.title')}</h4>
+        <p className="description">{t('product.inset.intro')}</p>
+
+        {!image?.declared && <p className="sow-muted">{t('product.inset.needsImage')}</p>}
+
+        {image?.declared && !inset && (
+          <p className="sow-actions">
+            <span className="sow-muted">{t('product.inset.whole')}</span>
+            <button type="button" className="button" onClick={detect} disabled={detectNote === 'detecting'}>
+              {detectNote === 'detecting' ? t('product.inset.detecting') : t('product.inset.mark')}
+            </button>
+          </p>
+        )}
+
+        {image?.declared && inset && (
+          <>
+            {detectNote === 'detected' && <p className="description">{t('product.inset.detected')}</p>}
+            {detectNote === 'noBorder' && <p className="description">{t('product.inset.noBorder')}</p>}
+            {detectNote === 'unavailable' && <p className="description">{t('product.inset.unavailable')}</p>}
+            <InsetEditor
+              imageUrl={image.url}
+              imageWidth={image.width}
+              imageHeight={image.height}
+              value={inset}
+              onChange={(next) => setInset(toStorableInset(next) ?? next)}
+              posterWidthCm={declared?.widthCm ?? null}
+              posterHeightCm={declared?.heightCm ?? null}
+              unit={unit}
+            />
+            <p className="sow-actions">
+              <button type="button" className="button" onClick={detect} disabled={detectNote === 'detecting'}>
+                {t('product.inset.detectAgain')}
+              </button>
+              <button type="button" className="button-link" onClick={() => { setInset(null); setDetectNote('') }}>
+                {t('product.inset.clear')}
+              </button>
+            </p>
+          </>
+        )}
+      </section>
+
+      <section className="sow-section">
+        <h4>{t('product.frame.title')}</h4>
+        <FrameSummary config={config} />
+      </section>
+
+      <p className="description sow-footer">{t('product.footer')}</p>
+    </div>
+  )
+}
+
+function StatusCard({
+  derived,
+  dirty,
+  testMount,
+  config,
+}: {
+  derived: ReturnType<typeof deriveStatus>
+  dirty: boolean
+  testMount: HTMLElement | null
+  config: SeeOnWallProductConfig
+}) {
+  const { t } = useTranslation()
+  const live = derived.verdict === 'live'
+  // Whether the saved product is live decides whether a test button exists at all; the
+  // draft decides what the card says.
+  const savedLive = config.status.verdict === 'live'
+
+  const attachTest = (el: HTMLDivElement | null) => {
+    if (el && testMount && testMount.parentElement !== el) {
+      el.appendChild(testMount)
+    }
+  }
+
+  return (
+    <div className={`sow-status sow-status--${live ? 'live' : 'blocked'}`} role="status">
+      <div className="sow-status__text">
+        <p className="sow-status__title">
+          <span className="sow-dot" aria-hidden="true" />
+          {live ? t('product.status.live.title') : t('product.status.blocked.title')}
+        </p>
+        <p className="sow-status__body">
+          {live ? t('product.status.live.body') : t(`product.status.reason.${derived.reason}`)}
+          {dirty && <> {t('product.status.pending')}</>}
+        </p>
+      </div>
+      {savedLive && testMount && (
+        <div className="sow-status__test">
+          <div ref={attachTest} />
+          <p className="description">{t('product.test.hint')}</p>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function CheckRow({
+  check,
+  config,
+  draft,
+  unit,
+  onEnable,
+  onGoToSizes,
+}: {
+  check: Check
+  config: SeeOnWallProductConfig
+  draft: Draft
+  unit: ReturnType<typeof displayUnit>
+  onEnable: () => void
+  onGoToSizes: () => void
+}) {
+  const { t } = useTranslation()
+
+  let detail: React.ReactNode = null
+  let action: React.ReactNode = null
+
+  switch (check.id) {
+    case 'connected':
+      detail = check.ok ? t('product.checks.connected.ok') : t('product.checks.connected.fail')
+      if (!check.ok) action = <a className="button button-small" href={config.settingsUrl}>{t('product.checks.connected.action')}</a>
+      break
+    case 'enabled':
+      if (draft.enabled === 'yes') detail = t('product.checks.enabled.always')
+      else if (draft.enabled === 'no') detail = t('product.checks.enabled.never')
+      else if (config.store.attachmentMode === 'custom_field') detail = t('product.checks.enabled.followOptIn')
+      else detail = t('product.checks.enabled.followAll')
+      if (!check.ok) action = <button type="button" className="button button-small" onClick={onEnable}>{t('product.checks.enabled.action')}</button>
+      break
+    case 'image': {
+      const image = effectiveImage(config, draft.image)
+      if (image?.source === 'gallery') detail = t('product.checks.image.gallery')
+      else if (image?.source === 'library') detail = t('product.checks.image.library')
+      else if (image?.source === 'url') detail = t('product.checks.image.url')
+      else detail = t(config.store.imageSource === 'custom_field' ? 'product.checks.image.noneCustomField' : 'product.checks.image.none')
+      break
+    }
+    case 'size': {
+      const size = effectiveSize(config, draft.sizes)
+      const list = size.sizes.map((s) => formatSize(s.w, s.h, unit)).join(', ')
+      if (size.source === 'dimensions') {
+        detail = t('product.checks.size.dimensions', { size: list })
+      } else if (size.source === 'variations' && size.sizes.length === 1) {
+        detail = t('product.checks.size.variationsOne', { size: list })
+      } else if (size.source === 'variations') {
+        detail = t('product.checks.size.variations', { count: size.sizes.length, sizes: list })
+      } else if (size.source === 'declared' && size.sizes.length === 1) {
+        detail = t('product.checks.size.declaredOne', { size: list })
+      } else if (size.source === 'declared') {
+        detail = t('product.checks.size.declared', { count: size.sizes.length, sizes: list })
+      } else if (size.source === 'page') {
+        detail = t('product.checks.size.page')
+      } else {
+        detail = (
+          <>
+            {t(config.productType === 'variable' ? 'product.checks.size.noneVariable' : 'product.checks.size.noneSimple')}{' '}
+            {t('product.checks.size.noneListHint')}
+            {config.store.sizeSource !== 'page_field' && <> {t('product.checks.size.pageHint')}</>}
+          </>
+        )
+        action = (
+          <button type="button" className="button button-small" onClick={onGoToSizes}>
+            {t(config.productType === 'variable' ? 'product.checks.size.goVariations' : 'product.checks.size.goShipping')}
+          </button>
+        )
+      }
+      break
+    }
+  }
+
+  return (
+    <li className={`sow-check sow-check--${check.ok ? 'ok' : 'fail'}`}>
+      <span className="sow-check__icon" aria-hidden="true">{check.ok ? '✓' : '!'}</span>
+      <span className="sow-check__label">
+        {t(`product.checks.${check.id}.label`)}
+        <span className="screen-reader-text">: {check.ok ? t('product.checks.ok') : t('product.checks.fail')}</span>
+      </span>
+      <span className="sow-check__detail">{detail}</span>
+      {action && <span className="sow-check__action">{action}</span>}
+    </li>
+  )
+}
+
+/**
+ * The sizes editor (ADR 208): what the product carries now, and a list to declare instead.
+ *
+ * Reads back exactly what the storefront reads. A variable product's variations carry its
+ * sizes and a list here would be ignored, so the editor steps aside and says so; otherwise
+ * the product's own Dimensions are shown as what is in force until a list replaces them.
+ */
+function SizesSection({
+  config,
+  sizes,
+  unit,
+  onChange,
+  onGoToSizes,
+}: {
+  config: SeeOnWallProductConfig
+  sizes: DraftSize[]
+  unit: ReturnType<typeof displayUnit>
+  onChange: (sizes: DraftSize[]) => void
+  onGoToSizes: () => void
+}) {
+  const { t } = useTranslation()
+  const server = config.status.size
+  const storeUnit = config.store.dimensionUnit || 'cm'
+  const fromVariations = server.source === 'variations'
+  const dims = server.dimensions
+  const effective = effectiveSize(config, sizes)
+
+  const update = (index: number, key: 'w' | 'h', value: string) =>
+    onChange(sizes.map((row, i) => (i === index ? { ...row, [key]: value } : row)))
+  const remove = (index: number) => onChange(sizes.filter((_, i) => i !== index))
+  const add = () => onChange([...sizes, { w: '', h: '' }])
+  // Seed the list from the product's own dimensions, in the store's unit as typed there —
+  // the usual first step for a product sold in its listed size and two more.
+  const startFromDimensions = () => {
+    if (!dims) return
+    onChange([{ w: trimNumber(fromCm(dims.widthCm, storeUnit)), h: trimNumber(fromCm(dims.heightCm, storeUnit)) }])
+  }
+
+  return (
+    <>
+      <p className="description">{t('product.sizes.intro')}</p>
+
+      <dl className="sow-current">
+        <dt>{t('product.sizes.currentLabel')}</dt>
+        <dd>
+          {fromVariations && (
+            <>
+              {server.sizes.length === 1
+                ? t('product.checks.size.variationsOne', { size: formatSize(server.sizes[0].w, server.sizes[0].h, unit) })
+                : t('product.checks.size.variations', { count: server.sizes.length, sizes: server.sizes.map((s) => formatSize(s.w, s.h, unit)).join(', ') })}
+            </>
+          )}
+          {!fromVariations && dims && (
+            <>
+              {t('product.sizes.currentDimensions', { size: formatSize(dims.widthCm, dims.heightCm, unit) })}
+              {effective.source === 'declared' && <> {t('product.sizes.currentReplaced')}</>}
+            </>
+          )}
+          {!fromVariations && !dims && server.source === 'page' && t('product.checks.size.page')}
+          {!fromVariations && !dims && server.source !== 'page' && effective.source !== 'declared' && (
+            <span className="sow-muted">{t('product.sizes.currentNone')}</span>
+          )}
+          {!fromVariations && !dims && effective.source === 'declared' && server.source !== 'page' && (
+            <span className="sow-muted">{t('product.sizes.currentNoneListed')}</span>
+          )}
+          {!fromVariations && (
+            <>
+              {' '}
+              <button type="button" className="button-link" onClick={onGoToSizes}>
+                {t(config.productType === 'variable' ? 'product.checks.size.goVariations' : 'product.checks.size.goShipping')}
+              </button>
+            </>
+          )}
+        </dd>
+      </dl>
+
+      {fromVariations ? (
+        <p className="sow-muted">{t('product.sizes.variationsRule')}</p>
+      ) : (
+        <>
+          <p className="description">{t('product.sizes.listIntro')}</p>
+          {sizes.length > 0 && (
+            <ol className="sow-sizes" aria-label={t('product.sizes.listLabel')}>
+              {sizes.map((row, index) => {
+                const invalid = (row.w !== '' || row.h !== '') && !isValidDraftSize(row)
+                return (
+                  <li key={index} className={`sow-sizes__row${invalid ? ' is-invalid' : ''}`}>
+                    <label className="screen-reader-text" htmlFor={`sow-size-w-${index}`}>{t('product.sizes.widthLabel', { n: index + 1 })}</label>
+                    <input
+                      id={`sow-size-w-${index}`}
+                      type="text"
+                      inputMode="decimal"
+                      className="small-text"
+                      value={row.w}
+                      placeholder={t('product.sizes.widthPlaceholder')}
+                      onChange={(e) => update(index, 'w', e.target.value)}
+                    />
+                    <span aria-hidden="true">×</span>
+                    <label className="screen-reader-text" htmlFor={`sow-size-h-${index}`}>{t('product.sizes.heightLabel', { n: index + 1 })}</label>
+                    <input
+                      id={`sow-size-h-${index}`}
+                      type="text"
+                      inputMode="decimal"
+                      className="small-text"
+                      value={row.h}
+                      placeholder={t('product.sizes.heightPlaceholder')}
+                      onChange={(e) => update(index, 'h', e.target.value)}
+                    />
+                    <span className="sow-sizes__unit">{storeUnit}</span>
+                    {invalid && <span className="sow-warn">{t('product.sizes.invalidRow')}</span>}
+                    <button type="button" className="button-link sow-sizes__remove" onClick={() => remove(index)}>
+                      {t('product.sizes.remove')}
+                    </button>
+                  </li>
+                )
+              })}
+            </ol>
+          )}
+          <p className="sow-actions">
+            <button type="button" className="button" onClick={add}>
+              {t(sizes.length === 0 ? 'product.sizes.addFirst' : 'product.sizes.add')}
+            </button>
+            {sizes.length === 0 && dims && (
+              <button type="button" className="button-link" onClick={startFromDimensions}>
+                {t('product.sizes.startFromDimensions')}
+              </button>
+            )}
+            {sizes.length > 0 && (
+              <button type="button" className="button-link" onClick={() => onChange([])}>
+                {t('product.sizes.clear')}
+              </button>
+            )}
+          </p>
+          {effective.source === 'declared' && (
+            <p className="description">
+              {t('product.sizes.previewList', { sizes: effective.sizes.map((s) => formatSize(s.w, s.h, unit)).join(', ') })}
+            </p>
+          )}
+        </>
+      )}
+    </>
+  )
+}
+
+/** Centimetres → the store's unit; the inverse of toCm() in status.ts. */
+function fromCm(cm: number, unit: string): number {
+  switch (unit) {
+    case 'm':
+      return cm / 100
+    case 'mm':
+      return cm * 10
+    case 'in':
+      return cm / 2.54
+    case 'yd':
+      return cm / 91.44
+    default:
+      return cm
+  }
+}
+
+function trimNumber(value: number): string {
+  return String(Math.round(value * 100) / 100)
+}
+
+function FrameSummary({ config }: { config: SeeOnWallProductConfig }) {
+  const { t } = useTranslation()
+  const { frame } = config.status
+
+  if (frame.source === 'fixed') return <p>{t('product.frame.fixed', { name: frame.name })}</p>
+  if (frame.source === 'varies') return <p>{t('product.frame.varies', { names: frame.names.join(', ') })}</p>
+  if (frame.catalogue.length === 0) {
+    return (
+      <p className="sow-muted">
+        {t('product.frame.noCatalogue')} <a href={config.settingsUrl}>{t('product.frame.manage')}</a>
+      </p>
+    )
+  }
+  return <p className="sow-muted">{t('product.frame.none', { names: frame.catalogue.join(', ') })}</p>
+}
+
+function RadioOption({
+  name,
+  value,
+  current,
+  onChange,
+  label,
+  detail,
+}: {
+  name: string
+  value: PreviewState
+  current: PreviewState
+  onChange: (value: PreviewState) => void
+  label: string
+  detail?: string
+}) {
+  const id = `${name}-${value || 'follow'}`
+  return (
+    <label className="sow-radio" htmlFor={id}>
+      <input id={id} type="radio" name={name} value={value} checked={current === value} onChange={() => onChange(value)} />
+      <span>
+        {label}
+        {detail && <span className="sow-radio__detail"> {detail}</span>}
+      </span>
+    </label>
+  )
+}
+
+function setField(id: string, value: string) {
+  const el = document.getElementById(id) as HTMLInputElement | HTMLSelectElement | null
+  if (el && el.value !== value) el.value = value
+}
+
+function thumbOf(image: DraftImage | null, fallback: string): string {
+  return image?.kind === 'library' ? image.thumb : fallback
+}
+
+function titleOf(image: DraftImage | null): string {
+  return image?.kind === 'library' ? image.title : ''
+}

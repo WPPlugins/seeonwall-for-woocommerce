@@ -3,6 +3,11 @@ import type {
   ButtonSettings,
   CheckoutSessionResponse,
   PortalSessionResponse,
+  ProductPreviewState,
+  ProductRow,
+  ProductsPageResponse,
+  ProductsSummaryResponse,
+  ProductVerdictKey,
   RateLimitsResponse,
   WooCommerceSubscriptionResponse,
 } from './types'
@@ -10,7 +15,8 @@ import type {
 // Every call here is same-origin (wp-admin -> this site's own /wp-json/seeonwall/v1/**).
 // The real seeonwall.com backend is only ever called server-side by the PHP plugin
 // (class-seeonwall-api.php) — the store token never reaches this bundle.
-// See woocommerce-plugin/seeonwall/includes/class-seeonwall-settings.php for the proxy route.
+// See woocommerce-plugin/seeonwall-for-woocommerce/includes/class-seeonwall-account-api.php for
+// the named backend routes.
 
 class ApiError extends Error {
   constructor(public status: number, message: string) {
@@ -18,21 +24,49 @@ class ApiError extends Error {
   }
 }
 
-async function wpFetch<T>(path: string, init?: RequestInit): Promise<T> {
-  const { restUrl, nonce } = window.seeonwallSettings
+/**
+ * The URL of one route under the plugin's REST namespace, whatever permalink shape the site
+ * has. `rest_url()` is `/wp-json/seeonwall/v1/` on pretty permalinks and
+ * `/?rest_route=/seeonwall/v1/` on plain ones; appending `products?page=2` to the second
+ * form produces two `?`s and a 404. The route goes onto the path or onto `rest_route`,
+ * whichever the site uses, and the query goes on the query string in both.
+ */
+export function restRouteUrl(path: string, params?: Record<string, string>): string {
+  const url = new URL(window.seeonwallSettings.restUrl, window.location.href)
+  const [route, inlineQuery] = path.split('?')
+  const restRoute = url.searchParams.get('rest_route')
+  if (restRoute !== null) {
+    url.searchParams.set('rest_route', restRoute + route)
+  } else {
+    url.pathname = url.pathname.replace(/\/?$/, '/') + route
+  }
+  const extra = new URLSearchParams(inlineQuery ?? '')
+  for (const [key, value] of Object.entries(params ?? {})) extra.set(key, value)
+  extra.forEach((value, key) => url.searchParams.set(key, value))
+  return url.toString()
+}
+
+async function wpFetch<T>(path: string, init?: RequestInit & { params?: Record<string, string> }): Promise<T> {
+  const { nonce } = window.seeonwallSettings
   const headers = new Headers({
     'Content-Type': 'application/json',
     'X-WP-Nonce': nonce,
   })
   new Headers(init?.headers).forEach((value, key) => headers.set(key, value))
-  const response = await fetch(`${restUrl}${path}`, {
-    ...init,
+  const { params, ...request } = init ?? {}
+  const response = await fetch(restRouteUrl(path, params), {
+    ...request,
     headers,
   })
 
   const body = await response.json().catch(() => null)
   if (!response.ok) {
-    throw new ApiError(response.status, body?.message ?? `Request to ${path} failed (${response.status})`)
+    // No invented message. The plugin's REST routes carry one only where the cause is something
+    // the merchant can act on; everything else — a 500, a transport failure — answers with an
+    // empty body, and a fabricated `Request to … failed (500)` would be shown to them verbatim,
+    // in English, in place of the translated wording each caller already has. An empty message
+    // is how a caller tells the two apart.
+    throw new ApiError(response.status, typeof body?.message === 'string' ? body.message : '')
   }
   return body as T
 }
@@ -78,15 +112,15 @@ export function rebind() {
 }
 
 export function getSubscription() {
-  return wpFetch<WooCommerceSubscriptionResponse>('proxy/subscription')
+  return wpFetch<WooCommerceSubscriptionResponse>('account/subscription')
 }
 
 export function getRateLimits() {
-  return wpFetch<RateLimitsResponse>('proxy/rate-limits')
+  return wpFetch<RateLimitsResponse>('account/rate-limits')
 }
 
 // button-settings is a plugin-local route (class-seeonwall-button-settings.php) — unlike
-// the proxy/** routes above, it never reaches the seeonwall backend.
+// the account/* routes, it never reaches the seeonwall backend.
 export function getButtonSettings() {
   return wpFetch<ButtonSettings>('button-settings')
 }
@@ -102,14 +136,13 @@ export function saveButtonSettings(settings: ButtonSettings) {
 // allowlists embed origins per organization, and a merchant's own store domain could never
 // be on that list — naming one here would risk the checkout being refused.
 export function startCheckout(successUrl: string) {
-  const query = new URLSearchParams({ successUrl }).toString()
-  return wpFetch<CheckoutSessionResponse>(`proxy/checkout?${query}`)
+  return wpFetch<CheckoutSessionResponse>('account/checkout', { params: { successUrl } })
 }
 
 // Opens the Polar customer portal for a paying merchant to manage an existing subscription
 // (change plan, update card, cancel). Only valid once the subscription source is POLAR.
 export function startPortal() {
-  return wpFetch<PortalSessionResponse>('proxy/portal', { method: 'POST' })
+  return wpFetch<PortalSessionResponse>('account/portal', { method: 'POST' })
 }
 
 /**
@@ -118,7 +151,7 @@ export function startPortal() {
  * own settings page minimal instead of duplicating that UI.
  */
 export async function getAdminDashboardUrl(redirect?: string) {
-  const { ssoUrl } = await wpFetch<AdminSsoResponse>('proxy/admin-sso')
+  const { ssoUrl } = await wpFetch<AdminSsoResponse>('account/admin-sso')
   // Deep-link the merchant to a specific dashboard section after the single-use token is
   // exchanged. The redirect target is validated as a same-app relative path in SsoLoginPage.
   if (redirect) {
@@ -126,4 +159,32 @@ export async function getAdminDashboardUrl(redirect?: string) {
     return `${ssoUrl}${separator}redirect=${encodeURIComponent(redirect)}`
   }
   return ssoUrl
+}
+
+// ── Products tab (ADR 208) ──
+
+export function getProducts(params: { page: number; perPage: number; search: string; status: ProductVerdictKey | '' }) {
+  return wpFetch<ProductsPageResponse>('products', {
+    params: {
+      page: String(params.page),
+      per_page: String(params.perPage),
+      search: params.search,
+      status: params.status,
+    },
+  })
+}
+
+/**
+ * The counts per verdict. Each call resolves one more chunk of the catalogue server-side, so a
+ * caller keeps calling until `complete` — see SeeOnWall_Products_Api::handle_summary().
+ */
+export function getProductsSummary() {
+  return wpFetch<ProductsSummaryResponse>('products/summary')
+}
+
+export function setProductPreview(id: number, enabled: ProductPreviewState) {
+  return wpFetch<ProductRow>(`products/${id}/preview`, {
+    method: 'POST',
+    body: JSON.stringify({ enabled }),
+  })
 }

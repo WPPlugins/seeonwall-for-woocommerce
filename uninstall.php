@@ -32,6 +32,9 @@ delete_transient( 'seeonwall_pending_challenge' );
 delete_transient( 'seeonwall_pending_link_code' );
 delete_transient( 'seeonwall_frame_preset_names' );
 delete_transient( 'seeonwall_frame_presets_refresh' );
+delete_transient( 'seeonwall_product_index' );
+delete_transient( 'seeonwall_product_index_lock' );
+wp_clear_scheduled_hook( 'seeonwall_refresh_frame_presets' );
 
 // The per-user dismissal of the setup notice. Deleted for every user, since a reinstall
 // starts over from an unconnected store and the prompt is due again.

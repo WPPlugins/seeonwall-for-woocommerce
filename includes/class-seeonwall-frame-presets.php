@@ -48,11 +48,21 @@ class SeeOnWall_Frame_Presets {
 	/**
 	 * How much longer old names are kept after they stop being new.
 	 *
-	 * They are given to a shopper while one other request reads the catalogue again. Names
-	 * from an hour ago are almost always the same names, and they are much better than no
-	 * frame at all on a page that a shopper is looking at now.
+	 * They are given to a shopper while the catalogue is read again in the background. Names
+	 * from yesterday are almost always the same names, and they are much better than no frame
+	 * at all on a page that a shopper is looking at now. A day, so that a shop with no visitor
+	 * overnight still has names for its first visitor in the morning (ADR 212).
 	 */
-	const STALE_SECONDS = 3600;
+	const STALE_SECONDS = DAY_IN_SECONDS;
+
+	/**
+	 * The cron event that reads the catalogue again.
+	 *
+	 * The storefront never reads the catalogue itself (ADR 212): a stale or empty cache
+	 * schedules this event, and WP-Cron runs it in a request of its own, so no shopper waits
+	 * on the backend.
+	 */
+	const CRON_HOOK = 'seeonwall_refresh_frame_presets';
 
 	/**
 	 * How long the names stay new after the backend does not answer.
@@ -73,9 +83,9 @@ class SeeOnWall_Frame_Presets {
 	/**
 	 * How long to wait for the catalogue.
 	 *
-	 * This request is in the render path of a product page. The default timeout of the API
-	 * client is 15 seconds, which is a 15 second page for a shopper if the backend is slow.
-	 * The frame is an addition to the preview, so it is correct to go without it.
+	 * The read happens in a cron request or in an admin request (ADR 212), never in a product
+	 * page, so nothing a shopper sees waits on it. Still short: a merchant pressing Connect is
+	 * waiting, and the frame is an addition to the preview, so it is correct to go without it.
 	 */
 	const TIMEOUT_SECONDS = 3;
 
@@ -87,6 +97,30 @@ class SeeOnWall_Frame_Presets {
 	 * drops the attribute that holds it.
 	 */
 	const MAX_NAME_LENGTH = 50;
+
+	/**
+	 * Hook the cron event that reads the catalogue.
+	 */
+	public static function init() {
+		add_action( self::CRON_HOOK, array( __CLASS__, 'refresh_from_cron' ) );
+	}
+
+	/**
+	 * The cron event's callback: a read whose result nobody is waiting for.
+	 */
+	public static function refresh_from_cron() {
+		self::refresh();
+	}
+
+	/**
+	 * Start WP-Cron now, at the end of the request that asked for a read.
+	 *
+	 * A wrapper rather than spawn_cron() itself on the hook: an action callback returns
+	 * nothing, and spawn_cron() returns whether it spawned.
+	 */
+	public static function spawn() {
+		spawn_cron();
+	}
 
 	/**
 	 * Memoised {@see self::for_product()} results, keyed by product ID.
@@ -146,13 +180,16 @@ class SeeOnWall_Frame_Presets {
 	 * The variation id -> frame name map in the shape the storefront script consumes:
 	 * `{ "42": "Oak" }`.
 	 *
+	 * The keys stay integers here — PHP turns a numeric string key back into an int — and
+	 * become the strings the script reads when wp_json_encode() writes the object.
+	 *
 	 * @param array<int, string> $map Variation id -> frame name.
-	 * @return array<string, string>
+	 * @return array<int, string>
 	 */
 	public static function to_script_map( array $map ) {
 		$out = array();
 		foreach ( $map as $variation_id => $name ) {
-			$out[ (string) $variation_id ] = $name;
+			$out[ $variation_id ] = $name;
 		}
 		return $out;
 	}
@@ -160,18 +197,13 @@ class SeeOnWall_Frame_Presets {
 	/**
 	 * The names in the frame catalogue of the shop, as the merchant wrote them.
 	 *
-	 * The catalogue is public: it holds the names, colours and widths that the preview draws
-	 * for every shopper (ADR 162 section 2). So this reads it without the store token.
+	 * Reads the cache and nothing else. This runs in the render path of a product page, and a
+	 * product page must not wait on another host (ADR 212): when the names are old, they are
+	 * given as they are and a background read is asked for; when there are none yet, none are
+	 * given and the read is asked for all the same. The next page has them.
 	 *
-	 * The names are read again when they get old, but the shopper does not wait for that: one
-	 * request reads while the other requests keep the old names. This is a request to another
-	 * host in the middle of a product page, so it must be made as few times as possible. Two
-	 * requests can still take the lock together, because WordPress gives no operation that
-	 * sets a transient only when it is not set. That makes two requests where there were many,
-	 * which is what this is for.
-	 *
-	 * @return array<int, string> Empty when the shop has no catalogue, or when the backend
-	 *                            does not answer and no names were kept.
+	 * @return array<int, string> Empty when the shop has no catalogue, or when nothing has
+	 *                            been read yet.
 	 */
 	public static function names() {
 		$cached = get_transient( self::TRANSIENT_KEY );
@@ -183,15 +215,59 @@ class SeeOnWall_Frame_Presets {
 			return $names;
 		}
 
+		if ( ! SeeOnWall_Connect::get_shop_id() || ! SeeOnWall_Connect::is_connected() ) {
+			return array();
+		}
+
+		self::request_refresh();
+		return null === $names ? array() : $names;
+	}
+
+	/**
+	 * Ask for the catalogue to be read again, in a request of its own.
+	 *
+	 * One cron event, however many pages ask. WP-Cron runs due events from a non-blocking
+	 * loopback request that WordPress spawns at the start of a page load; the spawn is also
+	 * hooked to the end of this request, so the read starts now rather than on the next
+	 * visitor's page. Under ALTERNATE_WP_CRON that spawn is a redirect, which cannot be issued
+	 * after the page is sent, so there the next page load runs it.
+	 */
+	public static function request_refresh() {
+		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
+			wp_schedule_single_event( time(), self::CRON_HOOK );
+		}
+		if ( ! ( defined( 'ALTERNATE_WP_CRON' ) && ALTERNATE_WP_CRON ) ) {
+			add_action( 'shutdown', array( __CLASS__, 'spawn' ) );
+		}
+	}
+
+	/**
+	 * Read the catalogue from the backend and keep what it says.
+	 *
+	 * The cron event calls this, and so does the connect flow, in the merchant's own request,
+	 * so that the first product page after a connect already carries the frames. The catalogue
+	 * is public: it holds the names, colours and widths that the preview draws for every
+	 * shopper (ADR 162 section 2). So this reads it without the store token.
+	 *
+	 * One read at a time: a second caller while one is reading gets the old names. WordPress
+	 * gives no operation that sets a transient only when it is not set, so two can still read
+	 * together — two reads where there were many, which is what the lock is for.
+	 *
+	 * @return array<int, string> The names now kept.
+	 */
+	public static function refresh() {
+		$cached = get_transient( self::TRANSIENT_KEY );
+		$names  = ( is_array( $cached ) && isset( $cached['names'] ) && is_array( $cached['names'] ) )
+			? $cached['names']
+			: array();
+
 		$shop_id = SeeOnWall_Connect::get_shop_id();
 		if ( ! $shop_id || ! SeeOnWall_Connect::is_connected() ) {
 			return array();
 		}
 
-		// Another request is already reading the catalogue. Give the old names, or none when
-		// there are none yet.
 		if ( get_transient( self::LOCK_KEY ) ) {
-			return null === $names ? array() : $names;
+			return $names;
 		}
 		set_transient( self::LOCK_KEY, 1, self::LOCK_SECONDS );
 
@@ -204,9 +280,9 @@ class SeeOnWall_Frame_Presets {
 		if ( is_wp_error( $response ) ) {
 			// Keep the names that are there. They are old, but the fault is ours and not a
 			// change the merchant made.
-			$kept = null === $names ? array() : $names;
-			self::store( $kept, self::FAILED_CACHE_SECONDS );
-			return $kept;
+			self::store( $names, self::FAILED_CACHE_SECONDS );
+			delete_transient( self::LOCK_KEY );
+			return $names;
 		}
 
 		$fetched = array();
@@ -223,19 +299,37 @@ class SeeOnWall_Frame_Presets {
 		}
 
 		self::store( $fetched, self::CACHE_SECONDS );
+		delete_transient( self::LOCK_KEY );
 		return $fetched;
 	}
 
 	/**
-	 * Forget the catalogue, so the next storefront request reads it again.
+	 * Mark the kept names old, and ask for the catalogue to be read again.
 	 *
-	 * Three things call this. The settings screen, because the merchant comes to it from the
-	 * dashboard where the catalogue is edited. The connect flow and the disconnect flow,
-	 * because the names of one shop must never be given to another shop.
+	 * The settings screen calls this, because the merchant comes to it from the dashboard
+	 * where the catalogue is edited. The names are kept, not dropped: a shopper on a product
+	 * page in the seconds before the read lands sees the frames of a minute ago, not none.
+	 */
+	public static function expire() {
+		$cached = get_transient( self::TRANSIENT_KEY );
+		if ( is_array( $cached ) && isset( $cached['names'] ) && is_array( $cached['names'] ) ) {
+			self::store( $cached['names'], 0 );
+		}
+		self::request_refresh();
+	}
+
+	/**
+	 * Forget the catalogue.
+	 *
+	 * The connect flow and the disconnect flow call this, because the names of one shop must
+	 * never be given to another shop. A pending read is cancelled with it: it would read the
+	 * catalogue of a shop this site no longer belongs to.
 	 */
 	public static function flush() {
 		delete_transient( self::TRANSIENT_KEY );
 		delete_transient( self::LOCK_KEY );
+		wp_clear_scheduled_hook( self::CRON_HOOK );
+		self::$cache = array();
 	}
 
 	/**

@@ -1,0 +1,358 @@
+<?php
+/**
+ * The SeeOnWall tab on the product edit screen (ADR 208).
+ *
+ * The three per-product settings used to be custom fields a merchant had to know the names
+ * of, plus one text input for the inset hidden in the Shipping tab. This tab puts them where
+ * WooCommerce puts every other product setting — a tab in the Product data box — and says,
+ * next to them, whether the storefront will print a button for this product and why not.
+ *
+ * The tab is rendered twice over. PHP prints ordinary WooCommerce form fields, so the tab
+ * works with no JavaScript and so that the product form's own Update button is what saves
+ * it — there is no second save path, no REST route, and nothing to get out of step with
+ * the rest of the product. The React bundle then mounts on top of those fields, hides them,
+ * and drives the same inputs: the status card, the media-library picker, the artwork editor
+ * and the frame summary are all ways of filling in the four fields underneath.
+ *
+ * @package SeeOnWall
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Registers the product-data tab, its fields, its assets and its save handler.
+ */
+class SeeOnWall_Product_Panel {
+
+	/** The `target` of the tab, which is also the id of the panel element. */
+	const PANEL_ID = 'seeonwall_product_data';
+
+	/** Script and style handle of the React bundle. */
+	const ASSET_HANDLE = 'seeonwall-product-panel';
+
+	/** A hidden field that says the tab was on the form, so its absence never wipes a product. */
+	const PRESENT_FIELD = 'seeonwall_panel_present';
+
+	/** The form fields, one per meta key in {@see SeeOnWall_Product_Meta}. */
+	const FIELD_ENABLED   = 'seeonwall_preview_enabled';
+	const FIELD_IMAGE_ID  = 'seeonwall_image_id';
+	const FIELD_IMAGE_URL = 'seeonwall_image_url';
+	const FIELD_INSET     = 'seeonwall_poster_inset';
+	const FIELD_SIZES     = 'seeonwall_poster_sizes';
+
+	/** The element the test button is printed into, which the bundle moves into its own layout. */
+	const TEST_MOUNT_ID = 'seeonwall-product-test';
+
+	/**
+	 * Hook the tab into WooCommerce's product data box.
+	 */
+	public static function init() {
+		add_filter( 'woocommerce_product_data_tabs', array( __CLASS__, 'register_tab' ) );
+		add_action( 'woocommerce_product_data_panels', array( __CLASS__, 'render_panel' ) );
+		add_action( 'woocommerce_admin_process_product_object', array( __CLASS__, 'save' ) );
+		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'enqueue_assets' ) );
+	}
+
+	/**
+	 * Add the SeeOnWall tab after WooCommerce's own tabs.
+	 *
+	 * No `show_if_*` class, so the tab is on every product type. The storefront prints a
+	 * button for any product with an image and a size, and a tab that hides on the types
+	 * it does not expect would hide the one place that says so.
+	 *
+	 * @param array $tabs The product data tabs.
+	 * @return array
+	 */
+	public static function register_tab( array $tabs ) {
+		$tabs['seeonwall'] = array(
+			'label'    => __( 'SeeOnWall', 'seeonwall-for-woocommerce' ),
+			'target'   => self::PANEL_ID,
+			'class'    => array(),
+			'priority' => 75,
+		);
+		return $tabs;
+	}
+
+	/**
+	 * Print the panel: the plain fields, the React root, and the test mount.
+	 */
+	public static function render_panel() {
+		// WooCommerce hands its own panels the product being edited through this global;
+		// `$post` is the fallback for a caller that set only that.
+		global $product_object, $post;
+
+		$product = $product_object instanceof WC_Product
+			? $product_object
+			: ( $post ? wc_get_product( $post->ID ) : null );
+		if ( ! $product instanceof WC_Product ) {
+			return;
+		}
+
+		$status = SeeOnWall_Product_Status::resolve( $product );
+		$image  = SeeOnWall_Product_Meta::declared_image( $product );
+
+		echo '<div id="' . esc_attr( self::PANEL_ID ) . '" class="panel woocommerce_options_panel hidden">';
+		echo '<input type="hidden" name="' . esc_attr( self::PRESENT_FIELD ) . '" value="1" />';
+		echo '<input type="hidden" name="' . esc_attr( self::FIELD_IMAGE_ID ) . '" id="' . esc_attr( self::FIELD_IMAGE_ID ) . '" value="' . esc_attr( (string) SeeOnWall_Product_Meta::raw_image_id( $product ) ) . '" />';
+
+		// The React bundle mounts here and hides the fallback below (ADR 208). Without the
+		// bundle — JavaScript off, or an asset that failed to load — the fallback is the tab.
+		echo '<div id="seeonwall-product-root" class="seeonwall-product" data-status="' . esc_attr( $status['verdict'] ) . '"></div>';
+
+		echo '<div class="seeonwall-product__fallback">';
+		echo '<div class="options_group">';
+
+		woocommerce_wp_select(
+			array(
+				'id'          => self::FIELD_ENABLED,
+				'value'       => SeeOnWall_Product_Meta::enabled( $product ),
+				'label'       => __( 'Wall preview', 'seeonwall-for-woocommerce' ),
+				'options'     => array(
+					''    => __( 'Follow the store setting', 'seeonwall-for-woocommerce' ),
+					'yes' => __( 'Always show the button', 'seeonwall-for-woocommerce' ),
+					'no'  => __( 'Never show the button', 'seeonwall-for-woocommerce' ),
+				),
+				'desc_tip'    => true,
+				'description' => __( 'Whether this product gets the "See on your wall" button. The store setting, under WooCommerce → SeeOnWall, decides what "Follow the store setting" means.', 'seeonwall-for-woocommerce' ),
+			)
+		);
+
+		woocommerce_wp_text_input(
+			array(
+				'id'          => self::FIELD_SIZES,
+				'value'       => SeeOnWall_Product_Meta::sanitize_sizes(
+					implode(
+						',',
+						array_map(
+							function ( $pair ) {
+								return SeeOnWall_Variations::format_number( $pair['w'] ) . 'x' . SeeOnWall_Variations::format_number( $pair['h'] );
+							},
+							SeeOnWall_Product_Meta::sizes( $product )
+						)
+					)
+				),
+				'label'       => __( 'Print sizes', 'seeonwall-for-woocommerce' ),
+				'placeholder' => '30x40, 50x70',
+				'desc_tip'    => true,
+				/* translators: %s: the store's dimension unit, e.g. "cm" */
+				'description' => sprintf( __( 'Optional. The sizes this print is sold in, as width x height in %s, separated by commas — for a product that has no variations to carry them. A variable product uses its variations\' dimensions instead. Leave blank to use Shipping → Dimensions.', 'seeonwall-for-woocommerce' ), get_option( 'woocommerce_dimension_unit', 'cm' ) ),
+			)
+		);
+
+		woocommerce_wp_text_input(
+			array(
+				'id'          => self::FIELD_IMAGE_URL,
+				'value'       => $image && 'url' === $image['source'] ? $image['url'] : '',
+				'label'       => __( 'Poster image URL', 'seeonwall-for-woocommerce' ),
+				'placeholder' => 'https://',
+				'desc_tip'    => true,
+				'description' => __( 'Optional. A clean, flat image of the print to preview instead of the product image. Leave blank to use the product image.', 'seeonwall-for-woocommerce' ),
+			)
+		);
+
+		woocommerce_wp_text_input(
+			array(
+				'id'          => self::FIELD_INSET,
+				'value'       => SeeOnWall_Product_Meta::inset( $product ),
+				'label'       => __( 'Artwork area', 'seeonwall-for-woocommerce' ),
+				'placeholder' => __( 'e.g. 14.07,23.6,70.07,50.2', 'seeonwall-for-woocommerce' ),
+				'desc_tip'    => true,
+				'description' => __( 'Only needed if the poster image is a mockup — the print on a background, or in a frame. Give the rectangle the print itself occupies as left,top,width,height percentages of the image. Requires a poster image chosen above; ignored otherwise. Leave blank to use the whole image.', 'seeonwall-for-woocommerce' ),
+			)
+		);
+
+		echo '</div>';
+		echo '</div>';
+
+		// The real button, printed from the same markup the storefront prints (ADR 208). The
+		// bundle moves this element into its layout; the fallback leaves it where it is.
+		$mount = SeeOnWall_Storefront::mount_html( $product );
+		echo '<div id="' . esc_attr( self::TEST_MOUNT_ID ) . '" class="seeonwall-product__test"' . ( '' === $mount ? ' hidden' : '' ) . '>';
+		if ( '' !== $mount ) {
+			echo '<p class="seeonwall-product__test-label">' . esc_html__( 'Test this product', 'seeonwall-for-woocommerce' ) . '</p>';
+			echo $mount; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- mount_html() escapes every attribute value individually.
+		}
+		echo '</div>';
+
+		echo '</div>';
+	}
+
+	/**
+	 * Persist the four fields when the product form is saved.
+	 *
+	 * Only when the tab was on the form. A save from a form that does not carry the tab —
+	 * a REST client, a form an older version printed — must not read four absent fields as
+	 * four cleared ones.
+	 *
+	 * The image is settled first, since choosing a different image clears the inset (ADR
+	 * 092), and the inset submitted alongside is the one measured on the image submitted
+	 * alongside. WooCommerce verifies the product form's nonce before this hook fires.
+	 *
+	 * @param WC_Product $product Product being saved.
+	 */
+	public static function save( $product ) {
+		// phpcs:disable WordPress.Security.NonceVerification.Missing -- WooCommerce verifies the product form nonce before this hook fires.
+		if ( empty( $_POST[ self::PRESENT_FIELD ] ) ) {
+			return;
+		}
+
+		$enabled = isset( $_POST[ self::FIELD_ENABLED ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_ENABLED ] ) ) : '';
+		$id      = isset( $_POST[ self::FIELD_IMAGE_ID ] ) ? absint( wp_unslash( $_POST[ self::FIELD_IMAGE_ID ] ) ) : 0;
+		$url     = isset( $_POST[ self::FIELD_IMAGE_URL ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_IMAGE_URL ] ) ) : '';
+		$inset   = isset( $_POST[ self::FIELD_INSET ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_INSET ] ) ) : '';
+		$sizes   = isset( $_POST[ self::FIELD_SIZES ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_SIZES ] ) ) : '';
+		// phpcs:enable WordPress.Security.NonceVerification.Missing
+
+		SeeOnWall_Product_Meta::set_sizes( $product, $sizes );
+
+		SeeOnWall_Product_Meta::set_enabled( $product, $enabled );
+
+		if ( $id ) {
+			SeeOnWall_Product_Meta::set_image_id( $product, $id );
+		} elseif ( '' !== $url ) {
+			SeeOnWall_Product_Meta::set_image_url( $product, $url );
+		} else {
+			SeeOnWall_Product_Meta::set_image_id( $product, 0 );
+			SeeOnWall_Product_Meta::set_image_url( $product, '' );
+		}
+
+		// The inset is a rectangle on the declared image (ADR 092). With no declared image left
+		// there is nothing it could describe, so it goes — whatever the submitted field still
+		// holds. The tab clears the field when the image is cleared; the server does not rely
+		// on the tab having done so.
+		if ( null === SeeOnWall_Product_Meta::declared_image( $product ) ) {
+			$inset = '';
+		}
+		SeeOnWall_Product_Meta::set_inset( $product, $inset );
+	}
+
+	/**
+	 * Enqueue the bundle, the media picker and the snippet on the product edit screen.
+	 *
+	 * @param string $hook The current admin page hook suffix.
+	 */
+	public static function enqueue_assets( $hook ) {
+		if ( ! in_array( $hook, array( 'post.php', 'post-new.php' ), true ) ) {
+			return;
+		}
+
+		$screen = get_current_screen();
+		if ( ! $screen || 'product' !== $screen->post_type ) {
+			return;
+		}
+
+		global $post;
+		$product = $post ? wc_get_product( $post->ID ) : null;
+		if ( ! $product instanceof WC_Product ) {
+			return;
+		}
+
+		$asset_file = SEEONWALL_PLUGIN_DIR . 'assets/js/product-panel.js';
+		if ( ! file_exists( $asset_file ) ) {
+			return;
+		}
+
+		// The media-library picker is wp.media, which WordPress only loads on request.
+		wp_enqueue_media( array( 'post' => $post->ID ) );
+
+		wp_enqueue_style(
+			self::ASSET_HANDLE,
+			SEEONWALL_PLUGIN_URL . 'assets/css/product-panel.css',
+			array(),
+			SEEONWALL_VERSION
+		);
+
+		// Built against WordPress' bundled React, like the settings bundle (ADR 069).
+		wp_enqueue_script(
+			self::ASSET_HANDLE,
+			SEEONWALL_PLUGIN_URL . 'assets/js/product-panel.js',
+			array( 'react', 'react-dom', 'react-jsx-runtime', 'media-editor' ),
+			SEEONWALL_VERSION,
+			true
+		);
+
+		wp_localize_script( self::ASSET_HANDLE, 'seeonwallProduct', self::script_data( $product ) );
+
+		// The real snippet, so the test button opens the real visualizer. wp-admin is on the
+		// store's own domain, which is the domain the shop's sessions are allowed from.
+		$status = SeeOnWall_Product_Status::resolve( $product );
+		if ( SeeOnWall_Product_Status::LIVE === $status['verdict'] ) {
+			SeeOnWall_Storefront::enqueue_snippet_script();
+		}
+	}
+
+	/**
+	 * Everything the bundle needs to draw the tab, resolved once on the server.
+	 *
+	 * @param WC_Product $product The product being edited.
+	 * @return array
+	 */
+	public static function script_data( WC_Product $product ) {
+		$status   = SeeOnWall_Product_Status::resolve( $product );
+		$settings = SeeOnWall_Button_Settings::get();
+
+		$gallery_id = (int) $product->get_image_id();
+		$library_id = SeeOnWall_Product_Meta::image_id( $product );
+
+		return array(
+			'productId'         => $product->get_id(),
+			'productType'       => $product->get_type(),
+			'status'            => $status,
+			'meta'              => array(
+				'enabled'      => SeeOnWall_Product_Meta::enabled( $product ),
+				'imageId'      => $library_id,
+				'imageMissing' => SeeOnWall_Product_Meta::raw_image_id( $product ) > 0 && 0 === $library_id,
+				'imageUrl'     => SeeOnWall_Product_Meta::image_url( $product ),
+				'inset'        => SeeOnWall_Product_Meta::inset( $product ),
+				// In the store's unit, as the merchant typed them.
+				'sizes'        => SeeOnWall_Product_Meta::sizes( $product ),
+			),
+			'library'           => $library_id ? self::attachment_summary( $library_id ) : null,
+			'gallery'           => $gallery_id ? self::attachment_summary( $gallery_id ) : null,
+			'store'             => array(
+				'attachmentMode' => $settings['attachmentMode'],
+				'imageSource'    => $settings['imageSource'],
+				'sizeSource'     => $settings['sizeSource'],
+				'dimensionUnit'  => (string) get_option( 'woocommerce_dimension_unit', 'cm' ),
+			),
+			'fields'            => array(
+				'present'  => self::PRESENT_FIELD,
+				'enabled'  => self::FIELD_ENABLED,
+				'imageId'  => self::FIELD_IMAGE_ID,
+				'imageUrl' => self::FIELD_IMAGE_URL,
+				'inset'    => self::FIELD_INSET,
+				'sizes'    => self::FIELD_SIZES,
+			),
+			'testMountId'       => self::TEST_MOUNT_ID,
+			'settingsUrl'       => SeeOnWall_Settings::page_url(),
+			'preferredLanguage' => substr( get_locale(), 0, 2 ),
+		);
+	}
+
+	/**
+	 * The parts of an attachment the tab shows: a thumbnail, the full URL, and the pixel size
+	 * the artwork editor needs to draw proportions right.
+	 *
+	 * @param int $attachment_id The attachment.
+	 * @return array{id: int, url: string, thumb: string, width: int, height: int, title: string}|null
+	 */
+	public static function attachment_summary( $attachment_id ) {
+		$url = wp_get_attachment_image_url( $attachment_id, 'full' );
+		if ( ! $url ) {
+			return null;
+		}
+		$thumb = wp_get_attachment_image_url( $attachment_id, 'medium' );
+		$meta  = wp_get_attachment_metadata( $attachment_id );
+
+		return array(
+			'id'     => (int) $attachment_id,
+			'url'    => $url,
+			'thumb'  => $thumb ? $thumb : $url,
+			'width'  => is_array( $meta ) && isset( $meta['width'] ) ? (int) $meta['width'] : 0,
+			'height' => is_array( $meta ) && isset( $meta['height'] ) ? (int) $meta['height'] : 0,
+			'title'  => (string) get_the_title( $attachment_id ),
+		);
+	}
+}

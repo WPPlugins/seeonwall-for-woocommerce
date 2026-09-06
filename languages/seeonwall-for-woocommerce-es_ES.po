@@ -7,10 +7,10 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: SeeOnWall for WooCommerce 1.15.0\n"
+"Project-Id-Version: SeeOnWall for WooCommerce 1.16.0\n"
 "Report-Msgid-Bugs-To: https://seeonwall.com\n"
-"POT-Creation-Date: 2026-09-05 00:08+0200\n"
-"PO-Revision-Date: 2026-08-15 14:32+0200\n"
+"POT-Creation-Date: 2026-09-05 13:40+0200\n"
+"PO-Revision-Date: 2026-09-05 13:45+0200\n"
 "Last-Translator: SeeOnWall <hello@seeonwall.com>\n"
 "Language-Team: Spanish\n"
 "Language: es_ES\n"
@@ -55,8 +55,8 @@ msgid ""
 "That SeeOnWall account is already connected to another store. Each store "
 "needs its own account."
 msgstr ""
-"Esa cuenta de SeeOnWall ya está conectada a otra tienda. Cada tienda "
-"necesita su propia cuenta."
+"Esa cuenta de SeeOnWall ya está conectada a otra tienda. Cada tienda necesita"
+" su propia cuenta."
 
 #: includes/class-seeonwall-connect.php:350
 msgid ""
@@ -77,6 +77,34 @@ msgstr "No se ha podido iniciar la reconexión."
 #: includes/class-seeonwall-connect.php:450
 msgid "Could not reconnect this domain."
 msgstr "No se ha podido reconectar este dominio."
+
+#: includes/class-seeonwall-elementor-widget.php:33
+msgid "SeeOnWall button"
+msgstr "Botón SeeOnWall"
+
+#: includes/class-seeonwall-elementor-widget.php:70
+msgid "Product"
+msgstr "Producto"
+
+#: includes/class-seeonwall-elementor-widget.php:76
+msgid "Product ID"
+msgstr "ID del producto"
+
+#: includes/class-seeonwall-elementor-widget.php:80
+msgid ""
+"Leave at 0 on a product page or in a single-product template; the product "
+"being viewed is used."
+msgstr ""
+"Déjalo en 0 en una página de producto o en una plantilla de producto "
+"individual; se usa el producto que se está viendo."
+
+#: includes/class-seeonwall-elementor-widget.php:104
+msgid ""
+"SeeOnWall button — shown on the storefront for the product being viewed, when"
+" it has an image and a size."
+msgstr ""
+"Botón SeeOnWall: se muestra en la tienda para el producto que se está viendo,"
+" cuando tiene imagen y tamaño."
 
 #: includes/class-seeonwall-privacy.php:42
 msgid ""
@@ -115,11 +143,11 @@ msgstr "Texto sugerido:"
 
 #: includes/class-seeonwall-privacy.php:52
 msgid ""
-"Our product pages offer a \"See on your wall\" preview, provided by "
-"SeeOnWall (seeonwall.com). To make the preview work, your browser loads a "
-"script from seeonwall.com, and the poster image address and physical "
-"dimensions of the product you are looking at are passed to it. This happens "
-"on every product page that offers the preview, whether or not you open it."
+"Our product pages offer a \"See on your wall\" preview, provided by SeeOnWall"
+" (seeonwall.com). To make the preview work, your browser loads a script from "
+"seeonwall.com, and the poster image address and physical dimensions of the "
+"product you are looking at are passed to it. This happens on every product "
+"page that offers the preview, whether or not you open it."
 msgstr ""
 "Nuestras páginas de producto ofrecen una vista previa «Ver en tu pared», "
 "proporcionada por SeeOnWall (seeonwall.com). Para que la vista previa "
@@ -133,11 +161,11 @@ msgid ""
 "If you open the preview, you interact with SeeOnWall directly rather than "
 "with this store. You can either pick a stock room scene, which uploads "
 "nothing at all, or upload or take a photo of your own wall. A wall photo you "
-"upload is stored by SeeOnWall in a Cloudflare R2 bucket in the European "
-"Union and analysed by Google Vertex AI, through Google's EU Data Boundary "
+"upload is stored by SeeOnWall in a Cloudflare R2 bucket in the European Union"
+" and analysed by Google Vertex AI, through Google's EU Data Boundary "
 "endpoint, to find the corners of the wall so the poster can be drawn at the "
-"right size. The photo stays within the EU for its whole lifetime and is "
-"never used to train models."
+"right size. The photo stays within the EU for its whole lifetime and is never"
+" used to train models."
 msgstr ""
 "Si abres la vista previa, interactúas directamente con SeeOnWall y no con "
 "esta tienda. Puedes elegir una escena de habitación predefinida, que no sube "
@@ -175,10 +203,10 @@ msgstr ""
 #: includes/class-seeonwall-privacy.php:73
 msgid ""
 "If you have connected the plugin to SeeOnWall, the email address of the "
-"WordPress administrator who clicked Connect was sent to the service to "
-"create the account, and is used for account notices and billing. That is "
-"your data as the store owner, not your shoppers', so it does not belong in "
-"the text above."
+"WordPress administrator who clicked Connect was sent to the service to create"
+" the account, and is used for account notices and billing. That is your data "
+"as the store owner, not your shoppers', so it does not belong in the text "
+"above."
 msgstr ""
 "Si has conectado el plugin con SeeOnWall, la dirección de correo del "
 "administrador de WordPress que pulsó «Conectar» se envió al servicio para "
@@ -186,60 +214,213 @@ msgstr ""
 "datos como propietario de la tienda, no los de tus compradores, así que no "
 "corresponden al texto anterior."
 
-#: includes/class-seeonwall-product-inset.php:49
-msgid "SeeOnWall artwork inset"
-msgstr "Área de la lámina en SeeOnWall"
+#: includes/class-seeonwall-product-csv.php:52
+msgid "SeeOnWall preview"
+msgstr "Vista previa SeeOnWall"
 
-#: includes/class-seeonwall-product-inset.php:50
-msgid "e.g. 14.07,23.6,70.07,50.2"
-msgstr "p. ej. 14.07,23.6,70.07,50.2"
+#: includes/class-seeonwall-product-csv.php:53
+msgid "SeeOnWall image"
+msgstr "Imagen SeeOnWall"
 
-#: includes/class-seeonwall-product-inset.php:53
-msgid ""
-"Only needed if this product's poster image is a mockup — the print on a "
-"background, or in a frame. Give the rectangle the print itself occupies as "
-"left,top,width,height percentages of the image, so the wall preview shows it "
-"at its true size. Requires the SeeOnWall image URL custom field to be set: "
-"the inset is measured against that specific image and is ignored without it. "
-"Leave blank to use the whole image."
-msgstr ""
-"Solo hace falta si la imagen de este producto es un mockup: la lámina sobre "
-"un fondo o dentro de un marco. Indica el rectángulo que ocupa la lámina en "
-"sí como porcentajes de la imagen: izquierda,arriba,ancho,alto. Así la vista "
-"previa en la pared la muestra a su tamaño real. Requiere que esté definido "
-"el campo personalizado con la URL de imagen de SeeOnWall: el área se mide "
-"sobre esa imagen concreta y sin ella se ignora. Déjalo en blanco para usar "
-"la imagen completa."
+#: includes/class-seeonwall-product-csv.php:54
+msgid "SeeOnWall artwork area"
+msgstr "Área de la obra SeeOnWall"
 
-#: includes/class-seeonwall-settings.php:71
-msgid "Settings"
-msgstr "Ajustes"
+#: includes/class-seeonwall-product-csv.php:55
+msgid "SeeOnWall sizes"
+msgstr "Tamaños SeeOnWall"
 
-#: includes/class-seeonwall-settings.php:72
-msgid "Connect"
-msgstr "Conectar"
-
-#: includes/class-seeonwall-settings.php:119
-msgid "SeeOnWall is active."
-msgstr "SeeOnWall está activo."
-
-#: includes/class-seeonwall-settings.php:120
-msgid "Connect your store to put a \"See on your wall\" button on your product pages. It takes one click — there is no signup and no API key to copy."
-msgstr "Conecta tu tienda para poner un botón «Ver en tu pared» en tus páginas de producto. Basta un clic: no hay registro ni clave de API que copiar."
-
-#: includes/class-seeonwall-settings.php:122
-msgid "Connect to SeeOnWall"
-msgstr "Conectar con SeeOnWall"
-
-#: includes/class-seeonwall-settings.php:124
-msgid "Dismiss"
-msgstr "Descartar"
-
-#: includes/class-seeonwall-settings.php:187
-#: includes/class-seeonwall-settings.php:188
+#: includes/class-seeonwall-product-csv.php:126
+#: includes/class-seeonwall-product-list.php:65
+#: includes/class-seeonwall-product-list.php:70
+#: includes/class-seeonwall-product-list.php:116
+#: includes/class-seeonwall-product-list.php:134
+#: includes/class-seeonwall-product-panel.php:70
+#: includes/class-seeonwall-settings.php:189
+#: includes/class-seeonwall-settings.php:190
+#: includes/class-seeonwall-settings.php:208
 msgid "SeeOnWall"
 msgstr "SeeOnWall"
 
-#: includes/class-seeonwall-settings.php:282
+#: includes/class-seeonwall-product-list.php:137
+msgid "— No change —"
+msgstr "— Sin cambios —"
+
+#: includes/class-seeonwall-product-list.php:221
+#: includes/class-seeonwall-product-panel.php:113
+msgid "Follow the store setting"
+msgstr "Seguir el ajuste de la tienda"
+
+#: includes/class-seeonwall-product-list.php:222
+#: includes/class-seeonwall-product-panel.php:114
+msgid "Always show the button"
+msgstr "Mostrar siempre el botón"
+
+#: includes/class-seeonwall-product-list.php:223
+#: includes/class-seeonwall-product-panel.php:115
+msgid "Never show the button"
+msgstr "No mostrar nunca el botón"
+
+#: includes/class-seeonwall-product-panel.php:111
+msgid "Wall preview"
+msgstr "Vista previa en la pared"
+
+#: includes/class-seeonwall-product-panel.php:118
+msgid ""
+"Whether this product gets the \"See on your wall\" button. The store setting,"
+" under WooCommerce → SeeOnWall, decides what \"Follow the store setting\" "
+"means."
+msgstr ""
+"Si este producto tiene el botón «Ver en tu pared». El ajuste de la tienda, en"
+" WooCommerce → SeeOnWall, decide qué significa «Seguir el ajuste de la "
+"tienda»."
+
+#: includes/class-seeonwall-product-panel.php:136
+msgid "Print sizes"
+msgstr "Tamaños de la lámina"
+
+#. translators: %s: the store's dimension unit, e.g. "cm"
+#: includes/class-seeonwall-product-panel.php:140
+#, php-format
+msgid ""
+"Optional. The sizes this print is sold in, as width x height in %s, separated"
+" by commas — for a product that has no variations to carry them. A variable "
+"product uses its variations' dimensions instead. Leave blank to use Shipping "
+"→ Dimensions."
+msgstr ""
+"Opcional. Los tamaños en que se vende esta lámina, como ancho x alto en %s, "
+"separados por comas, para un producto sin variaciones que los lleven. Un "
+"producto variable usa en su lugar las dimensiones de sus variaciones. Déjalo "
+"en blanco para usar Envío → Dimensiones."
+
+#: includes/class-seeonwall-product-panel.php:148
+msgid "Poster image URL"
+msgstr "URL de la imagen del póster"
+
+#: includes/class-seeonwall-product-panel.php:151
+msgid ""
+"Optional. A clean, flat image of the print to preview instead of the product "
+"image. Leave blank to use the product image."
+msgstr ""
+"Opcional. Una imagen limpia y plana de la lámina para la vista previa en "
+"lugar de la imagen del producto. Déjalo en blanco para usar la imagen del "
+"producto."
+
+#: includes/class-seeonwall-product-panel.php:159
+msgid "Artwork area"
+msgstr "Área de la obra"
+
+#: includes/class-seeonwall-product-panel.php:160
+msgid "e.g. 14.07,23.6,70.07,50.2"
+msgstr "p. ej. 14.07,23.6,70.07,50.2"
+
+#: includes/class-seeonwall-product-panel.php:162
+msgid ""
+"Only needed if the poster image is a mockup — the print on a background, or "
+"in a frame. Give the rectangle the print itself occupies as "
+"left,top,width,height percentages of the image. Requires a poster image "
+"chosen above; ignored otherwise. Leave blank to use the whole image."
+msgstr ""
+"Solo es necesario si la imagen del póster es un mockup: la lámina sobre un "
+"fondo o dentro de un marco. Indica el rectángulo que ocupa la lámina en sí "
+"como porcentajes de la imagen: izquierda,arriba,ancho,alto. Requiere una "
+"imagen del póster elegida arriba; de lo contrario se ignora. Déjalo en blanco"
+" para usar toda la imagen."
+
+#: includes/class-seeonwall-product-panel.php:174
+msgid "Test this product"
+msgstr "Probar este producto"
+
+#: includes/class-seeonwall-product-status.php:306
+msgid "Live"
+msgstr "Visible"
+
+#: includes/class-seeonwall-product-status.php:310
+msgid "Not connected"
+msgstr "No conectado"
+
+#: includes/class-seeonwall-product-status.php:312
+msgid "Hidden"
+msgstr "Oculto"
+
+#: includes/class-seeonwall-product-status.php:314
+msgid "Not enabled"
+msgstr "No activado"
+
+#: includes/class-seeonwall-product-status.php:316
+msgid "No image"
+msgstr "Sin imagen"
+
+#: includes/class-seeonwall-product-status.php:319
+msgid "No size"
+msgstr "Sin tamaño"
+
+#: includes/class-seeonwall-products-api.php:184
+msgid "Still checking your products — try again in a moment."
+msgstr ""
+"Aún se están comprobando tus productos: inténtalo de nuevo en un momento."
+
+#: includes/class-seeonwall-settings.php:73
+#: includes/class-seeonwall-settings.php:237
+msgid "Settings"
+msgstr "Ajustes"
+
+#: includes/class-seeonwall-settings.php:74
+msgid "Connect"
+msgstr "Conectar"
+
+#: includes/class-seeonwall-settings.php:121
+msgid "SeeOnWall is active."
+msgstr "SeeOnWall está activo."
+
+#: includes/class-seeonwall-settings.php:122
+msgid ""
+"Connect your store to put a \"See on your wall\" button on your product "
+"pages. It takes one click — there is no signup and no API key to copy."
+msgstr ""
+"Conecta tu tienda para poner un botón «Ver en tu pared» en tus páginas de "
+"producto. Basta un clic: no hay registro ni clave de API que copiar."
+
+#: includes/class-seeonwall-settings.php:124
+msgid "Connect to SeeOnWall"
+msgstr "Conectar con SeeOnWall"
+
+#: includes/class-seeonwall-settings.php:126
+msgid "Dismiss"
+msgstr "Descartar"
+
+#: includes/class-seeonwall-settings.php:238
+msgid "Button"
+msgstr "Botón"
+
+#: includes/class-seeonwall-settings.php:239
+msgid "Products"
+msgstr "Productos"
+
+#: includes/class-seeonwall-account-api.php:222
 msgid "Not connected to SeeOnWall."
 msgstr "Sin conexión con SeeOnWall."
+
+#: assets/js/block.js:32
+msgid ""
+"Shows the “See on your wall” button here — for the product being viewed, or "
+"the product named below."
+msgstr ""
+"Muestra aquí el botón «Ver en tu pared», para el producto que se está viendo "
+"o el indicado abajo."
+
+#: assets/js/block.js:33
+msgid ""
+"Name a product below, or place this block in a product template. Nothing is "
+"shown until then."
+msgstr ""
+"Indica un producto abajo o coloca este bloque en una plantilla de producto. "
+"Hasta entonces no se muestra nada."
+
+#: assets/js/block.js:46
+msgid ""
+"Leave at 0 on a product page or in a product template; the product being "
+"viewed is used."
+msgstr ""
+"Déjalo en 0 en una página de producto o en una plantilla de producto; se usa "
+"el producto que se está viendo."

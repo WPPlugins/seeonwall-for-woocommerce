@@ -1,0 +1,409 @@
+/*
+ * The SeeOnWall tab in WooCommerce's Product data box (ADR 208).
+ *
+ * Built from wp-admin's own parts where it has one — `.button`, `.button-link`, `.description`,
+ * `.notice`, the panel's own `.options_group` — in the spirit of ADR 207. What is here is the
+ * handful of things core has no component for: the status card, the checklist, the image row
+ * and the artwork editor. Colours are wp-admin's: #00a32a success, #dba617 warning, #d63638
+ * error, #2271b1 link, #f6f7f7 / #c3c4c7 / #dcdcde surfaces, #646970 muted text.
+ *
+ * Scoped to the panel id so nothing leaks into the rest of the product screen.
+ */
+
+#seeonwall_product_data.is-enhanced .seeonwall-product__fallback {
+	display: none;
+}
+
+#seeonwall_product_data .seeonwall-product__test-label {
+	margin: 0 0 6px;
+	font-weight: 600;
+}
+
+#seeonwall_product_data .sow-panel {
+	padding: 12px 12px 4px;
+	max-width: 760px;
+}
+
+#seeonwall_product_data .sow-panel h4 {
+	margin: 0 0 4px;
+	font-size: 13px;
+}
+
+#seeonwall_product_data .sow-panel p {
+	padding: 0;
+	margin: 0 0 8px;
+}
+
+#seeonwall_product_data .sow-panel .description {
+	color: #646970;
+}
+
+#seeonwall_product_data .sow-muted {
+	color: #646970;
+}
+
+#seeonwall_product_data .sow-warn {
+	color: #d63638;
+}
+
+/* ── Status card ── */
+
+#seeonwall_product_data .sow-status {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 12px 24px;
+	align-items: flex-start;
+	justify-content: space-between;
+	padding: 12px 14px;
+	margin-bottom: 12px;
+	background: #f6f7f7;
+	border: 1px solid #c3c4c7;
+	border-left-width: 4px;
+	border-left-color: #dba617;
+	border-radius: 2px;
+}
+
+#seeonwall_product_data .sow-status--live {
+	border-left-color: #00a32a;
+}
+
+#seeonwall_product_data .sow-status__text {
+	flex: 1 1 280px;
+	min-width: 0;
+}
+
+#seeonwall_product_data .sow-status__title {
+	font-size: 14px;
+	font-weight: 600;
+	margin-bottom: 2px;
+}
+
+#seeonwall_product_data .sow-status__body {
+	margin: 0;
+}
+
+#seeonwall_product_data .sow-dot {
+	display: inline-block;
+	width: 10px;
+	height: 10px;
+	margin-right: 8px;
+	border-radius: 50%;
+	background: #dba617;
+	vertical-align: -1px;
+}
+
+#seeonwall_product_data .sow-status--live .sow-dot {
+	background: #00a32a;
+}
+
+#seeonwall_product_data .sow-status__test {
+	flex: 0 1 260px;
+}
+
+#seeonwall_product_data .sow-status__test .description {
+	margin: 6px 0 0;
+	font-size: 12px;
+}
+
+/* The mount keeps the storefront's own spacing wrapper; in the card it needs none. */
+#seeonwall_product_data .sow-status__test .seeonwall-button-spacing {
+	margin: 0 !important;
+}
+
+/* ── Checklist ── */
+
+#seeonwall_product_data .sow-checks {
+	margin: 0 0 20px;
+	padding: 0;
+	list-style: none;
+	border: 1px solid #dcdcde;
+	border-radius: 2px;
+}
+
+#seeonwall_product_data .sow-check {
+	display: grid;
+	grid-template-columns: 24px 130px minmax(0, 1fr) auto;
+	gap: 0 10px;
+	align-items: center;
+	padding: 8px 12px;
+	margin: 0;
+	border-top: 1px solid #dcdcde;
+}
+
+#seeonwall_product_data .sow-check:first-child {
+	border-top: 0;
+}
+
+#seeonwall_product_data .sow-check__icon {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	font-size: 12px;
+	font-weight: 700;
+	color: #fff;
+	background: #00a32a;
+}
+
+#seeonwall_product_data .sow-check--fail .sow-check__icon {
+	background: #dba617;
+}
+
+#seeonwall_product_data .sow-check__label {
+	font-weight: 600;
+}
+
+#seeonwall_product_data .sow-check__detail {
+	color: #646970;
+	min-width: 0;
+}
+
+#seeonwall_product_data .sow-check--fail .sow-check__detail {
+	color: #1d2327;
+}
+
+@media screen and (max-width: 782px) {
+	#seeonwall_product_data .sow-check {
+		grid-template-columns: 24px minmax(0, 1fr);
+		gap: 4px 10px;
+	}
+
+	#seeonwall_product_data .sow-check__detail,
+	#seeonwall_product_data .sow-check__action {
+		grid-column: 2;
+	}
+}
+
+/* ── Sections ── */
+
+#seeonwall_product_data .sow-section {
+	padding: 0 0 16px;
+	margin: 0 0 16px;
+	border-bottom: 1px solid #dcdcde;
+}
+
+#seeonwall_product_data .sow-actions {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px 12px;
+}
+
+#seeonwall_product_data .sow-actions .button-link {
+	padding: 0;
+	line-height: 30px;
+}
+
+#seeonwall_product_data .sow-radios {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	margin: 8px 0;
+}
+
+#seeonwall_product_data .sow-radio {
+	display: flex;
+	align-items: baseline;
+	gap: 8px;
+	float: none;
+	width: auto;
+	margin: 0;
+}
+
+#seeonwall_product_data .sow-radio input[type='radio'] {
+	margin: 0;
+	flex: none;
+	vertical-align: baseline;
+}
+
+#seeonwall_product_data .sow-radio__detail {
+	color: #646970;
+}
+
+/* ── Poster image ── */
+
+#seeonwall_product_data .sow-image {
+	display: flex;
+	gap: 14px;
+	align-items: flex-start;
+	margin: 8px 0;
+}
+
+#seeonwall_product_data .sow-image__thumb {
+	flex: none;
+	width: 96px;
+	height: 96px;
+	border: 1px solid #dcdcde;
+	border-radius: 2px;
+	background: #fff;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	overflow: hidden;
+}
+
+#seeonwall_product_data .sow-image__thumb img {
+	max-width: 100%;
+	max-height: 100%;
+	display: block;
+}
+
+#seeonwall_product_data .sow-image__empty {
+	width: 40px;
+	height: 40px;
+	border: 2px dashed #c3c4c7;
+	border-radius: 2px;
+}
+
+#seeonwall_product_data .sow-image__body {
+	flex: 1 1 auto;
+	min-width: 0;
+}
+
+#seeonwall_product_data .sow-image__state {
+	margin-bottom: 8px;
+}
+
+#seeonwall_product_data .sow-image__url {
+	word-break: break-all;
+}
+
+#seeonwall_product_data .sow-urlform {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	align-items: center;
+	margin-top: 8px;
+}
+
+#seeonwall_product_data .sow-urlform input[type='url'] {
+	flex: 1 1 240px;
+	margin: 0;
+}
+
+/* ── Artwork editor ── */
+
+#seeonwall_product_data .sow-inset {
+	margin: 8px 0;
+}
+
+#seeonwall_product_data .sow-inset__frame {
+	position: relative;
+	width: 100%;
+	max-width: 480px;
+	max-height: 480px;
+	margin: 0 0 8px;
+	user-select: none;
+	touch-action: none;
+	border-radius: 2px;
+	overflow: hidden;
+	background: #f0f0f1;
+}
+
+#seeonwall_product_data .sow-inset__frame img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	-webkit-user-drag: none;
+}
+
+#seeonwall_product_data .sow-inset__scrim {
+	position: absolute;
+	background: rgba(0, 0, 0, 0.45);
+	pointer-events: none;
+}
+
+#seeonwall_product_data .sow-inset__box {
+	position: absolute;
+	outline: 2px solid #fff;
+	box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.6);
+	cursor: move;
+	touch-action: none;
+}
+
+#seeonwall_product_data .sow-inset__box:focus-visible {
+	outline-color: #2271b1;
+}
+
+#seeonwall_product_data .sow-inset__box.is-disabled {
+	cursor: default;
+}
+
+#seeonwall_product_data .sow-inset__handle {
+	position: absolute;
+	width: 12px;
+	height: 12px;
+	/* Negative margin centres the 12px square; the padding widens the hit area to 24px. */
+	margin: -6px;
+	padding: 6px;
+	box-sizing: content-box;
+	background: #fff;
+	background-clip: content-box;
+	border: 1px solid rgba(0, 0, 0, 0.6);
+	border-radius: 2px;
+	touch-action: none;
+}
+
+#seeonwall_product_data .sow-inset__readout {
+	margin-bottom: 4px;
+}
+
+#seeonwall_product_data .sow-inset__notice {
+	margin: 8px 0;
+}
+
+#seeonwall_product_data .sow-footer {
+	margin: 0;
+	padding-bottom: 8px;
+}
+
+/* ── Print sizes ── */
+
+#seeonwall_product_data .sow-current {
+	margin: 8px 0;
+}
+
+#seeonwall_product_data .sow-current dt {
+	font-weight: 600;
+	margin-bottom: 2px;
+}
+
+#seeonwall_product_data .sow-current dd {
+	margin: 0;
+}
+
+#seeonwall_product_data .sow-current .button-link {
+	padding: 0;
+}
+
+#seeonwall_product_data .sow-sizes {
+	list-style: none;
+	margin: 8px 0;
+	padding: 0;
+}
+
+#seeonwall_product_data .sow-sizes__row {
+	display: flex;
+	align-items: center;
+	gap: 6px;
+	margin: 0 0 6px;
+}
+
+#seeonwall_product_data .sow-sizes__row input.small-text {
+	width: 72px;
+	margin: 0;
+}
+
+#seeonwall_product_data .sow-sizes__row.is-invalid input {
+	border-color: #d63638;
+}
+
+#seeonwall_product_data .sow-sizes__unit {
+	color: #646970;
+}
+
+#seeonwall_product_data .sow-sizes__remove {
+	padding: 0 0 0 6px;
+}

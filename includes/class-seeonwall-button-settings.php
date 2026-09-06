@@ -327,6 +327,21 @@ class SeeOnWall_Button_Settings {
 	}
 
 	/**
+	 * The value as a trimmed string, or '' when it is not a scalar at all.
+	 *
+	 * The REST route accepts any JSON body, so an array or an object can arrive in any field.
+	 * Casting one to a string raises a PHP warning and stores the word "Array" — which then
+	 * goes into an attribute on the product page. {@see self::sanitize_size_selector()} guards
+	 * the same way, for the same reason.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string Empty string when the value is not a scalar.
+	 */
+	private static function scalar_string( $value ) {
+		return is_scalar( $value ) ? trim( (string) $value ) : '';
+	}
+
+	/**
 	 * Validate the default frame width in centimetres (ADR 087). Empty means "preview the
 	 * bare print", which is the default for every shop that doesn't sell framed prints.
 	 * Clamped to the widest frame the visualizer's placement editor can express, so a typo
@@ -336,7 +351,7 @@ class SeeOnWall_Button_Settings {
 	 * @return string Empty string when unset, else the numeric width.
 	 */
 	private static function sanitize_frame_width( $value ) {
-		$value = trim( (string) $value );
+		$value = self::scalar_string( $value );
 		if ( '' === $value || ! is_numeric( $value ) ) {
 			return '';
 		}
@@ -355,14 +370,14 @@ class SeeOnWall_Button_Settings {
 	 * rather than an error: a typo here must degrade to the uncropped rendering, not break
 	 * the merchant's product page.
 	 *
-	 * Public because the per-product field in {@see SeeOnWall_Product_Inset} stores the
+	 * Public because the per-product field in {@see SeeOnWall_Product_Meta::set_inset()} stores the
 	 * same shape and must accept exactly the same values.
 	 *
 	 * @param mixed $value Raw inset value.
 	 * @return string Empty string when unset or malformed, else the normalized inset.
 	 */
 	public static function sanitize_inset( $value ) {
-		$value = trim( (string) $value );
+		$value = self::scalar_string( $value );
 		if ( '' === $value ) {
 			return '';
 		}
@@ -400,7 +415,7 @@ class SeeOnWall_Button_Settings {
 	 * @return string
 	 */
 	private static function sanitize_color( $value ) {
-		$value = trim( (string) $value );
+		$value = self::scalar_string( $value );
 		if ( '' === $value ) {
 			return '';
 		}
@@ -415,7 +430,7 @@ class SeeOnWall_Button_Settings {
 	 * @return string Empty string when unset, else `"{n}px"`.
 	 */
 	private static function sanitize_radius( $value ) {
-		$value = trim( (string) $value );
+		$value = self::scalar_string( $value );
 		if ( '' === $value || ! is_numeric( $value ) ) {
 			return '';
 		}

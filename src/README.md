@@ -1,10 +1,11 @@
 # Building the settings page
 
-The SeeOnWall settings screen in WP-Admin is a small React + TypeScript app. The plugin ships the
-compiled output only:
+The SeeOnWall settings screen in WP-Admin, and the SeeOnWall tab on the product edit screen, are
+two small React + TypeScript bundles built from one source tree. The plugin ships the compiled
+output only:
 
-- `../assets/js/settings.js`
-- `../assets/css/settings.css`
+- `../assets/js/settings.js` and `../assets/css/settings.css` — the settings screen
+- `../assets/js/product-panel.js` and `../assets/css/product-panel.css` — the product tab
 
 This directory is the complete, human-readable source those two files are built from, included so
 that the plugin can be independently rebuilt and verified as required by the WordPress.org plugin
@@ -23,11 +24,14 @@ npm install
 npm run build
 ```
 
-This produces `dist/settings.js` and `dist/settings.css`. Copy them into the plugin:
+This produces `dist/settings.js`, `dist/settings.css`, `dist/product-panel.js` and
+`dist/product-panel.css`. Copy them into the plugin:
 
 ```sh
 cp dist/settings.js ../assets/js/settings.js
 cp dist/settings.css ../assets/css/settings.css
+cp dist/product-panel.js ../assets/js/product-panel.js
+cp dist/product-panel.css ../assets/css/product-panel.css
 ```
 
 ## Development
@@ -52,8 +56,9 @@ makes Rollup emit a literal `require("react")`, which throws in the browser.
 automatically, but library/IIFE mode does not, and React checks that value internally — without the
 explicit replacement the bundle throws `ReferenceError: process is not defined`.
 
-See `vite.config.ts` for the full configuration and `../includes/class-seeonwall-settings.php` for
-how the assets are enqueued.
+See `vite.shared.ts` for the full configuration (`vite.config.ts` and `vite.product.config.ts` name
+the two entries), and `../includes/class-seeonwall-settings.php` and
+`../includes/class-seeonwall-product-panel.php` for how the assets are enqueued.
 
 ## Licence
 

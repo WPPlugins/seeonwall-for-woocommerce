@@ -214,8 +214,10 @@ class SeeOnWall_Connect {
 
 		// The frame names kept for the previous shop are not the frame names of this one
 		// (ADR 164). A site that connects to a different shop must not show the frames of the
-		// shop it left.
+		// shop it left. The new shop's names are read here and now, in the merchant's own
+		// request, so the first product page after connecting already carries them (ADR 212).
 		SeeOnWall_Frame_Presets::flush();
+		SeeOnWall_Frame_Presets::refresh();
 	}
 
 	/**

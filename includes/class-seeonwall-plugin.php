@@ -1,7 +1,7 @@
 <?php
 /**
- * Main plugin singleton — wires up the connect handshake, admin settings page, and storefront
- * button injection. See seeonwall.php for the load order (only booted once WooCommerce is
+ * Main plugin singleton — wires up the connect handshake, admin settings page, the product
+ * tab and list surfaces, and storefront button injection. See seeonwall.php for the load order (only booted once WooCommerce is
  * confirmed active).
  *
  * @package SeeOnWall
@@ -47,9 +47,17 @@ class SeeOnWall_Plugin {
 	public function boot() {
 		SeeOnWall_Connect::init();
 		SeeOnWall_Settings::init();
+		SeeOnWall_Account_Api::init();
 		SeeOnWall_Button_Settings::init();
-		SeeOnWall_Product_Inset::init();
+		SeeOnWall_Frame_Presets::init();
+		SeeOnWall_Product_Status::init();
 		SeeOnWall_Storefront::init();
+		SeeOnWall_Product_Panel::init();
+		SeeOnWall_Product_List::init();
+		SeeOnWall_Product_CSV::init();
+		SeeOnWall_Products_Api::init();
+		SeeOnWall_Block::init();
+		SeeOnWall_Elementor::init();
 		SeeOnWall_Privacy::init();
 	}
 }

@@ -1,0 +1,38 @@
+/*
+ * The SeeOnWall column on Products → All products (ADR 208).
+ *
+ * A dot and a word, in wp-admin's own colours: #00a32a is its success green, #dba617 its
+ * warning amber, #8c8f94 its muted grey. Nothing else — the column is one of WooCommerce's,
+ * and it should look like one.
+ */
+.seeonwall-status {
+	white-space: nowrap;
+}
+
+.seeonwall-status::before {
+	content: '';
+	display: inline-block;
+	width: 8px;
+	height: 8px;
+	margin-right: 6px;
+	border-radius: 50%;
+	background: #8c8f94;
+	vertical-align: middle;
+	position: relative;
+	top: -1px;
+}
+
+.seeonwall-status--live::before {
+	background: #00a32a;
+}
+
+.seeonwall-status--no_image::before,
+.seeonwall-status--no_size::before {
+	background: #dba617;
+}
+
+@media screen and (max-width: 782px) {
+	.wp-list-table .column-seeonwall {
+		display: none;
+	}
+}

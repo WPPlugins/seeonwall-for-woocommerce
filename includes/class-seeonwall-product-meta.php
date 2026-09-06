@@ -1,0 +1,400 @@
+<?php
+/**
+ * The per-product settings, and the post meta they live in (ADR 208).
+ *
+ * Three things are decided per product and not per store: whether this product gets the
+ * button, which image the wall preview shows, and — when that image is a mockup — which
+ * rectangle of it is the print (ADR 092). Each is one post meta key, and this class is the
+ * only place those keys are read or written. The product tab, the quick-edit and bulk-edit
+ * panels, the CSV columns and the storefront all go through it, so a value written on one
+ * surface means the same thing on every other.
+ *
+ * The two keys that predate the tab, `seeonwall_preview_enabled` and `seeonwall_image_url`,
+ * keep their names and stay unprefixed. A merchant who set them by hand in the Custom Fields
+ * panel, or with `update_post_meta()` from a script, keeps what they set. The attachment ID
+ * the media picker writes is new and prefixed, since a number chosen in a picker is not a
+ * value anyone edits by hand.
+ *
+ * @package SeeOnWall
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * Reads and writes the per-product SeeOnWall settings.
+ */
+class SeeOnWall_Product_Meta {
+
+	/**
+	 * Whether this product gets the button: 'yes', 'no', or '' to follow the store setting.
+	 *
+	 * Three states, not two (ADR 208, following the Shopify override of ADR 084). '' defers
+	 * to the store's product-visibility setting; 'yes' shows the button whatever that
+	 * setting says; 'no' hides it whatever that setting says. The store setting decides what
+	 * '' means: under "all products with dimensions" it shows, under "only products with the
+	 * preview enabled" it does not.
+	 */
+	const ENABLED_KEY = 'seeonwall_preview_enabled';
+
+	/** An image URL the merchant typed or imported. Honoured as the poster image when set. */
+	const IMAGE_URL_KEY = 'seeonwall_image_url';
+
+	/** A media-library attachment the merchant picked. Wins over the URL when both are set. */
+	const IMAGE_ID_KEY = '_seeonwall_image_id';
+
+	/** The artwork rectangle inside the poster image, as "left,top,width,height" (ADR 092). */
+	const INSET_KEY = '_seeonwall_poster_inset';
+
+	/**
+	 * The sizes a product is sold in, as "WxH,WxH" in the store's dimension unit (ADR 208).
+	 *
+	 * For a product that has no variations to carry its sizes: a simple product sold in three
+	 * sizes through an add-on, or one whose Shipping dimensions describe the box and not the
+	 * print. In the store's unit and not in centimetres, so it reads like the Dimensions fields
+	 * beside it and moves with them if the store changes its unit. The resolver converts.
+	 */
+	const SIZES_KEY = '_seeonwall_poster_sizes';
+
+	/** The most sizes one product declares. Past this a size picker stops being a picker. */
+	const MAX_SIZES = 20;
+
+	/** The three values {@see self::ENABLED_KEY} can hold. */
+	const ENABLED_STATES = array( '', 'yes', 'no' );
+
+	/**
+	 * Read the preview state of a product, normalised to one of {@see self::ENABLED_STATES}.
+	 *
+	 * The meta was a plain string in the Custom Fields panel before the tab existed, so any
+	 * of the common truthy spellings count as 'yes' and the common falsy ones as 'no'. A
+	 * value that is neither — a typo, a word — is treated as unset rather than as 'no': a
+	 * merchant who wrote "maybe" did not decide, and the store setting is the answer for a
+	 * product that did not decide.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return string '', 'yes' or 'no'.
+	 */
+	public static function enabled( $product ) {
+		return self::normalize_enabled( self::read( $product, self::ENABLED_KEY ) );
+	}
+
+	/**
+	 * Map any stored or submitted spelling of the preview state onto the three states.
+	 *
+	 * @param mixed $value A raw value.
+	 * @return string '', 'yes' or 'no'.
+	 */
+	public static function normalize_enabled( $value ) {
+		if ( is_bool( $value ) ) {
+			return $value ? 'yes' : 'no';
+		}
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+		$value = strtolower( trim( (string) $value ) );
+		if ( in_array( $value, array( 'yes', '1', 'true', 'on', 'show' ), true ) ) {
+			return 'yes';
+		}
+		if ( in_array( $value, array( 'no', '0', 'false', 'off', 'hide' ), true ) ) {
+			return 'no';
+		}
+		return '';
+	}
+
+	/**
+	 * Write the preview state. '' deletes the meta rather than storing an empty string, so
+	 * "follow the store setting" is the absence of a decision, the same as it was before the
+	 * tab existed.
+	 *
+	 * @param WC_Product $product The product. The caller saves it.
+	 * @param mixed      $value   Any spelling; see {@see self::normalize_enabled()}.
+	 */
+	public static function set_enabled( WC_Product $product, $value ) {
+		$state = self::normalize_enabled( $value );
+		if ( '' === $state ) {
+			$product->delete_meta_data( self::ENABLED_KEY );
+		} else {
+			$product->update_meta_data( self::ENABLED_KEY, $state );
+		}
+		SeeOnWall_Product_Status::flush();
+	}
+
+	/**
+	 * The attachment ID of the picked poster image, or 0.
+	 *
+	 * An ID whose attachment is gone counts as 0: the merchant deleted the image from the
+	 * media library, and a preview of a missing file is a broken preview. The meta itself is
+	 * left in place, so the tab can say what happened instead of showing nothing.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return int
+	 */
+	public static function image_id( $product ) {
+		$id = absint( self::read( $product, self::IMAGE_ID_KEY ) );
+		return $id && wp_attachment_is_image( $id ) ? $id : 0;
+	}
+
+	/**
+	 * The stored attachment ID, whether or not the attachment still exists.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return int
+	 */
+	public static function raw_image_id( $product ) {
+		return absint( self::read( $product, self::IMAGE_ID_KEY ) );
+	}
+
+	/**
+	 * The typed poster image URL, validated as a URL, or ''.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return string
+	 */
+	public static function image_url( $product ) {
+		return self::sanitize_image_url( self::read( $product, self::IMAGE_URL_KEY ) );
+	}
+
+	/**
+	 * Validate a poster image URL. Anything `esc_url_raw()` will not vouch for is ''.
+	 *
+	 * @param mixed $value A raw value.
+	 * @return string
+	 */
+	public static function sanitize_image_url( $value ) {
+		if ( ! is_scalar( $value ) ) {
+			return '';
+		}
+		$value = trim( (string) $value );
+		if ( '' === $value ) {
+			return '';
+		}
+		$url = esc_url_raw( $value, array( 'http', 'https' ) );
+		return $url ? $url : '';
+	}
+
+	/**
+	 * The poster image the merchant declared for this product, or null when they declared
+	 * none and the storefront falls back to the product's own image.
+	 *
+	 * The picked attachment wins over the typed URL. The tab clears one when the merchant
+	 * sets the other, so the two only coexist when a script or an import wrote them, and
+	 * the picker is the more deliberate of the two.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return array{source: string, url: string, id: int}|null `source` is 'library' or 'url'.
+	 */
+	public static function declared_image( $product ) {
+		$id = self::image_id( $product );
+		if ( $id ) {
+			$url = wp_get_attachment_image_url( $id, 'full' );
+			if ( $url ) {
+				return array(
+					'source' => 'library',
+					'url'    => $url,
+					'id'     => $id,
+				);
+			}
+		}
+
+		$url = self::image_url( $product );
+		if ( '' !== $url ) {
+			return array(
+				'source' => 'url',
+				'url'    => $url,
+				'id'     => 0,
+			);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Point the product at a media-library image. Clears the typed URL, since the picker
+	 * replaces it, and clears the inset, since a rectangle measured on the previous image
+	 * says nothing about this one (ADR 092) — unless the image is the one already set.
+	 *
+	 * @param WC_Product $product The product. The caller saves it.
+	 * @param int        $id      Attachment ID, or 0 to clear.
+	 */
+	public static function set_image_id( WC_Product $product, $id ) {
+		$id = absint( $id );
+		if ( self::raw_image_id( $product ) === $id ) {
+			return;
+		}
+		if ( $id ) {
+			$product->update_meta_data( self::IMAGE_ID_KEY, (string) $id );
+			$product->delete_meta_data( self::IMAGE_URL_KEY );
+		} else {
+			$product->delete_meta_data( self::IMAGE_ID_KEY );
+		}
+		$product->delete_meta_data( self::INSET_KEY );
+		SeeOnWall_Product_Status::flush();
+	}
+
+	/**
+	 * Point the product at an image URL. Clears the picked attachment and the inset for the
+	 * reasons {@see self::set_image_id()} gives — unless the URL is the one already set.
+	 *
+	 * @param WC_Product $product The product. The caller saves it.
+	 * @param mixed      $url     The URL, or '' to clear.
+	 */
+	public static function set_image_url( WC_Product $product, $url ) {
+		$url = self::sanitize_image_url( $url );
+		if ( self::image_url( $product ) === $url ) {
+			return;
+		}
+		if ( '' !== $url ) {
+			$product->update_meta_data( self::IMAGE_URL_KEY, $url );
+			$product->delete_meta_data( self::IMAGE_ID_KEY );
+		} else {
+			$product->delete_meta_data( self::IMAGE_URL_KEY );
+		}
+		$product->delete_meta_data( self::INSET_KEY );
+		SeeOnWall_Product_Status::flush();
+	}
+
+	/**
+	 * The stored artwork inset, or '' when unset.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return string
+	 */
+	public static function inset( $product ) {
+		$value = self::read( $product, self::INSET_KEY );
+		return is_string( $value ) ? $value : '';
+	}
+
+	/**
+	 * Store an artwork inset. Anything malformed clears the field rather than persisting a
+	 * value the visualizer and the compositor would silently ignore at render time.
+	 *
+	 * @param WC_Product $product The product. The caller saves it.
+	 * @param mixed      $value   Raw "left,top,width,height".
+	 */
+	public static function set_inset( WC_Product $product, $value ) {
+		$clean = SeeOnWall_Button_Settings::sanitize_inset( $value );
+		if ( '' === $clean ) {
+			$product->delete_meta_data( self::INSET_KEY );
+		} else {
+			$product->update_meta_data( self::INSET_KEY, $clean );
+		}
+		SeeOnWall_Product_Status::flush();
+	}
+
+	/**
+	 * The declared sizes, as pairs in the store's dimension unit, or an empty array.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return array<int, array{w: float, h: float}>
+	 */
+	public static function sizes( $product ) {
+		return self::parse_sizes( self::read( $product, self::SIZES_KEY ) );
+	}
+
+	/**
+	 * Store the declared sizes. Anything malformed is dropped rather than persisted; an empty
+	 * result clears the field.
+	 *
+	 * @param WC_Product $product The product. The caller saves it.
+	 * @param mixed      $value   Raw "WxH,WxH".
+	 */
+	public static function set_sizes( WC_Product $product, $value ) {
+		$clean = self::sanitize_sizes( $value );
+		if ( '' === $clean ) {
+			$product->delete_meta_data( self::SIZES_KEY );
+		} else {
+			$product->update_meta_data( self::SIZES_KEY, $clean );
+		}
+		SeeOnWall_Product_Status::flush();
+	}
+
+	/**
+	 * Normalise a "WxH,WxH" list: plain positive decimals, the unit sign tolerated either way
+	 * (`x`, `×`, `X`), duplicates dropped, smallest area first, at most {@see self::MAX_SIZES}.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return string '' when nothing usable, else the canonical list.
+	 */
+	public static function sanitize_sizes( $value ) {
+		$pairs = self::parse_sizes( $value );
+		if ( ! $pairs ) {
+			return '';
+		}
+		$entries = array();
+		foreach ( $pairs as $pair ) {
+			$entries[] = SeeOnWall_Variations::format_number( $pair['w'] ) . 'x' . SeeOnWall_Variations::format_number( $pair['h'] );
+		}
+		return implode( ',', $entries );
+	}
+
+	/**
+	 * Parse a "WxH,WxH" list into pairs. Total: a malformed entry is skipped, never fatal.
+	 *
+	 * @param mixed $value Raw value.
+	 * @return array<int, array{w: float, h: float}> Distinct, smallest area first.
+	 */
+	public static function parse_sizes( $value ) {
+		if ( ! is_scalar( $value ) ) {
+			return array();
+		}
+		$value = str_replace( array( '×', 'X', ' ' ), array( 'x', 'x', '' ), (string) $value );
+		$pairs = array();
+		foreach ( explode( ',', $value ) as $entry ) {
+			$parts = explode( 'x', $entry );
+			if ( 2 !== count( $parts ) ) {
+				continue;
+			}
+			list( $w, $h ) = $parts;
+			// Plain decimals only, the rule every other size field in this plugin applies.
+			if ( ! preg_match( '/^\d+(?:\.\d+)?$/', $w ) || ! preg_match( '/^\d+(?:\.\d+)?$/', $h ) ) {
+				continue;
+			}
+			$w = (float) $w;
+			$h = (float) $h;
+			if ( $w <= 0 || $h <= 0 ) {
+				continue;
+			}
+			$key           = SeeOnWall_Variations::format_number( $w ) . 'x' . SeeOnWall_Variations::format_number( $h );
+			$pairs[ $key ] = array(
+				'w' => $w,
+				'h' => $h,
+			);
+			if ( count( $pairs ) >= self::MAX_SIZES ) {
+				break;
+			}
+		}
+		$pairs = array_values( $pairs );
+		usort(
+			$pairs,
+			function ( $a, $b ) {
+				$area_a = $a['w'] * $a['h'];
+				$area_b = $b['w'] * $b['h'];
+				if ( $area_a === $area_b ) {
+					return 0;
+				}
+				return ( $area_a < $area_b ) ? -1 : 1;
+			}
+		);
+		return $pairs;
+	}
+
+	/**
+	 * Read one meta value from a product object or a product ID.
+	 *
+	 * Through the product object where there is one, so a value set on the object and not
+	 * yet saved is what the caller sees — the save handlers set several keys in a row and
+	 * the later ones read the earlier ones.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @param string         $key     Meta key.
+	 * @return mixed
+	 */
+	private static function read( $product, $key ) {
+		if ( $product instanceof WC_Product ) {
+			return $product->get_meta( $key, true );
+		}
+		$product_id = (int) $product;
+		return $product_id ? get_post_meta( $product_id, $key, true ) : '';
+	}
+}

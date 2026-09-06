@@ -10,6 +10,62 @@ export interface SeeOnWallSettingsConfig {
   siteUrl: string
   storefrontUrl?: string
   preferredLanguage: string
+  /** Which tab of the page is open (ADR 208). Absent on bundles served by an older plugin. */
+  tab?: 'settings' | 'button' | 'products'
+  productsUrl?: string
+  buttonUrl?: string
+  /** WooCommerce's store-wide dimension unit, for the Products tab's size column. */
+  dimensionUnit?: string
+}
+
+// ── Products tab (ADR 208) — mirrors SeeOnWall_Products_Api in class-seeonwall-products-api.php ──
+
+/** Mirrors SeeOnWall_Product_Status::REASON_*, in the order the storefront checks them. */
+export type ProductBlockReason = 'not_connected' | 'disabled' | 'not_opted_in' | 'no_image' | 'no_size'
+
+export type ProductVerdictKey = 'live' | ProductBlockReason
+
+export type ProductPreviewState = '' | 'yes' | 'no'
+
+export interface ProductRow {
+  id: number
+  name: string
+  type: string
+  postStatus: string
+  editUrl: string
+  permalink: string
+  thumb: string
+  verdict: 'live' | 'blocked'
+  reason: ProductBlockReason | ''
+  label: string
+  enabled: ProductPreviewState
+  image: 'library' | 'url' | 'gallery' | 'none'
+  size: {
+    source: 'variations' | 'declared' | 'dimensions' | 'page' | 'none'
+    widthCm: number | null
+    heightCm: number | null
+    sizes: { w: number; h: number }[]
+    unit: string
+  }
+  frame: {
+    source: 'fixed' | 'varies' | 'none'
+    name: string
+    names: string[]
+  }
+}
+
+export interface ProductsPageResponse {
+  items: ProductRow[]
+  total: number
+  pages: number
+  page: number
+}
+
+export interface ProductsSummaryResponse {
+  complete: boolean
+  scanned: number
+  total: number
+  counts: Record<ProductVerdictKey, number>
 }
 
 export interface WooCommerceSubscriptionResponse {

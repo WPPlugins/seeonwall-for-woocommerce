@@ -10,8 +10,8 @@ import pt from './pt.json'
 
 /**
  * Language resolution for the WooCommerce settings screen:
- * 1. `preferredLanguage` from `window.seeonwallSettings` — `substr( get_locale(), 0, 2 )`,
- *    set by class-seeonwall-settings.php
+ * 1. `preferredLanguage` from `window.seeonwallSettings` (or `window.seeonwallProduct` on the
+ *    product tab) — `substr( get_locale(), 0, 2 )`, set by the PHP that enqueues the bundle
  * 2. English fallback
  *
  * Deliberately no picker and no localStorage, unlike frontend-shopify. WordPress already owns
@@ -29,7 +29,11 @@ import pt from './pt.json'
 const supportedLngs = ['en', 'pl', 'de', 'es', 'fr', 'it', 'pt']
 
 function detectLanguage(): string {
-  const preferred = window.seeonwallSettings?.preferredLanguage?.slice(0, 2).toLowerCase()
+  // Whichever screen this bundle is on: the settings page localizes `seeonwallSettings`, the
+  // product tab (ADR 208) localizes `seeonwallProduct`. Both carry the same truncated locale.
+  const preferred = (window.seeonwallSettings?.preferredLanguage ?? window.seeonwallProduct?.preferredLanguage)
+    ?.slice(0, 2)
+    .toLowerCase()
   return preferred && supportedLngs.includes(preferred) ? preferred : 'en'
 }
 

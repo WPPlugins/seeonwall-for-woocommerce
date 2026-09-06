@@ -6,7 +6,8 @@
     "saving": "Zapisywanie…",
     "saved": "Zapisano",
     "reset": "Resetuj",
-    "opening": "Otwieranie…"
+    "opening": "Otwieranie…",
+    "cancel": "Anuluj"
   },
   "connect": {
     "heroTitle": "Zobacz każdy plakat na ścianie — zanim kupią.",
@@ -20,7 +21,7 @@
     "step2Body": "Na stronach produktów pojawia się przycisk „Zobacz na swojej ścianie”, skalowany na podstawie wymiarów każdego produktu.",
     "step3Title": "Kupujący decydują pewniej",
     "step3Body": "Widok prawdziwej skali na własnej ścianie zamienia przeglądających w pewnych swojego wyboru kupujących.",
-    "privacy": "Podczas łączenia przekazujemy adres URL sklepu i e-mail łączącego administratora, aby założyć konto — e-mail służy wyłącznie do powiadomień o koncie i rozliczeń, nigdy nie jest pokazywany kupującym. Zdjęcia i rozmiary produktów są wysyłane w celu wygenerowania podglądów — nigdy dane klientów. <link>Polityka prywatności ↗</link>",
+    "privacy": "Podczas łączenia przekazujemy adres URL sklepu i e-mail łączącego administratora, aby założyć konto — e-mail służy wyłącznie do powiadomień o koncie i rozliczeń, nigdy nie jest pokazywany kupującym. Zdjęcia i rozmiary produktów są wysyłane w celu wygenerowania podglądów — nigdy dane klientów. <a>Polityka prywatności ↗</a>",
     "linkExisting": "Masz już konto SeeOnWall? Połącz z nim ten sklep",
     "linkWaitingTitle": "Czekamy na Twoje potwierdzenie",
     "linkWaitingBody": "Otworzyła się karta na seeonwall.com. Zaloguj się tam i zatwierdź ten sklep — ta strona sama dokończy łączenie.",
@@ -78,8 +79,8 @@
     "label": "Pokazuj przycisk w",
     "optionAllWithDimensions": "Wszystkich produktach z ustawionymi wymiarami",
     "optionCustomField": "Tylko produktach z włączonym podglądem",
-    "customFieldHint": "Przycisk pojawia się tylko w produktach, które mają pole niestandardowe o nazwie <code>seeonwall_preview_enabled</code> ustawione na wartość prawdziwą (<code>yes</code>, <code>true</code>, <code>1</code> lub <code>on</code>). Dodaj je dla każdego produktu w edytorze w sekcji Dane produktu → Pola niestandardowe albo ustaw programowo przez <code>update_post_meta( $product_id, 'seeonwall_preview_enabled', 'yes' )</code>. Produkt nadal potrzebuje rozmiaru — szerokości i wysokości w Dane produktu → Wysyłka → Wymiary albo pola rozmiaru na stronie produktu, gdy Rozmiar plakatu poniżej czyta go stamtąd — ponieważ pole niestandardowe decyduje tylko o tym, które produkty biorą udział, nie podaje fizycznego rozmiaru plakatu do podglądu.",
-    "allWithDimensionsHint": "Przycisk pojawia się automatycznie w każdym produkcie, który ma wypełnioną zarówno szerokość, jak i wysokość w Dane produktu → Wysyłka → Wymiary — bez konfiguracji dla każdego produktu. Produkty z brakującym którymkolwiek wymiarem nie pokazują przycisku — chyba że Rozmiar plakatu poniżej jest ustawiony na „Pola rozmiaru na stronie produktu”, bo wtedy rozmiar pochodzi stamtąd. Potrzebujesz innego rozmiaru niż wymiary wysyłkowe (np. rozmiar wydruku różni się od kartonu)? Nadpisz go dla danego produktu filtrami <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
+    "customFieldHint": "Przycisk pojawia się tylko na produktach, na których został włączony — w edytorze produktu, w sekcji Dane produktu → SeeOnWall, wybierz „Zawsze pokazuj”. Szybka edycja, edycja zbiorcza i kolumna CSV „SeeOnWall preview” ustawiają to samo dla wielu produktów naraz. Produkt nadal potrzebuje rozmiaru, bo przełącznik decyduje tylko, które produkty biorą udział; nie podaje fizycznego rozmiaru wydruku.",
+    "allWithDimensionsHint": "Przycisk pojawia się automatycznie na każdym produkcie, który ma szerokość i wysokość w sekcji Dane produktu → Wysyłka → Wymiary (albo na jego wariantach) — bez konfiguracji per produkt. Każdy pojedynczy produkt można nadal wyłączyć w sekcji Dane produktu → SeeOnWall. Produkty bez któregoś z wymiarów nie pokazują przycisku — chyba że Rozmiar plakatu poniżej jest ustawiony na „Pole rozmiaru na stronie produktu”, które wtedy dostarcza rozmiar. Potrzebujesz innego rozmiaru niż wymiary wysyłkowe? Nadpisz go per produkt filtrami <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
   },
   "size": {
     "eyebrow": "Rozmiar plakatu",
@@ -118,6 +119,7 @@
     "frameCmPlaceholder": "Bez ramy",
     "frameColor": "Domyślny kolor ramy",
     "textHeading": "Tekst przycisku — wszystkie języki",
+    "textHint": "Kupujący widzą przycisk w języku strony sklepu, a po angielsku tam, gdzie nie ustawiono tekstu. Zostaw pole puste, aby zachować pokazane w nim brzmienie.",
     "textEn": "Tekst przycisku — English",
     "textPl": "Tekst przycisku — Polski",
     "textDe": "Tekst przycisku — Deutsch",
@@ -140,18 +142,19 @@
     "shapeIcon": "Sama ikona",
     "shapeHint": "Każdy kształt korzysta z tych ustawień koloru, które ma jak zastosować. Kształty bez wypełnienia pomijają kolor tła, a „Ikona z tekstem” używa samego koloru tekstu, którym maluje zarówno ikonę, jak i podpis. Przy opcji „Sama ikona” tekst przycisku pozostaje podpowiedzią i etykietą dla czytników ekranu.",
     "framePresetsHint": "Ramy sprzedawane przez Twój sklep konfigurujesz w panelu SeeOnWall. Podgląd pokaże je zamiast naszych ogólnych kolorów.",
-    "framePresetsCta": "Zarządzaj ramami"
+    "framePresetsCta": "Zarządzaj ramami",
+    "tabLink": "Szukasz pozycji, kolorów i etykiet przycisku? Są w zakładce Przycisk."
   },
   "image": {
     "eyebrow": "Zdjęcie plakatu",
     "label": "Użyj do podglądu plakatu",
     "optionFirstImage": "Użyj pierwszego zdjęcia produktu",
-    "optionCustomField": "Użyj zdjęcia z pola niestandardowego",
-    "customFieldHint": "Do podglądu używany jest wyłącznie adres URL z pola niestandardowego o nazwie <code>seeonwall_image_url</code> — galeria zdjęć produktu jest całkowicie pomijana. Dodaj je dla każdego produktu w edytorze w sekcji Dane produktu → Pola niestandardowe albo ustaw programowo przez <code>update_post_meta( $product_id, 'seeonwall_image_url', 'https://...' )</code>. Jeśli pole jest puste lub go brak, przycisk nie pojawi się przy tym produkcie.",
-    "firstImageHint": "Domyślnie do podglądu na ścianie używane jest pierwsze zdjęcie z galerii produktu. Jeśli w produkcie ustawiono pole niestandardowe o nazwie <code>seeonwall_image_url</code>, zastępuje ono pierwsze zdjęcie dla tego produktu — przydatne, gdy pierwsze zdjęcie w galerii nie jest czystym, płaskim ujęciem plakatu (np. to makieta w ramie albo scena wnętrza)."
+    "optionCustomField": "Tylko obraz wybrany dla produktu",
+    "customFieldHint": "Do podglądu używany jest wyłącznie obraz wybrany w sekcji Dane produktu → SeeOnWall — galeria produktu jest całkowicie pomijana. Wybierz go tam z biblioteki mediów, wklej adres URL obrazu albo wypełnij kolumnę CSV „SeeOnWall image”. Produkt bez wybranego obrazu nie pokazuje przycisku.",
+    "firstImageHint": "Domyślnie do podglądu na ścianie używane jest zdjęcie produktu. Każdy produkt może je nadpisać w sekcji Dane produktu → SeeOnWall — przydatne, gdy zdjęcie produktu nie jest czystym, płaskim ujęciem wydruku (np. mockup w ramie albo aranżacja pokoju); tam też można zaznaczyć grafikę wewnątrz mockupu."
   },
   "footer": {
-    "privacy": "Zdjęcia i rozmiary produktów są wysyłane do seeonwall.com w celu wygenerowania podglądów — nigdy dane klientów. Twój e-mail administratora służy wyłącznie do powiadomień o koncie i rozliczeń. <link>Polityka prywatności ↗</link>",
+    "privacy": "Zdjęcia i rozmiary produktów są wysyłane do seeonwall.com w celu wygenerowania podglądów — nigdy dane klientów. Twój e-mail administratora służy wyłącznie do powiadomień o koncie i rozliczeń. <a>Polityka prywatności ↗</a>",
     "disconnect": "Odłącz ten sklep",
     "disconnectConfirm": "Odłączyć ten sklep od SeeOnWall? Przycisk w sklepie przestanie się pojawiać."
   },
@@ -172,5 +175,219 @@
     "storefront": "Nie udało się otworzyć sklepu.",
     "link": "Nie udało się rozpocząć łączenia z istniejącym kontem.",
     "linkExpired": "Żądanie połączenia wygasło. Spróbuj ponownie."
+  },
+  "product": {
+    "status": {
+      "live": {
+        "title": "Widoczny w sklepie",
+        "body": "Kupujący widzą na tym produkcie przycisk „Zobacz na swojej ścianie”."
+      },
+      "blocked": {
+        "title": "Brak przycisku na tym produkcie"
+      },
+      "pending": "Zacznie obowiązywać po zaktualizowaniu produktu.",
+      "reason": {
+        "not_connected": "Twój sklep nie jest jeszcze połączony z SeeOnWall.",
+        "disabled": "Przycisk jest wyłączony dla tego produktu.",
+        "not_opted_in": "Twój sklep pokazuje przycisk tylko na produktach, na których został włączony, a tutaj jeszcze nie jest.",
+        "no_image": "Nie ma obrazu do podglądu.",
+        "no_size": "Nie ma rozmiaru, w jakim można pokazać wydruk."
+      }
+    },
+    "test": {
+      "hint": "Prawdziwy przycisk, taki jak widzą go kupujący. Używa zapisanych ustawień — po zmianie czegokolwiek tutaj zaktualizuj produkt."
+    },
+    "checks": {
+      "title": "Co sprawdza sklep",
+      "ok": "w porządku",
+      "fail": "wymaga uwagi",
+      "connected": {
+        "label": "Połączenie sklepu",
+        "ok": "Połączono z SeeOnWall.",
+        "fail": "Jeszcze nie połączono.",
+        "action": "Połącz"
+      },
+      "enabled": {
+        "label": "Przycisk",
+        "always": "Zawsze pokazywany na tym produkcie.",
+        "never": "Wyłączony dla tego produktu.",
+        "followAll": "Zgodnie z ustawieniem sklepu — pokazywany na każdym produkcie z rozmiarem.",
+        "followOptIn": "Zgodnie z ustawieniem sklepu — pokazywany tylko na produktach, na których został włączony, więc nie na tym.",
+        "action": "Włącz"
+      },
+      "image": {
+        "label": "Obraz plakatu",
+        "gallery": "Zdjęcie produktu.",
+        "library": "Obraz wybrany z biblioteki mediów.",
+        "url": "Adres URL obrazu.",
+        "none": "Brak obrazu. Dodaj zdjęcie produktu albo wybierz obraz poniżej.",
+        "noneCustomField": "Brak obrazu. Twój sklep używa do podglądu tylko obrazów wybranych tutaj — wybierz jeden poniżej."
+      },
+      "size": {
+        "label": "Rozmiar wydruku",
+        "dimensions": "{{size}}, z sekcji Wysyłka → Wymiary.",
+        "variationsOne": "{{size}}, z wariantów.",
+        "variations": "Rozmiary z wariantów ({{count}}): {{sizes}}.",
+        "page": "Odczytywany z pola rozmiaru na stronie produktu, zgodnie z ustawieniami sklepu.",
+        "noneSimple": "Brak rozmiaru. Wpisz szerokość i wysokość wydruku w sekcji Wysyłka → Wymiary.",
+        "noneVariable": "Brak rozmiaru. Wpisz każdy rozmiar wydruku jako szerokość i wysokość jego wariantu.",
+        "pageHint": "Jeśli rozmiary znajdują się w polu dodatku na stronie produktu, ustaw w ustawieniach SeeOnWall Rozmiar plakatu tak, aby był odczytywany stamtąd.",
+        "goShipping": "Przejdź do Wysyłki",
+        "goVariations": "Przejdź do Wariantów",
+        "declaredOne": "{{size}}, ustawione w tej zakładce.",
+        "declared": "Rozmiary ustawione w tej zakładce ({{count}}): {{sizes}}.",
+        "noneListHint": "Albo wypisz rozmiary, w jakich jest sprzedawany, w sekcji Rozmiary wydruku poniżej."
+      }
+    },
+    "visibility": {
+      "title": "Przycisk na tym produkcie",
+      "follow": "Zgodnie z ustawieniem sklepu",
+      "followAllDetail": "— obecnie każdy produkt z rozmiarem",
+      "followOptInDetail": "— obecnie tylko produkty włączone tutaj",
+      "always": "Zawsze pokazuj",
+      "never": "Nigdy nie pokazuj",
+      "storeLink": "Zmień ustawienie sklepu"
+    },
+    "image": {
+      "title": "Obraz plakatu",
+      "intro": "Podgląd na ścianie wygląda najlepiej z czystym, płaskim ujęciem wydruku. Jeśli zdjęcia tego produktu to mockupy — wydruk na tle albo w ramie — wybierz obraz tutaj i zaznacz wydruk poniżej.",
+      "usingGallery": "Używane jest zdjęcie produktu.",
+      "usingGalleryNone": "Produkt nie ma jeszcze zdjęcia.",
+      "customFieldOnly": "Twój sklep używa do podglądu tylko obrazów wybranych tutaj, nigdy zdjęcia produktu.",
+      "usingLibrary": "Używany jest obraz z biblioteki mediów",
+      "usingUrl": "Używany jest obraz z adresu URL:",
+      "choose": "Wybierz obraz",
+      "replace": "Zmień obraz",
+      "pickerTitle": "Wybierz obraz plakatu",
+      "pickerButton": "Użyj tego obrazu",
+      "useUrl": "Użyj zamiast tego adresu URL obrazu",
+      "urlLabel": "Adres URL obrazu",
+      "urlPlaceholder": "https://…",
+      "urlApply": "Użyj tego adresu",
+      "clear": "Użyj zamiast tego zdjęcia produktu",
+      "remove": "Usuń",
+      "missing": "Wybrany wcześniej obraz został usunięty z biblioteki mediów — wybierz inny.",
+      "pinGallery": "Przypnij zdjęcie produktu",
+      "pinGalleryHint": "Przypięcie zachowuje dokładnie ten obraz do podglądu, nawet jeśli zdjęcie produktu później się zmieni, i pozwala zaznaczyć wydruk w jego wnętrzu.",
+      "noMedia": "Biblioteka mediów nie jest dostępna na tym ekranie, więc obraz można ustawić tylko przez adres URL."
+    },
+    "inset": {
+      "title": "Obszar grafiki",
+      "intro": "Potrzebne tylko dla mockupu. Zaznacz prostokąt, który zajmuje sam wydruk, aby podgląd na ścianie pokazywał wydruk w prawdziwym rozmiarze, a nie całe zdjęcie.",
+      "needsImage": "Aby zaznaczyć wydruk, najpierw wybierz lub przypnij obraz plakatu powyżej. Zdjęcie produktu może się zmieniać wraz z motywem, więc nie da się na nim zmierzyć prostokąta.",
+      "whole": "Używany jest cały obraz.",
+      "mark": "Zaznacz grafikę",
+      "detecting": "Szukanie grafiki…",
+      "detected": "Tło zostało przycięte jako punkt wyjścia. Na mockupie w ramie zwykle znajduje to zewnętrzną krawędź ramy, a nie wydruk w środku — przeciągnij ramkę lub jej uchwyty, aby poprawić.",
+      "noBorder": "Nie znaleziono jednolitego tła do przycięcia, więc ramka zaczyna od całego obrazu. Przeciągnij ją wokół wydruku.",
+      "unavailable": "Nie udało się odczytać tego obrazu, aby zaproponować obszar. Przeciągnij ramkę wokół wydruku.",
+      "detectAgain": "Wykryj ponownie",
+      "clear": "Użyj całego obrazu",
+      "readout": "{{left}}% od lewej, {{top}}% od góry, {{width}}% szerokości, {{height}}% wysokości.",
+      "rectLabel": "Obszar grafiki — przeciągnij, aby przesunąć, strzałki, aby dosunąć",
+      "aspect": {
+        "noSize": "Gdy produkt będzie miał rozmiar, proporcje ramki zostaną z nim porównane.",
+        "minor": "Ten obszar wydrukowałby się jako {{boxW}} × {{boxH}} {{unit}} — lekko niezgodnie z proporcjami {{declW}} × {{declH}} {{unit}} zadeklarowanymi w produkcie.",
+        "severeHeading": "Proporcje nie zgadzają się z rozmiarem wydruku.",
+        "severeBody": "Ten obszar wydrukowałby się jako {{boxW}} × {{boxH}} {{unit}}, ale produkt ma {{declW}} × {{declH}} {{unit}}. Kupujący zobaczyliby rozciągniętą grafikę.",
+        "snap": "Dopasuj do rozmiaru wydruku"
+      }
+    },
+    "frame": {
+      "title": "Rama",
+      "fixed": "Sprzedawany w ramie {{name}} — podgląd otwiera się z tą ramą.",
+      "varies": "Zmienia się z wariantem: {{names}}. Podgląd podąża za wyborem kupującego.",
+      "none": "Nie dopasowano żadnej ramy. Nazwij wartość atrybutu produktu tak jak jedną ze swoich ram — {{names}} — a podgląd otworzy się w niej.",
+      "noCatalogue": "Twój sklep nie ma jeszcze ram. Dodaj je w panelu SeeOnWall, a potem nazwij wartość atrybutu produktu tak jak jedną z nich.",
+      "manage": "Zarządzaj ramami"
+    },
+    "footer": "Wszystko tutaj zapisuje się razem z produktem — na koniec kliknij Zaktualizuj.",
+    "sizes": {
+      "title": "Rozmiary wydruku",
+      "intro": "Rozmiar lub rozmiary, w jakich kupujący widzą wydruk. Przy kilku podgląd oferuje wybór rozmiaru.",
+      "currentLabel": "Dostępne teraz",
+      "currentDimensions": "{{size}}, z sekcji Wysyłka → Wymiary.",
+      "currentReplaced": "W podglądzie zastąpione listą poniżej; wysyłka bez zmian.",
+      "currentNone": "Jeszcze nic — produkt nie ma szerokości i wysokości.",
+      "currentNoneListed": "Produkt nie ma wymiarów; podgląd używa listy poniżej.",
+      "variationsRule": "Rozmiary tego produktu niosą jego warianty — szerokość i wysokość każdego z nich. Lista tutaj byłaby ignorowana, więc edytuj warianty.",
+      "listIntro": "Wypisz rozmiary tutaj, gdy produkt nie ma wariantów, które by je niosły — wydruk sprzedawany w trzech rozmiarach przez dodatek albo taki, którego wymiary wysyłkowe opisują pudełko, a nie wydruk.",
+      "listLabel": "Rozmiary wydruku",
+      "widthLabel": "Szerokość rozmiaru {{n}}",
+      "heightLabel": "Wysokość rozmiaru {{n}}",
+      "widthPlaceholder": "Szer.",
+      "heightPlaceholder": "Wys.",
+      "invalidRow": "Potrzebne są dwie liczby.",
+      "remove": "Usuń",
+      "add": "Dodaj kolejny rozmiar",
+      "addFirst": "Dodaj rozmiar",
+      "startFromDimensions": "Zacznij od wymiarów produktu",
+      "clear": "Wyczyść listę",
+      "previewList": "Kupujący wybiorą spośród: {{sizes}}."
+    }
+  },
+  "products": {
+    "heading": "Produkty",
+    "intro": "Każdy produkt w Twoim katalogu i informacja, czy kupujący widzą na nim przycisk „Zobacz na swojej ścianie”. Otwórz produkt, aby zmienić obraz lub zaznaczyć grafikę; przycisk włączysz i wyłączysz tutaj.",
+    "checking": "Sprawdzanie produktów… {{scanned}} z {{total}}",
+    "summaryFailed": "Nie udało się wczytać liczników.",
+    "filterLabel": "Filtruj według statusu",
+    "filterAll": "Wszystkie",
+    "verdict": {
+      "live": "Widoczny",
+      "disabled": "Ukryty",
+      "not_opted_in": "Niewłączony",
+      "no_image": "Brak obrazu",
+      "no_size": "Brak rozmiaru",
+      "not_connected": "Niepołączony"
+    },
+    "reason": {
+      "disabled": "Wyłączony na tym produkcie.",
+      "not_opted_in": "Sklep pokazuje przycisk tylko tam, gdzie został włączony.",
+      "no_image": "Brak obrazu do podglądu.",
+      "no_size": "Brak szerokości i wysokości na produkcie lub jego wariantach.",
+      "not_connected": "Sklep nie jest połączony."
+    },
+    "indexingFilter": "Produkty są jeszcze sprawdzane — ten filtr zadziała po zakończeniu sprawdzania.",
+    "loadFailed": "Nie udało się wczytać produktów.",
+    "saveFailed": "Nie udało się zapisać zmiany dla „{{name}}”.",
+    "searchLabel": "Szukaj produktów",
+    "searchPlaceholder": "Szukaj po nazwie…",
+    "searchButton": "Szukaj",
+    "colProduct": "Produkt",
+    "colStatus": "Status",
+    "colSize": "Rozmiar wydruku",
+    "colImage": "Obraz plakatu",
+    "colFrame": "Rama",
+    "colButton": "Przycisk",
+    "empty": "Nie ma jeszcze produktów.",
+    "emptyFiltered": "Żaden produkt nie pasuje.",
+    "count_one": "{{count}} produkt",
+    "count_few": "{{count}} produkty",
+    "count_many": "{{count}} produktów",
+    "count_other": "{{count}} produktu",
+    "pageOf": "Strona {{page}} z {{pages}}",
+    "prevPage": "Poprzednia strona",
+    "nextPage": "Następna strona",
+    "sizes": "Rozmiary: {{count}}, od {{first}}",
+    "sizeFromPage": "Ze strony produktu",
+    "image": {
+      "gallery": "Zdjęcie produktu",
+      "library": "Wybrany obraz",
+      "url": "Adres URL obrazu",
+      "none": "—"
+    },
+    "preview": {
+      "follow": "Zgodnie z ustawieniem sklepu",
+      "always": "Zawsze pokazuj",
+      "never": "Nigdy nie pokazuj"
+    },
+    "postStatus": {
+      "draft": "Szkic",
+      "pending": "Oczekuje na przegląd",
+      "private": "Prywatny"
+    },
+    "rowEdit": "Edytuj",
+    "rowView": "Zobacz"
   }
 }

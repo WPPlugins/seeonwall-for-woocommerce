@@ -101,25 +101,47 @@ class SeeOnWall_Storefront {
 	}
 
 	/**
-	 * Enqueue the seeonwall snippet on a connected store's product pages.
+	 * Enqueue the seeonwall snippet on a product page that gets a button.
+	 *
+	 * The same verdict mount_html() renders from (ADR 208). A product the merchant has hidden,
+	 * or one with no image or no size, prints no mount, and a page with no mount has no use for
+	 * a script fetched from another host. A mount that reaches the page some other way — the
+	 * shortcode naming another product, a theme printing mount_html() itself — enqueues the
+	 * snippet on its own; see {@see self::mount_html()}.
+	 *
+	 * Queried object rather than `global $product`, since that is not yet set this early in
+	 * the request — on a single product page the two are the same product.
 	 */
 	public static function enqueue_snippet() {
 		if ( ! is_product() || ! SeeOnWall_Connect::is_connected() ) {
 			return;
 		}
 
+		$product = wc_get_product( get_queried_object_id() );
+		if ( ! $product instanceof WC_Product ) {
+			return;
+		}
+
+		$status = SeeOnWall_Product_Status::resolve( $product );
+		if ( SeeOnWall_Product_Status::LIVE !== $status['verdict'] ) {
+			return;
+		}
+
 		self::enqueue_snippet_script();
 		self::enqueue_spacing_rule();
-		self::enqueue_variations_script();
+		self::enqueue_variations_script( $product );
 	}
 
 	/**
 	 * Enqueue the snippet itself, which is the part a mount cannot do without.
 	 *
-	 * The shortcode calls this too. A shortcode that names a product with the `id` attribute
-	 * can stand on a page that is not a product page, and {@see self::enqueue_snippet()} does
-	 * not run there. WordPress prints a script enqueued this late in the footer, and the
-	 * snippet finds the mount from there in the same way.
+	 * The mount builder calls this too, for every mount it builds, and the product tab in wp-admin
+	 * calls it for the test button (ADR 208). A shortcode that names a product with the `id`
+	 * attribute can stand on a page that is not a product page, and a theme can print a mount
+	 * for a product other than the page's own, and {@see self::enqueue_snippet()} covers
+	 * neither. WordPress prints a script enqueued this late in the footer, and the snippet
+	 * finds the mount from there in the same way. Enqueueing is idempotent, so the head path
+	 * and this one never produce two tags.
 	 *
 	 * Head plus `defer`, rather than the footer: the browser starts the seeonwall.com fetch
 	 * as soon as it reads the head, but runs nothing until the document is parsed, so a slow
@@ -132,7 +154,7 @@ class SeeOnWall_Storefront {
 	 * the snippet injects the button *into* and never replaces, and the snippet reads those
 	 * attributes at click time. Whichever of the two runs first, the other still sees its work.
 	 */
-	private static function enqueue_snippet_script() {
+	public static function enqueue_snippet_script() {
 		wp_enqueue_script(
 			self::SNIPPET_HANDLE,
 			seeonwall_api_base_url() . '/seeonwall.js',
@@ -165,6 +187,12 @@ class SeeOnWall_Storefront {
 			return;
 		}
 
+		// One rule per page, however many mounts ask for it: a product page with the
+		// shortcode beside the automatic mount would otherwise print the style twice.
+		if ( wp_style_is( self::SPACING_HANDLE, 'enqueued' ) ) {
+			return;
+		}
+
 		wp_register_style( self::SPACING_HANDLE, false, array(), SEEONWALL_VERSION );
 		wp_enqueue_style( self::SPACING_HANDLE );
 		wp_add_inline_style(
@@ -179,37 +207,15 @@ class SeeOnWall_Storefront {
 	 * product, or a variable one whose variations all measure the same and name the same
 	 * frame, has nothing for it to do.
 	 *
-	 * Queried object rather than `global $product`, since that is not yet set this early
-	 * in the request — on a single product page the two are the same product.
+	 * @param WC_Product $product The product of the page, which the caller has resolved as live.
 	 */
-	private static function enqueue_variations_script() {
-		$product = wc_get_product( get_queried_object_id() );
-		if ( ! $product instanceof WC_Product ) {
-			return;
-		}
-
-		// The same gates mount_html() applies. Without them a product the merchant has
-		// excluded, or one with no poster image, would still pay for the script and its
-		// inline size map with no button on the page for it to act on.
-		if ( ! self::is_eligible( $product ) || ! self::resolve_poster_url( $product ) ) {
-			return;
-		}
-
+	private static function enqueue_variations_script( WC_Product $product ) {
+		// The caller has already applied the verdict (ADR 208): only a live product reaches
+		// here. A product sized from the page (ADR 185) is live for the same reason it gets a
+		// button — the size is on the page, so the product has a button even with no
+		// dimensions of its own — and the frame of a variation still has to reach that
+		// button, which is what this script carries.
 		$variations = SeeOnWall_Variations::for_product( $product );
-
-		// The last gate of mount_html(): a product with no size at all gets no button, and
-		// a script that keeps a button in step with the variations has nothing to keep. Until
-		// the frame gave a second reason to enqueue, the two-sizes test below said this too.
-		//
-		// `sizes_from` satisfies this gate for the same reason it satisfies the one in
-		// mount_html() (ADR 185): the size is on the page, so the product has a button
-		// even with no dimensions of its own. The frame of a variation still has to reach
-		// that button, and this script is what carries it.
-		if ( ! self::sizes_from()
-			&& ! $variations['sizes']
-			&& ! ( self::poster_width_cm( $product ) && self::poster_height_cm( $product ) ) ) {
-			return;
-		}
 
 		$frames = SeeOnWall_Frame_Presets::for_product( $product );
 		// Still written under `sizes_from` (ADR 185), and never in competition with it: a
@@ -308,14 +314,8 @@ class SeeOnWall_Storefront {
 			return '';
 		}
 
-		$html = self::mount_html( $product );
-		if ( '' === $html ) {
-			return '';
-		}
-
-		self::enqueue_snippet_script();
-
-		return $html;
+		// mount_html() enqueues the snippet for the mount it builds, on this page or any other.
+		return self::mount_html( $product );
 	}
 
 	/**
@@ -362,80 +362,51 @@ class SeeOnWall_Storefront {
 	 * @return string
 	 */
 	public static function mount_html( WC_Product $product ) {
-		if ( ! SeeOnWall_Connect::is_connected() ) {
+		$status = SeeOnWall_Product_Status::resolve( $product );
+
+		// One verdict for every surface (ADR 208): the product tab shows the reason this
+		// returns nothing, and it can only do that because it asked the same question.
+		if ( SeeOnWall_Product_Status::LIVE !== $status['verdict'] ) {
 			return '';
 		}
 
-		if ( ! self::is_eligible( $product ) ) {
-			return '';
-		}
-
-		$poster_url = self::resolve_poster_url( $product );
-		// Matches the snippet's own "missing data-poster-url -> skip" behaviour: no image,
-		// no button, rather than rendering a broken preview.
-		if ( ! $poster_url ) {
-			return '';
-		}
-
-		$width_cm  = self::poster_width_cm( $product );
-		$height_cm = self::poster_height_cm( $product );
+		$size      = $status['size'];
+		$width_cm  = $size['widthCm'];
+		$height_cm = $size['heightCm'];
+		$sizes_csv = '';
 
 		// A variable product sold in several sizes lists them all, and says nothing about
-		// which one is selected — WooCommerce preselects a variation only when the
-		// merchant set default attributes, and variations.js reports that through
-		// `found_variation` on the form's own init. Naming a size here instead would
-		// preselect a pill the shopper never picked. The preview opens on the smallest
-		// size until they choose, which is the snippet's documented sizes-only behaviour.
-		//
-		// One distinct size is not a choice, so it is emitted as the poster's size
-		// outright — that is the case where variations inherit the parent's dimensions,
-		// and it lands exactly on the simple-product behaviour. It wins over the parent's
-		// own dimensions for the same reason the multi-size branch does: a variation
-		// measures the print, while a parent left filled in usually measures the shipping
-		// box. A variation with nothing of its own inherits the parent anyway, so the two
-		// only differ when the merchant deliberately measured the variation.
-		$variations = SeeOnWall_Variations::for_product( $product );
-		$sizes_csv  = '';
-
-		if ( count( $variations['sizes'] ) > 1 ) {
-			$sizes_csv = SeeOnWall_Variations::to_csv( $variations['sizes'] );
+		// which one is selected — WooCommerce preselects a variation only when the merchant
+		// set default attributes, and variations.js reports that through `found_variation`
+		// on the form's own init. Naming a size here instead would preselect a pill the
+		// shopper never picked. The preview opens on the smallest size until they choose,
+		// which is the snippet's documented sizes-only behaviour.
+		if ( count( $size['sizes'] ) > 1 ) {
+			$sizes_csv = SeeOnWall_Variations::to_csv( $size['sizes'] );
 			$width_cm  = null;
 			$height_cm = null;
-		} elseif ( 1 === count( $variations['sizes'] ) ) {
-			$only      = $variations['sizes'][0];
-			$width_cm  = $only['w'];
-			$height_cm = $only['h'];
-		}
-
-		// A product with no size gets no button, because the preview exists to show the print
-		// at its true size. Reading the page is the third way to have one: the sizes are in
-		// the control the shopper picks them with, and the snippet reads them there.
-		//
-		// Only for a product that has no size of its own, though. The setting is one choice
-		// for the whole store, while a size belongs to a product — and where the two disagree
-		// the product wins, because a merchant who measured a print measured the print, while
-		// an option label is a name a shopper reads. A poster whose variations measure 32x42
-		// and whose labels say "30x40cm" is sold at 32x42, and the snippet must not be told to
-		// prefer the label. So a product the server can size is never asked to read the page.
-		$knows_size = $sizes_csv || ( $width_cm && $height_cm );
-		$sizes_from = $knows_size ? '' : self::sizes_from();
-
-		if ( ! $sizes_from && ! $knows_size ) {
-			return '';
 		}
 
 		// The inset is only valid for the image it was measured against, so it rides along
-		// only when the poster came from the merchant's own `seeonwall_image_url` meta. The
-		// product's gallery image is the theme's to change, and a rectangle measured on a
-		// previous one would crop the wrong picture (ADR 092).
-		$inset = self::image_url_from_meta( $product ) ? SeeOnWall_Product_Inset::get( $product ) : '';
+		// only when the poster is the merchant's own declared image (ADR 092). The resolver
+		// has already made that call.
+		$inset = $status['insetApplies'] ? $status['inset'] : '';
 
 		// The frame the product is sold in, when every variation is sold in that one frame
 		// (ADR 164). When the frame changes with the variation this is '', and variations.js
 		// writes the name once the shopper selects one — the same rule as the size above.
-		$frame_preset = SeeOnWall_Frame_Presets::for_product( $product )['default'];
+		$frame_preset = $status['frame']['name'];
 
-		$html = self::button_html( $poster_url, $product->get_name(), $width_cm, $height_cm, $inset, $sizes_csv, $frame_preset, $sizes_from );
+		$html = self::button_html( $status['image']['url'], $product->get_name(), $width_cm, $height_cm, $inset, $sizes_csv, $frame_preset, $size['sizesFrom'] );
+
+		// A mount is only a button once the snippet is on the page, so every mount brings the
+		// snippet with it (ADR 208). On the product's own page enqueue_snippet() already put it
+		// in the head, and this is a no-op; a mount printed anywhere else — the shortcode, a
+		// theme, a page that is not a product page — gets it printed in the footer.
+		self::enqueue_snippet_script();
+		if ( '' !== $size['sizesFrom'] ) {
+			self::enqueue_spacing_rule();
+		}
 
 		/**
 		 * Filters the mount markup of one product.
@@ -459,7 +430,7 @@ class SeeOnWall_Storefront {
 	 *
 	 * @return string 'auto', a CSS selector, or ''.
 	 */
-	private static function sizes_from() {
+	public static function sizes_from() {
 		$settings = SeeOnWall_Button_Settings::get();
 
 		if ( 'page_field' !== $settings['sizeSource'] ) {
@@ -468,77 +439,6 @@ class SeeOnWall_Storefront {
 
 		$selector = trim( (string) $settings['sizeSelector'] );
 		return '' !== $selector ? $selector : 'auto';
-	}
-
-	/**
-	 * Whether the button should be attached to this product at all, per the merchant's
-	 * `attachmentMode` choice in SeeOnWall_Button_Settings. This gates *whether* the button is
-	 * considered for a product — the width/height presence check in mount_html() still
-	 * applies afterwards regardless of mode, since the button always needs a physical size.
-	 *
-	 * @param WC_Product $product The product being rendered.
-	 * @return bool
-	 */
-	private static function is_eligible( WC_Product $product ) {
-		$mode = SeeOnWall_Button_Settings::get()['attachmentMode'];
-
-		if ( 'custom_field' === $mode ) {
-			return self::is_preview_enabled_via_meta( $product );
-		}
-
-		return true;
-	}
-
-	/**
-	 * Reads the `seeonwall_preview_enabled` custom field/meta. Stored as a plain string when
-	 * set via the WP-Admin "Custom fields" panel, so any of the common truthy spellings are
-	 * accepted rather than requiring an exact boolean.
-	 *
-	 * @param WC_Product $product The product being checked.
-	 * @return bool
-	 */
-	private static function is_preview_enabled_via_meta( WC_Product $product ) {
-		$value = $product->get_meta( 'seeonwall_preview_enabled', true );
-		if ( is_bool( $value ) ) {
-			return $value;
-		}
-		return in_array( strtolower( trim( (string) $value ) ), array( '1', 'true', 'yes', 'on' ), true );
-	}
-
-	/**
-	 * Resolves the poster image URL, per the merchant's `imageSource` choice in
-	 * SeeOnWall_Button_Settings. `first_image`: the product's first gallery image, unless the
-	 * `seeonwall_image_url` custom field/meta is set, in which case it wins — useful for the
-	 * occasional product whose first image isn't a clean flat shot (e.g. a framed mockup or
-	 * room scene). `custom_field`: only the meta is used, ignoring the gallery entirely.
-	 *
-	 * @param WC_Product $product The product being rendered.
-	 * @return string|null Poster image URL, or null when none is available.
-	 */
-	private static function resolve_poster_url( WC_Product $product ) {
-		$mode     = SeeOnWall_Button_Settings::get()['imageSource'];
-		$meta_url = self::image_url_from_meta( $product );
-
-		if ( 'custom_field' === $mode ) {
-			return $meta_url;
-		}
-
-		return $meta_url ? $meta_url : wp_get_attachment_image_url( $product->get_image_id(), 'full' );
-	}
-
-	/**
-	 * Reads the `seeonwall_image_url` custom field/meta, validated as a URL.
-	 *
-	 * @param WC_Product $product The product being checked.
-	 * @return string|null
-	 */
-	private static function image_url_from_meta( WC_Product $product ) {
-		$value = trim( (string) $product->get_meta( 'seeonwall_image_url', true ) );
-		if ( '' === $value ) {
-			return null;
-		}
-		$url = esc_url_raw( $value );
-		return $url ? $url : null;
 	}
 
 	/**
@@ -756,7 +656,7 @@ class SeeOnWall_Storefront {
 	 * @param mixed $value Raw dimension value in the store's configured unit.
 	 * @return float|null Value in centimetres, or null when empty or non-positive.
 	 */
-	private static function convert_to_cm( $value ) {
+	public static function convert_to_cm( $value ) {
 		if ( '' === $value || null === $value ) {
 			return null;
 		}

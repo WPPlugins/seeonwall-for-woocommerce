@@ -1,0 +1,150 @@
+// Mirrors SeeOnWall_Product_Panel::script_data() in
+// woocommerce-plugin/seeonwall-for-woocommerce/includes/class-seeonwall-product-panel.php,
+// which is what `window.seeonwallProduct` is localized from (ADR 208).
+
+/** '' follows the store setting; 'yes' and 'no' override it either way. */
+export type PreviewState = '' | 'yes' | 'no'
+
+/** Mirrors SeeOnWall_Product_Status::REASON_* — in the order the storefront checks them. */
+export type BlockReason = 'not_connected' | 'disabled' | 'not_opted_in' | 'no_image' | 'no_size'
+
+export interface ProductSize {
+  w: number
+  h: number
+}
+
+export interface ServerStatus {
+  verdict: 'live' | 'blocked'
+  reason: BlockReason | ''
+  connected: boolean
+  enabled: PreviewState
+  attachmentMode: 'all_with_dimensions' | 'custom_field'
+  imageSource: 'first_image' | 'custom_field'
+  image: {
+    source: 'library' | 'url' | 'gallery' | 'none'
+    url: string
+    id: number
+    declared: boolean
+  }
+  size: {
+    source: 'variations' | 'declared' | 'dimensions' | 'page' | 'none'
+    widthCm: number | null
+    heightCm: number | null
+    /** The sizes in force — the variations' or the declared list — in cm. */
+    sizes: ProductSize[]
+    sizesFrom: string
+    unit: string
+    /** The product's own Shipping → Dimensions, in cm, whichever source wins. */
+    dimensions: { widthCm: number; heightCm: number } | null
+    /** The declared list, in cm, whichever source wins. */
+    declared: ProductSize[]
+  }
+  frame: {
+    source: 'fixed' | 'varies' | 'none'
+    name: string
+    names: string[]
+    catalogue: string[]
+  }
+  inset: string
+  insetApplies: boolean
+}
+
+export interface AttachmentSummary {
+  id: number
+  url: string
+  thumb: string
+  width: number
+  height: number
+  title: string
+}
+
+export interface SeeOnWallProductConfig {
+  productId: number
+  productType: string
+  status: ServerStatus
+  meta: {
+    enabled: PreviewState
+    imageId: number
+    /** An attachment ID is stored but the attachment is gone. */
+    imageMissing: boolean
+    imageUrl: string
+    inset: string
+    /** The declared sizes, in the store's dimension unit, as saved. */
+    sizes: ProductSize[]
+  }
+  /** The picked media-library image, when there is one. */
+  library: AttachmentSummary | null
+  /** The product's own featured image, when there is one. */
+  gallery: AttachmentSummary | null
+  store: {
+    attachmentMode: 'all_with_dimensions' | 'custom_field'
+    imageSource: 'first_image' | 'custom_field'
+    sizeSource: 'dimensions' | 'page_field'
+    dimensionUnit: string
+  }
+  fields: {
+    present: string
+    enabled: string
+    imageId: string
+    imageUrl: string
+    inset: string
+    sizes: string
+  }
+  testMountId: string
+  settingsUrl: string
+  preferredLanguage: string
+}
+
+/** The poster image the merchant has chosen for this product, as the tab edits it. */
+export type DraftImage =
+  | { kind: 'library'; id: number; url: string; thumb: string; width: number; height: number; title: string }
+  | { kind: 'url'; url: string }
+
+/** One row of the sizes editor, in the store's unit, as typed. */
+export interface DraftSize {
+  w: string
+  h: string
+}
+
+export interface Draft {
+  enabled: PreviewState
+  image: DraftImage | null
+  inset: string
+  sizes: DraftSize[]
+}
+
+declare global {
+  interface Window {
+    seeonwallProduct?: SeeOnWallProductConfig
+    /** wp.media, loaded by wp_enqueue_media(). Typed to the sliver the picker uses. */
+    wp?: {
+      media?: WpMediaFactory
+    }
+  }
+}
+
+export interface WpMediaAttachment {
+  id: number
+  url: string
+  width?: number
+  height?: number
+  title?: string
+  sizes?: Record<string, { url: string; width: number; height: number }>
+}
+
+export interface WpMediaFrame {
+  on: (event: 'select' | 'close', handler: () => void) => void
+  open: () => void
+  state: () => {
+    get: (key: 'selection') => {
+      first: () => { toJSON: () => WpMediaAttachment }
+    }
+  }
+}
+
+export type WpMediaFactory = (options: {
+  title: string
+  button: { text: string }
+  library: { type: string }
+  multiple: boolean
+}) => WpMediaFrame

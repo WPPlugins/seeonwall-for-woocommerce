@@ -4,6 +4,69 @@ The full release history for SeeOnWall for WooCommerce. The current release is a
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.16.0 =
+* **New: a SeeOnWall tab on every product.** Product data → SeeOnWall holds everything that is
+  decided per product, in one place: whether the button shows, which image the wall preview
+  uses, and — for a mockup photo — the artwork inside it. No more custom fields to create by
+  hand; the two that existed keep working, and the tab reads them.
+* **New: the tab tells you why a product has no button.** A status card says Live or names the
+  one thing missing — not connected, switched off, no image, no size — and a checklist offers
+  the fix: switch it on, choose an image, go to Shipping or Variations. It answers a change
+  before you press Update, marked as pending.
+* **New: test the button from the editor.** A live product's tab carries the real "See on your
+  wall" button, exactly as shoppers get it; click it to open the wall preview from wp-admin.
+* **New: pick the poster image from the media library**, or paste an image URL, instead of
+  typing a URL into a custom field. Pin the product image to keep it for the preview even if
+  the product image changes later.
+* **New: mark the artwork by dragging a box**, with a one-click starting point that trims a
+  plain background, a readout of the rectangle, and a warning with a one-click fix when the
+  box's proportions do not match the print size. Replaces the comma-separated field that sat in
+  the Shipping tab.
+* **New: print sizes on the product.** A simple print sold in several sizes — through an add-on,
+  or with shipping dimensions that describe the box — can now list its sizes on the SeeOnWall
+  tab, width × height in your store's unit, and shoppers pick between them in the preview. The
+  tab shows what the product carries now (its dimensions, or its variations' sizes) before you
+  add a list, and a variable product's variations still take precedence. Also a CSV column.
+* **New: a SeeOnWall button block.** For a block theme whose Single Product template has been
+  rebuilt from product blocks in the Site Editor — where "after the price" has nothing to attach
+  to — drop the block where the button belongs. It prints the same button, for the product being
+  viewed, and nothing for a product that gets no button. On any other page, name the product.
+* **New: an Elementor widget.** "SeeOnWall button" in the widget panel, for Elementor product
+  templates. Other builders — Divi, WPBakery, Bricks, Beaver Builder — keep using the
+  `[seeonwall_button]` shortcode in their code element.
+* **The settings page has tabs.** Settings (plan, usage, which products and which image),
+  Button (the storefront button's position, look and labels) and Products.
+* **Performance: product pages never wait for SeeOnWall.** The frame catalogue used to be
+  fetched from seeonwall.com inside a product page's render whenever its cache had turned
+  over, which could hold that page for up to three seconds. The storefront now only reads the
+  cache; a background WP-Cron job refreshes it, connecting reads it once in wp-admin, and the
+  cached names are kept for a day, so no shopper's page carries the request.
+* **Security: the plugin names every backend call it makes.** The settings page used to reach
+  the SeeOnWall backend through one generic pass-through route; it now has one route per call
+  (subscription, usage, checkout, billing portal, dashboard link), each with a fixed method and
+  only the parameters it needs. Nothing else on the backend is reachable from wp-admin.
+* **New: switch a single product off.** Product visibility gains a third state — follow the
+  store setting, always show, never show — so one poster with a bad photo can be hidden in a
+  store that otherwise shows the button everywhere.
+* **New: a Products tab.** WooCommerce → SeeOnWall → Products lists every product with its
+  status — Live, Hidden, Not enabled, No image, No size — the reason, its print size, image
+  and frame, and a switch to turn the button on or off right there. Counts per status filter
+  the list, and search finds a product by name. Large catalogues are checked in the background
+  while the counts fill in.
+* **New: catalogue-scale editing.** A SeeOnWall column on Products → All products shows Live /
+  Hidden / No image / No size per row; quick edit and bulk edit set the button state; and three
+  columns — SeeOnWall preview, SeeOnWall image, SeeOnWall artwork area — export and import
+  through WooCommerce's own product CSV tools.
+* **Frame at a glance.** The tab says which of your frames the product is sold in, which
+  variations change it, or which frame names an attribute value would need to match.
+* A `seeonwall_preview_enabled` custom field set to `no` now hides the product's button even
+  when the store shows it on every product with dimensions. It was previously ignored there.
+* **Lighter product pages.** The preview script is now loaded only on product pages that show
+  the button. A product with no button — switched off, no image, no size — no longer fetches
+  anything from seeonwall.com. A `[seeonwall_button]` shortcode or a theme printing the button
+  for another product still gets the script.
+* No action needed. Existing custom fields keep working and appear in the tab.
+
 = 1.15.0 =
 * **The settings screen is built from WordPress' own parts.** Standard headings, settings
   tables, notices and buttons, in place of the panel's own cards, colours and button styles —

@@ -181,13 +181,16 @@ class SeeOnWall_Variations {
 	 * `{ "42": { "w": "30", "h": "40" } }`, dimensions pre-formatted as centimetre
 	 * strings so the JS never has to think about number formatting either.
 	 *
+	 * The keys stay integers here — PHP turns a numeric string key back into an int — and
+	 * become the strings the script reads when wp_json_encode() writes the object.
+	 *
 	 * @param array<int, array{w: float, h: float}> $map Variation id -> size.
-	 * @return array<string, array{w: string, h: string}>
+	 * @return array<int, array{w: string, h: string}>
 	 */
 	public static function to_script_map( array $map ) {
 		$out = array();
 		foreach ( $map as $variation_id => $size ) {
-			$out[ (string) $variation_id ] = array(
+			$out[ $variation_id ] = array(
 				'w' => self::format_number( $size['w'] ),
 				'h' => self::format_number( $size['h'] ),
 			);
