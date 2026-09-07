@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.18.0
+Stable tag: 1.19.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,6 +33,9 @@ on every poster you sell, now and in the future.
   Portuguese, Dutch, Swedish, Norwegian Bokmål and Danish. The preview follows the language your
   store page is already in, with nothing to configure.
 * **Frames, mats and sizes.** Frame widths and colours, a passe-partout, and every size you sell.
+* **One wall, the whole catalogue.** Once a shopper has set up their wall, a small icon on every
+  other product card — in related products, on category pages, in search results — opens that
+  print on the same wall in one tap. No second photo, no second setup. (Paid plans.)
 * **A preview worth sharing.** Shoppers download the image or send a link to the person whose
   opinion decides the purchase — and that link leads back to your product page.
 
@@ -124,6 +127,20 @@ sits right after Add to cart by default; Storefront button offers nine positions
 product template, or set the position to "Place it myself with a shortcode" and write
 `[seeonwall_button]` exactly where your theme needs it.
 
+= Can shoppers compare several posters on the same wall? =
+
+Yes — that is the **fast wall preview**. Once a shopper has photographed and calibrated their wall
+on one product page, every other eligible product card can carry a small icon that opens that
+print on the same wall in one tap, at its own size, without a second photo. Turn it on under
+WooCommerce → SeeOnWall → Button → Fast wall preview: choose the listings that get the icon
+(related and upsell products on product pages, the shop page and category, tag and attribute
+archives, search results, product grids on other pages) and the corner of the card it sits in.
+It needs a paid plan; on the Free plan the icon does not appear. Every poster opened this way is
+one poster view from the same allowance as the full preview, and the icon only appears to
+shoppers who already have a wall set up. The plugin marks each eligible card in PHP, so it works
+with classic product loops, the Product Collection block, the `[products]` shortcode and AJAX
+filters alike — no theme selector to configure.
+
 = Which image does the button preview, and what if my photos are mockups? =
 
 By default the product's image. Product data → SeeOnWall lets you pick a different one from the media
@@ -211,17 +228,19 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.18.0 =
-* **New: Danish.** Shoppers whose store page is in Danish get the wall preview and the
-  button in Danish, alongside the ten languages already shipped.
-* **New:** a Danish field in Button text, so you can word the label yourself.
-* No action needed. The settings screen stays in your WordPress admin language.
+= 1.19.0 =
+* **New: fast wall preview on product listings.** Once a shopper has set up their wall on one
+  product page, a small icon on every other eligible product card — related products, the shop
+  and category pages, search results, product grids on other pages — opens that print on the
+  same wall in one tap, without a second photo. Off until you turn it on under Button → Fast
+  wall preview, where you choose the listings and the corner of the card. Paid plans only.
+* Nothing changes on the product page. The button, its position and its look are as before.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.18.0 =
-Adds Danish for shoppers: the wall preview and the button speak Danish, and Button text has a
-Danish field. Nothing to change after updating.
+= 1.19.0 =
+Adds the fast wall preview: an icon on product cards that opens the print on the wall the shopper
+already set up. Off by default — switch it on under Button → Fast wall preview (paid plans).

@@ -147,6 +147,26 @@
     "framePresetsCta": "Gerir molduras",
     "tabLink": "Procura a posição, as cores e as etiquetas do botão? Estão no separador Botão."
   },
+  "cataloguePreview": {
+    "heading": "Pré-visualização rápida na parede",
+    "help": "Depois de um cliente configurar a sua parede numa página de produto, um pequeno ícone em cada outra ficha de produto elegível abre esse produto na mesma parede com um toque, sem segunda fotografia. Escolha as listagens que recebem o ícone. É necessário um plano pago.",
+    "planRequired": "A pré-visualização rápida na parede está disponível nos planos Basic, Premium e Ultra. No plano Free o ícone não aparece na sua loja, por isso estas posições ficam desligadas. Mude de plano no separador Definições.",
+    "placement": "Mostrar o ícone em",
+    "recommendations": "Produtos relacionados e upsells nas páginas de produto",
+    "archives": "A página da loja e os arquivos de categoria, etiqueta e atributo",
+    "search": "Resultados de pesquisa",
+    "pages": "Grelhas de produtos noutras páginas (página inicial, landing pages, artigos)",
+    "placementHint": "O ícone só aparece a clientes que já têm uma parede configurada, e só em produtos que recebem o botão. Os produtos cujo tamanho é lido de um campo na página de produto ficam de fora: uma ficha não tem esse campo.",
+    "iconPosition": "Posição do ícone na ficha de produto",
+    "iconPositionHint": "Escolha o canto que o seu tema deixa livre. Um coração de lista de desejos, um selo de promoção ou um botão de compra rápida no mesmo canto tapariam o ícone.",
+    "positionTopRight": "Canto superior direito",
+    "positionTopLeft": "Canto superior esquerdo",
+    "positionBottomRight": "Canto inferior direito",
+    "positionBottomLeft": "Canto inferior esquerdo",
+    "positionTopCenter": "Em cima, ao centro",
+    "positionBottomCenter": "Em baixo, ao centro",
+    "quotaShared": "Cada póster que um cliente pré-visualiza a partir de uma listagem conta como uma visualização de póster, da mesma quota do visualizador completo — veja Utilização atual no separador Definições. Esta funcionalidade alarga onde as pré-visualizações aparecem; não acrescenta quota."
+  },
   "image": {
     "eyebrow": "Imagem do poster",
     "label": "Usar na pré-visualização do poster",

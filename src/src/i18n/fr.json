@@ -147,6 +147,26 @@
     "framePresetsCta": "Gérer les cadres",
     "tabLink": "Vous cherchez la position, les couleurs et les libellés du bouton ? Ils sont dans l’onglet Bouton."
   },
+  "cataloguePreview": {
+    "heading": "Aperçu rapide sur le mur",
+    "help": "Une fois qu'un client a configuré son mur sur une page produit, une petite icône sur chaque autre fiche produit éligible ouvre ce produit sur le même mur en un geste, sans seconde photo. Choisissez les listes qui reçoivent l'icône. Un forfait payant est requis.",
+    "planRequired": "L'aperçu rapide sur le mur est disponible avec les forfaits Basic, Premium et Ultra. Avec le forfait Free, l'icône n'apparaît pas sur votre boutique, ces emplacements restent donc désactivés. Changez de forfait depuis l'onglet Réglages.",
+    "placement": "Afficher l'icône sur",
+    "recommendations": "Les produits associés et les ventes incitatives des pages produit",
+    "archives": "La page boutique et les archives de catégorie, d'étiquette et d'attribut",
+    "search": "Les résultats de recherche",
+    "pages": "Les grilles de produits des autres pages (accueil, pages de destination, articles)",
+    "placementHint": "L'icône n'apparaît que pour les clients qui ont déjà configuré un mur, et seulement sur les produits qui reçoivent le bouton. Les produits dont la taille est lue dans un champ de la page produit sont exclus : une fiche n'a pas ce champ.",
+    "iconPosition": "Position de l'icône sur la fiche produit",
+    "iconPositionHint": "Choisissez le coin que votre thème laisse libre. Un cœur de liste d'envies, un badge de promotion ou un bouton d'achat rapide dans le même coin masqueraient l'icône.",
+    "positionTopRight": "En haut à droite",
+    "positionTopLeft": "En haut à gauche",
+    "positionBottomRight": "En bas à droite",
+    "positionBottomLeft": "En bas à gauche",
+    "positionTopCenter": "En haut, centré",
+    "positionBottomCenter": "En bas, centré",
+    "quotaShared": "Chaque affiche qu'un client prévisualise depuis une liste compte comme une vue d'affiche, sur le même quota que le visualiseur complet — voir Utilisation actuelle dans l'onglet Réglages. Cette fonction élargit les endroits où les aperçus apparaissent ; elle n'ajoute pas de quota."
+  },
   "image": {
     "eyebrow": "Image de l’affiche",
     "label": "Utiliser pour l’aperçu de l’affiche",

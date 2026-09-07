@@ -397,7 +397,7 @@ class SeeOnWall_Storefront {
 		// writes the name once the shopper selects one — the same rule as the size above.
 		$frame_preset = $status['frame']['name'];
 
-		$html = self::button_html( $status['image']['url'], $product->get_name(), $width_cm, $height_cm, $inset, $sizes_csv, $frame_preset, $size['sizesFrom'] );
+		$html = self::button_html( $status['image']['url'], self::display_title( $product ), $width_cm, $height_cm, $inset, $sizes_csv, $frame_preset, $size['sizesFrom'] );
 
 		// A mount is only a button once the snippet is on the page, so every mount brings the
 		// snippet with it (ADR 208). On the product's own page enqueue_snippet() already put it
@@ -649,10 +649,32 @@ class SeeOnWall_Storefront {
 	 * vanishingly rare for posters, and mapping them onto the two units the visualizer
 	 * understands would claim more than the store setting actually says.
 	 *
+	 * Public because the fast wall preview resolver declares the same unit for the same
+	 * shopper (ADR 176).
+	 *
 	 * @return string 'in', or '' when the store is not configured in inches.
 	 */
-	private static function display_size_unit() {
+	public static function display_size_unit() {
 		return 'in' === get_option( 'woocommerce_dimension_unit' ) ? 'in' : '';
+	}
+
+	/**
+	 * The product title as plain text, for the shopper to read.
+	 *
+	 * WordPress keeps a title in HTML form. If a user without the `unfiltered_html`
+	 * capability saves the product, `get_name()` gives the title with the HTML entities in
+	 * it. Examples are `Sunrise &lt;3` and `Prints &amp; Frames`. The preview shows the
+	 * title as text. Thus this function decodes the entities one time.
+	 *
+	 * Two surfaces use this function. The button attribute is one, and the browser decodes
+	 * an attribute one time. The fast wall preview resolver is the other, and its JSON
+	 * decodes nothing (ADR 176).
+	 *
+	 * @param WC_Product $product The product to preview.
+	 * @return string
+	 */
+	public static function display_title( WC_Product $product ) {
+		return html_entity_decode( $product->get_name(), ENT_QUOTES, 'UTF-8' );
 	}
 
 	/**

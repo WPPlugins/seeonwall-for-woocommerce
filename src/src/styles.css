@@ -212,3 +212,9 @@
 #seeonwall-settings-root .tablenav-pages .button {
   margin: 0 2px;
 }
+
+/* One placement per line, the way wp-admin lists its own checkboxes (ADR 176). */
+#seeonwall-settings-root .seeonwall-checkbox {
+  display: block;
+  margin: 0 0 6px;
+}

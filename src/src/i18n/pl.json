@@ -147,6 +147,26 @@
     "framePresetsCta": "Zarządzaj ramami",
     "tabLink": "Szukasz pozycji, kolorów i etykiet przycisku? Są w zakładce Przycisk."
   },
+  "cataloguePreview": {
+    "heading": "Szybki podgląd na ścianie",
+    "help": "Gdy klient ustawi swoją ścianę na jednej stronie produktu, mała ikona na każdej innej kwalifikującej się karcie produktu otwiera ten produkt na tej samej ścianie jednym dotknięciem — bez drugiego zdjęcia. Wybierz listy, które mają dostać ikonę. Wymagany jest płatny plan.",
+    "planRequired": "Szybki podgląd na ścianie jest dostępny w planach Basic, Premium i Ultra. W planie Free ikona nie pojawia się w Twoim sklepie, więc te miejsca pozostają wyłączone. Plan zmienisz w zakładce Ustawienia.",
+    "placement": "Pokazuj ikonę na",
+    "recommendations": "Produktach powiązanych i upsellach na stronach produktów",
+    "archives": "Stronie sklepu oraz archiwach kategorii, tagów i atrybutów",
+    "search": "Wynikach wyszukiwania",
+    "pages": "Siatkach produktów na innych stronach (strona główna, landing pages, wpisy)",
+    "placementHint": "Ikona pojawia się tylko u klientów, którzy mają już ustawioną ścianę, i tylko przy produktach, które dostają przycisk. Produkty, których rozmiar jest odczytywany z pola na stronie produktu, są pomijane — karta nie ma takiego pola.",
+    "iconPosition": "Położenie ikony na karcie produktu",
+    "iconPositionHint": "Wybierz róg, który Twój motyw zostawia wolny. Serduszko listy życzeń, plakietka promocji albo przycisk szybkiego zakupu w tym samym rogu zasłoniłyby ikonę.",
+    "positionTopRight": "Prawy górny",
+    "positionTopLeft": "Lewy górny",
+    "positionBottomRight": "Prawy dolny",
+    "positionBottomLeft": "Lewy dolny",
+    "positionTopCenter": "Góra, na środku",
+    "positionBottomCenter": "Dół, na środku",
+    "quotaShared": "Każdy plakat, który klient podgląda z listy, liczy się jako wyświetlenie plakatu — z tego samego limitu co pełny wizualizer, patrz Bieżące zużycie w zakładce Ustawienia. Ta funkcja poszerza, gdzie pojawiają się podglądy; nie zwiększa limitu."
+  },
   "image": {
     "eyebrow": "Zdjęcie plakatu",
     "label": "Użyj do podglądu plakatu",

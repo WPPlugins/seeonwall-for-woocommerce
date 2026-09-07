@@ -172,6 +172,29 @@ export type ButtonVariant = 'solid' | 'outline' | 'glyph' | 'icon'
  */
 export type SizeSource = 'dimensions' | 'page_field'
 
+/**
+ * Where the fast wall preview icon goes (ADR 176). Mirrors
+ * SeeOnWall_Button_Settings::CATALOGUE_PLACEMENTS.
+ *
+ * 'recommendations' is the related and upsell rails of a product page,
+ * 'archives' the shop page and every product category, tag and attribute
+ * archive, 'search' a product search, and 'pages' any other page that lists
+ * products — the homepage, a landing page, a post with a products block.
+ */
+export type CataloguePlacement = 'recommendations' | 'archives' | 'search' | 'pages'
+
+/**
+ * Which corner of the product card the icon covers (ADR 186). Mirrors
+ * SeeOnWall_Button_Settings::CATALOGUE_ICON_POSITIONS.
+ */
+export type CatalogueIconPosition =
+  | 'top_right'
+  | 'top_left'
+  | 'bottom_right'
+  | 'bottom_left'
+  | 'top_center'
+  | 'bottom_center'
+
 // Mirrors SeeOnWall_Button_Settings::defaults() in class-seeonwall-button-settings.php.
 // Empty string color/text fields mean "use the integration snippet's built-in default".
 export interface ButtonSettings {
@@ -214,6 +237,13 @@ export interface ButtonSettings {
   frameDefaultCm: string
   /** Colour of that frame. Ignored unless frameDefaultCm is set. */
   frameDefaultColor: string
+  /**
+   * The listings whose product cards get the fast wall preview icon (ADR 176).
+   * Empty — the default — shows the icon nowhere.
+   */
+  cataloguePlacements: CataloguePlacement[]
+  /** The corner of the card the icon covers (ADR 186). */
+  catalogueIconPosition: CatalogueIconPosition
 }
 
 declare global {

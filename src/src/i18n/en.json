@@ -147,6 +147,26 @@
     "framePresetsCta": "Manage frames",
     "tabLink": "Looking for the button’s position, colours and labels? They’re on the Button tab."
   },
+  "cataloguePreview": {
+    "heading": "Fast wall preview",
+    "help": "Once a shopper has set up their wall on one product page, a small icon on every other eligible product card opens that product on the same wall in one tap — no second photo. Choose the listings that get the icon. A paid plan is required.",
+    "planRequired": "Fast wall preview is available on the Basic, Premium and Ultra plans. On the Free plan the icon is not shown on your storefront, so these placements stay off. Upgrade from the Settings tab.",
+    "placement": "Show the icon on",
+    "recommendations": "Related and upsell products on product pages",
+    "archives": "The shop page and category, tag and attribute archives",
+    "search": "Search results",
+    "pages": "Product grids on other pages (homepage, landing pages, posts)",
+    "placementHint": "The icon appears only for shoppers who already have a wall set up, and only on products that get the button. Products sized from a field on the product page are left out — a card has no such field.",
+    "iconPosition": "Icon position on the product card",
+    "iconPositionHint": "Pick the corner your theme leaves free. A wishlist heart, a sale badge or a quick-add button in the same corner would hide the icon.",
+    "positionTopRight": "Top right",
+    "positionTopLeft": "Top left",
+    "positionBottomRight": "Bottom right",
+    "positionBottomLeft": "Bottom left",
+    "positionTopCenter": "Top centre",
+    "positionBottomCenter": "Bottom centre",
+    "quotaShared": "Every poster a shopper previews from a listing counts as a poster view, from the same allowance as the full visualizer — see Current usage on the Settings tab. This feature widens where previews appear; it does not add allowance."
+  },
   "image": {
     "eyebrow": "Poster image",
     "label": "Use for the poster preview",

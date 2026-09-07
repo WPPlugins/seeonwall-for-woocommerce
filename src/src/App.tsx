@@ -24,6 +24,8 @@ import type {
   ButtonSettings,
   ButtonStyle,
   ButtonVariant,
+  CatalogueIconPosition,
+  CataloguePlacement,
   ImageSource,
   RateLimitsResponse,
   SizeSource,
@@ -94,6 +96,28 @@ const COLOR_REACH: Record<ButtonVariant, { background: boolean; text: boolean; b
 const SIZE_SOURCE_OPTIONS: { value: SizeSource; labelKey: string }[] = [
   { value: 'dimensions', labelKey: 'size.optionDimensions' },
   { value: 'page_field', labelKey: 'size.optionPageField' },
+]
+
+/**
+ * The listings that can carry the fast wall preview icon (ADR 176), in the order a shopper
+ * meets them: the rails under the product they are on, then the shop, then a search, then
+ * whatever else lists products.
+ */
+const CATALOGUE_PLACEMENT_OPTIONS: { value: CataloguePlacement; labelKey: string }[] = [
+  { value: 'recommendations', labelKey: 'cataloguePreview.recommendations' },
+  { value: 'archives', labelKey: 'cataloguePreview.archives' },
+  { value: 'search', labelKey: 'cataloguePreview.search' },
+  { value: 'pages', labelKey: 'cataloguePreview.pages' },
+]
+
+/** The corners of a product card, plus the two centres for a card whose corners are taken (ADR 186). */
+const CATALOGUE_ICON_POSITION_OPTIONS: { value: CatalogueIconPosition; labelKey: string }[] = [
+  { value: 'top_right', labelKey: 'cataloguePreview.positionTopRight' },
+  { value: 'top_left', labelKey: 'cataloguePreview.positionTopLeft' },
+  { value: 'bottom_right', labelKey: 'cataloguePreview.positionBottomRight' },
+  { value: 'bottom_left', labelKey: 'cataloguePreview.positionBottomLeft' },
+  { value: 'top_center', labelKey: 'cataloguePreview.positionTopCenter' },
+  { value: 'bottom_center', labelKey: 'cataloguePreview.positionBottomCenter' },
 ]
 
 const IMAGE_SOURCE_OPTIONS: { value: ImageSource; labelKey: string }[] = [
@@ -208,14 +232,15 @@ function ColorField({
   )
 }
 
-/** The five groups of button settings, split across two tabs (ADR 208). */
-type CustomizerSection = 'visibility' | 'size' | 'image' | 'button' | 'framing'
+/** The six groups of button settings, split across two tabs (ADR 208). */
+type CustomizerSection = 'visibility' | 'size' | 'image' | 'button' | 'framing' | 'catalogue'
 
 function ButtonCustomizer({
   initial,
   onSaved,
   onManageFrames,
   sections,
+  subscriptionTier = null,
 }: {
   initial: ButtonSettings
   onSaved: (settings: ButtonSettings) => void
@@ -227,6 +252,12 @@ function ButtonCustomizer({
    * Button tab never clears what the Settings tab holds.
    */
   sections: CustomizerSection[]
+  /**
+   * The plan the store is on, for the fast wall preview gate (ADR 175). `null` while the
+   * account loads or when it could not be — unknown, which is not Free: the placements stay
+   * editable and no plan notice appears until the tier is known.
+   */
+  subscriptionTier?: string | null
 }) {
   const { t } = useTranslation()
   const show = (section: CustomizerSection) => sections.includes(section)
@@ -286,6 +317,24 @@ function ButtonCustomizer({
     }))
     setSaved(false)
   }
+
+  /** Turn one listing on or off, keeping the table's order so the saved list reads the same every time. */
+  function togglePlacement(placement: CataloguePlacement, enabled: boolean) {
+    setSettings((s) => {
+      const current = s.cataloguePlacements ?? []
+      const next = CATALOGUE_PLACEMENT_OPTIONS.map((opt) => opt.value).filter((value) =>
+        value === placement ? enabled : current.includes(value),
+      )
+      return { ...s, cataloguePlacements: next }
+    })
+    setSaved(false)
+  }
+
+  // The backend gives the fast wall preview to Basic and above only (ADR 175). A merchant on
+  // Free who turned a placement on would get nothing on the storefront and no reason for it,
+  // so the placements wait behind the plan notice, exactly as the Shopify app does.
+  const tierKnown = subscriptionTier !== null
+  const planIncludes = tierKnown && subscriptionTier !== 'FREE'
 
   async function handleSave() {
     const validationError = validateButtonSettings(settings)
@@ -571,6 +620,55 @@ function ButtonCustomizer({
                 {t('button.framePresetsCta')}
               </button>
             </p>
+          </Row>
+        </Section>
+      )}
+
+      {show('catalogue') && (
+        <Section title={t('cataloguePreview.heading')} description={t('cataloguePreview.help')}>
+          {tierKnown && !planIncludes && (
+            <Row>
+              <Notice kind="warning">
+                <p>{t('cataloguePreview.planRequired')}</p>
+              </Notice>
+            </Row>
+          )}
+          <Row label={t('cataloguePreview.placement')}>
+            <fieldset>
+              <legend className="screen-reader-text">{t('cataloguePreview.placement')}</legend>
+              {CATALOGUE_PLACEMENT_OPTIONS.map((opt) => (
+                <label key={opt.value} htmlFor={`seeonwall-catalogue-${opt.value}`} className="seeonwall-checkbox">
+                  <input
+                    id={`seeonwall-catalogue-${opt.value}`}
+                    type="checkbox"
+                    checked={(settings.cataloguePlacements ?? []).includes(opt.value)}
+                    disabled={tierKnown && !planIncludes}
+                    onChange={(e) => togglePlacement(opt.value, e.target.checked)}
+                  />{' '}
+                  {t(opt.labelKey)}
+                </label>
+              ))}
+            </fieldset>
+            <p className="description">{t('cataloguePreview.placementHint')}</p>
+            {/* What a preview costs, in one line beside the switch that spends it (ADR 175).
+                The meters themselves are on the Settings tab; repeating them here read as
+                noise. Free cannot turn a placement on, so it gets the plan notice instead. */}
+            {planIncludes && <p className="description">{t('cataloguePreview.quotaShared')}</p>}
+          </Row>
+
+          <Row label={t('cataloguePreview.iconPosition')} htmlFor="seeonwall-catalogue-position">
+            <select
+              id="seeonwall-catalogue-position"
+              value={settings.catalogueIconPosition ?? 'top_right'}
+              onChange={(e) => update('catalogueIconPosition', e.target.value as CatalogueIconPosition)}
+            >
+              {CATALOGUE_ICON_POSITION_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {t(opt.labelKey)}
+                </option>
+              ))}
+            </select>
+            <p className="description">{t('cataloguePreview.iconPositionHint')}</p>
           </Row>
         </Section>
       )}
@@ -1095,7 +1193,8 @@ export function App() {
             initial={buttonSettings}
             onSaved={setButtonSettings}
             onManageFrames={() => openDashboard('/frames')}
-            sections={['button', 'framing']}
+            sections={['button', 'framing', 'catalogue']}
+            subscriptionTier={subscription?.tier ?? null}
           />
         )}
       </>

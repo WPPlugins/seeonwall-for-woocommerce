@@ -52,6 +52,7 @@ class SeeOnWall_Plugin {
 		SeeOnWall_Frame_Presets::init();
 		SeeOnWall_Product_Status::init();
 		SeeOnWall_Storefront::init();
+		SeeOnWall_Catalogue_Preview::init();
 		SeeOnWall_Product_Panel::init();
 		SeeOnWall_Product_List::init();
 		SeeOnWall_Product_CSV::init();

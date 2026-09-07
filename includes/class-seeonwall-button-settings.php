@@ -109,6 +109,31 @@ class SeeOnWall_Button_Settings {
 	const MAX_FRAME_WIDTH_CM = 10;
 
 	/**
+	 * Where the fast wall preview icon can go (ADR 176).
+	 *
+	 * Each value names a kind of page that renders a product loop, and the merchant turns
+	 * each on by itself — the same list the Shopify app offers, in WooCommerce's terms.
+	 * `recommendations` is the related and upsell rails of a product page, `archives` is the
+	 * shop page and every product category, tag and attribute archive, `search` is a product
+	 * search, and `pages` is any other page that lists products: the homepage, a landing page,
+	 * a `[products]` shortcode or a Product Collection block on a post.
+	 *
+	 * Nothing is on by default. The icon is a second control on every product card, and a
+	 * paid plan is what the backend asks for before it opens one (ADR 175), so a merchant
+	 * turns it on after reading what it costs.
+	 */
+	const CATALOGUE_PLACEMENTS = array( 'recommendations', 'archives', 'search', 'pages' );
+
+	/**
+	 * Which corner of the product card the fast wall preview icon covers (ADR 186).
+	 *
+	 * A theme frequently has a control of its own in one corner — a wishlist heart, a sale
+	 * badge, a quick-add — and two controls in one corner hide each other. The merchant names
+	 * the free corner. The two centre values are for a card whose corners are all taken.
+	 */
+	const CATALOGUE_ICON_POSITIONS = array( 'top_right', 'top_left', 'bottom_right', 'bottom_left', 'top_center', 'bottom_center' );
+
+	/**
 	 * Register the settings REST routes.
 	 */
 	public static function init() {
@@ -148,36 +173,40 @@ class SeeOnWall_Button_Settings {
 	 */
 	public static function defaults() {
 		return array(
-			'position'          => 'after_add_to_cart',
-			'attachmentMode'    => 'all_with_dimensions',
-			'imageSource'       => 'first_image',
+			'position'              => 'after_add_to_cart',
+			'attachmentMode'        => 'all_with_dimensions',
+			'imageSource'           => 'first_image',
 			// The product record is where every existing install keeps its sizes (ADR 185).
-			'sizeSource'        => 'dimensions',
+			'sizeSource'            => 'dimensions',
 			// Empty means "search the page". A selector is the answer for a shop where the
 			// search finds nothing, or more than one thing.
-			'sizeSelector'      => '',
+			'sizeSelector'          => '',
 			// 'brand' keeps the look every existing install already has (ADR 114).
-			'buttonStyle'       => 'brand',
+			'buttonStyle'           => 'brand',
 			// 'solid' is the shape every existing install already shows (ADR 184).
-			'buttonVariant'     => 'solid',
-			'matchColors'       => false,
-			'bgColor'           => '',
-			'textColor'         => '',
-			'borderColor'       => '',
-			'borderRadius'      => '',
-			'textEn'            => '',
-			'textPl'            => '',
-			'textDe'            => '',
-			'textEs'            => '',
-			'textFr'            => '',
-			'textIt'            => '',
-			'textPt'            => '',
-			'textNl'            => '',
-			'textSv'            => '',
-			'textNb'            => '',
-			'textDa'            => '',
-			'frameDefaultCm'    => '',
-			'frameDefaultColor' => '',
+			'buttonVariant'         => 'solid',
+			'matchColors'           => false,
+			'bgColor'               => '',
+			'textColor'             => '',
+			'borderColor'           => '',
+			'borderRadius'          => '',
+			'textEn'                => '',
+			'textPl'                => '',
+			'textDe'                => '',
+			'textEs'                => '',
+			'textFr'                => '',
+			'textIt'                => '',
+			'textPt'                => '',
+			'textNl'                => '',
+			'textSv'                => '',
+			'textNb'                => '',
+			'textDa'                => '',
+			'frameDefaultCm'        => '',
+			'frameDefaultColor'     => '',
+			// Off everywhere until the merchant chooses (ADR 176).
+			'cataloguePlacements'   => array(),
+			// The corner every Shopify shop had before it became a setting (ADR 186).
+			'catalogueIconPosition' => 'top_right',
 		);
 	}
 
@@ -249,35 +278,65 @@ class SeeOnWall_Button_Settings {
 			? $input['buttonVariant']
 			: $defaults['buttonVariant'];
 
+		$icon_position = isset( $input['catalogueIconPosition'] ) && in_array( $input['catalogueIconPosition'], self::CATALOGUE_ICON_POSITIONS, true )
+			? $input['catalogueIconPosition']
+			: $defaults['catalogueIconPosition'];
+
 		return array(
-			'position'          => $position,
-			'attachmentMode'    => $attachment_mode,
-			'imageSource'       => $image_source,
-			'sizeSource'        => $size_source,
-			'sizeSelector'      => self::sanitize_size_selector( $input['sizeSelector'] ?? '' ),
-			'buttonStyle'       => $button_style,
-			'buttonVariant'     => $button_variant,
+			'position'              => $position,
+			'attachmentMode'        => $attachment_mode,
+			'imageSource'           => $image_source,
+			'sizeSource'            => $size_source,
+			'sizeSelector'          => self::sanitize_size_selector( $input['sizeSelector'] ?? '' ),
+			'buttonStyle'           => $button_style,
+			'buttonVariant'         => $button_variant,
 			// Cast rather than trust: the SPA sends a real boolean, but the REST route
 			// accepts any JSON body and the storefront branches on this value.
-			'matchColors'       => ! empty( $input['matchColors'] ),
-			'bgColor'           => self::sanitize_color( $input['bgColor'] ?? '' ),
-			'textColor'         => self::sanitize_color( $input['textColor'] ?? '' ),
-			'borderColor'       => self::sanitize_color( $input['borderColor'] ?? '' ),
-			'borderRadius'      => self::sanitize_radius( $input['borderRadius'] ?? '' ),
-			'textEn'            => sanitize_text_field( $input['textEn'] ?? '' ),
-			'textPl'            => sanitize_text_field( $input['textPl'] ?? '' ),
-			'textDe'            => sanitize_text_field( $input['textDe'] ?? '' ),
-			'textEs'            => sanitize_text_field( $input['textEs'] ?? '' ),
-			'textFr'            => sanitize_text_field( $input['textFr'] ?? '' ),
-			'textIt'            => sanitize_text_field( $input['textIt'] ?? '' ),
-			'textPt'            => sanitize_text_field( $input['textPt'] ?? '' ),
-			'textNl'            => sanitize_text_field( $input['textNl'] ?? '' ),
-			'textSv'            => sanitize_text_field( $input['textSv'] ?? '' ),
-			'textNb'            => sanitize_text_field( $input['textNb'] ?? '' ),
-			'textDa'            => sanitize_text_field( $input['textDa'] ?? '' ),
-			'frameDefaultCm'    => self::sanitize_frame_width( $input['frameDefaultCm'] ?? '' ),
-			'frameDefaultColor' => self::sanitize_color( $input['frameDefaultColor'] ?? '' ),
+			'matchColors'           => ! empty( $input['matchColors'] ),
+			'bgColor'               => self::sanitize_color( $input['bgColor'] ?? '' ),
+			'textColor'             => self::sanitize_color( $input['textColor'] ?? '' ),
+			'borderColor'           => self::sanitize_color( $input['borderColor'] ?? '' ),
+			'borderRadius'          => self::sanitize_radius( $input['borderRadius'] ?? '' ),
+			'textEn'                => sanitize_text_field( $input['textEn'] ?? '' ),
+			'textPl'                => sanitize_text_field( $input['textPl'] ?? '' ),
+			'textDe'                => sanitize_text_field( $input['textDe'] ?? '' ),
+			'textEs'                => sanitize_text_field( $input['textEs'] ?? '' ),
+			'textFr'                => sanitize_text_field( $input['textFr'] ?? '' ),
+			'textIt'                => sanitize_text_field( $input['textIt'] ?? '' ),
+			'textPt'                => sanitize_text_field( $input['textPt'] ?? '' ),
+			'textNl'                => sanitize_text_field( $input['textNl'] ?? '' ),
+			'textSv'                => sanitize_text_field( $input['textSv'] ?? '' ),
+			'textNb'                => sanitize_text_field( $input['textNb'] ?? '' ),
+			'textDa'                => sanitize_text_field( $input['textDa'] ?? '' ),
+			'frameDefaultCm'        => self::sanitize_frame_width( $input['frameDefaultCm'] ?? '' ),
+			'frameDefaultColor'     => self::sanitize_color( $input['frameDefaultColor'] ?? '' ),
+			'cataloguePlacements'   => self::sanitize_placements( $input['cataloguePlacements'] ?? array() ),
+			'catalogueIconPosition' => $icon_position,
 		);
+	}
+
+	/**
+	 * Keep only the placements the table names, each once, in the table's order (ADR 176).
+	 *
+	 * Anything that is not a list — a string, an object, a number — is an empty list rather
+	 * than an error: the storefront reads this to decide where to print a marker, and a value
+	 * it cannot read must print none.
+	 *
+	 * @param mixed $value Raw list.
+	 * @return string[]
+	 */
+	private static function sanitize_placements( $value ) {
+		if ( ! is_array( $value ) ) {
+			return array();
+		}
+
+		$placements = array();
+		foreach ( self::CATALOGUE_PLACEMENTS as $placement ) {
+			if ( in_array( $placement, $value, true ) ) {
+				$placements[] = $placement;
+			}
+		}
+		return $placements;
 	}
 
 	/**

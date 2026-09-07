@@ -147,6 +147,26 @@
     "framePresetsCta": "Gestionar marcos",
     "tabLink": "¿Buscas la posición, los colores y las etiquetas del botón? Están en la pestaña Botón."
   },
+  "cataloguePreview": {
+    "heading": "Vista rápida en la pared",
+    "help": "Cuando un comprador ha configurado su pared en una página de producto, un pequeño icono en cada otra ficha de producto apta abre ese producto en la misma pared con un toque, sin segunda foto. Elige los listados que reciben el icono. Se necesita un plan de pago.",
+    "planRequired": "La vista rápida en la pared está disponible en los planes Basic, Premium y Ultra. En el plan Free el icono no se muestra en tu tienda, así que estas ubicaciones quedan desactivadas. Mejora tu plan desde la pestaña Ajustes.",
+    "placement": "Mostrar el icono en",
+    "recommendations": "Productos relacionados y ventas adicionales en las páginas de producto",
+    "archives": "La página de la tienda y los archivos de categoría, etiqueta y atributo",
+    "search": "Resultados de búsqueda",
+    "pages": "Cuadrículas de productos en otras páginas (inicio, páginas de destino, entradas)",
+    "placementHint": "El icono solo aparece a los compradores que ya tienen una pared configurada, y solo en los productos que reciben el botón. Los productos cuyo tamaño se lee de un campo de la página de producto quedan fuera: una ficha no tiene ese campo.",
+    "iconPosition": "Posición del icono en la ficha de producto",
+    "iconPositionHint": "Elige la esquina que tu tema deja libre. Un corazón de lista de deseos, una insignia de oferta o un botón de compra rápida en la misma esquina taparían el icono.",
+    "positionTopRight": "Arriba a la derecha",
+    "positionTopLeft": "Arriba a la izquierda",
+    "positionBottomRight": "Abajo a la derecha",
+    "positionBottomLeft": "Abajo a la izquierda",
+    "positionTopCenter": "Arriba, centrado",
+    "positionBottomCenter": "Abajo, centrado",
+    "quotaShared": "Cada póster que un comprador previsualiza desde un listado cuenta como una vista de póster, de la misma cuota que el visualizador completo; consulta Uso actual en la pestaña Ajustes. Esta función amplía dónde aparecen las vistas previas; no añade cuota."
+  },
   "image": {
     "eyebrow": "Imagen de la lámina",
     "label": "Usar para la vista previa",

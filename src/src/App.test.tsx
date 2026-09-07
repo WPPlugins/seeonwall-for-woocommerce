@@ -88,6 +88,8 @@ const BUTTON_SETTINGS: ButtonSettings = {
   textDa: '',
   frameDefaultCm: '',
   frameDefaultColor: '',
+  cataloguePlacements: [],
+  catalogueIconPosition: 'top_right',
 }
 
 const SUBSCRIPTION: WooCommerceSubscriptionResponse = {
@@ -405,6 +407,53 @@ describe('saving the button settings', () => {
     expect(sent.position).toBe('after_title')
     expect(sent.attachmentMode).toBe(BUTTON_SETTINGS.attachmentMode)
     expect(sent.sizeSource).toBe(BUTTON_SETTINGS.sizeSource)
+  })
+
+  it('turns a fast wall preview listing on and sends the whole list, in table order', async () => {
+    const user = userEvent.setup()
+    window.seeonwallSettings.tab = 'button'
+    connectedRoutes({
+      'GET account/subscription': { body: { ...SUBSCRIPTION, tier: 'BASIC', source: 'POLAR' } },
+      'GET button-settings': { body: { ...BUTTON_SETTINGS, cataloguePlacements: ['search'] } },
+      'POST button-settings': (body) => ({ body }),
+    })
+
+    render(<App />)
+    const rails = await screen.findByLabelText('Related and upsell products on product pages')
+    expect((screen.getByLabelText('Search results') as HTMLInputElement).checked).toBe(true)
+    // A paid plan reads what a preview costs beside the switch that spends it (ADR 175).
+    expect(screen.getByText(/same allowance as the full visualizer/)).toBeTruthy()
+
+    await user.click(rails)
+    await user.selectOptions(screen.getByLabelText('Icon position on the product card'), 'bottom_left')
+    await user.click(screen.getByRole('button', { name: 'Save changes' }))
+
+    expect(await screen.findByText('Saved')).toBeTruthy()
+    const sent = lastBody('POST button-settings') as ButtonSettings
+    expect(sent.cataloguePlacements).toEqual(['recommendations', 'search'])
+    expect(sent.catalogueIconPosition).toBe('bottom_left')
+  })
+
+  it('keeps the fast wall preview listings off on the Free plan, and says why', async () => {
+    window.seeonwallSettings.tab = 'button'
+    connectedRoutes()
+
+    render(<App />)
+    const rails = (await screen.findByLabelText('Related and upsell products on product pages')) as HTMLInputElement
+    expect(rails.disabled).toBe(true)
+    expect(screen.getByText(/available on the Basic, Premium and Ultra plans/)).toBeTruthy()
+    // No spending note for a feature the plan cannot reach.
+    expect(screen.queryByText(/same allowance as the full visualizer/)).toBeNull()
+  })
+
+  it('leaves the fast wall preview listings editable while the plan is unknown', async () => {
+    window.seeonwallSettings.tab = 'button'
+    connectedRoutes({ 'GET account/subscription': { status: 500, body: {} } })
+
+    render(<App />)
+    const rails = (await screen.findByLabelText('Related and upsell products on product pages')) as HTMLInputElement
+    expect(rails.disabled).toBe(false)
+    expect(screen.queryByText(/available on the Basic, Premium and Ultra plans/)).toBeNull()
   })
 
   it('hides the colours a chrome-free shape cannot paint', async () => {

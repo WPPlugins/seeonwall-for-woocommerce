@@ -36,6 +36,26 @@ delete_transient( 'seeonwall_product_index' );
 delete_transient( 'seeonwall_product_index_lock' );
 wp_clear_scheduled_hook( 'seeonwall_refresh_frame_presets' );
 
+// The per-address counters of the fast wall preview resolver (ADR 176). There is one
+// transient for each address that made a request in the last minute. The transients expire
+// in that minute. But a deletion must not leave rows behind for even one minute.
+//
+// This code reads the names from the options table, because no transient function finds them
+// by prefix. Then it deletes each one with delete_transient(). A direct DELETE query removes
+// the row but keeps the cached copy of it, and get_transient() then still finds the value.
+// delete_transient() removes both. A store with a persistent object cache keeps no transient
+// rows in this table, and those transients expire in one minute.
+global $wpdb;
+$seeonwall_preview_transients = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching -- Uninstall-time listing of transients by prefix, which the transient API cannot do.
+	$wpdb->prepare(
+		"SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE %s",
+		$wpdb->esc_like( '_transient_seeonwall_cp_' ) . '%'
+	)
+);
+foreach ( $seeonwall_preview_transients as $seeonwall_option_name ) {
+	delete_transient( substr( $seeonwall_option_name, strlen( '_transient_' ) ) );
+}
+
 // The per-user dismissal of the setup notice. Deleted for every user, since a reinstall
 // starts over from an unconnected store and the prompt is due again.
 delete_metadata( 'user', 0, 'seeonwall_setup_notice_dismissed', '', true );

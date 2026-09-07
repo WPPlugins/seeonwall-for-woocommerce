@@ -4,6 +4,19 @@ The full release history for SeeOnWall for WooCommerce. The current release is a
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.19.0 =
+* **New: fast wall preview on product listings.** Once a shopper has set up their wall on one
+  product page, a small icon on every other eligible product card — related and upsell
+  products, the shop and category pages, search results, product grids on other pages — opens
+  that print on the same wall in one tap, at its own size, without a second photo. Off until
+  you turn it on under Button → Fast wall preview, where you choose the listings that get the
+  icon and the corner of the card it sits in. Paid plans only; each preview is one poster view
+  from the same allowance as the full preview.
+* **Works with every product loop.** The plugin marks each eligible card in PHP, so classic
+  themes, the Product Collection block, the `[products]` shortcode, AJAX filters and infinite
+  scroll all get the icon — no theme selector to configure.
+* Nothing changes on the product page. The button, its position and its look are as before.
+
 = 1.18.0 =
 * **New: Danish.** The wall preview and the "See on wall" button speak Danish, so a store page
   in Danish no longer falls back to English. That is the eleventh shopper language; the

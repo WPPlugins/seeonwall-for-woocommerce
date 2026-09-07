@@ -147,6 +147,26 @@
     "framePresetsCta": "Gestisci le cornici",
     "tabLink": "Cerchi posizione, colori ed etichette del pulsante? Sono nella scheda Pulsante."
   },
+  "cataloguePreview": {
+    "heading": "Anteprima rapida sulla parete",
+    "help": "Quando un cliente ha impostato la sua parete su una pagina prodotto, una piccola icona su ogni altra scheda prodotto idonea apre quel prodotto sulla stessa parete con un tocco, senza una seconda foto. Scegli gli elenchi che ricevono l'icona. È richiesto un piano a pagamento.",
+    "planRequired": "L'anteprima rapida sulla parete è disponibile nei piani Basic, Premium e Ultra. Con il piano Free l'icona non compare nel tuo negozio, quindi queste posizioni restano disattivate. Cambia piano dalla scheda Impostazioni.",
+    "placement": "Mostra l'icona su",
+    "recommendations": "Prodotti correlati e upsell nelle pagine prodotto",
+    "archives": "La pagina del negozio e gli archivi di categoria, tag e attributo",
+    "search": "Risultati di ricerca",
+    "pages": "Griglie di prodotti in altre pagine (home, landing page, articoli)",
+    "placementHint": "L'icona compare solo ai clienti che hanno già impostato una parete, e solo sui prodotti che ricevono il pulsante. I prodotti la cui misura viene letta da un campo della pagina prodotto sono esclusi: una scheda non ha quel campo.",
+    "iconPosition": "Posizione dell'icona sulla scheda prodotto",
+    "iconPositionHint": "Scegli l'angolo che il tuo tema lascia libero. Un cuore della lista dei desideri, un badge di sconto o un pulsante di acquisto rapido nello stesso angolo coprirebbero l'icona.",
+    "positionTopRight": "In alto a destra",
+    "positionTopLeft": "In alto a sinistra",
+    "positionBottomRight": "In basso a destra",
+    "positionBottomLeft": "In basso a sinistra",
+    "positionTopCenter": "In alto, al centro",
+    "positionBottomCenter": "In basso, al centro",
+    "quotaShared": "Ogni poster che un cliente visualizza in anteprima da un elenco conta come una visualizzazione del poster, dalla stessa quota del visualizzatore completo — vedi Utilizzo attuale nella scheda Impostazioni. Questa funzione amplia dove compaiono le anteprime; non aggiunge quota."
+  },
   "image": {
     "eyebrow": "Immagine del poster",
     "label": "Usa per l’anteprima del poster",

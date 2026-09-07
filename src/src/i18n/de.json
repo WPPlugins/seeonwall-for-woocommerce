@@ -147,6 +147,26 @@
     "framePresetsCta": "Rahmen verwalten",
     "tabLink": "Sie suchen Position, Farben und Beschriftungen des Buttons? Die stehen im Reiter Button."
   },
+  "cataloguePreview": {
+    "heading": "Schnelle Wandvorschau",
+    "help": "Sobald ein Kunde seine Wand auf einer Produktseite eingerichtet hat, öffnet ein kleines Symbol auf jeder anderen geeigneten Produktkarte dieses Produkt mit einem Tipp auf derselben Wand — ohne zweites Foto. Wählen Sie die Listen, die das Symbol erhalten. Ein bezahlter Tarif ist erforderlich.",
+    "planRequired": "Die schnelle Wandvorschau ist in den Tarifen Basic, Premium und Ultra enthalten. Im Free-Tarif wird das Symbol in Ihrem Shop nicht angezeigt, daher bleiben diese Platzierungen aus. Ein Upgrade gibt es im Tab Einstellungen.",
+    "placement": "Symbol anzeigen auf",
+    "recommendations": "Ähnliche und Upsell-Produkte auf Produktseiten",
+    "archives": "Der Shop-Seite und den Kategorie-, Schlagwort- und Attributarchiven",
+    "search": "Suchergebnissen",
+    "pages": "Produktrastern auf anderen Seiten (Startseite, Landingpages, Beiträge)",
+    "placementHint": "Das Symbol erscheint nur für Kunden, die bereits eine Wand eingerichtet haben, und nur bei Produkten, die den Button erhalten. Produkte, deren Größe aus einem Feld auf der Produktseite gelesen wird, bleiben außen vor — eine Karte hat kein solches Feld.",
+    "iconPosition": "Position des Symbols auf der Produktkarte",
+    "iconPositionHint": "Wählen Sie die Ecke, die Ihr Theme frei lässt. Ein Wunschlisten-Herz, ein Sale-Badge oder ein Schnellkauf-Button in derselben Ecke würde das Symbol verdecken.",
+    "positionTopRight": "Oben rechts",
+    "positionTopLeft": "Oben links",
+    "positionBottomRight": "Unten rechts",
+    "positionBottomLeft": "Unten links",
+    "positionTopCenter": "Oben mittig",
+    "positionBottomCenter": "Unten mittig",
+    "quotaShared": "Jedes Poster, das ein Kunde aus einer Liste heraus ansieht, zählt als Posteransicht — aus demselben Kontingent wie der vollständige Visualizer, siehe Aktuelle Nutzung im Tab Einstellungen. Diese Funktion erweitert, wo Vorschauen erscheinen; sie erhöht das Kontingent nicht."
+  },
   "image": {
     "eyebrow": "Posterbild",
     "label": "Für die Postervorschau verwenden",
