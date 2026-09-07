@@ -129,6 +129,8 @@
     "textPt": "Texte du bouton — Português",
     "textNl": "Texte du bouton — Nederlands",
     "textSv": "Texte du bouton — Svenska",
+    "textNb": "Texte du bouton — Norsk bokmål",
+    "textDa": "Texte du bouton — Dansk",
     "style": "Style du bouton",
     "styleBrand": "Style de bouton par défaut",
     "styleMatch": "Harmoniser avec « Ajouter au panier »",

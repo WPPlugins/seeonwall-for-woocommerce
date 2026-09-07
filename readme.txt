@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.17.0
+Stable tag: 1.18.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,6 +29,9 @@ on every poster you sell, now and in the future.
   room. Whichever is faster for them.
 * **Every device, every browser.** Desktop, older phones, and in-app browsers like Instagram and
   Facebook. Start on desktop, scan a QR code, finish on the phone — the preview follows.
+* **Their own language — eleven of them.** English, German, Polish, Spanish, French, Italian,
+  Portuguese, Dutch, Swedish, Norwegian Bokmål and Danish. The preview follows the language your
+  store page is already in, with nothing to configure.
 * **Frames, mats and sizes.** Frame widths and colours, a passe-partout, and every size you sell.
 * **A preview worth sharing.** Shoppers download the image or send a link to the person whose
   opinion decides the purchase — and that link leads back to your product page.
@@ -38,7 +41,8 @@ on every poster you sell, now and in the future.
 * **Zero per-product setup.** The button reads each product's Dimensions field, and new products
   are picked up automatically. No theme surgery, no shortcode per item.
 * **Placement and styling you control.** Nine positions on the product template, or the
-  `[seeonwall_button]` shortcode. Label, colour and shape are settings, in ten shopper languages.
+  `[seeonwall_button]` shortcode. Label, colour and shape are settings, with a label field for
+  each of the eleven shopper languages.
 * **Analytics on every plan, Free included.** Sessions, views, shares and downloads, plus a
   per-poster breakdown: how many shoppers opened each artwork, and how many got it onto a wall.
 * **A storefront that stays fast.** One small deferred script that never blocks your page, no
@@ -137,6 +141,15 @@ Only if you say so — by default the print is bare and the shopper can add, wid
 remove a frame. Framing sets a shop-wide default, or list the frames you actually sell in the
 SeeOnWall dashboard and shoppers pick from those.
 
+= What language do shoppers see the preview in? =
+
+Whatever language your store page is in, out of eleven: English, German, Polish, Spanish, French,
+Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål and Danish. The button reads the page's
+`lang` attribute and follows it — including a language switcher that changes it after load — so
+a multilingual store built with WPML, Polylang or TranslatePress needs no per-language setup.
+A shopper on any other language gets English. Button text under WooCommerce → SeeOnWall has a
+field per language if our wording is not yours.
+
 = Which editors, themes and page builders does it work with? =
 
 **Product editor.** The SeeOnWall tab lives in the product editor's Product data box, next to
@@ -185,17 +198,23 @@ build`). React and ReactDOM resolve at runtime to the copies WordPress ships.
 
 == Translations ==
 
-Ships German, Polish, Spanish, French, Italian and Portuguese for the PHP strings and the React
-settings screen, following your WordPress admin language including variants such as de_AT, es_MX,
-fr_CA, pt_BR and pt_AO. Portuguese is European Portuguese, with Brazilian and Angolan locales
-resolving to it rather than to English. translate.wordpress.org translations take precedence.
+**Shoppers get eleven languages.** The wall preview and the "See on wall" button speak English,
+German, Polish, Spanish, French, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål and
+Danish, following the language your store page is in — no setting to change, and no per-language
+setup on a multilingual store.
+
+**The settings screen ships six translations** beyond English — German, Polish, Spanish, French,
+Italian and Portuguese — for the PHP strings and the React settings screen, following your
+WordPress admin language including variants such as de_AT, es_MX, fr_CA, pt_BR and pt_AO.
+Portuguese is European Portuguese, with Brazilian and Angolan locales resolving to it rather than
+to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.17.0 =
-* **New: Norwegian.** Shoppers whose store page is in Norwegian get the wall preview and the
-  button in Norwegian Bokmål, alongside the nine languages already shipped.
-* **New:** a Norwegian field in Button text, so you can word the label yourself.
+= 1.18.0 =
+* **New: Danish.** Shoppers whose store page is in Danish get the wall preview and the
+  button in Danish, alongside the ten languages already shipped.
+* **New:** a Danish field in Button text, so you can word the label yourself.
 * No action needed. The settings screen stays in your WordPress admin language.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
@@ -203,6 +222,6 @@ https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.17.0 =
-Adds Norwegian for shoppers: the wall preview and the button speak Norwegian Bokmål, and Button
-text has a Norwegian field. Nothing to change after updating.
+= 1.18.0 =
+Adds Danish for shoppers: the wall preview and the button speak Danish, and Button text has a
+Danish field. Nothing to change after updating.

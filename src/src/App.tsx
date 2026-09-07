@@ -132,6 +132,8 @@ const BUTTON_TEXT_FIELDS = [
   { key: 'textPt', labelKey: 'button.textPt', placeholder: 'Ver na parede' },
   { key: 'textNl', labelKey: 'button.textNl', placeholder: 'Bekijk aan de muur' },
   { key: 'textSv', labelKey: 'button.textSv', placeholder: 'Se på väggen' },
+  { key: 'textNb', labelKey: 'button.textNb', placeholder: 'Se på veggen' },
+  { key: 'textDa', labelKey: 'button.textDa', placeholder: 'Se på væggen' },
 ] as const
 
 /**

@@ -84,6 +84,8 @@ const BUTTON_SETTINGS: ButtonSettings = {
   textPt: '',
   textNl: '',
   textSv: '',
+  textNb: '',
+  textDa: '',
   frameDefaultCm: '',
   frameDefaultColor: '',
 }

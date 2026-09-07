@@ -175,6 +175,7 @@ class SeeOnWall_Button_Settings {
 			'textNl'            => '',
 			'textSv'            => '',
 			'textNb'            => '',
+			'textDa'            => '',
 			'frameDefaultCm'    => '',
 			'frameDefaultColor' => '',
 		);
@@ -273,6 +274,7 @@ class SeeOnWall_Button_Settings {
 			'textNl'            => sanitize_text_field( $input['textNl'] ?? '' ),
 			'textSv'            => sanitize_text_field( $input['textSv'] ?? '' ),
 			'textNb'            => sanitize_text_field( $input['textNb'] ?? '' ),
+			'textDa'            => sanitize_text_field( $input['textDa'] ?? '' ),
 			'frameDefaultCm'    => self::sanitize_frame_width( $input['frameDefaultCm'] ?? '' ),
 			'frameDefaultColor' => self::sanitize_color( $input['frameDefaultColor'] ?? '' ),
 		);

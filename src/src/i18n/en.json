@@ -129,6 +129,8 @@
     "textPt": "Button text — Português",
     "textNl": "Button text — Nederlands",
     "textSv": "Button text — Svenska",
+    "textNb": "Button text — Norsk bokmål",
+    "textDa": "Button text — Dansk",
     "style": "Button style",
     "styleBrand": "Default button style",
     "styleMatch": "Match my Add to cart button",
