@@ -42,6 +42,8 @@ export interface ProductRow {
   image: 'library' | 'url' | 'gallery' | 'none'
   size: {
     source: 'variations' | 'declared' | 'dimensions' | 'page' | 'none'
+    /** The control the sizes are read from, or '' when the store does not read the page. */
+    sizesFrom: string
     widthCm: number | null
     heightCm: number | null
     sizes: { w: number; h: number }[]

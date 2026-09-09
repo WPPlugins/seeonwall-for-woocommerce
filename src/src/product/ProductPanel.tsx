@@ -431,6 +431,11 @@ function CheckRow({
           </button>
         )
       }
+      // A store that reads the page reads it first, whatever this product measures on its own
+      // (ADR 231), so a size shown here is the fallback and must not read as the whole answer.
+      if (config.store.sizeSource === 'page_field' && size.source !== 'page' && size.source !== 'none') {
+        detail = <>{detail} {t('product.checks.size.pageFirst')}</>
+      }
       break
     }
   }

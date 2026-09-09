@@ -165,12 +165,17 @@ class SeeOnWall_Catalogue_Preview {
 	 * nothing to read the size from, and an icon that opened onto a preview with no size would
 	 * be a broken control.
 	 *
+	 * Named rather than reached, because a store that reads the page reads it first for every
+	 * product (ADR 231): one that also measures itself has a size here, but that size is the
+	 * fallback the merchant has said is not the print. Previewing a card at it would draw the
+	 * shipping tube at true scale, which is worse than no icon.
+	 *
 	 * @param WC_Product $product The product.
 	 * @return bool
 	 */
 	public static function is_eligible( WC_Product $product ) {
 		$status = SeeOnWall_Product_Status::resolve( $product );
-		return SeeOnWall_Product_Status::LIVE === $status['verdict'] && 'page' !== $status['size']['source'];
+		return SeeOnWall_Product_Status::LIVE === $status['verdict'] && '' === $status['size']['sizesFrom'];
 	}
 
 	/**

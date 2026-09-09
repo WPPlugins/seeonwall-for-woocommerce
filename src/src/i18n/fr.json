@@ -251,6 +251,7 @@
         "variationsOne": "{{size}}, depuis les variations.",
         "variations": "{{count}} tailles depuis les variations : {{sizes}}.",
         "page": "Lue dans le champ de taille de la page produit, selon les réglages de la boutique.",
+        "pageFirst": "Le champ de taille de la page produit est lu en premier ; le bouton se rabat sur ceci lorsqu’il ne peut pas l’être.",
         "noneSimple": "Pas encore de taille. Saisissez la largeur et la hauteur du tirage sous Expédition → Dimensions.",
         "noneVariable": "Pas encore de taille. Saisissez chaque taille de tirage comme largeur et hauteur de sa variation.",
         "pageHint": "Si vos tailles se trouvent plutôt dans le champ d’une extension sur la page produit, réglez la Taille de l’affiche dans les réglages SeeOnWall pour la lire là.",
@@ -392,6 +393,7 @@
     "nextPage": "Page suivante",
     "sizes": "{{count}} tailles, à partir de {{first}}",
     "sizeFromPage": "Depuis la page produit",
+    "sizeFromPageFallback": "Depuis la page produit (sinon {{size}})",
     "image": {
       "gallery": "Image du produit",
       "library": "Image choisie",

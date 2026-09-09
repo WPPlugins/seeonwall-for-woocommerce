@@ -251,6 +251,7 @@
         "variationsOne": "{{size}}, dalle variazioni.",
         "variations": "{{count}} dimensioni dalle variazioni: {{sizes}}.",
         "page": "Letta dal campo dimensione nella pagina del prodotto, come da impostazioni del negozio.",
+        "pageFirst": "Il campo dimensione nella pagina del prodotto viene letto per primo; il pulsante ripiega su questo quando non riesce a leggerlo.",
         "noneSimple": "Ancora nessuna dimensione. Inserisci larghezza e altezza della stampa in Spedizione → Dimensioni.",
         "noneVariable": "Ancora nessuna dimensione. Inserisci ogni dimensione di stampa come larghezza e altezza della sua variazione.",
         "pageHint": "Se invece le dimensioni si trovano nel campo di un componente aggiuntivo nella pagina del prodotto, imposta la Dimensione del poster nelle impostazioni SeeOnWall perché venga letta lì.",
@@ -392,6 +393,7 @@
     "nextPage": "Pagina successiva",
     "sizes": "{{count}} dimensioni, da {{first}}",
     "sizeFromPage": "Dalla pagina del prodotto",
+    "sizeFromPageFallback": "Dalla pagina del prodotto (altrimenti {{size}})",
     "image": {
       "gallery": "Immagine del prodotto",
       "library": "Immagine scelta",

@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.19.0
+Stable tag: 1.20.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -228,19 +228,22 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.19.0 =
-* **New: fast wall preview on product listings.** Once a shopper has set up their wall on one
-  product page, a small icon on every other eligible product card — related products, the shop
-  and category pages, search results, product grids on other pages — opens that print on the
-  same wall in one tap, without a second photo. Off until you turn it on under Button → Fast
-  wall preview, where you choose the listings and the corner of the card. Paid plans only.
-* Nothing changes on the product page. The button, its position and its look are as before.
+= 1.20.0 =
+* **Fix: the size field on the product page is read first.** With Poster size set to read a field
+  on the product page, the button now reads that field on every product, not only on products
+  that carry no width and height of their own. A product's Shipping → Dimensions are what the
+  button falls back to when no field can be read — the behaviour this setting has always
+  described.
+* Product cards carry no fast wall preview icon while sizes are read from the product page: a
+  card has no such field on it to read.
+* The Products table and a product's SeeOnWall tab now say when the size they show is that
+  fallback rather than the size the button previews at.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.19.0 =
-Adds the fast wall preview: an icon on product cards that opens the print on the wall the shopper
-already set up. Off by default — switch it on under Button → Fast wall preview (paid plans).
+= 1.20.0 =
+Stores reading sizes from a field on the product page now read it on every product, not only on
+products without their own dimensions. Check the Products table if yours carry both.

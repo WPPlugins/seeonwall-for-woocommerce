@@ -51,7 +51,7 @@ function row(overrides: Partial<ProductRow> = {}): ProductRow {
     label: 'Live',
     enabled: '',
     image: 'gallery',
-    size: { source: 'dimensions', widthCm: 50, heightCm: 70, sizes: [], unit: 'cm' },
+    size: { source: 'dimensions', sizesFrom: '', widthCm: 50, heightCm: 70, sizes: [], unit: 'cm' },
     frame: { source: 'none', name: '', names: [] },
     ...overrides,
   }
@@ -93,7 +93,7 @@ describe('the Products tab', () => {
         body: {
           items: [
             row(),
-            row({ id: 2, name: 'Bare poster', verdict: 'blocked', reason: 'no_size', label: 'No size', size: { source: 'none', widthCm: null, heightCm: null, sizes: [], unit: 'cm' } }),
+            row({ id: 2, name: 'Bare poster', verdict: 'blocked', reason: 'no_size', label: 'No size', size: { source: 'none', sizesFrom: '', widthCm: null, heightCm: null, sizes: [], unit: 'cm' } }),
           ],
           total: 2,
           pages: 1,
@@ -117,6 +117,21 @@ describe('the Products tab', () => {
     expect(within(filters).queryByText(/Not connected/)).toBeNull()
 
     await assertNoAxeViolations(container)
+  })
+
+  it('names the page as the size source for a product that also measures itself', async () => {
+    // The store reads a control on the product page, so the Dimensions in this row are the
+    // fallback (ADR 231). Showing them alone would read as the size the button uses.
+    routes = {
+      'GET products/summary': { body: COMPLETE },
+      'GET products': {
+        body: { items: [row({ size: { source: 'dimensions', sizesFrom: 'auto', widthCm: 50, heightCm: 70, sizes: [], unit: 'cm' } })], total: 1, pages: 1, page: 1 },
+      },
+    }
+    render(<ProductsPage dimensionUnit="cm" />)
+
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Jellyfish' })).toBeTruthy())
+    expect(within(screen.getByRole('table')).getByText('From the product page (50 × 70 cm otherwise)')).toBeTruthy()
   })
 
   it('shows the counts filling in while the server is still checking, then unlocks the filters', async () => {

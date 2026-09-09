@@ -218,10 +218,10 @@ class SeeOnWall_Storefront {
 		$variations = SeeOnWall_Variations::for_product( $product );
 
 		$frames = SeeOnWall_Frame_Presets::for_product( $product );
-		// Still written under `sizes_from` (ADR 185), and never in competition with it: a
-		// product whose variations state sizes is one the server can size, and mount_html()
-		// does not ask such a product to read the page at all. A catalogue can therefore hold
-		// both kinds of product, each sized the way it is measured.
+		// Still written under `sizes_from` (ADR 185), and not in competition with it: on a
+		// store that reads the page both reach the same mount (ADR 231), and the snippet reads
+		// the control at the click, so what this script writes is what the button falls back to
+		// when no control answers. A catalogue can hold both kinds of product.
 		$sizes_vary  = count( $variations['sizes'] ) > 1;
 		$frames_vary = SeeOnWall_Frame_Presets::varies( $frames );
 
@@ -404,7 +404,8 @@ class SeeOnWall_Storefront {
 		// in the head, and this is a no-op; a mount printed anywhere else — the shortcode, a
 		// theme, a page that is not a product page — gets it printed in the footer.
 		self::enqueue_snippet_script();
-		if ( '' !== $size['sizesFrom'] ) {
+		// The same condition button_html() applies to the class the rule targets.
+		if ( '' !== $size['sizesFrom'] && ! $sizes_csv && ! ( $width_cm && $height_cm ) ) {
 			self::enqueue_spacing_rule();
 		}
 
@@ -610,7 +611,11 @@ class SeeOnWall_Storefront {
 		// one either, and a margin reserved for a button that never appears is a gap beside
 		// Add to cart on every product the control does not describe. The rule that
 		// enqueue_spacing_rule() adds gives the space back once a button is really there.
-		if ( $sizes_from ) {
+		//
+		// A product that measures itself is not that case even on a store that reads the page
+		// (ADR 231): its button appears whatever the control says, so it takes the margin
+		// outright rather than through a `:has()` an old browser does not support.
+		if ( $sizes_from && ! $sizes_csv && ! ( $width_cm && $height_cm ) ) {
 			return '<div class="seeonwall-button-spacing seeonwall-button-spacing--when-shown">' . $html . '</div>';
 		}
 

@@ -251,6 +251,7 @@
         "variationsOne": "{{size}}, aus den Varianten.",
         "variations": "{{count}} Größen aus den Varianten: {{sizes}}.",
         "page": "Wird aus dem Größenfeld auf der Produktseite gelesen, wie in den Shop-Einstellungen festgelegt.",
+        "pageFirst": "Das Größenfeld auf der Produktseite wird zuerst gelesen; hierauf greift der Button zurück, wenn es sich nicht lesen lässt.",
         "noneSimple": "Noch keine Größe. Tragen Sie Breite und Höhe des Drucks unter Versand → Maße ein.",
         "noneVariable": "Noch keine Größe. Tragen Sie jede Druckgröße als Breite und Höhe ihrer Variante ein.",
         "pageHint": "Liegen Ihre Größen stattdessen im Feld eines Add-ons auf der Produktseite, stellen Sie in den SeeOnWall-Einstellungen die Postergröße so ein, dass sie dort gelesen wird.",
@@ -391,6 +392,7 @@
     "nextPage": "Nächste Seite",
     "sizes": "{{count}} Größen, ab {{first}}",
     "sizeFromPage": "Von der Produktseite",
+    "sizeFromPageFallback": "Von der Produktseite (sonst {{size}})",
     "image": {
       "gallery": "Produktbild",
       "library": "Gewähltes Bild",

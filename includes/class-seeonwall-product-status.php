@@ -217,9 +217,12 @@ class SeeOnWall_Product_Status {
 	 * the parent's own dimensions: a variation measures the print, while a parent left
 	 * filled in usually measures the shipping box.
 	 *
-	 * Reading the page (ADR 185) is the last resort, and only for a product that has no size
-	 * of its own: where the two disagree the product wins, because a merchant who measured a
-	 * print measured the print, while an option label is a name a shopper reads.
+	 * A store that keeps its sizes in a control on the product page (ADR 185) names that
+	 * control on every product, not only on the ones nothing else can size (ADR 231). The two
+	 * answer different questions: everything resolved here reads WooCommerce's own Shipping
+	 * fields, which hold the tube in a shop that posts its prints rolled, while the control
+	 * holds the size the shopper picked. The snippet reads the control at the moment of the
+	 * click and uses what is resolved here when it cannot.
 	 *
 	 * @param WC_Product $product The product.
 	 * @return array{source: string, widthCm: float|null, heightCm: float|null, sizes: array, sizesFrom: string, unit: string, dimensions: array|null, declared: array}
@@ -259,6 +262,11 @@ class SeeOnWall_Product_Status {
 			'declared'   => $declared,
 		);
 
+		// The control the store reads its sizes from, whatever the product measures on its own
+		// (ADR 231). It is not one of the sources below and does not compete with them: it wins
+		// at the click, and they are what the button falls back to when it cannot be read.
+		$result['sizesFrom'] = SeeOnWall_Storefront::sizes_from();
+
 		$variations = SeeOnWall_Variations::for_product( $product );
 
 		// Variations first, then the declared list, then the product's own dimensions: a
@@ -282,10 +290,10 @@ class SeeOnWall_Product_Status {
 			return $result;
 		}
 
-		$sizes_from = SeeOnWall_Storefront::sizes_from();
-		if ( '' !== $sizes_from ) {
-			$result['source']    = 'page';
-			$result['sizesFrom'] = $sizes_from;
+		// Nothing on the product measures it, so the control is not a preference here but the
+		// only size there is. The verdict below turns on this: without it the product has none.
+		if ( '' !== $result['sizesFrom'] ) {
+			$result['source'] = 'page';
 		}
 
 		return $result;

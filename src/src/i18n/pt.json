@@ -251,6 +251,7 @@
         "variationsOne": "{{size}}, das variações.",
         "variations": "{{count}} tamanhos das variações: {{sizes}}.",
         "page": "Lido do campo de tamanho na página do produto, conforme as definições da loja.",
+        "pageFirst": "O campo de tamanho na página do produto é lido primeiro; é para isto que o botão recorre quando não consegue lê-lo.",
         "noneSimple": "Ainda sem tamanho. Introduza a largura e a altura da impressão em Envio → Dimensões.",
         "noneVariable": "Ainda sem tamanho. Introduza cada tamanho de impressão como largura e altura da sua variação.",
         "pageHint": "Se os seus tamanhos estiverem antes no campo de uma extensão na página do produto, defina o Tamanho do póster nas definições do SeeOnWall para ser lido aí.",
@@ -392,6 +393,7 @@
     "nextPage": "Página seguinte",
     "sizes": "{{count}} tamanhos, a partir de {{first}}",
     "sizeFromPage": "Da página do produto",
+    "sizeFromPageFallback": "Da página do produto (caso contrário, {{size}})",
     "image": {
       "gallery": "Imagem do produto",
       "library": "Imagem escolhida",

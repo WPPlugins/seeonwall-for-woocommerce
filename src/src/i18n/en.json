@@ -251,6 +251,7 @@
         "variationsOne": "{{size}}, from the variations.",
         "variations": "{{count}} sizes from the variations: {{sizes}}.",
         "page": "Read from the size field on the product page, as set in the store settings.",
+        "pageFirst": "The size field on the product page is read first; this is what the button falls back to.",
         "noneSimple": "No size yet. Enter the print’s width and height under Shipping → Dimensions.",
         "noneVariable": "No size yet. Enter each print size as the width and height of its variation.",
         "pageHint": "If your sizes live in an add-on’s field on the product page instead, set Poster size to read it there in the SeeOnWall settings.",
@@ -391,6 +392,7 @@
     "nextPage": "Next page",
     "sizes": "{{count}} sizes, from {{first}}",
     "sizeFromPage": "From the product page",
+    "sizeFromPageFallback": "From the product page ({{size}} otherwise)",
     "image": {
       "gallery": "Product image",
       "library": "Chosen image",

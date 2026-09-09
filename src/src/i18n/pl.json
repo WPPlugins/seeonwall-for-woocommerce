@@ -251,6 +251,7 @@
         "variationsOne": "{{size}}, z wariantów.",
         "variations": "Rozmiary z wariantów ({{count}}): {{sizes}}.",
         "page": "Odczytywany z pola rozmiaru na stronie produktu, zgodnie z ustawieniami sklepu.",
+        "pageFirst": "Najpierw odczytywane jest pole rozmiaru na stronie produktu; tej wartości przycisk używa, gdy nie da się go odczytać.",
         "noneSimple": "Brak rozmiaru. Wpisz szerokość i wysokość wydruku w sekcji Wysyłka → Wymiary.",
         "noneVariable": "Brak rozmiaru. Wpisz każdy rozmiar wydruku jako szerokość i wysokość jego wariantu.",
         "pageHint": "Jeśli rozmiary znajdują się w polu dodatku na stronie produktu, ustaw w ustawieniach SeeOnWall Rozmiar plakatu tak, aby był odczytywany stamtąd.",
@@ -393,6 +394,7 @@
     "nextPage": "Następna strona",
     "sizes": "Rozmiary: {{count}}, od {{first}}",
     "sizeFromPage": "Ze strony produktu",
+    "sizeFromPageFallback": "Ze strony produktu (w przeciwnym razie {{size}})",
     "image": {
       "gallery": "Zdjęcie produktu",
       "library": "Wybrany obraz",

@@ -352,11 +352,14 @@ class SeeOnWall_Products_Api {
 			'enabled'    => $status['enabled'],
 			'image'      => $status['image']['source'],
 			'size'       => array(
-				'source'   => $status['size']['source'],
-				'widthCm'  => $status['size']['widthCm'],
-				'heightCm' => $status['size']['heightCm'],
-				'sizes'    => $status['size']['sizes'],
-				'unit'     => $status['size']['unit'],
+				'source'    => $status['size']['source'],
+				// The control the page is read from, when the store keeps its sizes there
+				// (ADR 231). A row with both states which one the button shows.
+				'sizesFrom' => $status['size']['sizesFrom'],
+				'widthCm'   => $status['size']['widthCm'],
+				'heightCm'  => $status['size']['heightCm'],
+				'sizes'     => $status['size']['sizes'],
+				'unit'      => $status['size']['unit'],
 			),
 			'frame'      => array(
 				'source' => $status['frame']['source'],

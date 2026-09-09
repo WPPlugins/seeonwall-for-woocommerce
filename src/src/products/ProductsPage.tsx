@@ -299,6 +299,13 @@ function ProductRowView({
     size = '—'
   }
 
+  // A store that reads the page reads it first (ADR 231), so what this product measures is
+  // the fallback and not the answer. Saying only the measurement would send a merchant whose
+  // Dimensions are the shipping tube looking for a fault in the product.
+  if (row.size.sizesFrom && row.size.source !== 'page' && row.size.source !== 'none') {
+    size = t('products.sizeFromPageFallback', { size })
+  }
+
   const frame =
     row.frame.source === 'fixed' ? row.frame.name : row.frame.source === 'varies' ? row.frame.names.join(', ') : '—'
 

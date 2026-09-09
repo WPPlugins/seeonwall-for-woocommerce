@@ -4,6 +4,17 @@ The full release history for SeeOnWall for WooCommerce. The current release is a
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.20.0 =
+* **Fix: the size field on the product page is read first.** With Poster size set to read a field
+  on the product page, the button now reads that field on every product, not only on products
+  that carry no width and height of their own. A product's Shipping → Dimensions are what the
+  button falls back to when no field can be read — the behaviour this setting has always
+  described.
+* Product cards carry no fast wall preview icon while sizes are read from the product page: a
+  card has no such field on it to read.
+* The Products table and a product's SeeOnWall tab now say when the size they show is that
+  fallback rather than the size the button previews at.
+
 = 1.19.0 =
 * **New: fast wall preview on product listings.** Once a shopper has set up their wall on one
   product page, a small icon on every other eligible product card — related and upsell
