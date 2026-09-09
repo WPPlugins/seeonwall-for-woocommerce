@@ -294,15 +294,16 @@ function ProductRowView({
   } else if (row.size.widthCm && row.size.heightCm) {
     size = formatSize(row.size.widthCm, row.size.heightCm, unit)
   } else if (row.size.source === 'page') {
-    size = t('products.sizeFromPage')
+    // A row that also carries a Shipping measurement says so: without it the merchant reads
+    // "from the product page" as a description of a product with no size of its own, and never
+    // learns that the numbers they entered are read by nobody (ADR 231).
+    size = row.size.ignored ? t('products.sizeFromPageIgnored') : t('products.sizeFromPage')
   } else {
     size = '—'
   }
 
-  // A store that reads the page reads it first (ADR 231), so what this product measures is
-  // the fallback and not the answer. Saying only the measurement would send a merchant whose
-  // Dimensions are the shipping tube looking for a fault in the product.
-  if (row.size.sizesFrom && row.size.source !== 'page' && row.size.source !== 'none') {
+  // The other page mode: the measurement above is real, but the control is read first.
+  if (row.size.source === 'dimensions' && row.size.sizesFrom) {
     size = t('products.sizeFromPageFallback', { size })
   }
 

@@ -16,7 +16,7 @@ const status: ServerStatus = {
   attachmentMode: 'all_with_dimensions',
   imageSource: 'first_image',
   image: { source: 'gallery', url: 'https://store.test/a.jpg', id: 1, declared: false },
-  size: { source: 'dimensions', widthCm: 30, heightCm: 40, sizes: [], sizesFrom: '', unit: 'cm', dimensions: { widthCm: 30, heightCm: 40 }, declared: [] },
+  size: { source: 'dimensions', widthCm: 30, heightCm: 40, sizes: [], sizesFrom: '', ignored: '', unit: 'cm', dimensions: { widthCm: 30, heightCm: 40 }, declared: [] },
   frame: { source: 'none', name: '', names: [], catalogue: [] },
   inset: '',
   insetApplies: false,
@@ -70,6 +70,32 @@ describe('effectiveSize', () => {
     const dimensionStore = { ...pageStore, store: { ...config.store, sizeSource: 'dimensions' as const } }
     expect(effectiveSize(dimensionStore, []).source).toBe('none')
     expect(deriveStatus(dimensionStore, { enabled: '', image: null, inset: '', sizes: [] }).reason).toBe('no_size')
+  })
+
+  it('lets the product answer for itself before either page mode', () => {
+    // What the product states — its variations, or the list on the tab — is set per product and
+    // by hand, so it answers whatever the store is configured to read (ADR 231).
+    const withVariations = { ...status, size: { ...status.size, source: 'variations' as const, widthCm: null, heightCm: null, sizes: [{ w: 30, h: 40 }, { w: 50, h: 70 }], dimensions: null } }
+
+    for (const sizeSource of ['page_field', 'page_field_only'] as const) {
+      const store = { ...config.store, sizeSource }
+      expect(effectiveSize({ ...config, store, status: withVariations }, []).source).toBe('variations')
+      expect(effectiveSize({ ...config, store }, [{ w: '21', h: '29.7' }]).source).toBe('declared')
+    }
+  })
+
+  it('keeps the Dimensions behind the control in one page mode and not the other', () => {
+    // The difference between the two page modes, and the whole reason there are two: a shop
+    // whose Dimensions measure the postal tube cannot be allowed to fall back to them.
+    const fallback = { ...config, store: { ...config.store, sizeSource: 'page_field' as const } }
+    expect(effectiveSize(fallback, []).source).toBe('dimensions')
+
+    const only = { ...config, store: { ...config.store, sizeSource: 'page_field_only' as const } }
+    expect(effectiveSize(only, []).source).toBe('page')
+
+    // With nothing to fall back to, the two modes agree.
+    const noDimensions = { ...status, size: { ...status.size, source: 'none' as const, widthCm: null, heightCm: null, dimensions: null } }
+    expect(effectiveSize({ ...fallback, status: noDimensions }, []).source).toBe('page')
   })
 })
 

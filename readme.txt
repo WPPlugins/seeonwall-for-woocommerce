@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.20.0
+Stable tag: 1.21.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -105,8 +105,8 @@ ceiling on Ultra. Each starts with a 14-day free trial, billed by SeeOnWall dire
 are on every plan, Free included.
 
 WooCommerce → SeeOnWall shows a live meter for each limit under **Current usage**. Per hour, as
-Free / Basic / Premium / Ultra: preview sessions 50 / 500 / 2,500 / 10,000 · photo uploads
-20 / 200 / 1,000 / 2,000 · downloads and shares 25 / 250 / 1,000 / 2,000 · poster views
+Free / Basic / Premium / Ultra: preview sessions 150 / 500 / 2,500 / 10,000 · photo uploads
+20 / 200 / 1,000 / 2,000 · downloads and shares 50 / 250 / 1,000 / 2,000 · poster views
 100 / 2,500 / 10,000 / 50,000, plus a monthly view budget of 500 / 5,000 / 25,000 / none. Hitting
 a limit never breaks your store — the button still appears and opens, but shoppers who reach the
 preview are asked to try again later. Details: https://seeonwall.com/docs
@@ -228,22 +228,29 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.20.0 =
-* **Fix: the size field on the product page is read first.** With Poster size set to read a field
-  on the product page, the button now reads that field on every product, not only on products
-  that carry no width and height of their own. A product's Shipping → Dimensions are what the
-  button falls back to when no field can be read — the behaviour this setting has always
-  described.
-* Product cards carry no fast wall preview icon while sizes are read from the product page: a
-  card has no such field on it to read.
-* The Products table and a product's SeeOnWall tab now say when the size they show is that
-  fallback rather than the size the button previews at.
+= 1.21.0 =
+* **Fix: the size field on the product page is now read first.** With Poster size set to read a
+  field on the product page, the button reads that field for any product that does not state a
+  size of its own, not only for products that carry no width and height. Product data → Shipping
+  → Dimensions are what it falls back to when no field can be read — the behaviour this setting
+  has always described.
+* **New: “The size field on the product page, only”.** A third choice for Poster size, for shops
+  whose Dimensions measure the tube or the mailer the print is posted in. It never falls back:
+  a product whose field cannot be read shows no button rather than one at the wrong size.
+* Variation sizes, and the size list under Product data → SeeOnWall, are read before either
+  setting, so a single product can still be sized by hand on a store that reads the page.
+* Product cards carry no fast wall preview icon for a product sized from the product page, since
+  a card has no such field on it. Every other product on the store keeps its icon.
+* The Products table and a product's SeeOnWall tab now say which size the button uses and which
+  it only falls back to, so a product that looks Live but sized wrong can be diagnosed from the
+  admin.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.20.0 =
+= 1.21.0 =
 Stores reading sizes from a field on the product page now read it on every product, not only on
-products without their own dimensions. Check the Products table if yours carry both.
+products without their own dimensions. If your Dimensions measure the postal tube, switch Poster
+size to the new “only” option so the button never falls back to them.

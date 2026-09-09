@@ -96,7 +96,11 @@ const COLOR_REACH: Record<ButtonVariant, { background: boolean; text: boolean; b
 const SIZE_SOURCE_OPTIONS: { value: SizeSource; labelKey: string }[] = [
   { value: 'dimensions', labelKey: 'size.optionDimensions' },
   { value: 'page_field', labelKey: 'size.optionPageField' },
+  { value: 'page_field_only', labelKey: 'size.optionPageFieldOnly' },
 ]
+
+/** Both page modes read a control; they differ in what stands behind it (ADR 231). */
+const READS_PAGE: SizeSource[] = ['page_field', 'page_field_only']
 
 /**
  * The listings that can carry the fast wall preview icon (ADR 176), in the order a shopper
@@ -405,13 +409,19 @@ function ButtonCustomizer({
             </select>
             <p className="description">
               <Trans
-                i18nKey={settings.sizeSource === 'page_field' ? 'size.pageFieldHint' : 'size.dimensionsHint'}
+                i18nKey={
+                  settings.sizeSource === 'page_field_only'
+                    ? 'size.pageFieldOnlyHint'
+                    : settings.sizeSource === 'page_field'
+                      ? 'size.pageFieldHint'
+                      : 'size.dimensionsHint'
+                }
                 components={{ code: <code /> }}
               />
             </p>
           </Row>
 
-          {settings.sizeSource === 'page_field' && (
+          {READS_PAGE.includes(settings.sizeSource) && (
             <Row label={t('size.selectorLabel')} htmlFor="seeonwall-size-selector">
               <input
                 id="seeonwall-size-selector"

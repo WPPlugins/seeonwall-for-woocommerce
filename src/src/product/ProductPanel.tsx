@@ -352,7 +352,7 @@ function StatusCard({
           {dirty && <> {t('product.status.pending')}</>}
         </p>
       </div>
-      {savedLive && testMount && (
+      {savedLive && testMount && config.status.size.source !== 'page' && (
         <div className="sow-status__test">
           <div ref={attachTest} />
           <p className="description">{t('product.test.hint')}</p>
@@ -403,6 +403,7 @@ function CheckRow({
       break
     }
     case 'size': {
+      const server = config.status.size
       const size = effectiveSize(config, draft.sizes)
       const list = size.sizes.map((s) => formatSize(s.w, s.h, unit)).join(', ')
       if (size.source === 'dimensions') {
@@ -422,7 +423,7 @@ function CheckRow({
           <>
             {t(config.productType === 'variable' ? 'product.checks.size.noneVariable' : 'product.checks.size.noneSimple')}{' '}
             {t('product.checks.size.noneListHint')}
-            {config.store.sizeSource !== 'page_field' && <> {t('product.checks.size.pageHint')}</>}
+            {config.store.sizeSource === 'dimensions' && <> {t('product.checks.size.pageHint')}</>}
           </>
         )
         action = (
@@ -431,9 +432,16 @@ function CheckRow({
           </button>
         )
       }
-      // A store that reads the page reads it first, whatever this product measures on its own
-      // (ADR 231), so a size shown here is the fallback and must not read as the whole answer.
-      if (config.store.sizeSource === 'page_field' && size.source !== 'page' && size.source !== 'none') {
+      // How the store's setting and this product's Dimensions stand to each other (ADR 231). A
+      // merchant whose Dimensions are the postal tube has to be told whether the button may
+      // still fall back to them, or the check reads the same in both modes.
+      //
+      // Both are decided from the store setting and the draft, never from the saved status: the
+      // resolver stops before the setting for a product that states its own sizes, so a product
+      // whose list the merchant is in the middle of clearing reports neither marker.
+      if (size.source === 'page' && config.store.sizeSource === 'page_field_only' && server.dimensions) {
+        detail = <>{detail} {t('product.checks.size.pageIgnoresDimensions', { size: formatSize(server.dimensions.widthCm, server.dimensions.heightCm, unit) })}</>
+      } else if (size.source === 'dimensions' && config.store.sizeSource === 'page_field') {
         detail = <>{detail} {t('product.checks.size.pageFirst')}</>
       }
       break
@@ -509,6 +517,8 @@ function SizesSection({
             <>
               {t('product.sizes.currentDimensions', { size: formatSize(dims.widthCm, dims.heightCm, unit) })}
               {effective.source === 'declared' && <> {t('product.sizes.currentReplaced')}</>}
+              {effective.source === 'page' && <> {t('product.sizes.currentIgnored')}</>}
+              {effective.source === 'dimensions' && config.store.sizeSource === 'page_field' && <> {t('product.sizes.currentSecondTo')}</>}
             </>
           )}
           {!fromVariations && !dims && server.source === 'page' && t('product.checks.size.page')}

@@ -59,8 +59,9 @@ export function effectiveImage(config: SeeOnWallProductConfig, image: DraftImage
 /**
  * The sizes the storefront would preview for a given draft — SeeOnWall_Product_Status::resolve_size().
  *
- * Variations first, then the declared list, then the product's own dimensions, then the page
- * (ADR 185). Only the list is edited in the tab, so only it comes from the draft.
+ * What the product states about itself first — its variations, then the list on this tab — and
+ * only then whatever the store setting reads (ADR 231). Only the list is edited here, so only it
+ * comes from the draft.
  */
 export interface EffectiveSize {
   source: 'variations' | 'declared' | 'dimensions' | 'page' | 'none'
@@ -73,11 +74,15 @@ export function effectiveSize(config: SeeOnWallProductConfig, sizes: DraftSize[]
   if (size.source === 'variations') return { source: 'variations', sizes: size.sizes }
   const declared = parseDraftSizes(sizes, config.store.dimensionUnit)
   if (declared.length > 0) return { source: 'declared', sizes: declared }
+
+  // Then the setting, re-asked from scratch the way the PHP re-asks it: a list the merchant
+  // clears here falls to whatever the store reads, not to "no size". The Dimensions stand
+  // behind the control only while the store keeps them.
+  const readsPage = config.store.sizeSource === 'page_field' || config.store.sizeSource === 'page_field_only'
+  if (readsPage && (config.store.sizeSource === 'page_field_only' || !size.dimensions)) {
+    return { source: 'page', sizes: [] }
+  }
   if (size.dimensions) return { source: 'dimensions', sizes: [{ w: size.dimensions.widthCm, h: size.dimensions.heightCm }] }
-  // The page is the last resort whenever the store setting names it — the PHP re-asks
-  // sizes_from() every time the three sources above are empty, so a cleared list on such a
-  // store falls back to the page, not to "no size".
-  if (config.store.sizeSource === 'page_field') return { source: 'page', sizes: [] }
   return { source: 'none', sizes: [] }
 }
 

@@ -95,7 +95,14 @@ class SeeOnWall_Button_Settings {
 	 * The snippet does the reading, because the control is HTML and not product data. This
 	 * setting decides what the button tells it to read.
 	 */
-	const SIZE_SOURCES = array( 'dimensions', 'page_field' );
+	/**
+	 * Where the button takes the print size from.
+	 *
+	 * 'page_field' reads the control and keeps the product's Dimensions for when it cannot be
+	 * read; 'page_field_only' does not (ADR 231). The difference matters to a shop whose
+	 * Dimensions measure what the print is posted in, where the fallback draws the tube.
+	 */
+	const SIZE_SOURCES = array( 'dimensions', 'page_field', 'page_field_only' );
 
 	/**
 	 * The longest CSS selector the size-control setting accepts.

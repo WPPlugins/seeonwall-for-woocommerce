@@ -42,8 +42,10 @@ export interface ProductRow {
   image: 'library' | 'url' | 'gallery' | 'none'
   size: {
     source: 'variations' | 'declared' | 'dimensions' | 'page' | 'none'
-    /** The control the sizes are read from, or '' when the store does not read the page. */
+    /** The control the sizes are read from, or '' when the setting was never reached. */
     sizesFrom: string
+    /** 'dimensions' when the page mode refuses the fallback this product would otherwise have. */
+    ignored: string
     widthCm: number | null
     heightCm: number | null
     sizes: { w: number; h: number }[]
@@ -161,18 +163,24 @@ export type ButtonStyle = 'brand' | 'match'
 export type ButtonVariant = 'solid' | 'outline' | 'glyph' | 'icon'
 
 /**
- * Where the button gets the physical size of the print (ADR 185).
+ * Where the button gets the physical size of the print (ADR 185), for a product
+ * that does not state its own — a product's variation sizes, and the size list
+ * on its SeeOnWall tab, are read before this setting is consulted (ADR 231).
  *
  * 'dimensions' reads the product record: the width and the height of the
  * product, or of the variation the shopper selected. It is the only source the
  * plugin had before, and it stays the default.
  *
  * 'page_field' reads the size control on the product page instead — the
- * dropdown or the option group the shopper picks a size from. A product whose
- * sizes live only in such a control has no dimensions in its record, so the
- * button has no size to show and never appears.
+ * dropdown or the option group the shopper picks a size from — and keeps those
+ * dimensions for when no control answers.
+ *
+ * 'page_field_only' reads the control and nothing else, for the shop whose
+ * dimensions measure what the print is posted in. A product whose control
+ * cannot be read shows no button, which is the point: at those dimensions the
+ * preview would draw the postal tube at true scale.
  */
-export type SizeSource = 'dimensions' | 'page_field'
+export type SizeSource = 'dimensions' | 'page_field' | 'page_field_only'
 
 /**
  * Where the fast wall preview icon goes (ADR 176). Mirrors
@@ -206,7 +214,7 @@ export interface ButtonSettings {
   sizeSource: SizeSource
   /**
    * CSS selector naming the size control, or '' to search the page for it.
-   * Only read under 'page_field'.
+   * Read under either page mode, and ignored under 'dimensions'.
    */
   sizeSelector: string
   buttonStyle: ButtonStyle

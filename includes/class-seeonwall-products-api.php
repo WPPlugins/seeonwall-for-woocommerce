@@ -353,9 +353,10 @@ class SeeOnWall_Products_Api {
 			'image'      => $status['image']['source'],
 			'size'       => array(
 				'source'    => $status['size']['source'],
-				// The control the page is read from, when the store keeps its sizes there
-				// (ADR 231). A row with both states which one the button shows.
+				// Whether the row is read from the page, and whether a measurement it passes
+				// over exists, so the table can tell the two page modes apart (ADR 231).
 				'sizesFrom' => $status['size']['sizesFrom'],
+				'ignored'   => $status['size']['ignored'],
 				'widthCm'   => $status['size']['widthCm'],
 				'heightCm'  => $status['size']['heightCm'],
 				'sizes'     => $status['size']['sizes'],

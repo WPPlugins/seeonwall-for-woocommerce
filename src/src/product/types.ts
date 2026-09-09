@@ -33,6 +33,8 @@ export interface ServerStatus {
     /** The sizes in force — the variations' or the declared list — in cm. */
     sizes: ProductSize[]
     sizesFrom: string
+    /** 'dimensions' when the page mode refuses the fallback this product would otherwise have. */
+    ignored: string
     unit: string
     /** The product's own Shipping → Dimensions, in cm, whichever source wins. */
     dimensions: { widthCm: number; heightCm: number } | null
@@ -79,7 +81,7 @@ export interface SeeOnWallProductConfig {
   store: {
     attachmentMode: 'all_with_dimensions' | 'custom_field'
     imageSource: 'first_image' | 'custom_field'
-    sizeSource: 'dimensions' | 'page_field'
+    sizeSource: 'dimensions' | 'page_field' | 'page_field_only'
     dimensionUnit: string
   }
   fields: {

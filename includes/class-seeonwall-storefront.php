@@ -211,17 +211,15 @@ class SeeOnWall_Storefront {
 	 */
 	private static function enqueue_variations_script( WC_Product $product ) {
 		// The caller has already applied the verdict (ADR 208): only a live product reaches
-		// here. A product sized from the page (ADR 185) is live for the same reason it gets a
-		// button — the size is on the page, so the product has a button even with no
-		// dimensions of its own — and the frame of a variation still has to reach that
-		// button, which is what this script carries.
+		// here. A product sized from the page (ADR 185) is live because the size is on the page,
+		// and the frame of a variation still has to reach its button, which is what this script
+		// carries for it.
 		$variations = SeeOnWall_Variations::for_product( $product );
 
 		$frames = SeeOnWall_Frame_Presets::for_product( $product );
-		// Still written under `sizes_from` (ADR 185), and not in competition with it: on a
-		// store that reads the page both reach the same mount (ADR 231), and the snippet reads
-		// the control at the click, so what this script writes is what the button falls back to
-		// when no control answers. A catalogue can hold both kinds of product.
+		// Never in competition with `sizes_from` (ADR 231): variations outrank the store
+		// setting, so a product whose variations state sizes is one the server sizes, and
+		// mount_html() does not ask it to read the page at all.
 		$sizes_vary  = count( $variations['sizes'] ) > 1;
 		$frames_vary = SeeOnWall_Frame_Presets::varies( $frames );
 
@@ -434,12 +432,25 @@ class SeeOnWall_Storefront {
 	public static function sizes_from() {
 		$settings = SeeOnWall_Button_Settings::get();
 
-		if ( 'page_field' !== $settings['sizeSource'] ) {
+		if ( ! in_array( $settings['sizeSource'], array( 'page_field', 'page_field_only' ), true ) ) {
 			return '';
 		}
 
 		$selector = trim( (string) $settings['sizeSelector'] );
 		return '' !== $selector ? $selector : 'auto';
+	}
+
+	/**
+	 * Whether the control is the only size the store allows (ADR 231).
+	 *
+	 * True for the store that has said its Dimensions measure what the print is posted in. Such
+	 * a product shows no button until the control answers, because a preview drawn at the size
+	 * of the tube is worse than no preview.
+	 *
+	 * @return bool
+	 */
+	public static function page_size_only() {
+		return 'page_field_only' === SeeOnWall_Button_Settings::get()['sizeSource'];
 	}
 
 	/**
@@ -611,10 +622,6 @@ class SeeOnWall_Storefront {
 		// one either, and a margin reserved for a button that never appears is a gap beside
 		// Add to cart on every product the control does not describe. The rule that
 		// enqueue_spacing_rule() adds gives the space back once a button is really there.
-		//
-		// A product that measures itself is not that case even on a store that reads the page
-		// (ADR 231): its button appears whatever the control says, so it takes the margin
-		// outright rather than through a `:has()` an old browser does not support.
 		if ( $sizes_from && ! $sizes_csv && ! ( $width_cm && $height_cm ) ) {
 			return '<div class="seeonwall-button-spacing seeonwall-button-spacing--when-shown">' . $html . '</div>';
 		}

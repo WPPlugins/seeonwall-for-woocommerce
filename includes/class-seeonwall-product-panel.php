@@ -168,7 +168,14 @@ class SeeOnWall_Product_Panel {
 
 		// The real button, printed from the same markup the storefront prints (ADR 208). The
 		// bundle moves this element into its layout; the fallback leaves it where it is.
-		$mount = SeeOnWall_Storefront::mount_html( $product );
+		//
+		// Except for a product whose size is read from its own page (ADR 231): this screen is
+		// not that page and carries no size control, so the snippet would find nothing here and
+		// print no button. An empty box under "Test this product" reads as a fault in the
+		// product, and the checklist above already says where the size comes from.
+		$mount = 'page' === SeeOnWall_Product_Status::resolve( $product )['size']['source']
+			? ''
+			: SeeOnWall_Storefront::mount_html( $product );
 		echo '<div id="' . esc_attr( self::TEST_MOUNT_ID ) . '" class="seeonwall-product__test"' . ( '' === $mount ? ' hidden' : '' ) . '>';
 		if ( '' !== $mount ) {
 			echo '<p class="seeonwall-product__test-label">' . esc_html__( 'Test this product', 'seeonwall-for-woocommerce' ) . '</p>';

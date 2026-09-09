@@ -4,16 +4,27 @@ The full release history for SeeOnWall for WooCommerce. The current release is a
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.21.0 =
+* **Fix: the size field on the product page is now read first.** With Poster size set to read a
+  field on the product page, the button reads that field for any product that does not state a
+  size of its own, not only for products that carry no width and height. Product data → Shipping
+  → Dimensions are what it falls back to when no field can be read — the behaviour this setting
+  has always described.
+* **New: “The size field on the product page, only”.** A third choice for Poster size, for shops
+  whose Dimensions measure the tube or the mailer the print is posted in. It never falls back:
+  a product whose field cannot be read shows no button rather than one at the wrong size.
+* Variation sizes, and the size list under Product data → SeeOnWall, are read before either
+  setting, so a single product can still be sized by hand on a store that reads the page.
+* Product cards carry no fast wall preview icon for a product sized from the product page, since
+  a card has no such field on it. Every other product on the store keeps its icon.
+* The Products table and a product's SeeOnWall tab now say which size the button uses and which
+  it only falls back to, so a product that looks Live but sized wrong can be diagnosed from the
+  admin.
+
 = 1.20.0 =
-* **Fix: the size field on the product page is read first.** With Poster size set to read a field
-  on the product page, the button now reads that field on every product, not only on products
-  that carry no width and height of their own. A product's Shipping → Dimensions are what the
-  button falls back to when no field can be read — the behaviour this setting has always
-  described.
-* Product cards carry no fast wall preview icon while sizes are read from the product page: a
-  card has no such field on it to read.
-* The Products table and a product's SeeOnWall tab now say when the size they show is that
-  fallback rather than the size the button previews at.
+* First release of the size-field fix refined in 1.21.0. The field on the product page was read
+  ahead of Product data → Shipping → Dimensions, which stayed as the fallback. 1.21.0 adds the
+  stricter second choice, and reads a product's own variation sizes and size list before either.
 
 = 1.19.0 =
 * **New: fast wall preview on product listings.** Once a shopper has set up their wall on one

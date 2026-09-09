@@ -112,7 +112,7 @@ class SeeOnWall_Product_Status {
 	 *   attachmentMode: string,
 	 *   imageSource: string,
 	 *   image: array{source: string, url: string, id: int, declared: bool},
-	 *   size: array{source: string, widthCm: float|null, heightCm: float|null, sizes: array, sizesFrom: string, unit: string},
+	 *   size: array{source: string, widthCm: float|null, heightCm: float|null, sizes: array, sizesFrom: string, ignored: string, unit: string},
 	 *   frame: array{source: string, name: string, names: array, catalogue: array},
 	 *   inset: string,
 	 *   insetApplies: bool
@@ -217,15 +217,17 @@ class SeeOnWall_Product_Status {
 	 * the parent's own dimensions: a variation measures the print, while a parent left
 	 * filled in usually measures the shipping box.
 	 *
-	 * A store that keeps its sizes in a control on the product page (ADR 185) names that
-	 * control on every product, not only on the ones nothing else can size (ADR 231). The two
-	 * answer different questions: everything resolved here reads WooCommerce's own Shipping
-	 * fields, which hold the tube in a shop that posts its prints rolled, while the control
-	 * holds the size the shopper picked. The snippet reads the control at the moment of the
-	 * click and uses what is resolved here when it cannot.
+	 * What a product states about itself outranks the store setting (ADR 231): the sizes on its
+	 * variations, and the list on its SeeOnWall tab. Both are set per product and by hand, so
+	 * they answer for that product whatever the store is configured to read.
+	 *
+	 * The setting decides the rest. It offers the product's Dimensions, or a control on the
+	 * product page (ADR 185) with those Dimensions behind it, or that control alone. The last is
+	 * for the shop whose Dimensions measure what the print is posted in: there the fallback would
+	 * draw the postal tube at true scale, and no preview is better than a wrong one.
 	 *
 	 * @param WC_Product $product The product.
-	 * @return array{source: string, widthCm: float|null, heightCm: float|null, sizes: array, sizesFrom: string, unit: string, dimensions: array|null, declared: array}
+	 * @return array{source: string, widthCm: float|null, heightCm: float|null, sizes: array, sizesFrom: string, ignored: string, unit: string, dimensions: array|null, declared: array}
 	 */
 	private static function resolve_size( WC_Product $product ) {
 		$unit      = (string) get_option( 'woocommerce_dimension_unit', 'cm' );
@@ -252,6 +254,9 @@ class SeeOnWall_Product_Status {
 			'heightCm'   => null,
 			'sizes'      => array(),
 			'sizesFrom'  => '',
+			// 'dimensions' when the store reads the page and refuses the fallback while the
+			// product has one, for the screens that have to say the numbers are read by nobody.
+			'ignored'    => '',
 			'unit'       => $unit,
 			// Every source the product carries, whichever one wins, so the tab can say what is
 			// there now and what a list would replace.
@@ -262,40 +267,56 @@ class SeeOnWall_Product_Status {
 			'declared'   => $declared,
 		);
 
-		// The control the store reads its sizes from, whatever the product measures on its own
-		// (ADR 231). It is not one of the sources below and does not compete with them: it wins
-		// at the click, and they are what the button falls back to when it cannot be read.
-		$result['sizesFrom'] = SeeOnWall_Storefront::sizes_from();
-
 		$variations = SeeOnWall_Variations::for_product( $product );
 
-		// Variations first, then the declared list, then the product's own dimensions: a
-		// variation measures the print the shopper is buying; a list is what the merchant
-		// wrote for this product; the dimensions are often the box.
+		// What the product states about itself, before the store setting is consulted at all.
+		// A variation measures the print the shopper is buying; a list is what the merchant
+		// wrote for this one product.
 		$list = $variations['sizes'] ? $variations['sizes'] : $declared;
 		if ( $list ) {
-			$result['source'] = $variations['sizes'] ? 'variations' : 'declared';
-			$result['sizes']  = $list;
-			if ( 1 === count( $list ) ) {
-				$result['widthCm']  = $list[0]['w'];
-				$result['heightCm'] = $list[0]['h'];
+			return self::with_sizes( $result, $variations['sizes'] ? 'variations' : 'declared', $list );
+		}
+
+		// Then the setting. A control on the page answers for a product that states nothing,
+		// and the Dimensions stand behind it unless the store has said they are not the print.
+		$result['sizesFrom'] = SeeOnWall_Storefront::sizes_from();
+		$has_dimensions      = (bool) ( $width_cm && $height_cm );
+
+		if ( '' !== $result['sizesFrom'] && ( SeeOnWall_Storefront::page_size_only() || ! $has_dimensions ) ) {
+			$result['source'] = 'page';
+			if ( $has_dimensions ) {
+				$result['ignored'] = 'dimensions';
 			}
 			return $result;
 		}
 
-		if ( $width_cm && $height_cm ) {
+		if ( $has_dimensions ) {
 			$result['source']   = 'dimensions';
 			$result['widthCm']  = (float) $width_cm;
 			$result['heightCm'] = (float) $height_cm;
-			return $result;
 		}
 
-		// Nothing on the product measures it, so the control is not a preference here but the
-		// only size there is. The verdict below turns on this: without it the product has none.
-		if ( '' !== $result['sizesFrom'] ) {
-			$result['source'] = 'page';
-		}
+		return $result;
+	}
 
+	/**
+	 * Record a resolved list of sizes.
+	 *
+	 * A list of one is the size of the poster outright. Several name none, and the shopper picks
+	 * between them in the preview (ADR 102).
+	 *
+	 * @param array  $result The result being built.
+	 * @param string $source Which source answered.
+	 * @param array  $sizes  The sizes, in centimetres.
+	 * @return array
+	 */
+	private static function with_sizes( array $result, $source, array $sizes ) {
+		$result['source'] = $source;
+		$result['sizes']  = $sizes;
+		if ( 1 === count( $sizes ) ) {
+			$result['widthCm']  = $sizes[0]['w'];
+			$result['heightCm'] = $sizes[0]['h'];
+		}
 		return $result;
 	}
 

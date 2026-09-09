@@ -42,7 +42,7 @@ function liveConfig(overrides: Partial<SeeOnWallProductConfig> = {}): SeeOnWallP
       attachmentMode: 'all_with_dimensions',
       imageSource: 'first_image',
       image: { source: 'gallery', url: 'https://store.test/poster.jpg', id: 7, declared: false },
-      size: { source: 'dimensions', widthCm: 30, heightCm: 40, sizes: [], sizesFrom: '', unit: 'cm', dimensions: { widthCm: 30, heightCm: 40 }, declared: [] },
+      size: { source: 'dimensions', widthCm: 30, heightCm: 40, sizes: [], sizesFrom: '', ignored: '', unit: 'cm', dimensions: { widthCm: 30, heightCm: 40 }, declared: [] },
       frame: { source: 'none', name: '', names: [], catalogue: ['Oak', 'Black'] },
       inset: '',
       insetApplies: false,
@@ -109,7 +109,7 @@ describe('the status card', () => {
   it('names the reason when the storefront prints nothing', () => {
     renderPanel(
       liveConfig({
-        status: { ...liveConfig().status, verdict: 'blocked', reason: 'no_size', size: { source: 'none', widthCm: null, heightCm: null, sizes: [], sizesFrom: '', unit: 'cm', dimensions: null, declared: [] } },
+        status: { ...liveConfig().status, verdict: 'blocked', reason: 'no_size', size: { source: 'none', widthCm: null, heightCm: null, sizes: [], sizesFrom: '', ignored: '', unit: 'cm', dimensions: null, declared: [] } },
       }),
     )
 
@@ -119,11 +119,29 @@ describe('the status card', () => {
     expect(screen.getAllByRole('button', { name: 'Go to Shipping' })).toHaveLength(2)
   })
 
+  it('says the store does not read this product\u2019s Dimensions', () => {
+    // The debug screen is where a merchant checks why a preview looks wrong. A product whose
+    // Dimensions are the postal tube is Live and previews from the page, and the numbers under
+    // Shipping are read by nobody — say so, or the tab looks like it is using them (ADR 231).
+    renderPanel(
+      liveConfig({
+        status: {
+          ...liveConfig().status,
+          size: { source: 'page', widthCm: null, heightCm: null, sizes: [], sizesFrom: '#plakat-rozmiar', ignored: 'dimensions', unit: 'cm', dimensions: { widthCm: 20, heightCm: 20 }, declared: [] },
+        },
+        store: { ...liveConfig().store, sizeSource: 'page_field_only' },
+      }),
+    )
+
+    expect(screen.getByText(/Read from the size field on the product page/)).toBeTruthy()
+    expect(screen.getByText(/20 × 20 cm under Shipping → Dimensions is not used/)).toBeTruthy()
+  })
+
   it('points a variable product at its variations rather than at Shipping', () => {
     renderPanel(
       liveConfig({
         productType: 'variable',
-        status: { ...liveConfig().status, verdict: 'blocked', reason: 'no_size', size: { source: 'none', widthCm: null, heightCm: null, sizes: [], sizesFrom: '', unit: 'cm', dimensions: null, declared: [] } },
+        status: { ...liveConfig().status, verdict: 'blocked', reason: 'no_size', size: { source: 'none', widthCm: null, heightCm: null, sizes: [], sizesFrom: '', ignored: '', unit: 'cm', dimensions: null, declared: [] } },
       }),
     )
 
@@ -393,7 +411,7 @@ describe('the print sizes', () => {
     const user = userEvent.setup()
     renderPanel(
       liveConfig({
-        status: { ...liveConfig().status, verdict: 'blocked', reason: 'no_size', size: { source: 'none', widthCm: null, heightCm: null, sizes: [], sizesFrom: '', unit: 'cm', dimensions: null, declared: [] } },
+        status: { ...liveConfig().status, verdict: 'blocked', reason: 'no_size', size: { source: 'none', widthCm: null, heightCm: null, sizes: [], sizesFrom: '', ignored: '', unit: 'cm', dimensions: null, declared: [] } },
       }),
     )
     expect(screen.getByRole('status').textContent).toContain('No button on this product')
@@ -424,7 +442,7 @@ describe('the print sizes', () => {
     const inches = liveConfig({
       store: { ...liveConfig().store, dimensionUnit: 'in' },
       meta: { enabled: '', imageId: 0, imageMissing: false, imageUrl: '', inset: '', sizes: [{ w: 12, h: 16 }] },
-      status: { ...liveConfig().status, size: { source: 'declared', widthCm: 30.48, heightCm: 40.64, sizes: [{ w: 30.48, h: 40.64 }], sizesFrom: '', unit: 'in', dimensions: null, declared: [{ w: 30.48, h: 40.64 }] } },
+      status: { ...liveConfig().status, size: { source: 'declared', widthCm: 30.48, heightCm: 40.64, sizes: [{ w: 30.48, h: 40.64 }], sizesFrom: '', ignored: '', unit: 'in', dimensions: null, declared: [{ w: 30.48, h: 40.64 }] } },
     })
     renderPanel(inches)
     expect(field(FIELDS.sizes).value).toBe('12x16')
@@ -434,7 +452,7 @@ describe('the print sizes', () => {
     renderPanel(
       liveConfig({
         productType: 'variable',
-        status: { ...liveConfig().status, size: { source: 'variations', widthCm: null, heightCm: null, sizes: [{ w: 30, h: 40 }, { w: 50, h: 70 }], sizesFrom: '', unit: 'cm', dimensions: null, declared: [] } },
+        status: { ...liveConfig().status, size: { source: 'variations', widthCm: null, heightCm: null, sizes: [{ w: 30, h: 40 }, { w: 50, h: 70 }], sizesFrom: '', ignored: '', unit: 'cm', dimensions: null, declared: [] } },
       }),
     )
     expect(screen.getByText(/variations carry its sizes/)).toBeTruthy()
