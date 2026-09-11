@@ -2,6 +2,14 @@ import type {
   AdminSsoResponse,
   ButtonSettings,
   CheckoutSessionResponse,
+  DimensionBulkOperation,
+  DimensionBulkResponse,
+  PreviewBulkResponse,
+  PreviewBulkState,
+  DimensionFilter,
+  DimensionPreset,
+  DimensionPresetsResponse,
+  DimensionSize,
   PortalSessionResponse,
   ProductPreviewState,
   ProductRow,
@@ -163,14 +171,43 @@ export async function getAdminDashboardUrl(redirect?: string) {
 
 // ── Products tab (ADR 208) ──
 
-export function getProducts(params: { page: number; perPage: number; search: string; status: ProductVerdictKey | '' }) {
+export function getProducts(params: { page: number; perPage: number; search: string; status: ProductVerdictKey | ''; dimensionFilter?: DimensionFilter; dimension?: string }) {
   return wpFetch<ProductsPageResponse>('products', {
     params: {
       page: String(params.page),
       per_page: String(params.perPage),
       search: params.search,
       status: params.status,
+      dimension_filter: params.dimensionFilter ?? 'all',
+      dimension: params.dimension ?? '',
     },
+  })
+}
+
+export function getDimensionPresets() {
+  return wpFetch<DimensionPresetsResponse>('products/dimension-presets')
+}
+
+export function saveDimensionPresets(presets: DimensionPreset[]) {
+  return wpFetch<DimensionPresetsResponse>('products/dimension-presets', {
+    method: 'PUT',
+    body: JSON.stringify({ presets }),
+  })
+}
+
+/** `dryRun` returns the same per-product outcomes and writes nothing — the review preview. */
+export function bulkProductDimensions(productIds: number[], operation: DimensionBulkOperation, sizes: DimensionSize[] = [], dryRun = false) {
+  return wpFetch<DimensionBulkResponse>('products/dimensions/bulk', {
+    method: 'POST',
+    body: JSON.stringify({ productIds, operation, sizes, dryRun }),
+  })
+}
+
+/** Switch the per-product wall preview across selected products — SeeOnWall_Products_Api::handle_bulk_preview(). */
+export function bulkProductPreview(productIds: number[], state: PreviewBulkState, dryRun = false) {
+  return wpFetch<PreviewBulkResponse>('products/preview/bulk', {
+    method: 'POST',
+    body: JSON.stringify({ productIds, state, dryRun }),
   })
 }
 

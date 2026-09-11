@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.21.0
+Stable tag: 1.22.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -120,8 +120,9 @@ can list them under Product data → SeeOnWall → Print sizes instead. Nothing 
 
 = Which products show the button, and where does it appear? =
 
-By default, every product with both a width and a height set — on a variable product, at least one
-variation with dimensions. Product visibility can make this opt-in per product instead, and any single
+By default, every product SeeOnWall can find a size for: the list under Product data → SeeOnWall,
+the dimensions of a variation, a size field on the product page, or Shipping → Dimensions — whichever
+the Poster size setting reaches first. Product visibility can make this opt-in per product instead, and any single
 product can be switched on or off under Product data → SeeOnWall (or in quick edit and bulk edit). The button
 sits right after Add to cart by default; Storefront button offers nine positions on the standard
 product template, or set the position to "Place it myself with a shortcode" and write
@@ -228,6 +229,26 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
+= 1.22.0 =
+* **New: sizes can name themselves.** A print size may state its own unit or name a paper
+  format — `a4`, `12x16in`, `430x510mm` — beside the plain `30x40` pairs, which still mean the
+  store's dimension unit. Shoppers picking between sizes see the format name on the pill rather
+  than the centimetres it works out to. Product data → SeeOnWall and the bulk dimension presets
+  both take one size per row and show what each one measures.
+* **New: bulk actions.** Products → Bulk actions works on up to 100 products at a time. Print
+  dimensions adds, replaces or removes the saved SeeOnWall list; Wall preview turns the button on
+  or off, or hands the products back to the store setting. Filter by status or by a saved size —
+  the size box takes `a4` as readily as `21x29.7` — manage reusable presets, and review the
+  before and after of every product before anything is written. WooCommerce shipping dimensions
+  are never changed.
+* **Changed: the SeeOnWall list now outranks variation dimensions.** A list under Product data →
+  SeeOnWall is what the preview draws, on a variable product as much as a simple one. Clear it to
+  go back to the variations' own sizes.
+* **Changed: the settings say where a size comes from.** Poster size lists the sources in the
+  order they are tried, so you can tell what a given product will use. Product visibility's first
+  option is now "All products where a size can be found" — it was "All products with dimensions
+  set", which named only the last of those sources.
+
 = 1.21.0 =
 * **Fix: the size field on the product page is now read first.** With Poster size set to read a
   field on the product page, the button reads that field for any product that does not state a
@@ -249,6 +270,15 @@ Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
+
+= 1.22.0 =
+Print sizes are now written one per row, and a size may name its own unit or a paper format:
+a4, 12x16in, 430x510mm. Existing lists are unchanged — a plain 30x40 still means your store's
+dimension unit.
+
+The list under Product data → SeeOnWall now takes priority over a product's variation
+dimensions, where the variations used to win. If any variable product still carries an old list
+there, clear it to go back to using its variations' sizes.
 
 = 1.21.0 =
 Stores reading sizes from a field on the product page now read it on every product, not only on

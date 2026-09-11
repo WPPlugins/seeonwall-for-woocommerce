@@ -33,6 +33,9 @@ class SeeOnWall_Storefront {
 	/** The shortcode that puts the button where the merchant writes it (ADR 199). */
 	const SHORTCODE = 'seeonwall_button';
 
+	/** Handle of the cart adapter (ADR 235). */
+	const COMMERCE_HANDLE = 'seeonwall-commerce';
+
 	/**
 	 * Register the storefront hooks.
 	 *
@@ -250,6 +253,37 @@ class SeeOnWall_Storefront {
 	}
 
 	/**
+	 * Enqueue the cart adapter (ADR 235), which is the Ajax enhancement over the purchase URL.
+	 *
+	 * Dependency-free, and its own asset: variations.js is not loaded for a simple product or
+	 * a single-size one, and it needs jQuery, while the adapter is wanted on every live
+	 * single-product mount. Localised with the two things it needs and nothing else — the
+	 * add-to-cart endpoint and the cart page.
+	 */
+	public static function enqueue_commerce_script() {
+		if ( wp_script_is( self::COMMERCE_HANDLE, 'enqueued' ) ) {
+			return;
+		}
+
+		wp_enqueue_script(
+			self::COMMERCE_HANDLE,
+			SEEONWALL_PLUGIN_URL . 'assets/js/commerce.js',
+			array(),
+			SEEONWALL_VERSION,
+			array( 'in_footer' => true )
+		);
+
+		wp_localize_script(
+			self::COMMERCE_HANDLE,
+			'seeonwallCommerce',
+			array(
+				'endpoint' => WC_AJAX::get_endpoint( 'add_to_cart' ),
+				'cartUrl'  => wc_get_cart_url(),
+			)
+		);
+	}
+
+	/**
 	 * Add the snippet's data-* attributes to its `<script>` tag.
 	 *
 	 * The `wp_enqueue_script()` API has no first-class support for arbitrary data-* attributes,
@@ -313,7 +347,11 @@ class SeeOnWall_Storefront {
 		}
 
 		// mount_html() enqueues the snippet for the mount it builds, on this page or any other.
-		return self::mount_html( $product );
+		// A shortcode that names a product is about that one product wherever it stands, so it
+		// may carry the offers (ADR 235); one without an id follows the page, and on an archive
+		// that is a loop item, which mount_html() leaves without them.
+		$named = '' !== trim( (string) $atts['id'] );
+		return self::mount_html( $product, $named ? true : null );
 	}
 
 	/**
@@ -356,10 +394,15 @@ class SeeOnWall_Storefront {
 	 * hook or in any template, and the result is the same button the settings screen
 	 * configures.
 	 *
-	 * @param WC_Product $product The product to build a button for.
+	 * @param WC_Product $product     The product to build a button for.
+	 * @param bool|null  $with_offers Whether the mount may carry what the store sells of the
+	 *                                product (ADR 235). Null decides from the request: a single
+	 *                                product page may, an archive or a list may not — a loop of
+	 *                                mounts each carrying its catalogue is weight on a page whose
+	 *                                buttons are seldom pressed, and a list is not a product.
 	 * @return string
 	 */
-	public static function mount_html( WC_Product $product ) {
+	public static function mount_html( WC_Product $product, $with_offers = null ) {
 		$status = SeeOnWall_Product_Status::resolve( $product );
 
 		// One verdict for every surface (ADR 208): the product tab shows the reason this
@@ -395,13 +438,27 @@ class SeeOnWall_Storefront {
 		// writes the name once the shopper selects one — the same rule as the size above.
 		$frame_preset = $status['frame']['name'];
 
-		$html = self::button_html( $status['image']['url'], self::display_title( $product ), $width_cm, $height_cm, $inset, $sizes_csv, $frame_preset, $size['sizesFrom'] );
+		// What the store sells of this poster (ADR 235): one offer per purchasable variation, or
+		// the product itself. Only on a single-product mount. The list is read at click time and
+		// never reaches the visualizer; the snippet matches it against the size and the frame on
+		// the wall and refuses to guess.
+		if ( null === $with_offers ) {
+			$with_offers = is_product();
+		}
+		$offers = $with_offers ? SeeOnWall_Offers::to_attribute( $product ) : '';
+
+		$html = self::button_html( $status['image']['url'], self::display_title( $product ), $width_cm, $height_cm, $inset, $sizes_csv, $frame_preset, $size['sizesFrom'], $offers );
 
 		// A mount is only a button once the snippet is on the page, so every mount brings the
 		// snippet with it (ADR 208). On the product's own page enqueue_snippet() already put it
 		// in the head, and this is a no-op; a mount printed anywhere else — the shortcode, a
 		// theme, a page that is not a product page — gets it printed in the footer.
 		self::enqueue_snippet_script();
+		// And the cart adapter with the offers: the URL in each offer works without it, and it
+		// turns the same press into an Ajax add that lands on the cart page.
+		if ( '' !== $offers ) {
+			self::enqueue_commerce_script();
+		}
 		// The same condition button_html() applies to the class the rule targets.
 		if ( '' !== $size['sizesFrom'] && ! $sizes_csv && ! ( $width_cm && $height_cm ) ) {
 			self::enqueue_spacing_rule();
@@ -468,9 +525,10 @@ class SeeOnWall_Storefront {
 	 * @param string     $sizes_csv  Every size this product is sold in, or '' (ADR 102).
 	 * @param string     $frame      Name of the frame this product is sold in, or '' (ADR 164).
 	 * @param string     $sizes_from Where the snippet reads the sizes, or '' (ADR 185).
+	 * @param string     $offers     What the store sells of the poster, as JSON, or '' (ADR 235).
 	 * @return string
 	 */
-	private static function button_html( $poster_url, $title, $width_cm, $height_cm, $inset = '', $sizes_csv = '', $frame = '', $sizes_from = '' ) {
+	private static function button_html( $poster_url, $title, $width_cm, $height_cm, $inset = '', $sizes_csv = '', $frame = '', $sizes_from = '', $offers = '' ) {
 		$style = SeeOnWall_Button_Settings::get();
 
 		// Values carry their own unit (ADR 094). convert_to_cm() has already turned
@@ -571,38 +629,25 @@ class SeeOnWall_Storefront {
 		if ( $inset ) {
 			$attributes['data-poster-inset'] = $inset;
 		}
-		if ( $style['textEn'] ) {
-			$attributes['data-button-text-en'] = $style['textEn'];
+		// What the store sells of this poster (ADR 235). JSON in an attribute: esc_attr()
+		// below turns its quotes into entities, and the browser turns them back before the
+		// snippet parses it.
+		// The adapter, assets/js/commerce.js, adds only the offers this plugin wrote, and it
+		// tells them apart by the mark — a hand-written mount on the same page, with keys of
+		// its own, is left to the snippet and its own purchase URL.
+		if ( $offers ) {
+			$attributes['data-poster-offers']    = $offers;
+			$attributes['data-seeonwall-source'] = 'woocommerce';
 		}
-		if ( $style['textPl'] ) {
-			$attributes['data-button-text-pl'] = $style['textPl'];
-		}
-		if ( $style['textDe'] ) {
-			$attributes['data-button-text-de'] = $style['textDe'];
-		}
-		if ( $style['textEs'] ) {
-			$attributes['data-button-text-es'] = $style['textEs'];
-		}
-		if ( $style['textFr'] ) {
-			$attributes['data-button-text-fr'] = $style['textFr'];
-		}
-		if ( $style['textIt'] ) {
-			$attributes['data-button-text-it'] = $style['textIt'];
-		}
-		if ( $style['textPt'] ) {
-			$attributes['data-button-text-pt'] = $style['textPt'];
-		}
-		if ( $style['textNl'] ) {
-			$attributes['data-button-text-nl'] = $style['textNl'];
-		}
-		if ( $style['textSv'] ) {
-			$attributes['data-button-text-sv'] = $style['textSv'];
-		}
-		if ( $style['textNb'] ) {
-			$attributes['data-button-text-nb'] = $style['textNb'];
-		}
-		if ( $style['textDa'] ) {
-			$attributes['data-button-text-da'] = $style['textDa'];
+		// One label per language the merchant can write (ADR 201 and friends). Driven off the
+		// same list the settings store, so a new language reaches the storefront by being added
+		// once rather than by a twelfth copy of this block. Empty labels are left out, which is
+		// what tells the snippet to use its own translation.
+		foreach ( SeeOnWall_Button_Settings::TEXT_LANGS as $lang ) {
+			$label = $style[ SeeOnWall_Button_Settings::text_key( $lang ) ] ?? '';
+			if ( $label ) {
+				$attributes[ 'data-button-text-' . $lang ] = $label;
+			}
 		}
 
 		$html = '<div class="seeonwall-button"';
@@ -714,6 +759,33 @@ class SeeOnWall_Storefront {
 				return $value * 2.54;
 			case 'yd':
 				return $value * 91.44;
+			case 'cm':
+			default:
+				return $value;
+		}
+	}
+
+	/**
+	 * Convert a centimetre dimension to the store's configured unit.
+	 *
+	 * @param mixed $value A positive centimetre value.
+	 * @return float|null Value in the store unit, or null when invalid.
+	 */
+	public static function convert_from_cm( $value ) {
+		if ( '' === $value || null === $value || (float) $value <= 0 ) {
+			return null;
+		}
+
+		$value = (float) $value;
+		switch ( get_option( 'woocommerce_dimension_unit' ) ) {
+			case 'm':
+				return $value / 100;
+			case 'mm':
+				return $value * 10;
+			case 'in':
+				return $value / 2.54;
+			case 'yd':
+				return $value / 91.44;
 			case 'cm':
 			default:
 				return $value;

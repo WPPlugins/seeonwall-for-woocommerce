@@ -9,7 +9,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: SeeOnWall for WooCommerce 1.18.0\n"
 "Report-Msgid-Bugs-To: https://seeonwall.com\n"
-"POT-Creation-Date: 2026-09-05 13:40+0200\n"
+"POT-Creation-Date: 2026-09-10 23:50+0200\n"
 "PO-Revision-Date: 2026-09-05 13:45+0200\n"
 "Last-Translator: SeeOnWall <hello@seeonwall.com>\n"
 "Language-Team: Spanish\n"
@@ -24,6 +24,10 @@ msgstr ""
 msgid "SeeOnWall requires WooCommerce to be installed and active."
 msgstr "SeeOnWall necesita que WooCommerce esté instalado y activo."
 
+#: includes/class-seeonwall-account-api.php:222
+msgid "Not connected to SeeOnWall."
+msgstr "Sin conexión con SeeOnWall."
+
 #. translators: %d: HTTP status code
 #: includes/class-seeonwall-api.php:134
 #, php-format
@@ -31,34 +35,34 @@ msgid "SeeOnWall backend request failed (HTTP %d)."
 msgstr "La petición al backend de SeeOnWall ha fallado (HTTP %d)."
 
 #: includes/class-seeonwall-connect.php:173
-#: includes/class-seeonwall-connect.php:236
-#: includes/class-seeonwall-connect.php:327
+#: includes/class-seeonwall-connect.php:238
+#: includes/class-seeonwall-connect.php:329
 msgid "Could not start the connection."
 msgstr "No se ha podido iniciar la conexión."
 
 #: includes/class-seeonwall-connect.php:189
-#: includes/class-seeonwall-connect.php:359
+#: includes/class-seeonwall-connect.php:361
 msgid "Could not verify domain ownership. Please try again."
 msgstr ""
 "No se ha podido verificar la propiedad del dominio. Inténtalo de nuevo."
 
-#: includes/class-seeonwall-connect.php:294
+#: includes/class-seeonwall-connect.php:296
 msgid "Could not check the connection request."
 msgstr "No se ha podido comprobar la solicitud de conexión."
 
-#: includes/class-seeonwall-connect.php:318
+#: includes/class-seeonwall-connect.php:320
 msgid "This connection request has expired. Please start again."
 msgstr "Esta solicitud de conexión ha caducado. Vuelve a empezar."
 
-#: includes/class-seeonwall-connect.php:349
+#: includes/class-seeonwall-connect.php:351
 msgid ""
 "That SeeOnWall account is already connected to another store. Each store "
 "needs its own account."
 msgstr ""
-"Esa cuenta de SeeOnWall ya está conectada a otra tienda. Cada tienda necesita"
-" su propia cuenta."
+"Esa cuenta de SeeOnWall ya está conectada a otra tienda. Cada tienda "
+"necesita su propia cuenta."
 
-#: includes/class-seeonwall-connect.php:350
+#: includes/class-seeonwall-connect.php:352
 msgid ""
 "This store is still connected to another SeeOnWall account. Disconnect it "
 "there first."
@@ -66,17 +70,40 @@ msgstr ""
 "Esta tienda sigue conectada a otra cuenta de SeeOnWall. Desconéctala allí "
 "primero."
 
-#: includes/class-seeonwall-connect.php:427
+#: includes/class-seeonwall-connect.php:429
 msgid "Not connected yet."
 msgstr "Todavía no está conectado."
 
-#: includes/class-seeonwall-connect.php:434
+#: includes/class-seeonwall-connect.php:436
 msgid "Could not start the reconnection."
 msgstr "No se ha podido iniciar la reconexión."
 
-#: includes/class-seeonwall-connect.php:450
+#: includes/class-seeonwall-connect.php:452
 msgid "Could not reconnect this domain."
 msgstr "No se ha podido reconectar este dominio."
+
+#: includes/class-seeonwall-dimension-presets.php:87
+msgid "Use no more than 50 dimension presets."
+msgstr "No uses más de 50 presets de dimensiones."
+
+#: includes/class-seeonwall-dimension-presets.php:95
+msgid "Each dimension preset must be an object."
+msgstr "Cada preset de dimensiones debe ser un objeto."
+
+#: includes/class-seeonwall-dimension-presets.php:103
+msgid "Dimension preset IDs must be unique."
+msgstr "Los ID de los presets de dimensiones deben ser únicos."
+
+#: includes/class-seeonwall-dimension-presets.php:106
+msgid ""
+"Dimension preset names must be unique and no longer than 100 characters."
+msgstr ""
+"Los nombres de los presets de dimensiones deben ser únicos y no superar los "
+"100 caracteres."
+
+#: includes/class-seeonwall-dimension-presets.php:112
+msgid "Every dimension needs a positive width and height."
+msgstr "Cada dimensión necesita un ancho y un alto positivos."
 
 #: includes/class-seeonwall-elementor-widget.php:33
 msgid "SeeOnWall button"
@@ -98,13 +125,18 @@ msgstr ""
 "Déjalo en 0 en una página de producto o en una plantilla de producto "
 "individual; se usa el producto que se está viendo."
 
-#: includes/class-seeonwall-elementor-widget.php:104
+#: includes/class-seeonwall-elementor-widget.php:105
 msgid ""
-"SeeOnWall button — shown on the storefront for the product being viewed, when"
-" it has an image and a size."
+"SeeOnWall button — shown on the storefront for the product being viewed, "
+"when it has an image and a size."
 msgstr ""
-"Botón SeeOnWall: se muestra en la tienda para el producto que se está viendo,"
-" cuando tiene imagen y tamaño."
+"Botón SeeOnWall: se muestra en la tienda para el producto que se está "
+"viendo, cuando tiene imagen y tamaño."
+
+#. translators: an attribute the variation leaves open, in its label — "Any, Oak".
+#: includes/class-seeonwall-offers.php:398
+msgid "Any"
+msgstr "Cualquiera"
 
 #: includes/class-seeonwall-privacy.php:42
 msgid ""
@@ -143,11 +175,11 @@ msgstr "Texto sugerido:"
 
 #: includes/class-seeonwall-privacy.php:52
 msgid ""
-"Our product pages offer a \"See on your wall\" preview, provided by SeeOnWall"
-" (seeonwall.com). To make the preview work, your browser loads a script from "
-"seeonwall.com, and the poster image address and physical dimensions of the "
-"product you are looking at are passed to it. This happens on every product "
-"page that offers the preview, whether or not you open it."
+"Our product pages offer a \"See on your wall\" preview, provided by "
+"SeeOnWall (seeonwall.com). To make the preview work, your browser loads a "
+"script from seeonwall.com, and the poster image address and physical "
+"dimensions of the product you are looking at are passed to it. This happens "
+"on every product page that offers the preview, whether or not you open it."
 msgstr ""
 "Nuestras páginas de producto ofrecen una vista previa «Ver en tu pared», "
 "proporcionada por SeeOnWall (seeonwall.com). Para que la vista previa "
@@ -161,11 +193,11 @@ msgid ""
 "If you open the preview, you interact with SeeOnWall directly rather than "
 "with this store. You can either pick a stock room scene, which uploads "
 "nothing at all, or upload or take a photo of your own wall. A wall photo you "
-"upload is stored by SeeOnWall in a Cloudflare R2 bucket in the European Union"
-" and analysed by Google Vertex AI, through Google's EU Data Boundary "
+"upload is stored by SeeOnWall in a Cloudflare R2 bucket in the European "
+"Union and analysed by Google Vertex AI, through Google's EU Data Boundary "
 "endpoint, to find the corners of the wall so the poster can be drawn at the "
-"right size. The photo stays within the EU for its whole lifetime and is never"
-" used to train models."
+"right size. The photo stays within the EU for its whole lifetime and is "
+"never used to train models."
 msgstr ""
 "Si abres la vista previa, interactúas directamente con SeeOnWall y no con "
 "esta tienda. Puedes elegir una escena de habitación predefinida, que no sube "
@@ -203,10 +235,10 @@ msgstr ""
 #: includes/class-seeonwall-privacy.php:73
 msgid ""
 "If you have connected the plugin to SeeOnWall, the email address of the "
-"WordPress administrator who clicked Connect was sent to the service to create"
-" the account, and is used for account notices and billing. That is your data "
-"as the store owner, not your shoppers', so it does not belong in the text "
-"above."
+"WordPress administrator who clicked Connect was sent to the service to "
+"create the account, and is used for account notices and billing. That is "
+"your data as the store owner, not your shoppers', so it does not belong in "
+"the text above."
 msgstr ""
 "Si has conectado el plugin con SeeOnWall, la dirección de correo del "
 "administrador de WordPress que pulsó «Conectar» se envió al servicio para "
@@ -231,32 +263,33 @@ msgid "SeeOnWall sizes"
 msgstr "Tamaños SeeOnWall"
 
 #: includes/class-seeonwall-product-csv.php:126
-#: includes/class-seeonwall-product-list.php:65
-#: includes/class-seeonwall-product-list.php:70
-#: includes/class-seeonwall-product-list.php:116
-#: includes/class-seeonwall-product-list.php:134
+#: includes/class-seeonwall-product-list.php:73
+#: includes/class-seeonwall-product-list.php:78
+#: includes/class-seeonwall-product-list.php:124
+#: includes/class-seeonwall-product-list.php:143
 #: includes/class-seeonwall-product-panel.php:70
-#: includes/class-seeonwall-settings.php:189
-#: includes/class-seeonwall-settings.php:190
-#: includes/class-seeonwall-settings.php:208
+#: includes/class-seeonwall-settings.php:187
+#: includes/class-seeonwall-settings.php:188
+#: includes/class-seeonwall-settings.php:207
 msgid "SeeOnWall"
 msgstr "SeeOnWall"
 
-#: includes/class-seeonwall-product-list.php:137
+#: includes/class-seeonwall-product-list.php:127
+#: includes/class-seeonwall-product-list.php:146
 msgid "— No change —"
 msgstr "— Sin cambios —"
 
-#: includes/class-seeonwall-product-list.php:221
+#: includes/class-seeonwall-product-list.php:234
 #: includes/class-seeonwall-product-panel.php:113
 msgid "Follow the store setting"
 msgstr "Seguir el ajuste de la tienda"
 
-#: includes/class-seeonwall-product-list.php:222
+#: includes/class-seeonwall-product-list.php:235
 #: includes/class-seeonwall-product-panel.php:114
 msgid "Always show the button"
 msgstr "Mostrar siempre el botón"
 
-#: includes/class-seeonwall-product-list.php:223
+#: includes/class-seeonwall-product-list.php:236
 #: includes/class-seeonwall-product-panel.php:115
 msgid "Never show the button"
 msgstr "No mostrar nunca el botón"
@@ -267,12 +300,12 @@ msgstr "Vista previa en la pared"
 
 #: includes/class-seeonwall-product-panel.php:118
 msgid ""
-"Whether this product gets the \"See on your wall\" button. The store setting,"
-" under WooCommerce → SeeOnWall, decides what \"Follow the store setting\" "
-"means."
+"Whether this product gets the \"See on your wall\" button. The store "
+"setting, under WooCommerce → SeeOnWall, decides what \"Follow the store "
+"setting\" means."
 msgstr ""
-"Si este producto tiene el botón «Ver en tu pared». El ajuste de la tienda, en"
-" WooCommerce → SeeOnWall, decide qué significa «Seguir el ajuste de la "
+"Si este producto tiene el botón «Ver en tu pared». El ajuste de la tienda, "
+"en WooCommerce → SeeOnWall, decide qué significa «Seguir el ajuste de la "
 "tienda»."
 
 #: includes/class-seeonwall-product-panel.php:136
@@ -283,15 +316,17 @@ msgstr "Tamaños de la lámina"
 #: includes/class-seeonwall-product-panel.php:140
 #, php-format
 msgid ""
-"Optional. The sizes this print is sold in, as width x height in %s, separated"
-" by commas — for a product that has no variations to carry them. A variable "
-"product uses its variations' dimensions instead. Leave blank to use Shipping "
-"→ Dimensions."
+"Optional. The sizes this print is sold in, separated by commas — for a "
+"product that has no variations to carry them. A plain width x height is in "
+"%s; a size may also state its own unit or name a format, such as 12x16in or"
+" a4. A variable product uses its variations' dimensions instead. Leave "
+"blank to use Shipping → Dimensions."
 msgstr ""
-"Opcional. Los tamaños en que se vende esta lámina, como ancho x alto en %s, "
-"separados por comas, para un producto sin variaciones que los lleven. Un "
-"producto variable usa en su lugar las dimensiones de sus variaciones. Déjalo "
-"en blanco para usar Envío → Dimensiones."
+"Opcional. Las medidas en las que se vende esta lámina, separadas por comas "
+"— para un producto sin variaciones que las lleven. Un ancho x alto simple "
+"está en %s; una medida también puede indicar su unidad o nombrar un "
+"formato, como 12x16in o a4. Un producto variable usa las dimensiones de sus"
+" variaciones. Déjalo en blanco para usar Envío → Dimensiones."
 
 #: includes/class-seeonwall-product-panel.php:148
 msgid "Poster image URL"
@@ -324,56 +359,76 @@ msgstr ""
 "Solo es necesario si la imagen del póster es un mockup: la lámina sobre un "
 "fondo o dentro de un marco. Indica el rectángulo que ocupa la lámina en sí "
 "como porcentajes de la imagen: izquierda,arriba,ancho,alto. Requiere una "
-"imagen del póster elegida arriba; de lo contrario se ignora. Déjalo en blanco"
-" para usar toda la imagen."
+"imagen del póster elegida arriba; de lo contrario se ignora. Déjalo en "
+"blanco para usar toda la imagen."
 
-#: includes/class-seeonwall-product-panel.php:174
+#: includes/class-seeonwall-product-panel.php:181
 msgid "Test this product"
 msgstr "Probar este producto"
 
-#: includes/class-seeonwall-product-status.php:306
+#: includes/class-seeonwall-product-status.php:420
 msgid "Live"
 msgstr "Visible"
 
-#: includes/class-seeonwall-product-status.php:310
+#: includes/class-seeonwall-product-status.php:424
 msgid "Not connected"
 msgstr "No conectado"
 
-#: includes/class-seeonwall-product-status.php:312
+#: includes/class-seeonwall-product-status.php:426
 msgid "Hidden"
 msgstr "Oculto"
 
-#: includes/class-seeonwall-product-status.php:314
+#: includes/class-seeonwall-product-status.php:428
 msgid "Not enabled"
 msgstr "No activado"
 
-#: includes/class-seeonwall-product-status.php:316
+#: includes/class-seeonwall-product-status.php:430
 msgid "No image"
 msgstr "Sin imagen"
 
-#: includes/class-seeonwall-product-status.php:319
+#: includes/class-seeonwall-product-status.php:433
 msgid "No size"
 msgstr "Sin tamaño"
 
-#: includes/class-seeonwall-products-api.php:184
+#: includes/class-seeonwall-products-api.php:185
+msgid "Enter a valid width and height for this filter."
+msgstr "Introduce un ancho y un alto válidos para este filtro."
+
+#: includes/class-seeonwall-products-api.php:222
 msgid "Still checking your products — try again in a moment."
 msgstr ""
 "Aún se están comprobando tus productos: inténtalo de nuevo en un momento."
 
-#: includes/class-seeonwall-settings.php:73
-#: includes/class-seeonwall-settings.php:237
+#: includes/class-seeonwall-products-api.php:499
+msgid "Select between 1 and 100 products."
+msgstr "Selecciona entre 1 y 100 productos."
+
+#: includes/class-seeonwall-products-api.php:502
+msgid "Choose a valid dimension operation."
+msgstr "Elige una operación de dimensiones válida."
+
+#: includes/class-seeonwall-products-api.php:509
+msgid "Add or replace needs at least one valid dimension."
+msgstr "Añadir o reemplazar necesita al menos una dimensión válida."
+
+#: includes/class-seeonwall-products-api.php:517
+msgid "Every selected item must be an existing parent product."
+msgstr "Cada elemento seleccionado debe ser un producto principal existente."
+
+#: includes/class-seeonwall-settings.php:71
+#: includes/class-seeonwall-settings.php:238
 msgid "Settings"
 msgstr "Ajustes"
 
-#: includes/class-seeonwall-settings.php:74
+#: includes/class-seeonwall-settings.php:72
 msgid "Connect"
 msgstr "Conectar"
 
-#: includes/class-seeonwall-settings.php:121
+#: includes/class-seeonwall-settings.php:119
 msgid "SeeOnWall is active."
 msgstr "SeeOnWall está activo."
 
-#: includes/class-seeonwall-settings.php:122
+#: includes/class-seeonwall-settings.php:120
 msgid ""
 "Connect your store to put a \"See on your wall\" button on your product "
 "pages. It takes one click — there is no signup and no API key to copy."
@@ -381,25 +436,21 @@ msgstr ""
 "Conecta tu tienda para poner un botón «Ver en tu pared» en tus páginas de "
 "producto. Basta un clic: no hay registro ni clave de API que copiar."
 
-#: includes/class-seeonwall-settings.php:124
+#: includes/class-seeonwall-settings.php:122
 msgid "Connect to SeeOnWall"
 msgstr "Conectar con SeeOnWall"
 
-#: includes/class-seeonwall-settings.php:126
+#: includes/class-seeonwall-settings.php:124
 msgid "Dismiss"
 msgstr "Descartar"
 
-#: includes/class-seeonwall-settings.php:238
+#: includes/class-seeonwall-settings.php:239
 msgid "Button"
 msgstr "Botón"
 
-#: includes/class-seeonwall-settings.php:239
+#: includes/class-seeonwall-settings.php:240
 msgid "Products"
 msgstr "Productos"
-
-#: includes/class-seeonwall-account-api.php:222
-msgid "Not connected to SeeOnWall."
-msgstr "Sin conexión con SeeOnWall."
 
 #: assets/js/block.js:32
 msgid ""

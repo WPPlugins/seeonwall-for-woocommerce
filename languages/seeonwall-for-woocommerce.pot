@@ -20,9 +20,9 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: SeeOnWall for WooCommerce 1.18.0\n"
+"Project-Id-Version: SeeOnWall for WooCommerce 1.22.0\n"
 "Report-Msgid-Bugs-To: https://seeonwall.com\n"
-"POT-Creation-Date: 2026-09-05 13:40+0200\n"
+"POT-Creation-Date: 2026-09-10 23:50+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -36,6 +36,10 @@ msgstr ""
 msgid "SeeOnWall requires WooCommerce to be installed and active."
 msgstr ""
 
+#: includes/class-seeonwall-account-api.php:222
+msgid "Not connected to SeeOnWall."
+msgstr ""
+
 #. translators: %d: HTTP status code
 #: includes/class-seeonwall-api.php:134
 #, php-format
@@ -43,46 +47,67 @@ msgid "SeeOnWall backend request failed (HTTP %d)."
 msgstr ""
 
 #: includes/class-seeonwall-connect.php:173
-#: includes/class-seeonwall-connect.php:236
-#: includes/class-seeonwall-connect.php:327
+#: includes/class-seeonwall-connect.php:238
+#: includes/class-seeonwall-connect.php:329
 msgid "Could not start the connection."
 msgstr ""
 
 #: includes/class-seeonwall-connect.php:189
-#: includes/class-seeonwall-connect.php:359
+#: includes/class-seeonwall-connect.php:361
 msgid "Could not verify domain ownership. Please try again."
 msgstr ""
 
-#: includes/class-seeonwall-connect.php:294
+#: includes/class-seeonwall-connect.php:296
 msgid "Could not check the connection request."
 msgstr ""
 
-#: includes/class-seeonwall-connect.php:318
+#: includes/class-seeonwall-connect.php:320
 msgid "This connection request has expired. Please start again."
 msgstr ""
 
-#: includes/class-seeonwall-connect.php:349
+#: includes/class-seeonwall-connect.php:351
 msgid ""
 "That SeeOnWall account is already connected to another store. Each store "
 "needs its own account."
 msgstr ""
 
-#: includes/class-seeonwall-connect.php:350
+#: includes/class-seeonwall-connect.php:352
 msgid ""
 "This store is still connected to another SeeOnWall account. Disconnect it "
 "there first."
 msgstr ""
 
-#: includes/class-seeonwall-connect.php:427
+#: includes/class-seeonwall-connect.php:429
 msgid "Not connected yet."
 msgstr ""
 
-#: includes/class-seeonwall-connect.php:434
+#: includes/class-seeonwall-connect.php:436
 msgid "Could not start the reconnection."
 msgstr ""
 
-#: includes/class-seeonwall-connect.php:450
+#: includes/class-seeonwall-connect.php:452
 msgid "Could not reconnect this domain."
+msgstr ""
+
+#: includes/class-seeonwall-dimension-presets.php:87
+msgid "Use no more than 50 dimension presets."
+msgstr ""
+
+#: includes/class-seeonwall-dimension-presets.php:95
+msgid "Each dimension preset must be an object."
+msgstr ""
+
+#: includes/class-seeonwall-dimension-presets.php:103
+msgid "Dimension preset IDs must be unique."
+msgstr ""
+
+#: includes/class-seeonwall-dimension-presets.php:106
+msgid ""
+"Dimension preset names must be unique and no longer than 100 characters."
+msgstr ""
+
+#: includes/class-seeonwall-dimension-presets.php:112
+msgid "Every dimension needs a positive width and height."
 msgstr ""
 
 #: includes/class-seeonwall-elementor-widget.php:33
@@ -103,21 +128,26 @@ msgid ""
 "being viewed is used."
 msgstr ""
 
-#: includes/class-seeonwall-elementor-widget.php:104
+#: includes/class-seeonwall-elementor-widget.php:105
 msgid ""
 "SeeOnWall button — shown on the storefront for the product being viewed, "
 "when it has an image and a size."
+msgstr ""
+
+#. translators: an attribute the variation leaves open, in its label — "Any, Oak".
+#: includes/class-seeonwall-offers.php:398
+msgid "Any"
 msgstr ""
 
 #: includes/class-seeonwall-privacy.php:42
 msgid ""
 "This plugin connects your store to SeeOnWall, a hosted service that draws "
 "your posters on a photo of the shopper's own wall. The plugin itself stores "
-"no personal data and sets no cookies, but it loads the viewer from seeonwall."
-"com on your product pages, and shoppers who use the viewer send data to that "
-"service directly. The suggested text below covers what leaves your site and "
-"what the service does with it. Check it against the plan you are on and edit "
-"it to match how you describe other services in your policy."
+"no personal data and sets no cookies, but it loads the viewer from "
+"seeonwall.com on your product pages, and shoppers who use the viewer send "
+"data to that service directly. The suggested text below covers what leaves "
+"your site and what the service does with it. Check it against the plan you "
+"are on and edit it to match how you describe other services in your policy."
 msgstr ""
 
 #: includes/class-seeonwall-privacy.php:46
@@ -196,32 +226,33 @@ msgid "SeeOnWall sizes"
 msgstr ""
 
 #: includes/class-seeonwall-product-csv.php:126
-#: includes/class-seeonwall-product-list.php:65
-#: includes/class-seeonwall-product-list.php:70
-#: includes/class-seeonwall-product-list.php:116
-#: includes/class-seeonwall-product-list.php:134
+#: includes/class-seeonwall-product-list.php:73
+#: includes/class-seeonwall-product-list.php:78
+#: includes/class-seeonwall-product-list.php:124
+#: includes/class-seeonwall-product-list.php:143
 #: includes/class-seeonwall-product-panel.php:70
-#: includes/class-seeonwall-settings.php:189
-#: includes/class-seeonwall-settings.php:190
-#: includes/class-seeonwall-settings.php:208
+#: includes/class-seeonwall-settings.php:187
+#: includes/class-seeonwall-settings.php:188
+#: includes/class-seeonwall-settings.php:207
 msgid "SeeOnWall"
 msgstr ""
 
-#: includes/class-seeonwall-product-list.php:137
+#: includes/class-seeonwall-product-list.php:127
+#: includes/class-seeonwall-product-list.php:146
 msgid "— No change —"
 msgstr ""
 
-#: includes/class-seeonwall-product-list.php:221
+#: includes/class-seeonwall-product-list.php:234
 #: includes/class-seeonwall-product-panel.php:113
 msgid "Follow the store setting"
 msgstr ""
 
-#: includes/class-seeonwall-product-list.php:222
+#: includes/class-seeonwall-product-list.php:235
 #: includes/class-seeonwall-product-panel.php:114
 msgid "Always show the button"
 msgstr ""
 
-#: includes/class-seeonwall-product-list.php:223
+#: includes/class-seeonwall-product-list.php:236
 #: includes/class-seeonwall-product-panel.php:115
 msgid "Never show the button"
 msgstr ""
@@ -245,10 +276,11 @@ msgstr ""
 #: includes/class-seeonwall-product-panel.php:140
 #, php-format
 msgid ""
-"Optional. The sizes this print is sold in, as width x height in %s, "
-"separated by commas — for a product that has no variations to carry them. A "
-"variable product uses its variations' dimensions instead. Leave blank to use "
-"Shipping → Dimensions."
+"Optional. The sizes this print is sold in, separated by commas — for a "
+"product that has no variations to carry them. A plain width x height is in "
+"%s; a size may also state its own unit or name a format, such as 12x16in or"
+" a4. A variable product uses its variations' dimensions instead. Leave "
+"blank to use Shipping → Dimensions."
 msgstr ""
 
 #: includes/class-seeonwall-product-panel.php:148
@@ -272,80 +304,96 @@ msgstr ""
 #: includes/class-seeonwall-product-panel.php:162
 msgid ""
 "Only needed if the poster image is a mockup — the print on a background, or "
-"in a frame. Give the rectangle the print itself occupies as left,top,width,"
-"height percentages of the image. Requires a poster image chosen above; "
-"ignored otherwise. Leave blank to use the whole image."
+"in a frame. Give the rectangle the print itself occupies as "
+"left,top,width,height percentages of the image. Requires a poster image "
+"chosen above; ignored otherwise. Leave blank to use the whole image."
 msgstr ""
 
-#: includes/class-seeonwall-product-panel.php:174
+#: includes/class-seeonwall-product-panel.php:181
 msgid "Test this product"
 msgstr ""
 
-#: includes/class-seeonwall-product-status.php:306
+#: includes/class-seeonwall-product-status.php:420
 msgid "Live"
 msgstr ""
 
-#: includes/class-seeonwall-product-status.php:310
+#: includes/class-seeonwall-product-status.php:424
 msgid "Not connected"
 msgstr ""
 
-#: includes/class-seeonwall-product-status.php:312
+#: includes/class-seeonwall-product-status.php:426
 msgid "Hidden"
 msgstr ""
 
-#: includes/class-seeonwall-product-status.php:314
+#: includes/class-seeonwall-product-status.php:428
 msgid "Not enabled"
 msgstr ""
 
-#: includes/class-seeonwall-product-status.php:316
+#: includes/class-seeonwall-product-status.php:430
 msgid "No image"
 msgstr ""
 
-#: includes/class-seeonwall-product-status.php:319
+#: includes/class-seeonwall-product-status.php:433
 msgid "No size"
 msgstr ""
 
-#: includes/class-seeonwall-products-api.php:184
+#: includes/class-seeonwall-products-api.php:185
+msgid "Enter a valid width and height for this filter."
+msgstr ""
+
+#: includes/class-seeonwall-products-api.php:222
 msgid "Still checking your products — try again in a moment."
 msgstr ""
 
-#: includes/class-seeonwall-settings.php:73
-#: includes/class-seeonwall-settings.php:237
+#: includes/class-seeonwall-products-api.php:499
+msgid "Select between 1 and 100 products."
+msgstr ""
+
+#: includes/class-seeonwall-products-api.php:502
+msgid "Choose a valid dimension operation."
+msgstr ""
+
+#: includes/class-seeonwall-products-api.php:509
+msgid "Add or replace needs at least one valid dimension."
+msgstr ""
+
+#: includes/class-seeonwall-products-api.php:517
+msgid "Every selected item must be an existing parent product."
+msgstr ""
+
+#: includes/class-seeonwall-settings.php:71
+#: includes/class-seeonwall-settings.php:238
 msgid "Settings"
 msgstr ""
 
-#: includes/class-seeonwall-settings.php:74
+#: includes/class-seeonwall-settings.php:72
 msgid "Connect"
 msgstr ""
 
-#: includes/class-seeonwall-settings.php:121
+#: includes/class-seeonwall-settings.php:119
 msgid "SeeOnWall is active."
 msgstr ""
 
-#: includes/class-seeonwall-settings.php:122
+#: includes/class-seeonwall-settings.php:120
 msgid ""
 "Connect your store to put a \"See on your wall\" button on your product "
 "pages. It takes one click — there is no signup and no API key to copy."
 msgstr ""
 
-#: includes/class-seeonwall-settings.php:124
+#: includes/class-seeonwall-settings.php:122
 msgid "Connect to SeeOnWall"
 msgstr ""
 
-#: includes/class-seeonwall-settings.php:126
+#: includes/class-seeonwall-settings.php:124
 msgid "Dismiss"
 msgstr ""
 
-#: includes/class-seeonwall-settings.php:238
+#: includes/class-seeonwall-settings.php:239
 msgid "Button"
 msgstr ""
 
-#: includes/class-seeonwall-settings.php:239
+#: includes/class-seeonwall-settings.php:240
 msgid "Products"
-msgstr ""
-
-#: includes/class-seeonwall-account-api.php:222
-msgid "Not connected to SeeOnWall."
 msgstr ""
 
 #: assets/js/block.js:32

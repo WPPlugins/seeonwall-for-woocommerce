@@ -77,10 +77,10 @@
   "visibility": {
     "eyebrow": "Widoczność w produktach",
     "label": "Pokazuj przycisk w",
-    "optionAllWithDimensions": "Wszystkich produktach z ustawionymi wymiarami",
+    "optionAllWithSize": "Wszystkie produkty, dla których da się ustalić rozmiar",
     "optionCustomField": "Tylko produktach z włączonym podglądem",
     "customFieldHint": "Przycisk pojawia się tylko na produktach, na których został włączony — w edytorze produktu, w sekcji Dane produktu → SeeOnWall, wybierz „Zawsze pokazuj”. Szybka edycja, edycja zbiorcza i kolumna CSV „SeeOnWall preview” ustawiają to samo dla wielu produktów naraz. Produkt nadal potrzebuje rozmiaru, bo przełącznik decyduje tylko, które produkty biorą udział; nie podaje fizycznego rozmiaru wydruku.",
-    "allWithDimensionsHint": "Przycisk pojawia się automatycznie na każdym produkcie, który ma szerokość i wysokość w sekcji Dane produktu → Wysyłka → Wymiary (albo na jego wariantach) — bez konfiguracji per produkt. Każdy pojedynczy produkt można nadal wyłączyć w sekcji Dane produktu → SeeOnWall. Produkty bez któregoś z wymiarów nie pokazują przycisku — chyba że Rozmiar plakatu poniżej jest ustawiony na „Pole rozmiaru na stronie produktu”, które wtedy dostarcza rozmiar. Potrzebujesz innego rozmiaru niż wymiary wysyłkowe? Nadpisz go per produkt filtrami <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
+    "allWithSizeHint": "Każdy produkt, który ma już rozmiar, dostaje przycisk — nic nie trzeba ustawiać przy produkcie. Rozmiar plakatu, tuż niżej, decyduje, skąd ten rozmiar jest odczytywany; produkt, którego rozmiaru nie da się znaleźć, nie pokazuje przycisku. Aby usunąć przycisk z jednego produktu, otwórz go i ustaw Dane produktu → SeeOnWall → Podgląd na ścianie na „Nigdy nie pokazuj”. Programiści mogą nadpisać rozmiar produktu filtrami <code>seeonwall_poster_width_cm</code> i <code>seeonwall_poster_height_cm</code>."
   },
   "size": {
     "eyebrow": "Rozmiar plakatu",
@@ -88,9 +88,9 @@
     "optionDimensions": "Wymiarów produktu",
     "optionPageField": "Pola rozmiaru na stronie produktu",
     "optionPageFieldOnly": "Tylko pole rozmiaru na stronie produktu",
-    "dimensionsHint": "Przycisk używa szerokości i wysokości z Dane produktu → Wysyłka → Wymiary albo wymiarów wariantu wybranego przez klienta. Produkt bez jednego i drugiego nie pokazuje przycisku, bo podgląd potrzebuje rzeczywistego rozmiaru, żeby narysować wydruk.",
-    "pageFieldHint": "Przycisk odczytuje rozmiary z pola, w którym klient wybiera rozmiar — listy rozwijanej lub grupy opcji, niezależnie od tego, skąd pochodzi. Opcja liczy się jako rozmiar, gdy wygląda jak <code>60x40cm</code>, <code>18x24in</code> albo <code>A4</code>; cena po niej nie przeszkadza. Podgląd otwiera się w aktualnie wybranym rozmiarze, a do momentu wyboru — w najmniejszym. Wymiary produktu nadal służą jako zapas, gdy żadnego pola nie da się odczytać.",
-    "pageFieldOnlyHint": "Jak wyżej, ale sekcja Wysyłka → Wymiary nie jest odczytywana nigdy: produkt, którego pola nie da się odczytać, nie pokazuje przycisku zamiast pokazywać go w błędnym rozmiarze. Wybierz tę opcję, jeśli Twoje wymiary opisują tubę lub kopertę wysyłkową. To, czy pole da się odczytać, widać dopiero w przeglądarce — konsola na stronie produktu podaje powód, gdy się nie da.",
+    "orderIntro": "Pierwsza z tych wartości, którą ma produkt, jest rozmiarem rysowanym w podglądzie:", "orderVariations": "Wymiary jego wariantów — rozmiar wybrany przez kupującego.", "orderList": "Lista w Dane produktu → SeeOnWall → Rozmiary wydruku.", "orderPageField": "Pole rozmiaru na stronie produktu.", "orderDimensions": "Dane produktu → Wysyłka → Wymiary.", "orderDimensionsFallback": "Dane produktu → Wysyłka → Wymiary — tylko gdy nie da się odczytać pola rozmiaru.", "orderNone": "Produkt bez żadnej z nich nie pokazuje przycisku: podgląd potrzebuje prawdziwego rozmiaru, aby narysować wydruk w skali.",
+    "pageFieldHint": "Opcja liczy się jako rozmiar, gdy wygląda jak <code>60x40cm</code>, <code>18x24in</code> lub <code>A4</code>; cena za nią nie ma znaczenia. Podgląd otwiera się w wybranym rozmiarze, a do wyboru — w najmniejszym.",
+    "pageFieldOnlyHint": "Wybierz to, gdy wymiary w Wysyłce opisują tubę lub opakowanie, a nie sam wydruk. To, czy pole da się odczytać, wie tylko przeglądarka — konsola na stronie produktu podaje powód, gdy się nie da.",
     "selectorLabel": "Pole rozmiaru (opcjonalnie)",
     "selectorPlaceholder": "Puste: znajdziemy je automatycznie",
     "selectorHint": "Zostaw puste, a pole zostanie znalezione automatycznie. Wpisz selektor CSS — na przykład <code>select[name=\"size\"]</code> — gdy strona podaje rozmiary w więcej niż jednym polu albo gdy żadne nie zostanie znalezione. Konsola przeglądarki podaje powód na każdej stronie produktu, na której pola nie da się odczytać."
@@ -327,25 +327,47 @@
       "noCatalogue": "Twój sklep nie ma jeszcze ram. Dodaj je w panelu SeeOnWall, a potem nazwij wartość atrybutu produktu tak jak jedną z nich.",
       "manage": "Zarządzaj ramami"
     },
+    "offers": {
+      "title": "Dodawanie do koszyka z podglądu",
+      "blocked": "Podgląd nie otwiera się dla tego produktu, więc nie ma czego dodać.",
+      "pageSized": "Rozmiar jest odczytywany z kontrolki na stronie, więc serwer nie może powiązać z nim oferty. Podgląd zamiast tego otwiera stronę produktu.",
+      "tooMany": "Ofert byłoby ponad 250; nie ma żadnej, żeby lista pozostała kompletna. Podgląd zamiast tego otwiera stronę produktu.",
+      "none": "Brak wariantu do zaoferowania.",
+      "count_one": "{{count}} oferta — podgląd dodaje ją do koszyka, gdy kupujący ogląda ten rozmiar i tę ramę.",
+      "count_few": "{{count}} oferty — podgląd dodaje jedną do koszyka, gdy kupujący ogląda jej rozmiar i ramę.",
+      "count_many": "{{count}} ofert — podgląd dodaje jedną do koszyka, gdy kupujący ogląda jej rozmiar i ramę.",
+      "count_other": "{{count}} oferty — podgląd dodaje jedną do koszyka, gdy kupujący ogląda jej rozmiar i ramę.",
+      "noneProduced": "Brak ofert — podgląd zamiast tego otwiera stronę produktu. Każdy wiersz mówi dlaczego.",
+      "help": "Rama dobrana przez kupującego, passe-partout albo rozmiar i rama wspólne dla dwóch wariantów zawsze otwierają stronę produktu: podgląd nigdy nie zgaduje, który wariant dodać.",
+      "verdict": {
+        "offer": "Dodaj do koszyka",
+        "unavailable": "niedostępny lub brak w magazynie",
+        "noSize": "brak jednego rozmiaru",
+        "pageSized": "rozmiar ze strony",
+        "unknownFrame": "wartość ramy nie występuje w katalogu ram",
+        "customFrame": "domyślna rama sklepu nie występuje w katalogu ram",
+        "anyAttribute": "atrybut „Dowolny…” pozostawia go nieokreślonym",
+        "ambiguous": "inny wariant ma ten sam rozmiar i ramę",
+        "tooMany": "ponad 250 ofert"
+      }
+    },
     "footer": "Wszystko tutaj zapisuje się razem z produktem — na koniec kliknij Zaktualizuj.",
     "sizes": {
       "title": "Rozmiary wydruku",
       "intro": "Rozmiar lub rozmiary, w jakich kupujący widzą wydruk. Przy kilku podgląd oferuje wybór rozmiaru.",
       "currentLabel": "Dostępne teraz",
       "currentDimensions": "{{size}}, z sekcji Wysyłka → Wymiary.",
-      "currentReplaced": "W podglądzie zastąpione listą poniżej; wysyłka bez zmian.",
+      "currentFromList": "Lista poniżej. Wysyłka → Wymiary pozostają bez zmian.",
       "currentIgnored": "Nieużywane w podglądzie; sklep odczytuje rozmiar wyłącznie ze strony produktu. Nie wpływa to na wysyłkę.",
       "currentSecondTo": "Używane tylko wtedy, gdy pola rozmiaru na stronie produktu nie da się odczytać.",
       "currentNone": "Jeszcze nic — produkt nie ma szerokości i wysokości.",
       "currentNoneListed": "Produkt nie ma wymiarów; podgląd używa listy poniżej.",
-      "variationsRule": "Rozmiary tego produktu niosą jego warianty — szerokość i wysokość każdego z nich. Lista tutaj byłaby ignorowana, więc edytuj warianty.",
+      "variationsRule": "Warianty tego produktu mają własne wymiary. Lista tutaj zastępuje je w podglądzie — zostaw ją pustą, aby nadal używać wymiarów wariantów.",
       "listIntro": "Wypisz rozmiary tutaj, gdy produkt nie ma wariantów, które by je niosły — wydruk sprzedawany w trzech rozmiarach przez dodatek albo taki, którego wymiary wysyłkowe opisują pudełko, a nie wydruk.",
       "listLabel": "Rozmiary wydruku",
-      "widthLabel": "Szerokość rozmiaru {{n}}",
-      "heightLabel": "Wysokość rozmiaru {{n}}",
-      "widthPlaceholder": "Szer.",
-      "heightPlaceholder": "Wys.",
-      "invalidRow": "Potrzebne są dwie liczby.",
+      "entryLabel": "Rozmiar {{n}}",
+      "entryPlaceholder": "30x40", "entryHelp": "Jeden rozmiar w wierszu. Sama para liczb jest w {{unit}} — 30x40. Rozmiar może też podać własną jednostkę lub nazwę formatu: 12x16in, 430x510mm, a4.",
+      "invalidComma": "Użyj kropki: 29.7x42. Przecinek oddziela jeden rozmiar od następnego.", "invalidRow": "To nie jest rozmiar. Spróbuj 30x40, a4 lub 12x16in.",
       "remove": "Usuń",
       "add": "Dodaj kolejny rozmiar",
       "addFirst": "Dodaj rozmiar",
@@ -418,6 +440,7 @@
       "private": "Prywatny"
     },
     "rowEdit": "Edytuj",
-    "rowView": "Zobacz"
+    "rowView": "Zobacz", "createPreset": "Utwórz preset", "overview": "Przegląd", "bulkActions": "Operacje zbiorcze", "viewLabel": "Widoki produktów",
+    "bulk": { "heading": "Zbiorcze operacje wymiarów", "intro": "Przejrzyj i zaktualizuj zapisane wymiary wydruków SeeOnWall dla wybranych produktów. Wymiary wysyłki WooCommerce nie są zmieniane.", "dimensionFilter": "Zapisane wymiary", "dimensionPresent": "Wymiary obecne", "dimensionMissing": "Brak konkretnego wymiaru", "dimensionQuery": "Szukany rozmiar", "sizeEntry": "Rozmiar {{n}}", "sizeHelp": "Jeden rozmiar w wierszu. Sama para liczb jest w {{unit}} — 30x40. Rozmiar może też podać własną jednostkę lub nazwę formatu: 12x16in, 430x510mm, a4.", "sizeUnreadable": "To nie rozmiar", "presetSizeUnreadable": "Każdy wymiar potrzebuje dodatniej szerokości i wysokości.", "applyFilter": "Zastosuj filtr", "resetFilters": "Resetuj filtry", "preset": "Preset wymiarów", "newPreset": "Nowy preset", "editPreset": "Edytuj preset", "deletePreset": "Usuń preset", "noPresets": "Utwórz preset, aby włączyć operacje zbiorcze.", "presetsLoadFailed": "Nie udało się wczytać presetów.", "presetSaveFailed": "Nie udało się zapisać presetu.", "editorHeading": "Preset wymiarów", "presetName": "Nazwa", "normalizedPreview": "Podgląd znormalizowanej listy: {{sizes}}", "addDimension": "Dodaj wymiar", "removeDimension": "Usuń wymiar", "candidateSource": "Źródło: {{source}}.", "savedDimensions": "Zapisane wymiary wydruku", "effectiveDimensions": "Efektywne wymiary", "sourceLabel": "Efektywne źródło", "showDetails": "Pokaż więcej szczegółów", "selected": "Wybrano: {{count}}", "selectPage": "Zaznacz wszystkie produkty na tej stronie", "selectProduct": "Zaznacz {{name}}", "clearSelection": "Wyczyść zaznaczenie", "hiddenSelection": "{{count}} wybranych produktów ukrywa bieżący filtr.", "groupDimensions": "Wymiary wydruku", "previewLabel": "Podgląd na ścianie", "groupPreview": "Podgląd na ścianie", "previewOn": "Włącz podgląd na ścianie", "previewOff": "Wyłącz podgląd na ścianie", "previewFollow": "Zgodnie z ustawieniem sklepu", "add": "Dodaj wymiary presetu", "replace": "Zastąp wymiary", "remove": "Usuń wszystkie zapisane wymiary", "operationLabel": "Działanie", "needSelection": "Zaznacz produkty poniżej.", "needPreset": "Najpierw wybierz preset wymiarów.", "review": "Przejrzyj zmiany", "reviewHeading": "Przejrzyj zmiany", "reviewCounts": "{{changed}} zmienionych, {{unchanged}} bez zmian, {{skipped}} pominiętych.", "apply": "Zastosuj zmiany", "applied": "Zastosowano: {{changed}} zmienionych, {{unchanged}} bez zmian, {{skipped}} pominiętych.", "applyFailed": "Nie udało się zapisać operacji zbiorczej.", "confirmDestructive": "Zastosować tę zmianę do wybranych produktów?", "confirmDelete": "Usunąć preset „{{name}}”?", "outcome": { "changed": "Zostanie zmieniony", "unchanged": "Bez zmian", "skipped": "Pominięty" }, "source": { "declared": "Zapisana lista SeeOnWall", "variations": "Warianty produktu", "dimensions": "Wymiary WooCommerce", "dimensions_fallback": "Wymiary WooCommerce (awaryjne)", "page": "Kontrolka na stronie produktu", "none": "Brak rozmiaru" } }
   }
 }

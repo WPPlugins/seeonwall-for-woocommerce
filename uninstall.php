@@ -28,6 +28,7 @@ delete_option( 'seeonwall_shop_id' );
 delete_option( 'seeonwall_store_token' );
 delete_option( 'seeonwall_connected_store_url' );
 delete_option( 'seeonwall_button_settings' );
+delete_option( 'seeonwall_dimension_presets' );
 delete_transient( 'seeonwall_pending_challenge' );
 delete_transient( 'seeonwall_pending_link_code' );
 delete_transient( 'seeonwall_frame_preset_names' );

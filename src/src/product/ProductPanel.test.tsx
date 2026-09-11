@@ -47,6 +47,11 @@ function liveConfig(overrides: Partial<SeeOnWallProductConfig> = {}): SeeOnWallP
       inset: '',
       insetApplies: false,
     },
+    offers: {
+      offers: [{ key: '42', width: '30cm', height: '40cm', framePreset: null, productUrl: 'https://store.test/p/42', purchaseUrl: 'https://store.test/cart/?add-to-cart=42&quantity=1' }],
+      verdicts: [{ id: 42, label: 'Poster', verdict: 'offer' }],
+      reason: '',
+    },
     meta: { enabled: '', imageId: 0, imageMissing: false, imageUrl: '', inset: '', sizes: [] },
     library: null,
     gallery: { id: 7, url: 'https://store.test/poster.jpg', thumb: 'https://store.test/poster-300.jpg', width: 1200, height: 1600, title: 'Poster' },
@@ -389,15 +394,13 @@ describe('the print sizes', () => {
     expect(field(FIELDS.sizes).value).toBe('')
 
     await user.click(screen.getByRole('button', { name: 'Start from the product dimensions' }))
-    expect(screen.getByLabelText('Width of size 1')).toHaveProperty('value', '30')
-    expect(screen.getByLabelText('Height of size 1')).toHaveProperty('value', '40')
+    expect(screen.getByLabelText('Size 1')).toHaveProperty('value', '30x40')
 
     await user.click(screen.getByRole('button', { name: 'Add another size' }))
-    await user.type(screen.getByLabelText('Width of size 2'), '50')
-    await user.type(screen.getByLabelText('Height of size 2'), '70')
+    await user.type(screen.getByLabelText('Size 2'), '50x70')
 
     expect(field(FIELDS.sizes).value).toBe('30x40,50x70')
-    expect(screen.getByText(/Replaced for the preview by the list below/)).toBeTruthy()
+    expect(screen.getByText(/The list below. Shipping → Dimensions are not changed./)).toBeTruthy()
     expect(screen.getByText('Shoppers will pick between: 30 × 40 cm, 50 × 70 cm.')).toBeTruthy()
     // The checklist reads the list, and the change is pending until Update.
     expect(screen.getByText('2 sizes set on this tab: 30 × 40 cm, 50 × 70 cm.')).toBeTruthy()
@@ -418,24 +421,42 @@ describe('the print sizes', () => {
     expect(screen.getByText(/Nothing yet — the product has no width and height/)).toBeTruthy()
 
     await user.click(screen.getByRole('button', { name: 'Add a size' }))
-    await user.type(screen.getByLabelText('Width of size 1'), '21')
-    await user.type(screen.getByLabelText('Height of size 1'), '29.7')
+    await user.type(screen.getByLabelText('Size 1'), '21x29.7')
 
     expect(field(FIELDS.sizes).value).toBe('21x29.7')
     expect(screen.getByRole('status').textContent).toContain('Live on your storefront')
     expect(screen.getByText('21 × 29.7 cm, set on this tab.')).toBeTruthy()
   })
 
-  it('flags a row that is not two numbers and leaves it out of the field', async () => {
+  it('flags a row that does not read as a size and leaves it out of the field', async () => {
     const user = userEvent.setup()
     renderPanel(liveConfig())
 
     await user.click(screen.getByRole('button', { name: 'Add a size' }))
-    await user.type(screen.getByLabelText('Width of size 1'), 'A4')
-    await user.type(screen.getByLabelText('Height of size 1'), '30')
+    await user.type(screen.getByLabelText('Size 1'), 'poster')
 
-    expect(screen.getByText('Two numbers, please.')).toBeTruthy()
+    expect(screen.getByText('Not a size. Try 30x40, a4, or 12x16in.')).toBeTruthy()
     expect(field(FIELDS.sizes).value).toBe('')
+  })
+
+  /**
+   * A named format and a declared unit reach the field as the merchant wrote them (ADR 094).
+   * Storing the centimetres instead would be the same list to the preview and a different one
+   * to the shopper, who is shown the name on the size pill.
+   */
+  it('keeps a named format and a declared unit as written, and says what each works out to', async () => {
+    const user = userEvent.setup()
+    renderPanel(liveConfig())
+
+    await user.click(screen.getByRole('button', { name: 'Add a size' }))
+    await user.type(screen.getByLabelText('Size 1'), 'a4')
+    await user.click(screen.getByRole('button', { name: 'Add another size' }))
+    await user.type(screen.getByLabelText('Size 2'), '12x16in')
+
+    expect(field(FIELDS.sizes).value).toBe('a4,12x16in')
+    // Each row echoes the print it draws, so a name is never a number the merchant cannot see.
+    expect(screen.getByText('21 × 29.7 cm')).toBeTruthy()
+    expect(screen.getByText('30.5 × 40.6 cm')).toBeTruthy()
   })
 
   it('converts a store measured in inches, and steps aside for variations', () => {
@@ -455,8 +476,10 @@ describe('the print sizes', () => {
         status: { ...liveConfig().status, size: { source: 'variations', widthCm: null, heightCm: null, sizes: [{ w: 30, h: 40 }, { w: 50, h: 70 }], sizesFrom: '', ignored: '', unit: 'cm', dimensions: null, declared: [] } },
       }),
     )
-    expect(screen.getByText(/variations carry its sizes/)).toBeTruthy()
-    expect(screen.queryByRole('button', { name: 'Add a size' })).toBeNull()
+    // A list here outranks the variations now, so the editor stays available and the note
+    // says what a list would do to them rather than refusing to take one.
+    expect(screen.getByText(/A list here replaces them for the preview/)).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Add a size' })).toBeTruthy()
   })
 })
 
@@ -469,5 +492,48 @@ describe('the frame', () => {
   it('lists the catalogue when nothing matched, so the merchant knows what to name', () => {
     renderPanel(liveConfig())
     expect(screen.getByText(/Oak, Black/)).toBeTruthy()
+  })
+})
+
+describe('the offers of the finished preview (ADR 235)', () => {
+  it('counts the offers and names the verdict of every row', () => {
+    renderPanel(liveConfig({
+      productType: 'variable',
+      offers: {
+        offers: [{ key: '7', width: '30cm', height: '40cm', framePreset: 'Oak', productUrl: 'https://store.test/p/7', purchaseUrl: 'https://store.test/cart/?add-to-cart=7&quantity=1' }],
+        verdicts: [
+          { id: 7, label: '30x40, oak', verdict: 'offer' },
+          { id: 8, label: '30x40, walnut', verdict: 'unknown_frame' },
+          { id: 9, label: '50x70, oak', verdict: 'unavailable' },
+        ],
+        reason: '',
+      },
+    }))
+    expect(screen.getByText(/1 offer —/)).toBeTruthy()
+    expect(screen.getByText('30x40, walnut').parentElement?.textContent).toMatch(/not in your frame catalogue/)
+    expect(screen.getByText('50x70, oak').parentElement?.textContent).toMatch(/not purchasable/)
+  })
+
+  it('says why a product produces nothing at all', () => {
+    renderPanel(liveConfig({ offers: { offers: [], verdicts: [], reason: 'page_sized' } }))
+    expect(screen.getByText(/read from a control on the page/)).toBeTruthy()
+  })
+
+  it('says the ambiguous ones are never guessed, and does not count them', () => {
+    // The server writes both ambiguous rows into the list — the snippet sees two candidates
+    // for one selection and refuses — so the list is longer than what gets "Add to cart".
+    const pair = (key: string) => ({ key, width: '30cm', height: '40cm', framePreset: null, productUrl: `https://store.test/p/${key}`, purchaseUrl: `https://store.test/cart/?add-to-cart=${key}&quantity=1` })
+    renderPanel(liveConfig({
+      offers: {
+        offers: [pair('7'), pair('8')],
+        verdicts: [
+          { id: 7, label: '30x40, matte', verdict: 'ambiguous' },
+          { id: 8, label: '30x40, glossy', verdict: 'ambiguous' },
+        ],
+        reason: '',
+      },
+    }))
+    expect(screen.getByText(/No offer — the preview opens the product page/)).toBeTruthy()
+    expect(screen.getAllByText(/another variation has the same size and frame/)).toHaveLength(2)
   })
 })

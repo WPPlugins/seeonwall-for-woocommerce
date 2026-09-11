@@ -141,6 +141,27 @@ class SeeOnWall_Button_Settings {
 	const CATALOGUE_ICON_POSITIONS = array( 'top_right', 'top_left', 'bottom_right', 'bottom_left', 'top_center', 'bottom_center' );
 
 	/**
+	 * The languages a merchant can write their own button label in.
+	 *
+	 * The seven the merchant UI itself speaks, plus the four the shopper-facing surfaces add
+	 * (ADRs 201, 214, 217). This is the plugin's counterpart to BUTTON_TEXT_LANGS in
+	 * integration-snippet/src/i18n.ts, and the one place a new language is added on this side:
+	 * the setting key is `text` + the code capitalised, and the attribute the storefront emits
+	 * is `data-button-text-` + the code.
+	 */
+	const TEXT_LANGS = array( 'en', 'pl', 'de', 'es', 'fr', 'it', 'pt', 'nl', 'sv', 'nb', 'da' );
+
+	/**
+	 * The `textEn`-style settings key for a language code.
+	 *
+	 * @param string $lang Two-letter language code from {@see self::TEXT_LANGS}.
+	 * @return string
+	 */
+	public static function text_key( $lang ) {
+		return 'text' . ucfirst( $lang );
+	}
+
+	/**
 	 * Register the settings REST routes.
 	 */
 	public static function init() {
@@ -179,7 +200,12 @@ class SeeOnWall_Button_Settings {
 	 * @return array
 	 */
 	public static function defaults() {
-		return array(
+		// One blank label per language, so a new language costs nothing here but its code in
+		// TEXT_LANGS. Merged under the literal rather than over it: the literal is the
+		// authority on every key it names.
+		$labels = array_fill_keys( array_map( array( __CLASS__, 'text_key' ), self::TEXT_LANGS ), '' );
+
+		return $labels + array(
 			'position'              => 'after_add_to_cart',
 			'attachmentMode'        => 'all_with_dimensions',
 			'imageSource'           => 'first_image',
@@ -197,17 +223,6 @@ class SeeOnWall_Button_Settings {
 			'textColor'             => '',
 			'borderColor'           => '',
 			'borderRadius'          => '',
-			'textEn'                => '',
-			'textPl'                => '',
-			'textDe'                => '',
-			'textEs'                => '',
-			'textFr'                => '',
-			'textIt'                => '',
-			'textPt'                => '',
-			'textNl'                => '',
-			'textSv'                => '',
-			'textNb'                => '',
-			'textDa'                => '',
 			'frameDefaultCm'        => '',
 			'frameDefaultColor'     => '',
 			// Off everywhere until the merchant chooses (ADR 176).
@@ -265,38 +280,39 @@ class SeeOnWall_Button_Settings {
 				? $input['position']
 				: $defaults['position'];
 
-		$attachment_mode = isset( $input['attachmentMode'] ) && in_array( $input['attachmentMode'], self::ATTACHMENT_MODES, true )
-			? $input['attachmentMode']
-			: $defaults['attachmentMode'];
+		// Every other choice is the same question — is this one of the values we allow? — so
+		// it is asked once against a table. A new choice is a row here, not another six lines
+		// that have to be read to be sure they say what the five above them say.
+		$choices = array(
+			'attachmentMode'        => self::ATTACHMENT_MODES,
+			'imageSource'           => self::IMAGE_SOURCES,
+			'sizeSource'            => self::SIZE_SOURCES,
+			'buttonStyle'           => self::BUTTON_STYLES,
+			'buttonVariant'         => self::BUTTON_VARIANTS,
+			'catalogueIconPosition' => self::CATALOGUE_ICON_POSITIONS,
+		);
 
-		$image_source = isset( $input['imageSource'] ) && in_array( $input['imageSource'], self::IMAGE_SOURCES, true )
-			? $input['imageSource']
-			: $defaults['imageSource'];
+		$chosen = array();
+		foreach ( $choices as $key => $allowed ) {
+			$chosen[ $key ] = isset( $input[ $key ] ) && in_array( $input[ $key ], $allowed, true )
+				? $input[ $key ]
+				: $defaults[ $key ];
+		}
 
-		$size_source = isset( $input['sizeSource'] ) && in_array( $input['sizeSource'], self::SIZE_SOURCES, true )
-			? $input['sizeSource']
-			: $defaults['sizeSource'];
+		$labels = array();
+		foreach ( self::TEXT_LANGS as $lang ) {
+			$key            = self::text_key( $lang );
+			$labels[ $key ] = sanitize_text_field( $input[ $key ] ?? '' );
+		}
 
-		$button_style = isset( $input['buttonStyle'] ) && in_array( $input['buttonStyle'], self::BUTTON_STYLES, true )
-			? $input['buttonStyle']
-			: $defaults['buttonStyle'];
-
-		$button_variant = isset( $input['buttonVariant'] ) && in_array( $input['buttonVariant'], self::BUTTON_VARIANTS, true )
-			? $input['buttonVariant']
-			: $defaults['buttonVariant'];
-
-		$icon_position = isset( $input['catalogueIconPosition'] ) && in_array( $input['catalogueIconPosition'], self::CATALOGUE_ICON_POSITIONS, true )
-			? $input['catalogueIconPosition']
-			: $defaults['catalogueIconPosition'];
-
-		return array(
+		return $labels + array(
 			'position'              => $position,
-			'attachmentMode'        => $attachment_mode,
-			'imageSource'           => $image_source,
-			'sizeSource'            => $size_source,
+			'attachmentMode'        => $chosen['attachmentMode'],
+			'imageSource'           => $chosen['imageSource'],
+			'sizeSource'            => $chosen['sizeSource'],
 			'sizeSelector'          => self::sanitize_size_selector( $input['sizeSelector'] ?? '' ),
-			'buttonStyle'           => $button_style,
-			'buttonVariant'         => $button_variant,
+			'buttonStyle'           => $chosen['buttonStyle'],
+			'buttonVariant'         => $chosen['buttonVariant'],
 			// Cast rather than trust: the SPA sends a real boolean, but the REST route
 			// accepts any JSON body and the storefront branches on this value.
 			'matchColors'           => ! empty( $input['matchColors'] ),
@@ -304,21 +320,10 @@ class SeeOnWall_Button_Settings {
 			'textColor'             => self::sanitize_color( $input['textColor'] ?? '' ),
 			'borderColor'           => self::sanitize_color( $input['borderColor'] ?? '' ),
 			'borderRadius'          => self::sanitize_radius( $input['borderRadius'] ?? '' ),
-			'textEn'                => sanitize_text_field( $input['textEn'] ?? '' ),
-			'textPl'                => sanitize_text_field( $input['textPl'] ?? '' ),
-			'textDe'                => sanitize_text_field( $input['textDe'] ?? '' ),
-			'textEs'                => sanitize_text_field( $input['textEs'] ?? '' ),
-			'textFr'                => sanitize_text_field( $input['textFr'] ?? '' ),
-			'textIt'                => sanitize_text_field( $input['textIt'] ?? '' ),
-			'textPt'                => sanitize_text_field( $input['textPt'] ?? '' ),
-			'textNl'                => sanitize_text_field( $input['textNl'] ?? '' ),
-			'textSv'                => sanitize_text_field( $input['textSv'] ?? '' ),
-			'textNb'                => sanitize_text_field( $input['textNb'] ?? '' ),
-			'textDa'                => sanitize_text_field( $input['textDa'] ?? '' ),
 			'frameDefaultCm'        => self::sanitize_frame_width( $input['frameDefaultCm'] ?? '' ),
 			'frameDefaultColor'     => self::sanitize_color( $input['frameDefaultColor'] ?? '' ),
 			'cataloguePlacements'   => self::sanitize_placements( $input['cataloguePlacements'] ?? array() ),
-			'catalogueIconPosition' => $icon_position,
+			'catalogueIconPosition' => $chosen['catalogueIconPosition'],
 		);
 	}
 

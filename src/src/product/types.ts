@@ -11,6 +11,13 @@ export type BlockReason = 'not_connected' | 'disabled' | 'not_opted_in' | 'no_im
 export interface ProductSize {
   w: number
   h: number
+  /**
+   * The entry as the merchant wrote it — `a4`, `12x16in`, `30x40` (ADR 094). Present on the
+   * declared list, absent on sizes measured off variations, which nobody typed.
+   */
+  written?: string
+  /** The format name, e.g. `A4`, when the entry named one. */
+  label?: string
 }
 
 export interface ServerStatus {
@@ -60,10 +67,25 @@ export interface AttachmentSummary {
   title: string
 }
 
+/** Why one product or variation is, or is not, in the offer list (ADR 235). */
+export type OfferVerdict =
+  | 'offer' | 'unavailable' | 'no_size' | 'page_sized' | 'unknown_frame' | 'custom_frame'
+  | 'any_attribute' | 'ambiguous' | 'too_many'
+
+/** What the store sells of this poster, as the mount will carry it, and the verdict behind each row. */
+export interface ServerOffers {
+  offers: { key: string; width: string; height: string; framePreset: string | null; productUrl: string; purchaseUrl: string }[]
+  verdicts: { id: number; label: string; verdict: OfferVerdict }[]
+  /** Set when the product as a whole produces nothing, and names why. */
+  reason: 'page_sized' | 'too_many' | ''
+}
+
 export interface SeeOnWallProductConfig {
   productId: number
   productType: string
   status: ServerStatus
+  /** The offers of the finished preview's "Add to cart" (ADR 235). */
+  offers: ServerOffers
   meta: {
     enabled: PreviewState
     imageId: number
@@ -102,10 +124,15 @@ export type DraftImage =
   | { kind: 'library'; id: number; url: string; thumb: string; width: number; height: number; title: string }
   | { kind: 'url'; url: string }
 
-/** One row of the sizes editor, in the store's unit, as typed. */
+/**
+ * One row of the sizes editor, as typed (ADR 094).
+ *
+ * A whole entry rather than a width and a height, because a size may name itself: `a4` is one
+ * token and cannot be split across two boxes. A bare `30x40` is read in the store's unit; an
+ * entry that states its own — `12x16in`, `430x510mm` — means that, wherever the store is set.
+ */
 export interface DraftSize {
-  w: string
-  h: string
+  entry: string
 }
 
 export interface Draft {

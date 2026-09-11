@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { declaredSizeCm, deriveStatus, effectiveSize, initialDraft, isDirty } from './status'
+import { declaredSizeCm, deriveStatus, draftSizeCm, effectiveSize, initialDraft, isDirty, isValidDraftSize, serializeDraftSizes } from './status'
 import type { SeeOnWallProductConfig, ServerStatus } from './types'
 
 /**
@@ -26,6 +26,7 @@ const config: SeeOnWallProductConfig = {
   productId: 1,
   productType: 'simple',
   status,
+  offers: { offers: [], verdicts: [], reason: '' },
   meta: { enabled: '', imageId: 0, imageMissing: false, imageUrl: '', inset: '', sizes: [] },
   library: null,
   gallery: { id: 1, url: 'https://store.test/a.jpg', thumb: 'https://store.test/a-300.jpg', width: 900, height: 1200, title: 'A' },
@@ -63,7 +64,7 @@ describe('effectiveSize', () => {
       store: { ...config.store, sizeSource: 'page_field' as const },
       status: { ...status, size: { ...status.size, source: 'declared' as const, widthCm: null, heightCm: null, sizes: [{ w: 30, h: 40 }], dimensions: null, declared: [{ w: 30, h: 40 }] } },
     }
-    expect(effectiveSize(pageStore, [{ w: '30', h: '40' }]).source).toBe('declared')
+    expect(effectiveSize(pageStore, [{ entry: '30x40' }]).source).toBe('declared')
     expect(effectiveSize(pageStore, []).source).toBe('page')
     expect(deriveStatus(pageStore, { enabled: '', image: null, inset: '', sizes: [] }).verdict).toBe('live')
 
@@ -80,7 +81,7 @@ describe('effectiveSize', () => {
     for (const sizeSource of ['page_field', 'page_field_only'] as const) {
       const store = { ...config.store, sizeSource }
       expect(effectiveSize({ ...config, store, status: withVariations }, []).source).toBe('variations')
-      expect(effectiveSize({ ...config, store }, [{ w: '21', h: '29.7' }]).source).toBe('declared')
+      expect(effectiveSize({ ...config, store }, [{ entry: '21x29.7' }]).source).toBe('declared')
     }
   })
 
@@ -119,5 +120,23 @@ describe('declaredSizeCm', () => {
 
     const disagree = { ...status, size: { ...status.size, widthCm: null, heightCm: null, sizes: [{ w: 30, h: 40 }, { w: 50, h: 50 }] } }
     expect(declaredSizeCm(disagree)).toBeNull()
+  })
+})
+
+/**
+ * A decimal comma is how six of the plugin's seven merchant languages write 29.7, and the
+ * parser reads `29,7x42` as a valid size. The stored list is comma-joined, so letting one
+ * through made the PHP sanitiser refuse the *whole* list and delete every size on the product.
+ */
+describe('a row that would break the list it is stored in', () => {
+  it('refuses an entry containing a comma, and keeps it out of the submitted field', () => {
+    expect(isValidDraftSize({ entry: '29,7x42' })).toBe(false)
+    expect(draftSizeCm({ entry: '29,7x42' }, 'cm')).toBeNull()
+    expect(serializeDraftSizes([{ entry: '29,7x42' }, { entry: '50x70' }])).toBe('50x70')
+  })
+
+  it('still takes the same size written with a period', () => {
+    expect(isValidDraftSize({ entry: '29.7x42' })).toBe(true)
+    expect(serializeDraftSizes([{ entry: '29.7x42' }])).toBe('29.7x42')
   })
 })

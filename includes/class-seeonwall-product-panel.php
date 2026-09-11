@@ -122,22 +122,15 @@ class SeeOnWall_Product_Panel {
 		woocommerce_wp_text_input(
 			array(
 				'id'          => self::FIELD_SIZES,
-				'value'       => SeeOnWall_Product_Meta::sanitize_sizes(
-					implode(
-						',',
-						array_map(
-							function ( $pair ) {
-								return SeeOnWall_Variations::format_number( $pair['w'] ) . 'x' . SeeOnWall_Variations::format_number( $pair['h'] );
-							},
-							SeeOnWall_Product_Meta::sizes( $product )
-						)
-					)
+				'value'       => implode(
+					',',
+					array_column( SeeOnWall_Product_Meta::sizes( $product ), 'written' )
 				),
 				'label'       => __( 'Print sizes', 'seeonwall-for-woocommerce' ),
 				'placeholder' => '30x40, 50x70',
 				'desc_tip'    => true,
 				/* translators: %s: the store's dimension unit, e.g. "cm" */
-				'description' => sprintf( __( 'Optional. The sizes this print is sold in, as width x height in %s, separated by commas — for a product that has no variations to carry them. A variable product uses its variations\' dimensions instead. Leave blank to use Shipping → Dimensions.', 'seeonwall-for-woocommerce' ), get_option( 'woocommerce_dimension_unit', 'cm' ) ),
+				'description' => sprintf( __( 'Optional. The sizes this print is sold in, separated by commas — for a product that has no variations to carry them. A plain width x height is in %s; a size may also state its own unit or name a format, such as 12x16in or a4. A variable product uses its variations\' dimensions instead. Leave blank to use Shipping → Dimensions.', 'seeonwall-for-woocommerce' ), get_option( 'woocommerce_dimension_unit', 'cm' ) ),
 			)
 		);
 
@@ -307,6 +300,9 @@ class SeeOnWall_Product_Panel {
 			'productId'         => $product->get_id(),
 			'productType'       => $product->get_type(),
 			'status'            => $status,
+			// What the finished preview can add to the cart, and why each variation is or is
+			// not in that list (ADR 235).
+			'offers'            => SeeOnWall_Offers::for_product( $product ),
 			'meta'              => array(
 				'enabled'      => SeeOnWall_Product_Meta::enabled( $product ),
 				'imageId'      => $library_id,

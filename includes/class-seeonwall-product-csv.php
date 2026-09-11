@@ -101,18 +101,16 @@ class SeeOnWall_Product_CSV {
 	}
 
 	/**
-	 * Export the declared sizes as stored: "WxH,WxH" in the store's dimension unit.
+	 * Export the declared sizes exactly as stored, each entry in the spelling the merchant
+	 * used: bare numbers mean the store's dimension unit, and `a4` or `12x16in` mean
+	 * themselves (ADR 094). Re-importing the file gives back the list it came from.
 	 *
 	 * @param mixed      $value   Unused.
 	 * @param WC_Product $product The product.
 	 * @return string
 	 */
 	public static function export_sizes( $value, $product ) {
-		$entries = array();
-		foreach ( SeeOnWall_Product_Meta::sizes( $product ) as $pair ) {
-			$entries[] = SeeOnWall_Variations::format_number( $pair['w'] ) . 'x' . SeeOnWall_Variations::format_number( $pair['h'] );
-		}
-		return implode( ',', $entries );
+		return implode( ',', array_column( SeeOnWall_Product_Meta::sizes( $product ), 'written' ) );
 	}
 
 	/**

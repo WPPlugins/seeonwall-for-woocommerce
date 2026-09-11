@@ -81,6 +81,114 @@
   margin: 0;
 }
 
+#seeonwall-settings-root .seeonwall-products__views {
+  margin: 12px 0 18px;
+  font-size: 16px;
+}
+
+#seeonwall-settings-root .seeonwall-products__views .current {
+  font-weight: 600;
+  color: #1d2327;
+  text-decoration: none;
+}
+
+#seeonwall-settings-root .seeonwall-bulk-dimensions__filters,
+#seeonwall-settings-root .seeonwall-bulk-dimensions__presets,
+#seeonwall-settings-root .seeonwall-bulk-dimensions__actions,
+#seeonwall-settings-root .seeonwall-bulk-dimensions__pair {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+#seeonwall-settings-root .seeonwall-bulk-dimensions__filters {
+  margin: 14px 0;
+}
+
+#seeonwall-settings-root .seeonwall-bulk-dimensions__filters label,
+#seeonwall-settings-root .seeonwall-bulk-dimensions__presets label,
+#seeonwall-settings-root .seeonwall-bulk-dimensions__size-row label,
+#seeonwall-settings-root .seeonwall-bulk-dimensions__editor > label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+}
+
+#seeonwall-settings-root .seeonwall-bulk-dimensions__filters input,
+#seeonwall-settings-root .seeonwall-bulk-dimensions__filters select,
+#seeonwall-settings-root .seeonwall-bulk-dimensions__presets select,
+#seeonwall-settings-root .seeonwall-bulk-dimensions__actions select,
+#seeonwall-settings-root .seeonwall-bulk-dimensions__editor input,
+#seeonwall-settings-root .seeonwall-bulk-dimensions__size-row input {
+  min-height: 44px;
+}
+
+/* A select sized by its content clips the name it is there to show — the preset menu came
+   out three characters wide. Wide enough for a name, free to grow with a longer one. */
+#seeonwall-settings-root .seeonwall-bulk-dimensions__presets select,
+#seeonwall-settings-root .seeonwall-bulk-dimensions__actions select {
+  min-width: 220px;
+  max-width: 100%;
+}
+
+#seeonwall-settings-root .seeonwall-bulk-dimensions__actions,
+#seeonwall-settings-root .seeonwall-bulk-dimensions__review,
+#seeonwall-settings-root .seeonwall-bulk-dimensions__editor {
+  padding: 12px;
+  margin: 16px 0;
+  background: #fff;
+  border: 1px solid #c3c4c7;
+}
+
+#seeonwall-settings-root .seeonwall-bulk-dimensions__review li {
+  margin: 8px 0;
+}
+
+#seeonwall-settings-root .seeonwall-bulk-dimensions__size-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0;
+}
+
+#seeonwall-settings-root .seeonwall-bulk-dimensions__size-error {
+  color: #b32d2e;
+}
+
+#seeonwall-settings-root .seeonwall-bulk-dimensions__size-resolved {
+  color: #646970;
+}
+
+#seeonwall-settings-root .seeonwall-bulk-dimensions__table .check-column {
+  width: 44px;
+}
+
+#seeonwall-settings-root .seeonwall-bulk-dimensions__table input[type='checkbox'] {
+  width: 22px;
+  height: 22px;
+}
+
+/* The table itself stacks on small screens through wp-admin's own list-table rules, which
+   need `column-primary`, `data-colname` and a `.toggle-row` button and nothing else. */
+@media screen and (max-width: 782px) {
+  #seeonwall-settings-root .seeonwall-bulk-dimensions__filters,
+  #seeonwall-settings-root .seeonwall-bulk-dimensions__presets,
+  #seeonwall-settings-root .seeonwall-bulk-dimensions__actions {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  #seeonwall-settings-root .seeonwall-bulk-dimensions__filters > *,
+  #seeonwall-settings-root .seeonwall-bulk-dimensions__presets > *,
+  #seeonwall-settings-root .seeonwall-bulk-dimensions__actions > * {
+    width: 100%;
+    box-sizing: border-box;
+  }
+}
+
 /* React renders no whitespace between the <li>s, which is what wp-admin's own markup relies on
    for the gap after each " |" separator. The margin stands in for it. */
 #seeonwall-settings-root .subsubsub {
@@ -217,4 +325,15 @@
 #seeonwall-settings-root .seeonwall-checkbox {
   display: block;
   margin: 0 0 6px;
+}
+
+/* The size-source order. WordPress resets list markers inside .description, and a ranked
+   list is only a ranked list if the numbers show. */
+#seeonwall-settings-root .seeonwall-size-order {
+  list-style: decimal outside;
+  margin: 6px 0 10px 22px;
+}
+
+#seeonwall-settings-root .seeonwall-size-order li {
+  margin: 2px 0;
 }

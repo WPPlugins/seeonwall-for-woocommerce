@@ -1,0 +1,367 @@
+<?php
+/**
+ * Poster dimensions that carry their own unit (ADR 094), in PHP.
+ *
+ * PORT. The canonical version is integration-snippet/src/sizeParser.ts. This file is the
+ * fourth language to hold the same grammar, and the only one WordPress can run, because the
+ * plugin has to store and re-read what a merchant typed rather than a number a browser
+ * resolved for it.
+ *
+ * `tests/test-size-parser.php` runs shared/sizeParser.vectors.json — the same cases the three
+ * TypeScript copies run — so a change made in one language and not carried across fails here
+ * rather than drifting silently. Edit the canonical file first.
+ *
+ * A value states its own unit: `"24cm"`, `"10in"`, `"a4"`. The unit passed in is only the
+ * fallback for a value that carries none.
+ *
+ * @package SeeOnWall
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+/**
+ * The declared-unit size grammar. Stateless; every method is static.
+ */
+class SeeOnWall_Size_Parser {
+
+	/**
+	 * ISO 216 A-series in portrait orientation, centimetres.
+	 *
+	 * Portrait because that is how prints are sold and how the codes are quoted. A shop
+	 * selling A4 landscape writes `29.7cm` x `21cm` — naming a format is a shorthand, not a
+	 * way to express rotation.
+	 *
+	 * @return array<string, array{widthCm: float, heightCm: float, label: string}>
+	 */
+	public static function named_sizes() {
+		return array(
+			'a0' => array(
+				'widthCm'  => 84.1,
+				'heightCm' => 118.9,
+				'label'    => 'A0',
+			),
+			'a1' => array(
+				'widthCm'  => 59.4,
+				'heightCm' => 84.1,
+				'label'    => 'A1',
+			),
+			'a2' => array(
+				'widthCm'  => 42.0,
+				'heightCm' => 59.4,
+				'label'    => 'A2',
+			),
+			'a3' => array(
+				'widthCm'  => 29.7,
+				'heightCm' => 42.0,
+				'label'    => 'A3',
+			),
+			'a4' => array(
+				'widthCm'  => 21.0,
+				'heightCm' => 29.7,
+				'label'    => 'A4',
+			),
+			'a5' => array(
+				'widthCm'  => 14.8,
+				'heightCm' => 21.0,
+				'label'    => 'A5',
+			),
+			'a6' => array(
+				'widthCm'  => 10.5,
+				'heightCm' => 14.8,
+				'label'    => 'A6',
+			),
+		);
+	}
+
+	/** Every unit accepted on a value, and what one of it is in centimetres. */
+	const TO_CM = array(
+		'mm' => 0.1,
+		'cm' => 1.0,
+		'm'  => 100.0,
+		'in' => 2.54,
+	);
+
+	/**
+	 * The unit a value is *displayed* in, once parsed. Millimetres and metres are accepted on
+	 * the way in but collapse to centimetres: they are metric spellings of the same thing, and
+	 * a size selector offering "500mm" beside "70cm" would read as two different systems.
+	 */
+	const DISPLAY_UNIT = array(
+		'mm' => 'cm',
+		'cm' => 'cm',
+		'm'  => 'cm',
+		'in' => 'in',
+	);
+
+	/**
+	 * Trailing unit token. Anchored to the end so it cannot match inside a number, and quote
+	 * marks are included because catalogues write 11" and 11" for inches.
+	 */
+	const UNIT_SUFFIX = '/^(.*?)\s*(millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|["”″\'])\s*$/iu';
+
+	/**
+	 * A fragment that is a lone number, with or without a unit — never a valid entry on its
+	 * own, since an entry is a WxH pair or a format name.
+	 */
+	const BARE_NUMBER = '/^\s*\d+(?:[.,]\d+)?\s*(?:millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|["”″\'])?\s*$/iu';
+
+	/**
+	 * Canonical unit key for whatever the suffix regex matched.
+	 *
+	 * @param string $raw Matched token.
+	 * @return string One of mm, cm, m, in.
+	 */
+	private static function unit_key( $raw ) {
+		$t = strtolower( $raw );
+		if ( 0 === strpos( $t, 'millimet' ) || 'mm' === $t ) {
+			return 'mm';
+		}
+		if ( 0 === strpos( $t, 'centimet' ) || 'cm' === $t ) {
+			return 'cm';
+		}
+		if ( 'm' === $t ) {
+			return 'm';
+		}
+		return 'in'; // inch, inches, in, and every quote mark.
+	}
+
+	/**
+	 * A decimal written with either separator, or null.
+	 *
+	 * Deliberately not a bare cast, which stops at the first character it cannot read and
+	 * returns whatever it got: (float) "24x" is 24. That silently turns "24xm" — the unit
+	 * suffix matching the trailing "m" — into 24 metres, a 100x error reported as a valid
+	 * dimension. Refusing anything that is not wholly numeric is the point of parsing here.
+	 *
+	 * @param string $raw Raw text.
+	 * @return float|null
+	 */
+	private static function to_number( $raw ) {
+		$t = str_replace( ',', '.', trim( $raw ) );
+		return preg_match( '/^\d*\.?\d+$/', $t ) ? (float) $t : null;
+	}
+
+	/**
+	 * Drops a trailing unit token, leaving the bare number.
+	 *
+	 * @param string $raw Raw text.
+	 * @return string
+	 */
+	private static function strip_unit( $raw ) {
+		return preg_match( self::UNIT_SUFFIX, trim( $raw ), $m ) ? $m[1] : $raw;
+	}
+
+	/**
+	 * Parses one dimension: `"24cm"`, `"10in"`, `"29,7 cm"`, `"11""`, a bare `"24"` read in
+	 * $default_unit, or a named format like `"a4"`.
+	 *
+	 * A named format resolves to the $axis dimension of that format, so a poster is declared
+	 * by writing it in both fields — width "a4" and height "a4" is 21 x 29.7 cm. Each field
+	 * stays independently parseable that way; no field has to look at another to know what it
+	 * means.
+	 *
+	 * @param string|int|float|null $raw          Raw value.
+	 * @param string                $axis         'width' or 'height'.
+	 * @param string                $default_unit Unit a value with none of its own is read in.
+	 * @return array{cm: float, unit: string, label: string}|null
+	 */
+	public static function parse_length( $raw, $axis, $default_unit = 'cm' ) {
+		if ( null === $raw ) {
+			return null;
+		}
+		if ( is_int( $raw ) || is_float( $raw ) ) {
+			return is_finite( (float) $raw ) && $raw > 0
+				? array(
+					'cm'    => (float) $raw * self::TO_CM[ $default_unit ],
+					'unit'  => self::DISPLAY_UNIT[ $default_unit ],
+					'label' => '',
+				)
+				: null;
+		}
+		if ( ! is_string( $raw ) ) {
+			return null;
+		}
+
+		$text = trim( $raw );
+		if ( '' === $text ) {
+			return null;
+		}
+
+		$named = self::named_sizes();
+		$key   = strtolower( $text );
+		if ( isset( $named[ $key ] ) ) {
+			return array(
+				'cm'    => 'width' === $axis ? $named[ $key ]['widthCm'] : $named[ $key ]['heightCm'],
+				'unit'  => 'cm',
+				'label' => $named[ $key ]['label'],
+			);
+		}
+
+		$matched = preg_match( self::UNIT_SUFFIX, $text, $m );
+		$value   = self::to_number( $matched ? $m[1] : $text );
+		if ( null === $value || $value <= 0 ) {
+			return null;
+		}
+
+		$unit = $matched ? self::unit_key( $m[2] ) : $default_unit;
+		return array(
+			'cm'    => $value * self::TO_CM[ $unit ],
+			'unit'  => self::DISPLAY_UNIT[ $unit ],
+			'label' => '',
+		);
+	}
+
+	/**
+	 * Parses one entry of a sizes list: `"30x40"`, `"18x24in"`, `"50 x 70 cm"`, `"11"x14""`,
+	 * or a bare named format like `"a4"`.
+	 *
+	 * A unit written once applies to both numbers — `"18x24in"` is two inch measurements,
+	 * never one inch and one centimetre. Where an entry is a whole size, a named format means
+	 * that whole size, so `"a4"` here is 21 x 29.7 cm.
+	 *
+	 * @param string|null $raw          Raw entry.
+	 * @param string      $default_unit Unit an entry with none of its own is read in.
+	 * @return array{widthCm: float, heightCm: float, unit: string, label: string}|null
+	 */
+	public static function parse_entry( $raw, $default_unit = 'cm' ) {
+		if ( ! is_string( $raw ) ) {
+			return null;
+		}
+		$text = trim( $raw );
+		if ( '' === $text ) {
+			return null;
+		}
+
+		$named = self::named_sizes();
+		$key   = strtolower( $text );
+		if ( isset( $named[ $key ] ) ) {
+			return array(
+				'widthCm'  => $named[ $key ]['widthCm'],
+				'heightCm' => $named[ $key ]['heightCm'],
+				'unit'     => 'cm',
+				'label'    => $named[ $key ]['label'],
+			);
+		}
+
+		$parts = preg_split( '/\s*x\s*/iu', $text );
+		if ( 2 !== count( $parts ) ) {
+			return null;
+		}
+
+		// The trailing unit governs the pair; a unit on the first half (11"x14") is redundant
+		// and dropped, since a single entry cannot mix units.
+		//
+		// Read off the whole entry rather than taken from the parsed height, because the height
+		// reports the unit it is *displayed* in: "430x510mm" would hand the width "cm" and read
+		// 430 as 430 cm instead of 43 cm.
+		$pair_unit = preg_match( self::UNIT_SUFFIX, $text, $m ) ? self::unit_key( $m[2] ) : $default_unit;
+
+		$height = self::parse_length( $parts[1], 'height', $pair_unit );
+		if ( ! $height ) {
+			return null;
+		}
+		$width = self::parse_length( self::strip_unit( $parts[0] ), 'width', $pair_unit );
+		if ( ! $width ) {
+			return null;
+		}
+
+		return array(
+			'widthCm'  => $width['cm'],
+			'heightCm' => $height['cm'],
+			'unit'     => $height['unit'],
+			'label'    => '',
+		);
+	}
+
+	/**
+	 * True when an entry states a unit of its own, or names a format.
+	 *
+	 * PHP-ONLY. The TypeScript copies have no use for this, so it is not in the shared
+	 * vectors. WordPress needs it because a bare pair means the store's WooCommerce dimension
+	 * unit — which may be yards, a unit this grammar has no spelling for — while a value that
+	 * declares itself is absolute and must not be scaled by the store setting on top.
+	 *
+	 * @param string $raw Raw entry.
+	 * @return bool
+	 */
+	public static function declares_unit( $raw ) {
+		if ( ! is_string( $raw ) ) {
+			return false;
+		}
+		$text = trim( $raw );
+		return isset( self::named_sizes()[ strtolower( $text ) ] ) || 1 === preg_match( self::UNIT_SUFFIX, $text );
+	}
+
+	/**
+	 * True when a list looks like it was split through a decimal comma.
+	 *
+	 * Public so callers can say *why* a list was refused — the difference between "your sizes
+	 * are unreadable" and "use a period, not a comma" is the difference between a merchant
+	 * fixing it and a merchant filing a bug.
+	 *
+	 * @param string|null $raw Raw list.
+	 * @return bool
+	 */
+	public static function looks_like_split_decimal( $raw ) {
+		if ( ! is_string( $raw ) || '' === $raw ) {
+			return false;
+		}
+		$fragments = explode( ',', $raw );
+		if ( count( $fragments ) < 2 ) {
+			return false;
+		}
+		foreach ( $fragments as $fragment ) {
+			if ( preg_match( self::BARE_NUMBER, $fragment ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Parses a comma-separated sizes list, sorted by real area, smallest first. Unparseable
+	 * entries are skipped rather than failing the list — one typo should cost the shop that
+	 * size, not the whole size selector.
+	 *
+	 * Inside a list the comma is the delimiter and cannot also be a decimal separator: write
+	 * "21x29.7cm", not "21x29,7cm". A lone-number fragment is the signature of that mistake —
+	 * "21x29,7cm" splits into "21x29" and "7cm" — and the half left behind is the dangerous
+	 * part, because "21x29" is a perfectly valid-looking size that is simply not the A4 the
+	 * merchant meant. Which neighbour the fragment belonged to cannot be recovered from the
+	 * string ("29,7x42cm" splits the other way), so the list is refused rather than guessed
+	 * at: no size selector is a visible failure, a subtly wrong one is not.
+	 *
+	 * @param string|null $raw          Raw list.
+	 * @param string      $default_unit Unit an entry with none of its own is read in.
+	 * @return array<int, array{widthCm: float, heightCm: float, unit: string, label: string}>
+	 */
+	public static function parse_list( $raw, $default_unit = 'cm' ) {
+		if ( ! is_string( $raw ) || '' === $raw ) {
+			return array();
+		}
+		if ( self::looks_like_split_decimal( $raw ) ) {
+			return array();
+		}
+		$sizes = array();
+		foreach ( explode( ',', $raw ) as $entry ) {
+			$parsed = self::parse_entry( $entry, $default_unit );
+			if ( $parsed ) {
+				$sizes[] = $parsed;
+			}
+		}
+		usort(
+			$sizes,
+			function ( $a, $b ) {
+				$area_a = $a['widthCm'] * $a['heightCm'];
+				$area_b = $b['widthCm'] * $b['heightCm'];
+				if ( $area_a === $area_b ) {
+					return 0;
+				}
+				return ( $area_a < $area_b ) ? -1 : 1;
+			}
+		);
+		return $sizes;
+	}
+}

@@ -33,8 +33,8 @@ class SeeOnWall_Product_Meta {
 	 * Three states, not two (ADR 208, following the Shopify override of ADR 084). '' defers
 	 * to the store's product-visibility setting; 'yes' shows the button whatever that
 	 * setting says; 'no' hides it whatever that setting says. The store setting decides what
-	 * '' means: under "all products with dimensions" it shows, under "only products with the
-	 * preview enabled" it does not.
+	 * '' means: under "all products where a size can be found" it shows, under "only products
+	 * with the preview enabled" it does not.
 	 */
 	const ENABLED_KEY = 'seeonwall_preview_enabled';
 
@@ -283,10 +283,11 @@ class SeeOnWall_Product_Meta {
 	}
 
 	/**
-	 * The declared sizes, as pairs in the store's dimension unit, or an empty array.
+	 * The declared sizes, or an empty array. See {@see self::parse_sizes()} for what each
+	 * entry reports: the store's unit, the real centimetres, and the merchant's own spelling.
 	 *
 	 * @param WC_Product|int $product Product or product ID.
-	 * @return array<int, array{w: float, h: float}>
+	 * @return array<int, array{w: float, h: float, cmW: float, cmH: float, written: string, label: string}>
 	 */
 	public static function sizes( $product ) {
 		return self::parse_sizes( self::read( $product, self::SIZES_KEY ) );
@@ -310,8 +311,12 @@ class SeeOnWall_Product_Meta {
 	}
 
 	/**
-	 * Normalise a "WxH,WxH" list: plain positive decimals, the unit sign tolerated either way
-	 * (`x`, `×`, `X`), duplicates dropped, smallest area first, at most {@see self::MAX_SIZES}.
+	 * Normalise a sizes list, keeping each entry as the merchant wrote it.
+	 *
+	 * The unit sign is tolerated either way (`x`, `×`, `X`), duplicates are dropped, smallest
+	 * real area first, at most {@see self::MAX_SIZES}. An entry that names a format or states
+	 * a unit keeps that spelling — `a4` is stored as `a4`, not as the centimetres it works out
+	 * to — because the shopper is shown the name, and a number cannot be turned back into one.
 	 *
 	 * @param mixed $value Raw value.
 	 * @return string '' when nothing usable, else the canonical list.
@@ -323,53 +328,68 @@ class SeeOnWall_Product_Meta {
 		}
 		$entries = array();
 		foreach ( $pairs as $pair ) {
-			$entries[] = SeeOnWall_Variations::format_number( $pair['w'] ) . 'x' . SeeOnWall_Variations::format_number( $pair['h'] );
+			$entries[] = $pair['written'];
 		}
 		return implode( ',', $entries );
 	}
 
 	/**
-	 * Parse a "WxH,WxH" list into pairs. Total: a malformed entry is skipped, never fatal.
+	 * Parse a sizes list into entries. Total: a malformed entry is skipped, never fatal.
+	 *
+	 * Every entry reports three things, because three different callers need three different
+	 * answers. `w`/`h` are in the store's WooCommerce dimension unit, which is what the admin
+	 * screens show and what this list has always held. `cmW`/`cmH` are the real size, which is
+	 * what the preview needs. `written` is the merchant's own spelling, which is what goes
+	 * back into the meta and out to the storefront so a name survives the round trip.
+	 *
+	 * A bare pair means the store's unit, as it always has. An entry that declares itself —
+	 * `a4`, `12x16in`, `430x510mm` — is absolute and is converted *into* the store's unit for
+	 * `w`/`h` rather than being read as if it were already in it (ADR 094).
 	 *
 	 * @param mixed $value Raw value.
-	 * @return array<int, array{w: float, h: float}> Distinct, smallest area first.
+	 * @return array<int, array{w: float, h: float, cmW: float, cmH: float, written: string, label: string}>
+	 *         Distinct, smallest real area first.
 	 */
 	public static function parse_sizes( $value ) {
 		if ( ! is_scalar( $value ) ) {
 			return array();
 		}
-		$value = str_replace( array( '×', 'X', ' ' ), array( 'x', 'x', '' ), (string) $value );
+		$value = str_replace( array( '×', 'X' ), array( 'x', 'x' ), (string) $value );
+
+		// A decimal comma splits the list into halves that cannot be put back together, and the
+		// half left behind looks like a valid size. Refuse the list rather than store a wrong one.
+		if ( SeeOnWall_Size_Parser::looks_like_split_decimal( $value ) ) {
+			return array();
+		}
+
+		// Read each entry on its own, then decide what the list keeps: whether an entry is a
+		// size is a question about that entry, while duplicates and the cap are questions
+		// about the list around it.
 		$pairs = array();
 		foreach ( explode( ',', $value ) as $entry ) {
-			$parts = explode( 'x', $entry );
-			if ( 2 !== count( $parts ) ) {
+			$size = self::read_entry( trim( $entry ) );
+			if ( ! $size ) {
 				continue;
 			}
-			list( $w, $h ) = $parts;
-			// Plain decimals only, the rule every other size field in this plugin applies.
-			if ( ! preg_match( '/^\d+(?:\.\d+)?$/', $w ) || ! preg_match( '/^\d+(?:\.\d+)?$/', $h ) ) {
+
+			// Keyed on the real size, so `a4` and the centimetres it works out to are one
+			// entry rather than two identical pills. The first spelling seen is the one kept.
+			$key = SeeOnWall_Variations::format_number( $size['cmW'] ) . 'x' . SeeOnWall_Variations::format_number( $size['cmH'] );
+			if ( isset( $pairs[ $key ] ) ) {
 				continue;
 			}
-			$w = (float) $w;
-			$h = (float) $h;
-			if ( $w <= 0 || $h <= 0 ) {
-				continue;
-			}
-			$key           = SeeOnWall_Variations::format_number( $w ) . 'x' . SeeOnWall_Variations::format_number( $h );
-			$pairs[ $key ] = array(
-				'w' => $w,
-				'h' => $h,
-			);
+			$pairs[ $key ] = $size;
 			if ( count( $pairs ) >= self::MAX_SIZES ) {
 				break;
 			}
 		}
+
 		$pairs = array_values( $pairs );
 		usort(
 			$pairs,
 			function ( $a, $b ) {
-				$area_a = $a['w'] * $a['h'];
-				$area_b = $b['w'] * $b['h'];
+				$area_a = $a['cmW'] * $a['cmH'];
+				$area_b = $b['cmW'] * $b['cmH'];
 				if ( $area_a === $area_b ) {
 					return 0;
 				}
@@ -377,6 +397,82 @@ class SeeOnWall_Product_Meta {
 			}
 		);
 		return $pairs;
+	}
+
+	/**
+	 * One entry of a sizes list, or null when it is not a size this plugin can store.
+	 *
+	 * A bare pair means the store's WooCommerce dimension unit; an entry that names a format
+	 * or states a unit is absolute and is converted into that unit instead (ADR 094). An entry
+	 * that is half of each — `a4x30`, absolute on the width and store-relative on the height —
+	 * is refused, because no single conversion is right for both of its axes.
+	 *
+	 * @param string $entry Raw entry, already trimmed.
+	 * @return array{w: float, h: float, cmW: float, cmH: float, written: string, label: string}|null
+	 */
+	private static function read_entry( $entry ) {
+		if ( '' === $entry ) {
+			return null;
+		}
+		$parsed = SeeOnWall_Size_Parser::parse_entry( $entry, 'cm' );
+		if ( ! $parsed ) {
+			return null;
+		}
+
+		// Asked of the entry with its spaces taken out: the grammar tolerates `50 x 70`, and
+		// this list has accepted `50 × 70` since before it had a grammar at all. Matching the
+		// spelled-out form would refuse both and silently drop a size a merchant already has.
+		$declared = SeeOnWall_Size_Parser::declares_unit( $entry );
+		$compact  = preg_replace( '/\s+/', '', $entry );
+		if ( ! $declared && ! preg_match( '/^\d+(?:\.\d+)?x\d+(?:\.\d+)?$/', $compact ) ) {
+			return null;
+		}
+
+		if ( $declared ) {
+			// Absolute already. Its numbers in the store's unit are what the admin shows.
+			$cm_w = $parsed['widthCm'];
+			$cm_h = $parsed['heightCm'];
+			$w    = SeeOnWall_Storefront::convert_from_cm( $cm_w );
+			$h    = SeeOnWall_Storefront::convert_from_cm( $cm_h );
+		} else {
+			// Bare numbers are the store's unit. Its own converter does this, because the
+			// store may be set to a unit the ADR 094 grammar cannot spell, such as yards.
+			$w    = $parsed['widthCm'];
+			$h    = $parsed['heightCm'];
+			$cm_w = SeeOnWall_Storefront::convert_to_cm( $w );
+			$cm_h = SeeOnWall_Storefront::convert_to_cm( $h );
+		}
+		if ( ! $w || ! $h || ! $cm_w || ! $cm_h ) {
+			return null;
+		}
+
+		return array(
+			'w'       => (float) $w,
+			'h'       => (float) $h,
+			'cmW'     => (float) $cm_w,
+			'cmH'     => (float) $cm_h,
+			'written' => self::written_form( $entry, $w, $h ),
+			'label'   => $parsed['label'],
+		);
+	}
+
+	/**
+	 * The spelling an entry is stored and re-displayed as.
+	 *
+	 * A declared entry keeps what the merchant typed, lowercased so `A4` and `a4` are one
+	 * thing in the meta; a bare pair is rewritten from its numbers, which is what trims
+	 * `50 × 70` down to `50x70` and drops trailing zeros.
+	 *
+	 * @param string $entry Raw entry, already trimmed.
+	 * @param float  $w     Width in the store's unit.
+	 * @param float  $h     Height in the store's unit.
+	 * @return string
+	 */
+	private static function written_form( $entry, $w, $h ) {
+		if ( SeeOnWall_Size_Parser::declares_unit( $entry ) ) {
+			return strtolower( preg_replace( '/\s+/', '', $entry ) );
+		}
+		return SeeOnWall_Variations::format_number( $w ) . 'x' . SeeOnWall_Variations::format_number( $h );
 	}
 
 	/**

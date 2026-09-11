@@ -1,9 +1,11 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useState } from 'react'
 import type React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ApiError, getProducts, getProductsSummary, setProductPreview } from '../api'
-import type { ProductPreviewState, ProductRow, ProductsSummaryResponse, ProductVerdictKey } from '../types'
-import { displayUnit, formatSize } from '../product/format'
+import { setProductPreview } from '../api'
+import type { ProductPreviewState, ProductRow, ProductVerdictKey } from '../types'
+import { displayUnit, formatSize, formatSizeName } from '../product/format'
+import { BulkDimensionsPage } from './BulkDimensionsPage'
+import { useProductList, useProductsSummary } from './useProducts'
 
 /**
  * The Products tab of the settings screen (ADR 208): every product with its storefront
@@ -16,9 +18,6 @@ import { displayUnit, formatSize } from '../product/format'
 
 const PER_PAGE = 20
 
-/** How long to wait between summary polls while the server is still resolving chunks. */
-const POLL_DELAY_MS = 300
-
 /** The verdicts, in the order the storefront checks them — the order the status links show. */
 const VERDICTS: ProductVerdictKey[] = ['live', 'disabled', 'not_opted_in', 'no_image', 'no_size', 'not_connected']
 
@@ -28,72 +27,57 @@ interface Props {
 
 export function ProductsPage({ dimensionUnit }: Props) {
   const { t } = useTranslation()
+  const view = new URLSearchParams(window.location.search).get('view') === 'bulk' ? 'bulk' : 'overview'
+  const productsUrl = window.seeonwallSettings.productsUrl ?? `${window.location.pathname}?page=seeonwall&tab=products`
+  const bulkUrl = `${productsUrl}${productsUrl.includes('?') ? '&' : '?'}view=bulk`
+
+  return (
+    <div className="seeonwall-products">
+      <nav className="seeonwall-products__views" aria-label={t('products.viewLabel')}>
+        <a className={view === 'overview' ? 'current' : ''} aria-current={view === 'overview' ? 'page' : undefined} href={productsUrl}>{t('products.overview')}</a>
+        <span aria-hidden="true"> | </span>
+        <a className={view === 'bulk' ? 'current' : ''} aria-current={view === 'bulk' ? 'page' : undefined} href={bulkUrl}>{t('products.bulkActions')}</a>
+      </nav>
+      {view === 'bulk' ? <BulkDimensionsPage dimensionUnit={dimensionUnit} /> : <ProductsOverview dimensionUnit={dimensionUnit} />}
+    </div>
+  )
+}
+
+function ProductsOverview({ dimensionUnit }: Props) {
+  const { t } = useTranslation()
   const unit = displayUnit(dimensionUnit)
 
-  const [summary, setSummary] = useState<ProductsSummaryResponse | null>(null)
-  const [summaryError, setSummaryError] = useState(false)
-  const [summaryRun, setSummaryRun] = useState(0)
+  const { summary, error: summaryError, complete, refresh: refreshSummary } = useProductsSummary()
 
   const [status, setStatus] = useState<ProductVerdictKey | ''>('')
   const [search, setSearch] = useState('')
   const [searchDraft, setSearchDraft] = useState('')
   const [page, setPage] = useState(1)
 
-  // The list is keyed by what was asked for, and "loading" is the key not matching yet — no
-  // flag to set in the effect body, and a stale answer can never land on a newer question.
-  const [listRun, setListRun] = useState(0)
-  const listKey = `${page}|${search}|${status}|${listRun}`
-  const [list, setList] = useState<{ key: string; rows: ProductRow[]; total: number; pages: number; error: string | null } | null>(null)
-  const listLoading = list?.key !== listKey
-  const rows = list?.rows ?? null
-  const total = list?.total ?? 0
-  const pages = list?.pages ?? 1
-  const listError = list?.key === listKey ? list.error : null
+  const { rows, total, pages, loading: listLoading, error: listError, reload, patchRow } = useProductList({
+    page,
+    perPage: PER_PAGE,
+    search,
+    status,
+    failedKey: 'products.loadFailed',
+  })
 
   const [savingId, setSavingId] = useState<number | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
 
-  // Poll the summary until the server has resolved every product. One chunk per request, so
-  // a large catalogue shows its counts filling in rather than a spinner for a minute.
-  useEffect(() => {
-    let cancelled = false
-    let timer: ReturnType<typeof setTimeout> | undefined
-
-    const step = () => {
-      getProductsSummary()
-        .then((next) => {
-          if (cancelled) return
-          setSummary(next)
-          if (!next.complete) timer = setTimeout(step, POLL_DELAY_MS)
-        })
-        .catch(() => !cancelled && setSummaryError(true))
+  const changePreview = useCallback(async (row: ProductRow, enabled: ProductPreviewState) => {
+    setSavingId(row.id)
+    setSaveError(null)
+    try {
+      patchRow(await setProductPreview(row.id, enabled))
+      // The counts moved with it; the server has already forgotten this product's verdict.
+      refreshSummary()
+    } catch {
+      setSaveError(t('products.saveFailed', { name: row.name }))
+    } finally {
+      setSavingId(null)
     }
-    step()
-
-    return () => {
-      cancelled = true
-      if (timer) clearTimeout(timer)
-    }
-  }, [summaryRun])
-
-  useEffect(() => {
-    let cancelled = false
-    getProducts({ page, perPage: PER_PAGE, search, status })
-      .then((result) => {
-        if (cancelled) return
-        setList({ key: listKey, rows: result.items, total: result.total, pages: Math.max(1, result.pages), error: null })
-      })
-      .catch((err: unknown) => {
-        if (cancelled) return
-        // A verdict filter needs the whole catalogue resolved; the server says so with 409
-        // while it is still working, and the summary poll above is what finishes the work.
-        const message = err instanceof ApiError && err.status === 409 ? t('products.indexingFilter') : t('products.loadFailed')
-        setList((current) => ({ key: listKey, rows: current?.rows ?? [], total: current?.total ?? 0, pages: current?.pages ?? 1, error: message }))
-      })
-    return () => {
-      cancelled = true
-    }
-  }, [page, search, status, listRun, listKey, t])
+  }, [patchRow, refreshSummary, t])
 
   const changeStatus = (next: ProductVerdictKey | '') => {
     setStatus(next)
@@ -106,22 +90,6 @@ export function ProductsPage({ dimensionUnit }: Props) {
     setPage(1)
   }
 
-  const changePreview = useCallback(async (row: ProductRow, enabled: ProductPreviewState) => {
-    setSavingId(row.id)
-    setSaveError(null)
-    try {
-      const updated = await setProductPreview(row.id, enabled)
-      setList((current) => current && { ...current, rows: current.rows.map((r) => (r.id === updated.id ? updated : r)) })
-      // The counts moved with it; the server has already forgotten this product's verdict.
-      setSummaryRun((n) => n + 1)
-    } catch {
-      setSaveError(t('products.saveFailed', { name: row.name }))
-    } finally {
-      setSavingId(null)
-    }
-  }, [t])
-
-  const complete = summary?.complete ?? false
   const all = summary?.total ?? 0
 
   return (
@@ -133,7 +101,7 @@ export function ProductsPage({ dimensionUnit }: Props) {
         <div className="notice notice-warning inline">
           <p>
             {t('products.summaryFailed')}{' '}
-            <button type="button" className="button-link" onClick={() => { setSummaryError(false); setSummaryRun((n) => n + 1) }}>
+            <button type="button" className="button-link" onClick={refreshSummary}>
               {t('common.retry')}
             </button>
           </p>
@@ -190,7 +158,7 @@ export function ProductsPage({ dimensionUnit }: Props) {
         <div className="notice notice-warning inline">
           <p role="alert">
             {listError}{' '}
-            <button type="button" className="button-link" onClick={() => setListRun((n) => n + 1)}>
+            <button type="button" className="button-link" onClick={reload}>
               {t('common.retry')}
             </button>
           </p>
@@ -288,9 +256,14 @@ function ProductRowView({
   const selectId = `seeonwall-preview-${row.id}`
   const tone = row.verdict === 'live' ? 'live' : row.reason
 
+  // A size the merchant named is shown by its name, the way the shopper's size pill shows it.
+  const own = row.size.source === 'variations' || row.size.source === 'declared' ? row.size.sizes : []
+
   let size: string
-  if ((row.size.source === 'variations' || row.size.source === 'declared') && row.size.sizes.length > 1) {
-    size = t('products.sizes', { count: row.size.sizes.length, first: formatSize(row.size.sizes[0].w, row.size.sizes[0].h, unit) })
+  if (own.length > 1) {
+    size = t('products.sizes', { count: own.length, first: formatSizeName(own[0], unit) })
+  } else if (own.length === 1) {
+    size = formatSizeName(own[0], unit)
   } else if (row.size.widthCm && row.size.heightCm) {
     size = formatSize(row.size.widthCm, row.size.heightCm, unit)
   } else if (row.size.source === 'page') {

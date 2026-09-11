@@ -55,7 +55,7 @@ const POSITION_OPTIONS: { value: ButtonPosition; labelKey: string }[] = [
 ]
 
 const ATTACHMENT_MODE_OPTIONS: { value: AttachmentMode; labelKey: string }[] = [
-  { value: 'all_with_dimensions', labelKey: 'visibility.optionAllWithDimensions' },
+  { value: 'all_with_dimensions', labelKey: 'visibility.optionAllWithSize' },
   { value: 'custom_field', labelKey: 'visibility.optionCustomField' },
 ]
 
@@ -384,7 +384,7 @@ function ButtonCustomizer({
                 i18nKey={
                   settings.attachmentMode === 'custom_field'
                     ? 'visibility.customFieldHint'
-                    : 'visibility.allWithDimensionsHint'
+                    : 'visibility.allWithSizeHint'
                 }
                 components={{ code: <code /> }}
               />
@@ -407,18 +407,29 @@ function ButtonCustomizer({
                 </option>
               ))}
             </select>
-            <p className="description">
-              <Trans
-                i18nKey={
-                  settings.sizeSource === 'page_field_only'
-                    ? 'size.pageFieldOnlyHint'
-                    : settings.sizeSource === 'page_field'
-                      ? 'size.pageFieldHint'
-                      : 'size.dimensionsHint'
-                }
-                components={{ code: <code /> }}
-              />
-            </p>
+            {/* The order was buried in a paragraph that named only some of the sources, so a
+                merchant could not tell what would win for a given product. It is a ranked list
+                in the resolver, so it is a ranked list here. */}
+            <div className="description">
+              <p>{t('size.orderIntro')}</p>
+              <ol className="seeonwall-size-order">
+                <li>{t('size.orderList')}</li>
+                <li>{t('size.orderVariations')}</li>
+                {READS_PAGE.includes(settings.sizeSource) && <li>{t('size.orderPageField')}</li>}
+                {settings.sizeSource !== 'page_field_only' && (
+                  <li>{t(READS_PAGE.includes(settings.sizeSource) ? 'size.orderDimensionsFallback' : 'size.orderDimensions')}</li>
+                )}
+              </ol>
+              <p>{t('size.orderNone')}</p>
+              {settings.sizeSource !== 'dimensions' && (
+                <p>
+                  <Trans
+                    i18nKey={settings.sizeSource === 'page_field_only' ? 'size.pageFieldOnlyHint' : 'size.pageFieldHint'}
+                    components={{ code: <code /> }}
+                  />
+                </p>
+              )}
+            </div>
           </Row>
 
           {READS_PAGE.includes(settings.sizeSource) && (
@@ -670,6 +681,7 @@ function ButtonCustomizer({
             <select
               id="seeonwall-catalogue-position"
               value={settings.catalogueIconPosition ?? 'top_right'}
+              disabled={tierKnown && !planIncludes}
               onChange={(e) => update('catalogueIconPosition', e.target.value as CatalogueIconPosition)}
             >
               {CATALOGUE_ICON_POSITION_OPTIONS.map((opt) => (

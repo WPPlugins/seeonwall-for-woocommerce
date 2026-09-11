@@ -400,10 +400,32 @@
 	border-color: #d63638;
 }
 
-#seeonwall_product_data .sow-sizes__unit {
+/* What a row measures, beside the entry that says it. */
+#seeonwall_product_data .sow-sizes__resolved {
 	color: #646970;
 }
 
 #seeonwall_product_data .sow-sizes__remove {
 	padding: 0 0 0 6px;
+}
+
+/* ── Offers (ADR 235) ── */
+
+#seeonwall_product_data .sow-offers {
+	margin: 0 0 8px;
+	padding: 0;
+	list-style: none;
+}
+
+#seeonwall_product_data .sow-offer {
+	margin: 0 0 4px;
+	color: #646970;
+}
+
+#seeonwall_product_data .sow-offer--ok {
+	color: #1d2327;
+}
+
+#seeonwall_product_data .sow-offer__label {
+	font-weight: 600;
 }

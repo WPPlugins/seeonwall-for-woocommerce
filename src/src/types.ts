@@ -27,6 +27,60 @@ export type ProductVerdictKey = 'live' | ProductBlockReason
 
 export type ProductPreviewState = '' | 'yes' | 'no'
 
+export interface DimensionSize {
+  w: number
+  h: number
+  /**
+   * The entry as the merchant wrote it — `a4`, `12x16in`, `30x40` (ADR 094). Carried so a
+   * preset that says A4 applies A4, not the centimetres it works out to. Absent on sizes
+   * measured off variations, which nobody typed.
+   */
+  written?: string
+  /** The format name, e.g. `A4`, when the entry named one. */
+  label?: string
+}
+
+export interface DimensionPreset {
+  id: string
+  name: string
+  sizes: DimensionSize[]
+}
+
+export type DimensionFilter = 'all' | 'has' | 'missing'
+export type DimensionBulkOperation = 'add' | 'replace' | 'remove'
+
+/**
+ * One choice in the bulk Action menu. The three dimension operations, and the three states of
+ * the per-product wall-preview switch — distinct ids, because the "follow the store setting"
+ * state is the empty string and an option cannot be selected by one.
+ */
+export type BulkAction = DimensionBulkOperation | 'preview_on' | 'preview_off' | 'preview_follow'
+
+export type PreviewBulkState = '' | 'yes' | 'no'
+
+export interface PreviewBulkResponse {
+  changed: number
+  unchanged: number
+  skipped: number
+  results: { id: number; name: string; current: PreviewBulkState; result: PreviewBulkState; outcome: 'changed' | 'unchanged' | 'skipped' }[]
+}
+
+export interface DimensionBulkResult {
+  id: number
+  name: string
+  current: DimensionSize[]
+  result: DimensionSize[]
+  outcome: 'changed' | 'unchanged' | 'skipped'
+  reason: string
+}
+
+export interface DimensionBulkResponse {
+  changed: number
+  unchanged: number
+  skipped: number
+  results: DimensionBulkResult[]
+}
+
 export interface ProductRow {
   id: number
   name: string
@@ -48,7 +102,7 @@ export interface ProductRow {
     ignored: string
     widthCm: number | null
     heightCm: number | null
-    sizes: { w: number; h: number }[]
+    sizes: DimensionSize[]
     unit: string
   }
   frame: {
@@ -56,6 +110,10 @@ export interface ProductRow {
     name: string
     names: string[]
   }
+  /** The saved SeeOnWall list, in the store's dimension unit (`size.sizes` is centimetres). */
+  declaredSizes?: DimensionSize[]
+  /** Sizes a preset can be seeded from, in the store's unit, or null when there are none. */
+  presetCandidate?: { source: string; sizes: DimensionSize[] } | null
 }
 
 export interface ProductsPageResponse {
@@ -70,6 +128,10 @@ export interface ProductsSummaryResponse {
   scanned: number
   total: number
   counts: Record<ProductVerdictKey, number>
+}
+
+export interface DimensionPresetsResponse {
+  items: DimensionPreset[]
 }
 
 export interface WooCommerceSubscriptionResponse {

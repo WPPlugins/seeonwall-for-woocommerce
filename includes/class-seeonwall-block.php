@@ -90,7 +90,8 @@ class SeeOnWall_Block {
 			return '';
 		}
 
-		$mount = SeeOnWall_Storefront::mount_html( $product );
+		// The block names one product, so its mount carries the offers wherever it is placed (ADR 235).
+		$mount = SeeOnWall_Storefront::mount_html( $product, true );
 		if ( '' === $mount ) {
 			return '';
 		}

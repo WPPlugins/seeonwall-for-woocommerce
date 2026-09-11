@@ -77,10 +77,10 @@
   "visibility": {
     "eyebrow": "Visibilité sur les produits",
     "label": "Afficher le bouton sur",
-    "optionAllWithDimensions": "Tous les produits dont les dimensions sont renseignées",
+    "optionAllWithSize": "Tous les produits dont la taille peut être trouvée",
     "optionCustomField": "Uniquement les produits où l’aperçu est activé",
     "customFieldHint": "Le bouton n’apparaît que sur les produits où il est activé : dans l’éditeur de produit, sous Données produit → SeeOnWall, choisissez « Toujours afficher ». La modification rapide, la modification groupée et la colonne CSV « SeeOnWall preview » règlent la même chose pour de nombreux produits à la fois. Le produit a toujours besoin d’une taille, car l’interrupteur décide seulement quels produits participent ; il ne fournit pas la taille physique du tirage.",
-    "allWithDimensionsHint": "Le bouton apparaît automatiquement sur chaque produit qui a une largeur et une hauteur sous Données produit → Expédition → Dimensions (ou sur ses variations), sans réglage par produit. N’importe quel produit peut néanmoins être désactivé sous Données produit → SeeOnWall. Les produits auxquels il manque l’une des dimensions n’affichent pas de bouton, sauf si la Taille de l’affiche ci-dessous est réglée sur « Le champ de taille de la page produit », qui fournit alors la taille. Besoin d’une taille différente des dimensions d’expédition ? Remplacez-la par produit avec les filtres <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
+    "allWithSizeHint": "Tout produit qui a déjà une taille reçoit le bouton — rien à régler produit par produit. Taille du poster, juste en dessous, décide d’où cette taille est lue ; un produit dont la taille est introuvable n’affiche pas de bouton. Pour retirer le bouton d’un seul produit, ouvrez-le et réglez Données produit → SeeOnWall → Aperçu mural sur « Ne jamais afficher ». Les développeurs peuvent remplacer la taille d’un produit avec les filtres <code>seeonwall_poster_width_cm</code> et <code>seeonwall_poster_height_cm</code>."
   },
   "size": {
     "eyebrow": "Taille de l’affiche",
@@ -88,9 +88,9 @@
     "optionDimensions": "Les dimensions du produit",
     "optionPageField": "Le champ de taille de la page produit",
     "optionPageFieldOnly": "Uniquement le champ de taille de la page produit",
-    "dimensionsHint": "Le bouton utilise la largeur et la hauteur sous Données produit → Expédition → Dimensions, ou les dimensions de la variation choisie par l’acheteur. Un produit qui n’a ni l’une ni l’autre n’affiche pas de bouton, car l’aperçu a besoin d’une taille réelle pour dessiner l’impression.",
-    "pageFieldHint": "Le bouton lit les tailles dans le champ où l’acheteur en choisit une : une liste déroulante ou un groupe d’options, quelle qu’en soit l’origine. Une option compte comme taille lorsqu’elle se lit comme <code>60x40cm</code>, <code>18x24in</code> ou <code>A4</code> ; un prix à la suite n’y change rien. L’aperçu s’ouvre à la taille sélectionnée et, tant que l’acheteur n’a pas choisi, à la plus petite. Les dimensions du produit servent toujours de repli lorsqu’aucun champ n’est lisible.",
-    "pageFieldOnlyHint": "Comme ci-dessus, mais Expédition → Dimensions n’est jamais lu : un produit dont le champ est illisible n’affiche aucun bouton plutôt qu’un bouton à la mauvaise taille. Choisissez ceci si vos dimensions mesurent le tube ou la pochette d’expédition. La lisibilité d’un champ ne se voit que dans le navigateur : la console d’une page produit indique la raison lorsqu’il est illisible.",
+    "orderIntro": "La première de ces sources que le produit possède est la taille que dessine l’aperçu :", "orderVariations": "Les dimensions de ses variations — la taille choisie par l’acheteur.", "orderList": "La liste sous Données produit → SeeOnWall → Tailles d’impression.", "orderPageField": "Le champ de taille sur la page produit.", "orderDimensions": "Données produit → Expédition → Dimensions.", "orderDimensionsFallback": "Données produit → Expédition → Dimensions — uniquement si aucun champ de taille ne peut être lu.", "orderNone": "Un produit qui n’en a aucune n’affiche pas de bouton : l’aperçu a besoin d’une taille réelle pour dessiner le tirage à l’échelle.",
+    "pageFieldHint": "Une option compte comme une taille quand elle se lit comme <code>60x40cm</code>, <code>18x24in</code> ou <code>A4</code> ; un prix après ne change rien. L’aperçu s’ouvre sur la taille sélectionnée, et sur la plus petite tant qu’aucune n’est choisie.",
+    "pageFieldOnlyHint": "Choisissez ceci lorsque vos dimensions d’Expédition mesurent le tube ou l’emballage d’envoi plutôt que le tirage. Seul le navigateur sait si un champ peut être lu : la console sur une page produit en donne la raison sinon.",
     "selectorLabel": "Champ de taille (facultatif)",
     "selectorPlaceholder": "Vide : recherché automatiquement",
     "selectorHint": "Laissez ce champ vide et il sera trouvé automatiquement. Saisissez un sélecteur CSS — par exemple <code>select[name=\"size\"]</code> — lorsque la page propose des tailles dans plusieurs champs ou qu’aucun n’est trouvé. La console du navigateur en donne la raison sur chaque page produit où le champ ne peut pas être lu."
@@ -327,25 +327,45 @@
       "noCatalogue": "Votre boutique n’a pas encore de cadres. Ajoutez-les dans le tableau de bord SeeOnWall, puis donnez à une valeur d’attribut du produit le nom de l’un d’eux.",
       "manage": "Gérer les cadres"
     },
+    "offers": {
+      "title": "Ajouter au panier depuis l'aperçu",
+      "blocked": "L'aperçu ne s'ouvre pas pour ce produit, il n'y a donc rien à ajouter.",
+      "pageSized": "La taille est lue depuis un contrôle de la page, le serveur ne peut donc pas y rattacher d'offre. L'aperçu propose la page produit à la place.",
+      "tooMany": "Il y aurait plus de 250 offres ; il n'y en a aucune, pour que la liste reste complète. L'aperçu propose la page produit à la place.",
+      "none": "Aucune variation à proposer.",
+      "count_one": "{{count}} offre — l'aperçu l'ajoute au panier quand le client regarde cette taille et ce cadre.",
+      "count_other": "{{count}} offres — l'aperçu en ajoute une au panier quand le client regarde sa taille et son cadre.",
+      "noneProduced": "Aucune offre — l'aperçu ouvre la page produit à la place. Chaque ligne dit pourquoi.",
+      "help": "Un cadre composé par le client, un passe-partout, ou une taille et un cadre partagés par deux variations ouvrent toujours la page produit : l'aperçu ne devine jamais quelle variation ajouter.",
+      "verdict": {
+        "offer": "Ajouter au panier",
+        "unavailable": "non achetable ou en rupture",
+        "noSize": "pas de taille unique",
+        "pageSized": "taille lue sur la page",
+        "unknownFrame": "la valeur du cadre n'est pas dans votre catalogue de cadres",
+        "customFrame": "le cadre par défaut de la boutique n'est pas dans votre catalogue de cadres",
+        "anyAttribute": "un attribut « N'importe… » la laisse indéfinie",
+        "ambiguous": "une autre variation a la même taille et le même cadre",
+        "tooMany": "plus de 250 offres"
+      }
+    },
     "footer": "Tout ceci est enregistré avec le produit : cliquez sur Mettre à jour quand vous avez terminé.",
     "sizes": {
       "title": "Tailles du tirage",
       "intro": "La ou les tailles auxquelles les acheteurs voient le tirage. Avec plusieurs, l’aperçu propose un choix de taille.",
       "currentLabel": "Disponible actuellement",
       "currentDimensions": "{{size}}, depuis Expédition → Dimensions.",
-      "currentReplaced": "Remplacé pour l’aperçu par la liste ci-dessous ; l’expédition n’est pas concernée.",
+      "currentFromList": "La liste ci-dessous. Expédition → Dimensions ne sont pas modifiées.",
       "currentIgnored": "Non utilisé pour l’aperçu ; la boutique lit la taille uniquement sur la page produit. L’expédition n’est pas affectée.",
       "currentSecondTo": "Utilisé seulement lorsque le champ de taille de la page produit est illisible.",
       "currentNone": "Rien pour l’instant : le produit n’a ni largeur ni hauteur.",
       "currentNoneListed": "Pas de dimensions sur le produit ; l’aperçu utilise la liste ci-dessous.",
-      "variationsRule": "Les tailles de ce produit sont portées par ses variations — la largeur et la hauteur de chacune. Une liste ici serait ignorée : modifiez plutôt les variations.",
+      "variationsRule": "Les variations de ce produit ont leurs propres dimensions. Une liste ici les remplace pour l’aperçu — laissez-la vide pour continuer à utiliser les dimensions des variations.",
       "listIntro": "Indiquez les tailles ici lorsque le produit n’a pas de variations pour les porter : un tirage vendu en trois tailles via une extension, ou un tirage dont les dimensions d’expédition décrivent le carton plutôt que le tirage.",
       "listLabel": "Tailles du tirage",
-      "widthLabel": "Largeur de la taille {{n}}",
-      "heightLabel": "Hauteur de la taille {{n}}",
-      "widthPlaceholder": "L",
-      "heightPlaceholder": "H",
-      "invalidRow": "Deux nombres, s’il vous plaît.",
+      "entryLabel": "Taille {{n}}",
+      "entryPlaceholder": "30x40", "entryHelp": "Une taille par ligne. Une paire de nombres est en {{unit}} — 30x40. Une taille peut aussi indiquer son unité ou nommer un format : 12x16in, 430x510mm, a4.",
+      "invalidComma": "Utilisez un point : 29.7x42. La virgule sépare une taille de la suivante.", "invalidRow": "Ce n’est pas une taille. Essayez 30x40, a4 ou 12x16in.",
       "remove": "Retirer",
       "add": "Ajouter une autre taille",
       "addFirst": "Ajouter une taille",
@@ -417,6 +437,7 @@
       "private": "Privé"
     },
     "rowEdit": "Modifier",
-    "rowView": "Voir"
+    "rowView": "Voir", "createPreset": "Créer un preset", "overview": "Aperçu", "bulkActions": "Actions groupées", "viewLabel": "Vues des produits",
+    "bulk": { "heading": "Actions groupées sur les dimensions", "intro": "Examinez et mettez à jour les dimensions d’impression enregistrées. Les dimensions d’expédition ne sont jamais modifiées.", "dimensionFilter": "Dimensions enregistrées", "dimensionPresent": "Dimensions présentes", "dimensionMissing": "Dimension précise absente", "dimensionQuery": "Taille à rechercher", "sizeEntry": "Taille {{n}}", "sizeHelp": "Une taille par ligne. Une paire de nombres est en {{unit}} — 30x40. Une taille peut aussi indiquer son unité ou nommer un format : 12x16in, 430x510mm, a4.", "sizeUnreadable": "Pas une taille", "presetSizeUnreadable": "Chaque dimension a besoin d’une largeur et d’une hauteur positives.", "applyFilter": "Appliquer le filtre", "resetFilters": "Réinitialiser les filtres", "preset": "Preset de dimensions", "newPreset": "Nouveau preset", "editPreset": "Modifier le preset", "deletePreset": "Supprimer le preset", "noPresets": "Créez un preset.", "presetsLoadFailed": "Impossible de charger les presets.", "presetSaveFailed": "Impossible d’enregistrer le preset.", "editorHeading": "Preset de dimensions", "presetName": "Nom", "normalizedPreview": "Aperçu normalisé : {{sizes}}", "addDimension": "Ajouter une dimension", "removeDimension": "Supprimer la dimension", "candidateSource": "Source : {{source}}.", "savedDimensions": "Dimensions d’impression enregistrées", "effectiveDimensions": "Dimensions effectives", "sourceLabel": "Source effective", "showDetails": "Afficher plus de détails", "selected": "{{count}} sélectionnés", "selectPage": "Sélectionner tous les produits de cette page", "selectProduct": "Sélectionner {{name}}", "clearSelection": "Effacer la sélection", "hiddenSelection": "{{count}} produits sélectionnés sont masqués.", "groupDimensions": "Dimensions d’impression", "previewLabel": "Aperçu mural", "groupPreview": "Aperçu mural", "previewOn": "Activer l’aperçu mural", "previewOff": "Désactiver l’aperçu mural", "previewFollow": "Suivre le réglage de la boutique", "add": "Ajouter les dimensions du preset", "replace": "Remplacer les dimensions", "remove": "Supprimer toutes les dimensions enregistrées", "operationLabel": "Action", "needSelection": "Sélectionnez des produits ci-dessous.", "needPreset": "Choisissez d’abord un préréglage de dimensions.", "review": "Examiner les changements", "reviewHeading": "Examiner les changements", "reviewCounts": "{{changed}} modifiés, {{unchanged}} inchangés, {{skipped}} ignorés.", "apply": "Appliquer les changements", "applied": "Appliqué : {{changed}} modifiés, {{unchanged}} inchangés, {{skipped}} ignorés.", "applyFailed": "Impossible d’enregistrer la modification.", "confirmDestructive": "Appliquer la modification ?", "confirmDelete": "Supprimer le preset « {{name}} » ?", "outcome": { "changed": "Sera modifié", "unchanged": "Inchangé", "skipped": "Ignoré" }, "source": { "declared": "Liste SeeOnWall enregistrée", "variations": "Variations", "dimensions": "Dimensions WooCommerce", "dimensions_fallback": "Dimensions WooCommerce (repli)", "page": "Contrôle de la page produit", "none": "Aucune taille" } }
   }
 }

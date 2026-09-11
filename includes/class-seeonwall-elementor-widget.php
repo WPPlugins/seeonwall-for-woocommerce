@@ -91,7 +91,8 @@ class SeeOnWall_Elementor_Widget extends \Elementor\Widget_Base {
 		$settings = $this->get_settings_for_display();
 		$product  = SeeOnWall_Elementor::resolve_product( isset( $settings['product_id'] ) ? $settings['product_id'] : 0 );
 
-		$mount = $product ? SeeOnWall_Storefront::mount_html( $product ) : '';
+		// The widget names one product, so its mount carries the offers wherever it is placed (ADR 235).
+		$mount = $product ? SeeOnWall_Storefront::mount_html( $product, true ) : '';
 
 		if ( '' !== $mount ) {
 			echo '<div class="seeonwall-elementor">' . $mount . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- mount_html() escapes every attribute value individually.

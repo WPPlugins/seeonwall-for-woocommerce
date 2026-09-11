@@ -141,20 +141,28 @@ class SeeOnWall_Variations {
 
 	/**
 	 * Render the size list as the snippet's `data-poster-sizes` CSV, e.g.
-	 * `21x29.7cm,50x70cm`.
+	 * `21x29.7cm,50x70cm` — or `a4,50x70cm` where the merchant named a format.
 	 *
-	 * Every entry states `cm` explicitly. The numbers have already been converted to
-	 * centimetres, and saying so on each entry keeps them immune to `data-size-unit`,
-	 * which declares what the *shopper* reads rather than what these numbers are in
-	 * (ADR 094).
+	 * An entry that states its own unit or names a format goes out as the merchant wrote it,
+	 * because the snippet reads the same grammar this was stored in and the visualizer prints
+	 * the format name on the pill. A bare pair does not: its numbers are in the store's
+	 * WooCommerce dimension unit, and only `in` is ever declared to the shopper, so a naked
+	 * `300x400` from a millimetre store would be read as centimetres. Those entries state `cm`
+	 * explicitly, which is what they have already been converted to, and saying so keeps them
+	 * immune to `data-size-unit` — that declares what the *shopper* reads rather than what
+	 * these numbers are in (ADR 094).
 	 *
-	 * @param array<int, array{w: float, h: float}> $sizes Distinct sizes.
+	 * Sizes read off variations carry no spelling of their own — they are measurements, not
+	 * something anybody typed — so they always take the `cm` form.
+	 *
+	 * @param array<int, array{w: float, h: float, written?: string}> $sizes Distinct sizes.
 	 * @return string Empty string when there is nothing to list.
 	 */
 	public static function to_csv( array $sizes ) {
 		$entries = array();
 		foreach ( $sizes as $size ) {
-			$entries[] = self::size_key( $size ) . 'cm';
+			$declared  = ! empty( $size['written'] ) && SeeOnWall_Size_Parser::declares_unit( $size['written'] );
+			$entries[] = $declared ? $size['written'] : self::size_key( $size ) . 'cm';
 		}
 		return implode( ',', $entries );
 	}

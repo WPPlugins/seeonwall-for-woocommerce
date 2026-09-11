@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type React from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Draft, DraftImage, DraftSize, PreviewState, SeeOnWallProductConfig } from './types'
+import type { Draft, DraftImage, DraftSize, OfferVerdict, PreviewState, SeeOnWallProductConfig } from './types'
 import {
   declaredSizeCm,
   deriveStatus,
+  draftSizeCm,
   effectiveImage,
   effectiveSize,
   initialDraft,
@@ -13,7 +14,7 @@ import {
   serializeDraftSizes,
   type Check,
 } from './status'
-import { displayUnit, formatSize } from './format'
+import { displayUnit, formatSize, formatSizeName, splitsTheList } from './format'
 import { mediaAvailable, pickImage } from './media'
 import { loadBitmap } from './imagePixels'
 import { detectArtworkInset } from './shared/artworkDetect'
@@ -312,6 +313,11 @@ export function ProductPanel({ config, testMount }: ProductPanelProps) {
         <FrameSummary config={config} />
       </section>
 
+      <section className="sow-section">
+        <h4>{t('product.offers.title')}</h4>
+        <OffersSummary config={config} />
+      </section>
+
       <p className="description sow-footer">{t('product.footer')}</p>
     </div>
   )
@@ -405,7 +411,7 @@ function CheckRow({
     case 'size': {
       const server = config.status.size
       const size = effectiveSize(config, draft.sizes)
-      const list = size.sizes.map((s) => formatSize(s.w, s.h, unit)).join(', ')
+      const list = size.sizes.map((s) => formatSizeName(s, unit)).join(', ')
       if (size.source === 'dimensions') {
         detail = t('product.checks.size.dimensions', { size: list })
       } else if (size.source === 'variations' && size.sizes.length === 1) {
@@ -488,15 +494,15 @@ function SizesSection({
   const dims = server.dimensions
   const effective = effectiveSize(config, sizes)
 
-  const update = (index: number, key: 'w' | 'h', value: string) =>
-    onChange(sizes.map((row, i) => (i === index ? { ...row, [key]: value } : row)))
+  const update = (index: number, value: string) =>
+    onChange(sizes.map((row, i) => (i === index ? { entry: value } : row)))
   const remove = (index: number) => onChange(sizes.filter((_, i) => i !== index))
-  const add = () => onChange([...sizes, { w: '', h: '' }])
+  const add = () => onChange([...sizes, { entry: '' }])
   // Seed the list from the product's own dimensions, in the store's unit as typed there —
   // the usual first step for a product sold in its listed size and two more.
   const startFromDimensions = () => {
     if (!dims) return
-    onChange([{ w: trimNumber(fromCm(dims.widthCm, storeUnit)), h: trimNumber(fromCm(dims.heightCm, storeUnit)) }])
+    onChange([{ entry: `${trimNumber(fromCm(dims.widthCm, storeUnit))}x${trimNumber(fromCm(dims.heightCm, storeUnit))}` }])
   }
 
   return (
@@ -509,14 +515,17 @@ function SizesSection({
           {fromVariations && (
             <>
               {server.sizes.length === 1
-                ? t('product.checks.size.variationsOne', { size: formatSize(server.sizes[0].w, server.sizes[0].h, unit) })
-                : t('product.checks.size.variations', { count: server.sizes.length, sizes: server.sizes.map((s) => formatSize(s.w, s.h, unit)).join(', ') })}
+                ? t('product.checks.size.variationsOne', { size: formatSizeName(server.sizes[0], unit) })
+                : t('product.checks.size.variations', { count: server.sizes.length, sizes: server.sizes.map((s) => formatSizeName(s, unit)).join(', ') })}
             </>
           )}
-          {!fromVariations && dims && (
+          {/* A product whose list is in force is not "available now" at its Dimensions, so
+              leading with that number states a size no shopper will ever see. Only the
+              reassurance the number was carrying — that shipping is left alone — is kept. */}
+          {!fromVariations && dims && effective.source === 'declared' && t('product.sizes.currentFromList')}
+          {!fromVariations && dims && effective.source !== 'declared' && (
             <>
               {t('product.sizes.currentDimensions', { size: formatSize(dims.widthCm, dims.heightCm, unit) })}
-              {effective.source === 'declared' && <> {t('product.sizes.currentReplaced')}</>}
               {effective.source === 'page' && <> {t('product.sizes.currentIgnored')}</>}
               {effective.source === 'dimensions' && config.store.sizeSource === 'page_field' && <> {t('product.sizes.currentSecondTo')}</>}
             </>
@@ -539,40 +548,28 @@ function SizesSection({
         </dd>
       </dl>
 
-      {fromVariations ? (
-        <p className="sow-muted">{t('product.sizes.variationsRule')}</p>
-      ) : (
-        <>
+      <>
+          {fromVariations && <p className="sow-muted">{t('product.sizes.variationsRule')}</p>}
           <p className="description">{t('product.sizes.listIntro')}</p>
+          <p className="description">{t('product.sizes.entryHelp', { unit: storeUnit })}</p>
           {sizes.length > 0 && (
             <ol className="sow-sizes" aria-label={t('product.sizes.listLabel')}>
               {sizes.map((row, index) => {
-                const invalid = (row.w !== '' || row.h !== '') && !isValidDraftSize(row)
+                const invalid = row.entry.trim() !== '' && !isValidDraftSize(row)
+                const cm = draftSizeCm(row, storeUnit)
                 return (
                   <li key={index} className={`sow-sizes__row${invalid ? ' is-invalid' : ''}`}>
-                    <label className="screen-reader-text" htmlFor={`sow-size-w-${index}`}>{t('product.sizes.widthLabel', { n: index + 1 })}</label>
+                    <label className="screen-reader-text" htmlFor={`sow-size-${index}`}>{t('product.sizes.entryLabel', { n: index + 1 })}</label>
                     <input
-                      id={`sow-size-w-${index}`}
+                      id={`sow-size-${index}`}
                       type="text"
-                      inputMode="decimal"
-                      className="small-text"
-                      value={row.w}
-                      placeholder={t('product.sizes.widthPlaceholder')}
-                      onChange={(e) => update(index, 'w', e.target.value)}
+                      className="regular-text"
+                      value={row.entry}
+                      placeholder={t('product.sizes.entryPlaceholder')}
+                      onChange={(e) => update(index, e.target.value)}
                     />
-                    <span aria-hidden="true">×</span>
-                    <label className="screen-reader-text" htmlFor={`sow-size-h-${index}`}>{t('product.sizes.heightLabel', { n: index + 1 })}</label>
-                    <input
-                      id={`sow-size-h-${index}`}
-                      type="text"
-                      inputMode="decimal"
-                      className="small-text"
-                      value={row.h}
-                      placeholder={t('product.sizes.heightPlaceholder')}
-                      onChange={(e) => update(index, 'h', e.target.value)}
-                    />
-                    <span className="sow-sizes__unit">{storeUnit}</span>
-                    {invalid && <span className="sow-warn">{t('product.sizes.invalidRow')}</span>}
+                    {cm && <span className="sow-sizes__resolved">{formatSize(cm.w, cm.h, unit)}</span>}
+                    {invalid && <span className="sow-warn">{t(splitsTheList(row.entry) ? 'product.sizes.invalidComma' : 'product.sizes.invalidRow')}</span>}
                     <button type="button" className="button-link sow-sizes__remove" onClick={() => remove(index)}>
                       {t('product.sizes.remove')}
                     </button>
@@ -598,11 +595,10 @@ function SizesSection({
           </p>
           {effective.source === 'declared' && (
             <p className="description">
-              {t('product.sizes.previewList', { sizes: effective.sizes.map((s) => formatSize(s.w, s.h, unit)).join(', ') })}
+              {t('product.sizes.previewList', { sizes: effective.sizes.map((s) => formatSizeName(s, unit)).join(', ') })}
             </p>
           )}
-        </>
-      )}
+      </>
     </>
   )
 }
@@ -641,6 +637,53 @@ function FrameSummary({ config }: { config: SeeOnWallProductConfig }) {
     )
   }
   return <p className="sow-muted">{t('product.frame.none', { names: frame.catalogue.join(', ') })}</p>
+}
+
+/** The catalogue key of each verdict. Camel case, because `_many` reads as a plural form to i18next. */
+const VERDICT_KEYS: Record<OfferVerdict, string> = {
+  offer: 'offer',
+  unavailable: 'unavailable',
+  no_size: 'noSize',
+  page_sized: 'pageSized',
+  unknown_frame: 'unknownFrame',
+  custom_frame: 'customFrame',
+  any_attribute: 'anyAttribute',
+  ambiguous: 'ambiguous',
+  too_many: 'tooMany',
+}
+
+/**
+ * What the finished preview can add to the cart (ADR 235): one verdict per product or
+ * variation, so a merchant sees which size and frame get "Add to cart" and why the others get
+ * "View product" instead.
+ */
+function OffersSummary({ config }: { config: SeeOnWallProductConfig }) {
+  const { t } = useTranslation()
+  const { offers } = config
+
+  if (config.status.verdict !== 'live') return <p className="sow-muted">{t('product.offers.blocked')}</p>
+  if (offers.reason === 'page_sized') return <p className="sow-muted">{t('product.offers.pageSized')}</p>
+  if (offers.reason === 'too_many') return <p className="sow-muted">{t('product.offers.tooMany')}</p>
+  if (offers.verdicts.length === 0) return <p className="sow-muted">{t('product.offers.none')}</p>
+
+  // Only the rows that get "Add to cart". The offer list also carries the ambiguous pairs —
+  // written so the snippet sees two candidates and refuses — and those add nothing.
+  const produced = offers.verdicts.filter(row => row.verdict === 'offer').length
+  return (
+    <>
+      <p>{produced > 0 ? t('product.offers.count', { count: produced }) : t('product.offers.noneProduced')}</p>
+      <ul className="sow-offers">
+        {offers.verdicts.map(row => (
+          <li key={row.id} className={row.verdict === 'offer' ? 'sow-offer sow-offer--ok' : 'sow-offer'}>
+            <span className="sow-offer__label">{row.label}</span>
+            {' — '}
+            <span className="sow-offer__verdict">{t(`product.offers.verdict.${VERDICT_KEYS[row.verdict]}`)}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="description">{t('product.offers.help')}</p>
+    </>
+  )
 }
 
 function RadioOption({

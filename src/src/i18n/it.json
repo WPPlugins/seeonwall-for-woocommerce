@@ -77,10 +77,10 @@
   "visibility": {
     "eyebrow": "Visibilità sui prodotti",
     "label": "Mostra il pulsante su",
-    "optionAllWithDimensions": "Tutti i prodotti con le dimensioni impostate",
+    "optionAllWithSize": "Tutti i prodotti di cui si può trovare una misura",
     "optionCustomField": "Solo i prodotti con l’anteprima attivata",
     "customFieldHint": "Il pulsante compare solo sui prodotti in cui è attivato: nell’editor del prodotto, in Dati prodotto → SeeOnWall, scegli «Mostra sempre». La modifica rapida, la modifica in blocco e la colonna CSV «SeeOnWall preview» impostano la stessa cosa per molti prodotti insieme. Il prodotto ha comunque bisogno di una dimensione, perché l’interruttore decide solo quali prodotti partecipano; non fornisce la dimensione fisica della stampa.",
-    "allWithDimensionsHint": "Il pulsante compare automaticamente su ogni prodotto che ha larghezza e altezza in Dati prodotto → Spedizione → Dimensioni (o nelle sue variazioni), senza configurazione per prodotto. Qualsiasi singolo prodotto può comunque essere disattivato in Dati prodotto → SeeOnWall. I prodotti a cui manca una delle due dimensioni non mostrano il pulsante, a meno che la Dimensione del poster qui sotto sia impostata su «Il campo dimensione nella pagina del prodotto», che allora fornisce la dimensione. Ti serve una dimensione diversa da quelle di spedizione? Sostituiscila per prodotto con i filtri <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
+    "allWithSizeHint": "Ogni prodotto che ha già una misura riceve il pulsante — non c’è nulla da impostare per prodotto. Misura del poster, subito sotto, decide da dove viene letta quella misura; un prodotto la cui misura non si trova non mostra il pulsante. Per togliere il pulsante da un singolo prodotto, aprilo e imposta Dati prodotto → SeeOnWall → Anteprima a parete su “Non mostrare mai”. Gli sviluppatori possono sovrascrivere la misura di un prodotto con i filtri <code>seeonwall_poster_width_cm</code> e <code>seeonwall_poster_height_cm</code>."
   },
   "size": {
     "eyebrow": "Dimensione del poster",
@@ -88,9 +88,9 @@
     "optionDimensions": "Le dimensioni del prodotto",
     "optionPageField": "Il campo dimensione nella pagina prodotto",
     "optionPageFieldOnly": "Solo il campo dimensione nella pagina del prodotto",
-    "dimensionsHint": "Il pulsante usa larghezza e altezza da Dati prodotto → Spedizione → Dimensioni, oppure le dimensioni della variante scelta dall’acquirente. Un prodotto che non ha né l’una né l’altra non mostra il pulsante, perché l’anteprima ha bisogno di una dimensione reale per disegnare la stampa.",
-    "pageFieldHint": "Il pulsante legge le dimensioni dal campo in cui l’acquirente ne sceglie una: un menu a tendina o un gruppo di opzioni, da qualunque parte provenga. Un’opzione vale come dimensione quando si legge come <code>60x40cm</code>, <code>18x24in</code> o <code>A4</code>; un prezzo dopo non lo impedisce. L’anteprima si apre nella dimensione selezionata e, finché l’acquirente non sceglie, nella più piccola. Le dimensioni del prodotto restano la riserva quando nessun campo è leggibile.",
-    "pageFieldOnlyHint": "Come sopra, ma Spedizione → Dimensioni non viene mai letto: un prodotto il cui campo non è leggibile non mostra alcun pulsante invece di mostrarne uno con la dimensione sbagliata. Scegli questa opzione se le tue dimensioni misurano il tubo o la busta di spedizione. Se un campo sia leggibile si sa solo nel browser: la console di una pagina prodotto indica il motivo quando non lo è.",
+    "orderIntro": "La prima di queste che il prodotto ha è la misura che l’anteprima disegna:", "orderVariations": "Le dimensioni delle sue varianti — la misura scelta dall’acquirente.", "orderList": "L’elenco in Dati prodotto → SeeOnWall → Misure di stampa.", "orderPageField": "Il campo della misura sulla pagina prodotto.", "orderDimensions": "Dati prodotto → Spedizione → Dimensioni.", "orderDimensionsFallback": "Dati prodotto → Spedizione → Dimensioni — solo quando nessun campo misura può essere letto.", "orderNone": "Un prodotto senza nessuna di queste non mostra il pulsante: l’anteprima ha bisogno di una misura reale per disegnare la stampa in scala.",
+    "pageFieldHint": "Un’opzione conta come misura quando si legge come <code>60x40cm</code>, <code>18x24in</code> o <code>A4</code>; un prezzo dopo non cambia nulla. L’anteprima si apre sulla misura selezionata, e sulla più piccola finché non se ne sceglie una.",
+    "pageFieldOnlyHint": "Scegli questo quando le tue dimensioni di Spedizione misurano il tubo o l’imballo di spedizione anziché la stampa. Solo il browser sa se un campo può essere letto: la console su una pagina prodotto ne indica il motivo quando non può.",
     "selectorLabel": "Campo dimensione (facoltativo)",
     "selectorPlaceholder": "Vuoto: viene trovato automaticamente",
     "selectorHint": "Lascia vuoto e il campo viene trovato automaticamente. Inserisci un selettore CSS — per esempio <code>select[name=\"size\"]</code> — quando la pagina offre dimensioni in più di un campo o quando non ne viene trovato nessuno. La console del browser indica il motivo in ogni pagina prodotto in cui il campo non può essere letto."
@@ -327,25 +327,45 @@
       "noCatalogue": "Il tuo negozio non ha ancora cornici. Aggiungile nel pannello SeeOnWall, poi dai a un valore di attributo del prodotto il nome di una di esse.",
       "manage": "Gestisci cornici"
     },
+    "offers": {
+      "title": "Aggiungere al carrello dall'anteprima",
+      "blocked": "L'anteprima non si apre per questo prodotto, quindi non c'è nulla da aggiungere.",
+      "pageSized": "La misura viene letta da un controllo della pagina, quindi il server non può legarvi un'offerta. L'anteprima propone invece la pagina del prodotto.",
+      "tooMany": "Ci sarebbero più di 250 offerte; non ce n'è nessuna, così la lista resta completa. L'anteprima propone invece la pagina del prodotto.",
+      "none": "Nessuna variazione da proporre.",
+      "count_one": "{{count}} offerta — l'anteprima la aggiunge al carrello quando il cliente guarda quella misura e quella cornice.",
+      "count_other": "{{count}} offerte — l'anteprima ne aggiunge una al carrello quando il cliente guarda la sua misura e la sua cornice.",
+      "noneProduced": "Nessuna offerta — l'anteprima apre invece la pagina del prodotto. Ogni riga dice perché.",
+      "help": "Una cornice composta dal cliente, un passe-partout, o una misura e una cornice condivise da due variazioni aprono sempre la pagina del prodotto: l'anteprima non indovina mai quale variazione aggiungere.",
+      "verdict": {
+        "offer": "Aggiungi al carrello",
+        "unavailable": "non acquistabile o esaurito",
+        "noSize": "nessuna misura singola",
+        "pageSized": "misura letta dalla pagina",
+        "unknownFrame": "il valore della cornice non è nel tuo catalogo cornici",
+        "customFrame": "la cornice predefinita del negozio non è nel tuo catalogo cornici",
+        "anyAttribute": "un attributo «Qualsiasi…» la lascia indefinita",
+        "ambiguous": "un'altra variazione ha la stessa misura e la stessa cornice",
+        "tooMany": "più di 250 offerte"
+      }
+    },
     "footer": "Tutto questo viene salvato insieme al prodotto: premi Aggiorna quando hai finito.",
     "sizes": {
       "title": "Dimensioni della stampa",
       "intro": "La dimensione, o le dimensioni, in cui gli acquirenti vedono la stampa. Con più di una, l’anteprima offre una scelta di dimensione.",
       "currentLabel": "Disponibile ora",
       "currentDimensions": "{{size}}, da Spedizione → Dimensioni.",
-      "currentReplaced": "Sostituita per l’anteprima dall’elenco qui sotto; la spedizione non cambia.",
+      "currentFromList": "L’elenco qui sotto. Spedizione → Dimensioni non vengono modificate.",
       "currentIgnored": "Non usata per l’anteprima; il negozio legge la dimensione solo dalla pagina del prodotto. La spedizione non cambia.",
       "currentSecondTo": "Usata solo quando il campo dimensione nella pagina del prodotto non è leggibile.",
       "currentNone": "Ancora nulla: il prodotto non ha larghezza e altezza.",
       "currentNoneListed": "Nessuna dimensione sul prodotto; l’anteprima usa l’elenco qui sotto.",
-      "variationsRule": "Le dimensioni di questo prodotto sono nelle sue variazioni: larghezza e altezza di ciascuna. Un elenco qui verrebbe ignorato, quindi modifica le variazioni.",
+      "variationsRule": "Le varianti di questo prodotto hanno misure proprie. Un elenco qui le sostituisce nell’anteprima — lascialo vuoto per continuare a usare le dimensioni delle varianti.",
       "listIntro": "Elenca qui le dimensioni quando il prodotto non ha variazioni che le contengano: una stampa venduta in tre dimensioni tramite un componente aggiuntivo, o una le cui dimensioni di spedizione descrivono la scatola e non la stampa.",
       "listLabel": "Dimensioni della stampa",
-      "widthLabel": "Larghezza della dimensione {{n}}",
-      "heightLabel": "Altezza della dimensione {{n}}",
-      "widthPlaceholder": "L",
-      "heightPlaceholder": "A",
-      "invalidRow": "Servono due numeri.",
+      "entryLabel": "Misura {{n}}",
+      "entryPlaceholder": "30x40", "entryHelp": "Una misura per riga. Una coppia di numeri è in {{unit}} — 30x40. Una misura può anche indicare la propria unità o nominare un formato: 12x16in, 430x510mm, a4.",
+      "invalidComma": "Usa il punto: 29.7x42. La virgola separa una misura dalla successiva.", "invalidRow": "Non è una misura. Prova 30x40, a4 o 12x16in.",
       "remove": "Rimuovi",
       "add": "Aggiungi un’altra dimensione",
       "addFirst": "Aggiungi una dimensione",
@@ -417,6 +437,7 @@
       "private": "Privato"
     },
     "rowEdit": "Modifica",
-    "rowView": "Vedi"
+    "rowView": "Vedi", "createPreset": "Crea preset", "overview": "Panoramica", "bulkActions": "Azioni in blocco", "viewLabel": "Viste prodotti",
+    "bulk": { "heading": "Azioni dimensioni in blocco", "intro": "Esamina e aggiorna le dimensioni di stampa salvate. Le dimensioni di spedizione non vengono mai modificate.", "dimensionFilter": "Dimensioni salvate", "dimensionPresent": "Dimensioni presenti", "dimensionMissing": "Dimensione specifica assente", "dimensionQuery": "Misura da cercare", "sizeEntry": "Misura {{n}}", "sizeHelp": "Una misura per riga. Una coppia di numeri è in {{unit}} — 30x40. Una misura può anche indicare la propria unità o nominare un formato: 12x16in, 430x510mm, a4.", "sizeUnreadable": "Non è una misura", "presetSizeUnreadable": "Ogni dimensione ha bisogno di una larghezza e un’altezza positive.", "applyFilter": "Applica filtro", "resetFilters": "Reimposta filtri", "preset": "Preset dimensioni", "newPreset": "Nuovo preset", "editPreset": "Modifica preset", "deletePreset": "Elimina preset", "noPresets": "Crea un preset.", "presetsLoadFailed": "Impossibile caricare i preset.", "presetSaveFailed": "Impossibile salvare il preset.", "editorHeading": "Preset dimensioni", "presetName": "Nome", "normalizedPreview": "Anteprima normalizzata: {{sizes}}", "addDimension": "Aggiungi dimensione", "removeDimension": "Rimuovi dimensione", "candidateSource": "Origine: {{source}}.", "savedDimensions": "Dimensioni stampa salvate", "effectiveDimensions": "Dimensioni effettive", "sourceLabel": "Origine effettiva", "showDetails": "Mostra altri dettagli", "selected": "{{count}} selezionati", "selectPage": "Seleziona tutti i prodotti della pagina", "selectProduct": "Seleziona {{name}}", "clearSelection": "Cancella selezione", "hiddenSelection": "{{count}} prodotti selezionati sono nascosti.", "groupDimensions": "Misure di stampa", "previewLabel": "Anteprima a parete", "groupPreview": "Anteprima a parete", "previewOn": "Attiva l’anteprima a parete", "previewOff": "Disattiva l’anteprima a parete", "previewFollow": "Segui l’impostazione del negozio", "add": "Aggiungi dimensioni preset", "replace": "Sostituisci dimensioni", "remove": "Rimuovi tutte le dimensioni salvate", "operationLabel": "Azione", "needSelection": "Seleziona i prodotti qui sotto.", "needPreset": "Scegli prima un preset di misure.", "review": "Esamina modifiche", "reviewHeading": "Esamina modifiche", "reviewCounts": "{{changed}} modificati, {{unchanged}} invariati, {{skipped}} ignorati.", "apply": "Applica modifiche", "applied": "Applicato: {{changed}} modificati, {{unchanged}} invariati, {{skipped}} ignorati.", "applyFailed": "Impossibile salvare la modifica.", "confirmDestructive": "Applicare la modifica?", "confirmDelete": "Eliminare il preset “{{name}}”?", "outcome": { "changed": "Cambierà", "unchanged": "Invariato", "skipped": "Ignorato" }, "source": { "declared": "Lista SeeOnWall salvata", "variations": "Variazioni", "dimensions": "Dimensioni WooCommerce", "dimensions_fallback": "Dimensioni WooCommerce (fallback)", "page": "Controllo pagina prodotto", "none": "Nessuna dimensione" } }
   }
 }

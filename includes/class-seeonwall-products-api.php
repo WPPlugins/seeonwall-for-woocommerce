@@ -46,6 +46,9 @@ class SeeOnWall_Products_Api {
 	/** The most rows one list request returns. */
 	const MAX_PER_PAGE = 100;
 
+	/** Maximum number of explicit products in one bulk mutation. */
+	const MAX_BULK_PRODUCTS = 100;
+
 	/** The post statuses the tab lists: everything a merchant is working on, not only what is public. */
 	const STATUSES = array( 'publish', 'draft', 'pending', 'private' );
 
@@ -97,25 +100,34 @@ class SeeOnWall_Products_Api {
 				'callback'            => array( __CLASS__, 'handle_list' ),
 				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
 				'args'                => array(
-					'page'     => array(
+					'page'             => array(
 						'type'    => 'integer',
 						'default' => 1,
 						'minimum' => 1,
 					),
-					'per_page' => array(
+					'per_page'         => array(
 						'type'    => 'integer',
 						'default' => 20,
 						'minimum' => 1,
 						'maximum' => self::MAX_PER_PAGE,
 					),
-					'search'   => array(
+					'search'           => array(
 						'type'    => 'string',
 						'default' => '',
 					),
-					'status'   => array(
+					'status'           => array(
 						'type'    => 'string',
 						'default' => '',
 						'enum'    => array_merge( array( '', SeeOnWall_Product_Status::LIVE ), SeeOnWall_Product_Status::REASONS ),
+					),
+					'dimension_filter' => array(
+						'type'    => 'string',
+						'default' => 'all',
+						'enum'    => array( 'all', 'has', 'missing' ),
+					),
+					'dimension'        => array(
+						'type'    => 'string',
+						'default' => '',
 					),
 				),
 			)
@@ -140,6 +152,91 @@ class SeeOnWall_Products_Api {
 				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
 			)
 		);
+
+		register_rest_route(
+			'seeonwall/v1',
+			'/products/dimensions/bulk',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'handle_bulk_dimensions' ),
+				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
+			)
+		);
+
+		register_rest_route(
+			'seeonwall/v1',
+			'/products/preview/bulk',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'handle_bulk_preview' ),
+				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
+			)
+		);
+	}
+
+	/**
+	 * POST /products/preview/bulk — switch the wall preview on or off across selected products.
+	 *
+	 * The same shape as {@see self::handle_bulk_dimensions()}: every target is validated before
+	 * the first write, and `dryRun` returns the outcome the merchant confirms so what they
+	 * review is computed by the code that does the work.
+	 *
+	 * Nothing is skipped here. Unlike a dimension list, which variations can outrank, the
+	 * per-product switch answers for the product whatever its variations carry.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response
+	 */
+	public static function handle_bulk_preview( WP_REST_Request $request ) {
+		$body    = (array) $request->get_json_params();
+		$ids     = isset( $body['productIds'] ) && is_array( $body['productIds'] ) ? array_values( array_unique( array_map( 'absint', $body['productIds'] ) ) ) : array();
+		$state   = isset( $body['state'] ) && is_scalar( $body['state'] ) ? (string) $body['state'] : '';
+		$dry_run = ! empty( $body['dryRun'] );
+
+		if ( ! $ids || count( $ids ) > self::MAX_BULK_PRODUCTS ) {
+			return new WP_REST_Response( array( 'message' => __( 'Select between 1 and 100 products.', 'seeonwall-for-woocommerce' ) ), 400 );
+		}
+		// '' is a value, not a missing one: it clears the per-product decision and hands the
+		// product back to the store setting.
+		if ( ! in_array( $state, array( '', 'yes', 'no' ), true ) ) {
+			return new WP_REST_Response( array( 'message' => __( 'Choose a valid wall preview state.', 'seeonwall-for-woocommerce' ) ), 400 );
+		}
+
+		$products = array();
+		foreach ( $ids as $id ) {
+			$product = wc_get_product( $id );
+			if ( ! $product instanceof WC_Product || $product->is_type( 'variation' ) ) {
+				return new WP_REST_Response( array( 'message' => __( 'Every selected item must be an existing parent product.', 'seeonwall-for-woocommerce' ) ), 400 );
+			}
+			$products[] = $product;
+		}
+
+		$results = array();
+		$counts  = array(
+			'changed'   => 0,
+			'unchanged' => 0,
+			'skipped'   => 0,
+		);
+		foreach ( $products as $product ) {
+			$current = SeeOnWall_Product_Meta::enabled( $product );
+			$outcome = $current === $state ? 'unchanged' : 'changed';
+			++$counts[ $outcome ];
+
+			if ( 'changed' === $outcome && ! $dry_run ) {
+				SeeOnWall_Product_Meta::set_enabled( $product, $state );
+				$product->save();
+			}
+
+			$results[] = array(
+				'id'      => $product->get_id(),
+				'name'    => $product->get_name(),
+				'current' => $current,
+				'result'  => $state,
+				'outcome' => $outcome,
+			);
+		}
+
+		return new WP_REST_Response( array_merge( $counts, array( 'results' => $results ) ), 200 );
 	}
 
 	/**
@@ -152,12 +249,18 @@ class SeeOnWall_Products_Api {
 	 * @return WP_REST_Response
 	 */
 	public static function handle_list( WP_REST_Request $request ) {
-		$page     = max( 1, (int) $request->get_param( 'page' ) );
-		$per_page = min( self::MAX_PER_PAGE, max( 1, (int) $request->get_param( 'per_page' ) ) );
-		$search   = trim( (string) $request->get_param( 'search' ) );
-		$status   = (string) $request->get_param( 'status' );
+		$page      = max( 1, (int) $request->get_param( 'page' ) );
+		$per_page  = min( self::MAX_PER_PAGE, max( 1, (int) $request->get_param( 'per_page' ) ) );
+		$search    = trim( (string) $request->get_param( 'search' ) );
+		$status    = (string) $request->get_param( 'status' );
+		$filter    = (string) $request->get_param( 'dimension_filter' );
+		$dimension = self::dimension_key( $request->get_param( 'dimension' ) );
 
-		if ( '' === $status ) {
+		if ( in_array( $filter, array( 'has', 'missing' ), true ) && ! $dimension ) {
+			return new WP_REST_Response( array( 'message' => __( 'Enter a valid width and height for this filter.', 'seeonwall-for-woocommerce' ) ), 400 );
+		}
+
+		if ( '' === $status && 'all' === $filter ) {
 			$query = wc_get_products(
 				array(
 					'status'   => self::STATUSES,
@@ -170,20 +273,7 @@ class SeeOnWall_Products_Api {
 				)
 			);
 
-			$rows = array();
-			foreach ( $query->products as $product ) {
-				$rows[] = self::row( $product );
-			}
-
-			return new WP_REST_Response(
-				array(
-					'items' => $rows,
-					'total' => (int) $query->total,
-					'pages' => (int) $query->max_num_pages,
-					'page'  => $page,
-				),
-				200
-			);
+			return self::page_response( self::rows( $query->products ), (int) $query->total, (int) $query->max_num_pages, $page );
 		}
 
 		$index = self::index( true );
@@ -199,21 +289,20 @@ class SeeOnWall_Products_Api {
 
 		$ids = array();
 		foreach ( $index['ids'] as $id ) {
-			if ( isset( $index['verdicts'][ $id ] ) && $status === $index['verdicts'][ $id ] ) {
-				$ids[] = $id;
+			$status_match    = '' === $status || ( isset( $index['verdicts'][ $id ] ) && $status === $index['verdicts'][ $id ] );
+			$dimension_match = true;
+			if ( 'has' === $filter ) {
+				$dimension_match = isset( $index['dimensions'][ $id ][ $dimension ] );
+			} elseif ( 'missing' === $filter ) {
+				$dimension_match = ! isset( $index['dimensions'][ $id ][ $dimension ] );
+			}
+			if ( $status_match && $dimension_match ) {
+				$ids[] = (int) $id;
 			}
 		}
 
 		if ( ! $ids ) {
-			return new WP_REST_Response(
-				array(
-					'items' => array(),
-					'total' => 0,
-					'pages' => 1,
-					'page'  => $page,
-				),
-				200
-			);
+			return self::page_response( array(), 0, 1, $page );
 		}
 
 		if ( '' !== $search ) {
@@ -233,43 +322,57 @@ class SeeOnWall_Products_Api {
 				)
 			);
 
-			$rows = array();
-			foreach ( $query->products as $product ) {
-				$rows[] = self::row( $product );
-			}
-
-			return new WP_REST_Response(
-				array(
-					'items' => $rows,
-					'total' => (int) $query->total,
-					'pages' => max( 1, (int) $query->max_num_pages ),
-					'page'  => $page,
-				),
-				200
-			);
+			return self::page_response( self::rows( $query->products ), (int) $query->total, max( 1, (int) $query->max_num_pages ), $page );
 		}
 
 		$total = count( $ids );
 		$pages = max( 1, (int) ceil( $total / $per_page ) );
 		$slice = array_slice( $ids, ( $page - 1 ) * $per_page, $per_page );
 
+		return self::page_response( self::rows( array_map( 'wc_get_product', $slice ) ), $total, $pages, $page );
+	}
+
+	/**
+	 * One page of products, in the shape every path through {@see self::handle_list()} returns.
+	 *
+	 * Written once because the three paths differ only in how they find the products and count
+	 * them — built four times, a field could be spelled differently on the path nobody reads.
+	 *
+	 * @param array $items Rows already through {@see self::row()}.
+	 * @param int   $total Products matching the whole query, not just this page.
+	 * @param int   $pages Number of pages that total covers.
+	 * @param int   $page  The page being returned.
+	 * @return WP_REST_Response
+	 */
+	private static function page_response( array $items, $total, $pages, $page ) {
+		return new WP_REST_Response(
+			array(
+				'items' => $items,
+				'total' => (int) $total,
+				'pages' => (int) $pages,
+				'page'  => (int) $page,
+			),
+			200
+		);
+	}
+
+	/**
+	 * Resolve a list of products into rows, skipping anything that is no longer a product.
+	 *
+	 * The index path passes ids through wc_get_product(), which returns false for a product
+	 * deleted since the index was built, so the guard earns its place on every path.
+	 *
+	 * @param array $products Products, or the falsey results of looking some up.
+	 * @return array
+	 */
+	private static function rows( array $products ) {
 		$rows = array();
-		foreach ( $slice as $id ) {
-			$product = wc_get_product( $id );
+		foreach ( $products as $product ) {
 			if ( $product instanceof WC_Product ) {
 				$rows[] = self::row( $product );
 			}
 		}
-
-		return new WP_REST_Response(
-			array(
-				'items' => $rows,
-				'total' => $total,
-				'pages' => $pages,
-				'page'  => $page,
-			),
-			200
-		);
+		return $rows;
 	}
 
 	/**
@@ -339,19 +442,19 @@ class SeeOnWall_Products_Api {
 		$thumb  = $product->get_image_id() ? wp_get_attachment_image_url( (int) $product->get_image_id(), 'thumbnail' ) : '';
 
 		return array(
-			'id'         => $product->get_id(),
-			'name'       => $product->get_name(),
-			'type'       => $product->get_type(),
-			'postStatus' => $product->get_status(),
-			'editUrl'    => add_query_arg( 'seeonwall', '1', get_edit_post_link( $product->get_id(), 'raw' ) ),
-			'permalink'  => $product->get_permalink(),
-			'thumb'      => $thumb ? $thumb : '',
-			'verdict'    => $status['verdict'],
-			'reason'     => $status['reason'],
-			'label'      => SeeOnWall_Product_Status::label( $status ),
-			'enabled'    => $status['enabled'],
-			'image'      => $status['image']['source'],
-			'size'       => array(
+			'id'              => $product->get_id(),
+			'name'            => $product->get_name(),
+			'type'            => $product->get_type(),
+			'postStatus'      => $product->get_status(),
+			'editUrl'         => add_query_arg( 'seeonwall', '1', get_edit_post_link( $product->get_id(), 'raw' ) ),
+			'permalink'       => $product->get_permalink(),
+			'thumb'           => $thumb ? $thumb : '',
+			'verdict'         => $status['verdict'],
+			'reason'          => $status['reason'],
+			'label'           => SeeOnWall_Product_Status::label( $status ),
+			'enabled'         => $status['enabled'],
+			'image'           => $status['image']['source'],
+			'size'            => array(
 				'source'    => $status['size']['source'],
 				// Whether the row is read from the page, and whether a measurement it passes
 				// over exists, so the table can tell the two page modes apart (ADR 231).
@@ -362,7 +465,9 @@ class SeeOnWall_Products_Api {
 				'sizes'     => $status['size']['sizes'],
 				'unit'      => $status['size']['unit'],
 			),
-			'frame'      => array(
+			'declaredSizes'   => SeeOnWall_Product_Meta::sizes( $product ),
+			'presetCandidate' => SeeOnWall_Product_Status::preset_candidate( $product ),
+			'frame'           => array(
 				'source' => $status['frame']['source'],
 				'name'   => $status['frame']['name'],
 				'names'  => $status['frame']['names'],
@@ -374,13 +479,15 @@ class SeeOnWall_Products_Api {
 	 * The verdict index, advanced by one chunk when asked to.
 	 *
 	 * @param bool $advance Whether to resolve the next chunk before returning.
-	 * @return array{ids: int[], verdicts: array<int, string>, complete: bool}
+	 * @return array{ids: int[], verdicts: array<int, string>, dimensions: array<int, array<string, bool>>, complete: bool}
 	 */
 	public static function index( $advance = false ) {
 		$index   = get_transient( self::INDEX_TRANSIENT );
 		$changed = false;
 
-		if ( ! is_array( $index ) || ! isset( $index['ids'], $index['verdicts'], $index['complete'] ) ) {
+		// A payload from a plugin version before the dimension map has no `dimensions` key, so
+		// the same check that rejects a malformed transient also rebuilds the older shape.
+		if ( ! is_array( $index ) || ! isset( $index['ids'], $index['verdicts'], $index['dimensions'], $index['complete'] ) ) {
 			$ids     = wc_get_products(
 				array(
 					'status'  => self::STATUSES,
@@ -391,9 +498,10 @@ class SeeOnWall_Products_Api {
 				)
 			);
 			$index   = array(
-				'ids'      => array_map( 'intval', $ids ),
-				'verdicts' => array(),
-				'complete' => empty( $ids ),
+				'ids'        => array_map( 'intval', $ids ),
+				'verdicts'   => array(),
+				'dimensions' => array(),
+				'complete'   => empty( $ids ),
 			);
 			$changed = true;
 		}
@@ -407,8 +515,12 @@ class SeeOnWall_Products_Api {
 				}
 				$product = wc_get_product( $id );
 				if ( $product instanceof WC_Product && in_array( $product->get_status(), self::STATUSES, true ) ) {
-					$status                   = SeeOnWall_Product_Status::resolve( $product );
-					$index['verdicts'][ $id ] = SeeOnWall_Product_Status::LIVE === $status['verdict'] ? SeeOnWall_Product_Status::LIVE : $status['reason'];
+					$status                     = SeeOnWall_Product_Status::resolve( $product );
+					$index['verdicts'][ $id ]   = SeeOnWall_Product_Status::LIVE === $status['verdict'] ? SeeOnWall_Product_Status::LIVE : $status['reason'];
+					$index['dimensions'][ $id ] = array();
+					foreach ( SeeOnWall_Product_Meta::sizes( $product ) as $size ) {
+						$index['dimensions'][ $id ][ SeeOnWall_Variations::format_number( $size['w'] ) . 'x' . SeeOnWall_Variations::format_number( $size['h'] ) ] = true;
+					}
 				} else {
 					// Trashed or deleted since the ids were listed: not a product with no
 					// image, a product that is no longer in the catalogue. Leave it out.
@@ -432,6 +544,147 @@ class SeeOnWall_Products_Api {
 			set_transient( self::INDEX_TRANSIENT, $index, self::INDEX_TTL );
 		}
 		return $index;
+	}
+
+	/**
+	 * Apply one reviewed operation to up to 100 parent products, or preview it.
+	 *
+	 * Every target is resolved and every requested size is validated before the first product is
+	 * saved. This keeps a malformed selection from producing a half-applied bulk edit. A
+	 * `dryRun` body flag returns the same per-product outcomes and writes nothing, so the
+	 * review the merchant confirms is computed by the code that will do the work.
+	 *
+	 * @param WP_REST_Request $request Request body.
+	 * @return WP_REST_Response
+	 */
+	public static function handle_bulk_dimensions( WP_REST_Request $request ) {
+		$body      = (array) $request->get_json_params();
+		$ids       = isset( $body['productIds'] ) && is_array( $body['productIds'] ) ? array_values( array_unique( array_map( 'absint', $body['productIds'] ) ) ) : array();
+		$operation = isset( $body['operation'] ) ? (string) $body['operation'] : '';
+		$dry_run   = ! empty( $body['dryRun'] );
+
+		if ( ! $ids || count( $ids ) > self::MAX_BULK_PRODUCTS ) {
+			return new WP_REST_Response( array( 'message' => __( 'Select between 1 and 100 products.', 'seeonwall-for-woocommerce' ) ), 400 );
+		}
+		if ( ! in_array( $operation, array( 'add', 'replace', 'remove' ), true ) ) {
+			return new WP_REST_Response( array( 'message' => __( 'Choose a valid dimension operation.', 'seeonwall-for-woocommerce' ) ), 400 );
+		}
+
+		$clean = '';
+		if ( 'remove' !== $operation ) {
+			$clean = self::requested_sizes( isset( $body['sizes'] ) ? $body['sizes'] : array() );
+			if ( ! $clean ) {
+				return new WP_REST_Response( array( 'message' => __( 'Add or replace needs at least one valid dimension.', 'seeonwall-for-woocommerce' ) ), 400 );
+			}
+		}
+
+		$products = array();
+		foreach ( $ids as $id ) {
+			$product = wc_get_product( $id );
+			if ( ! $product instanceof WC_Product || $product->is_type( 'variation' ) ) {
+				return new WP_REST_Response( array( 'message' => __( 'Every selected item must be an existing parent product.', 'seeonwall-for-woocommerce' ) ), 400 );
+			}
+			$products[] = $product;
+		}
+
+		$results = array();
+		$counts  = array(
+			'changed'   => 0,
+			'unchanged' => 0,
+			'skipped'   => 0,
+		);
+		foreach ( $products as $product ) {
+			$current = self::sizes_csv( SeeOnWall_Product_Meta::sizes( $product ) );
+			// Nothing is skipped any more: the list outranks the variations, so what is written
+			// here is what the preview will draw, on a variable product as much as a simple one.
+			// `skipped` stays in the counts, which the screen renders, and stays at zero.
+			if ( 'add' === $operation ) {
+				$result = SeeOnWall_Product_Meta::sanitize_sizes( trim( $current . ',' . $clean, ',' ) );
+			} elseif ( 'replace' === $operation ) {
+				$result = $clean;
+			} else {
+				$result = '';
+			}
+
+			$outcome = $current === $result ? 'unchanged' : 'changed';
+			++$counts[ $outcome ];
+			if ( 'changed' === $outcome && ! $dry_run ) {
+				SeeOnWall_Product_Meta::set_sizes( $product, $result );
+				$product->save();
+			}
+
+			$results[] = array(
+				'id'      => $product->get_id(),
+				'name'    => $product->get_name(),
+				'current' => SeeOnWall_Product_Meta::parse_sizes( $current ),
+				'result'  => SeeOnWall_Product_Meta::parse_sizes( $result ),
+				'outcome' => $outcome,
+				'reason'  => '',
+			);
+		}
+
+		return new WP_REST_Response( array_merge( $counts, array( 'results' => $results ) ), 200 );
+	}
+
+	/**
+	 * Return a canonical filter key for a single store-unit dimension.
+	 *
+	 * @param mixed $value Raw dimension value.
+	 * @return string Canonical key, or an empty string when it is not exactly one dimension.
+	 */
+	private static function dimension_key( $value ) {
+		$raw = is_scalar( $value ) ? (string) $value : '';
+		// sanitize_sizes() splits a list on commas, so a decimal comma from a locale that writes
+		// 29,7 would give the pair "7x42" instead of one invalid value. A single pair has no comma.
+		if ( false !== strpos( $raw, ',' ) ) {
+			return '';
+		}
+		$sizes = SeeOnWall_Product_Meta::parse_sizes( $raw );
+		if ( 1 !== count( $sizes ) ) {
+			return '';
+		}
+		return SeeOnWall_Variations::format_number( $sizes[0]['w'] ) . 'x' . SeeOnWall_Variations::format_number( $sizes[0]['h'] );
+	}
+
+	/**
+	 * The canonical CSV for the REST size array, through the same sanitizer the product fields
+	 * use: a pair that is not a positive decimal is dropped, duplicates go, and the list is
+	 * capped at {@see SeeOnWall_Product_Meta::MAX_SIZES}.
+	 *
+	 * @param mixed $sizes REST size objects.
+	 * @return string Canonical CSV, or an empty string when nothing survives.
+	 */
+	private static function requested_sizes( $sizes ) {
+		if ( ! is_array( $sizes ) ) {
+			return '';
+		}
+		$parts = array();
+		foreach ( $sizes as $size ) {
+			if ( is_array( $size ) && isset( $size['written'] ) && is_scalar( $size['written'] ) && '' !== trim( (string) $size['written'] ) ) {
+				$parts[] = trim( (string) $size['written'] );
+			} elseif ( is_array( $size ) && isset( $size['w'], $size['h'] ) && is_scalar( $size['w'] ) && is_scalar( $size['h'] ) ) {
+				$parts[] = trim( (string) $size['w'] ) . 'x' . trim( (string) $size['h'] );
+			}
+		}
+		return SeeOnWall_Product_Meta::sanitize_sizes( implode( ',', $parts ) );
+	}
+
+	/**
+	 * The canonical list form of parsed size pairs, each entry as it was written.
+	 *
+	 * Rebuilt from the numbers this would rewrite every named format on the store into its
+	 * centimetres the first time a bulk action touched the product — including the products
+	 * the same run reports as unchanged.
+	 *
+	 * @param array $sizes Parsed sizes.
+	 * @return string Canonical CSV.
+	 */
+	private static function sizes_csv( array $sizes ) {
+		$parts = array();
+		foreach ( $sizes as $size ) {
+			$parts[] = $size['written'];
+		}
+		return implode( ',', $parts );
 	}
 
 	/**
@@ -479,7 +732,7 @@ class SeeOnWall_Products_Api {
 	 */
 	public static function forget_product( $product_id ) {
 		$index = get_transient( self::INDEX_TRANSIENT );
-		if ( ! is_array( $index ) || ! isset( $index['ids'], $index['verdicts'] ) ) {
+		if ( ! is_array( $index ) || ! isset( $index['ids'], $index['verdicts'], $index['dimensions'] ) ) {
 			return;
 		}
 
@@ -490,6 +743,7 @@ class SeeOnWall_Products_Api {
 		}
 
 		unset( $index['verdicts'][ $product_id ] );
+		unset( $index['dimensions'][ $product_id ] );
 
 		$post   = get_post( $product_id );
 		$listed = $post instanceof WP_Post && 'product' === $post->post_type && in_array( $post->post_status, self::STATUSES, true );

@@ -94,6 +94,10 @@ class SeeOnWall_Product_Status {
 	 */
 	public static function flush() {
 		self::$cache = array();
+		// The offers are computed from this verdict (ADR 235), so they go with it.
+		if ( class_exists( 'SeeOnWall_Offers' ) ) {
+			SeeOnWall_Offers::flush();
+		}
 	}
 
 	/**
@@ -170,6 +174,66 @@ class SeeOnWall_Product_Status {
 	}
 
 	/**
+	 * Return the dimensions that can be copied into a local preset without reading a product page.
+	 *
+	 * The order matches {@see self::resolve_size()}: the list a merchant set by hand answers
+	 * first, and the variations behind it.
+	 *
+	 * @param WC_Product $product Product to inspect.
+	 * @return array{source: string, sizes: array<int, array{w: float, h: float}>}|null
+	 */
+	public static function preset_candidate( WC_Product $product ) {
+		$declared = SeeOnWall_Product_Meta::sizes( $product );
+		if ( $declared ) {
+			return array(
+				'source' => 'declared',
+				'sizes'  => $declared,
+			);
+		}
+
+		$variations = self::variation_sizes( $product );
+		if ( $variations ) {
+			return array(
+				'source' => 'variations',
+				'sizes'  => $variations,
+			);
+		}
+
+		$width  = $product->get_width();
+		$height = $product->get_height();
+		if ( SeeOnWall_Storefront::convert_to_cm( $width ) && SeeOnWall_Storefront::convert_to_cm( $height ) ) {
+			return array(
+				'source' => SeeOnWall_Storefront::sizes_from() && ! SeeOnWall_Storefront::page_size_only() ? 'dimensions_fallback' : 'dimensions',
+				'sizes'  => array(
+					array(
+						'w' => (float) $width,
+						'h' => (float) $height,
+					),
+				),
+			);
+		}
+
+		return null;
+	}
+
+	/**
+	 * Visible variation sizes in the store's unit, or an empty list.
+	 *
+	 * @param WC_Product $product Product to inspect.
+	 * @return array<int, array{w: float, h: float}>
+	 */
+	public static function variation_sizes( WC_Product $product ) {
+		$sizes = array();
+		foreach ( SeeOnWall_Variations::for_product( $product )['sizes'] as $size ) {
+			$sizes[] = array(
+				'w' => (float) SeeOnWall_Storefront::convert_from_cm( $size['w'] ),
+				'h' => (float) SeeOnWall_Storefront::convert_from_cm( $size['h'] ),
+			);
+		}
+		return $sizes;
+	}
+
+	/**
 	 * Which image the preview shows, per the store's `imageSource` setting.
 	 *
 	 * `first_image`: the merchant's declared image when there is one, else the product's
@@ -234,16 +298,17 @@ class SeeOnWall_Product_Status {
 		$width_cm  = SeeOnWall_Storefront::poster_width_cm( $product );
 		$height_cm = SeeOnWall_Storefront::poster_height_cm( $product );
 
-		// The declared list (ADR 208), converted from the store's unit the way the Dimensions
-		// fields are, and kept in centimetres from here on like every other size.
+		// The declared list (ADR 208), kept in centimetres from here on like every other size.
+		// The spelling the merchant used rides along: an entry written as `a4` reaches the
+		// shopper as an A4 pill, and only the entry itself still knows that (ADR 094).
 		$declared = array();
 		foreach ( SeeOnWall_Product_Meta::sizes( $product ) as $pair ) {
-			$w = SeeOnWall_Storefront::convert_to_cm( $pair['w'] );
-			$h = SeeOnWall_Storefront::convert_to_cm( $pair['h'] );
-			if ( $w && $h ) {
+			if ( $pair['cmW'] && $pair['cmH'] ) {
 				$declared[] = array(
-					'w' => (float) $w,
-					'h' => (float) $h,
+					'w'       => (float) $pair['cmW'],
+					'h'       => (float) $pair['cmH'],
+					'written' => $pair['written'],
+					'label'   => $pair['label'],
 				);
 			}
 		}
@@ -272,9 +337,13 @@ class SeeOnWall_Product_Status {
 		// What the product states about itself, before the store setting is consulted at all.
 		// A variation measures the print the shopper is buying; a list is what the merchant
 		// wrote for this one product.
-		$list = $variations['sizes'] ? $variations['sizes'] : $declared;
+		// The list on the SeeOnWall tab wins. It is the one size a merchant set by hand *for
+		// the preview*, and it exists precisely for the product whose other measurements are
+		// not the print — a variation sized as the mailer, a parent sized as the tube. A
+		// merchant who wants the variations back clears the list.
+		$list = $declared ? $declared : $variations['sizes'];
 		if ( $list ) {
-			return self::with_sizes( $result, $variations['sizes'] ? 'variations' : 'declared', $list );
+			return self::with_sizes( $result, $declared ? 'declared' : 'variations', $list );
 		}
 
 		// Then the setting. A control on the page answers for a product that states nothing,

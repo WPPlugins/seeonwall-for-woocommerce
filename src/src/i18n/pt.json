@@ -77,10 +77,10 @@
   "visibility": {
     "eyebrow": "Visibilidade dos produtos",
     "label": "Mostrar o botão em",
-    "optionAllWithDimensions": "Todos os produtos com medidas definidas",
+    "optionAllWithSize": "Todos os produtos cuja medida pode ser encontrada",
     "optionCustomField": "Apenas os produtos com a pré-visualização ativada",
     "customFieldHint": "O botão aparece apenas nos produtos onde está ativado: no editor de produto, em Dados do produto → SeeOnWall, escolha «Mostrar sempre». A edição rápida, a edição em massa e a coluna CSV «SeeOnWall preview» definem o mesmo para muitos produtos de uma vez. O produto continua a precisar de um tamanho, porque o interruptor só decide que produtos participam; não fornece o tamanho físico da impressão.",
-    "allWithDimensionsHint": "O botão aparece automaticamente em todos os produtos com largura e altura em Dados do produto → Envio → Dimensões (ou nas suas variações), sem configuração por produto. Qualquer produto pode, ainda assim, ser desativado em Dados do produto → SeeOnWall. Os produtos a que falte uma das dimensões não mostram o botão, a menos que o Tamanho do póster abaixo esteja definido como «O campo de tamanho na página do produto», que então fornece o tamanho. Precisa de um tamanho diferente das dimensões de envio? Substitua-o por produto com os filtros <code>seeonwall_poster_width_cm</code> / <code>seeonwall_poster_height_cm</code>."
+    "allWithSizeHint": "Todos os produtos que já tenham uma medida recebem o botão — não há nada a definir por produto. Tamanho do poster, mesmo abaixo, decide de onde essa medida é lida; um produto cuja medida não é encontrada não mostra botão. Para retirar o botão de um único produto, abra-o e defina Dados do produto → SeeOnWall → Pré-visualização na parede para “Nunca mostrar”. Os programadores podem substituir a medida de um produto com os filtros <code>seeonwall_poster_width_cm</code> e <code>seeonwall_poster_height_cm</code>."
   },
   "size": {
     "eyebrow": "Tamanho do poster",
@@ -88,9 +88,9 @@
     "optionDimensions": "As dimensões do produto",
     "optionPageField": "O campo de tamanho na página do produto",
     "optionPageFieldOnly": "Apenas o campo de tamanho na página do produto",
-    "dimensionsHint": "O botão usa a largura e a altura de Dados do produto → Envio → Dimensões, ou as dimensões da variação que o cliente escolheu. Um produto sem nenhuma delas não mostra botão, porque a pré-visualização precisa de um tamanho real para desenhar a impressão.",
-    "pageFieldHint": "O botão lê os tamanhos do campo onde os clientes escolhem um tamanho — uma lista pendente ou um conjunto de opções, venha de onde vier. Uma opção conta como tamanho quando se lê como <code>60x40cm</code>, <code>18x24in</code> ou <code>A4</code>; um preço a seguir não faz diferença. A pré-visualização abre no tamanho selecionado no momento e, enquanto o cliente não escolher, no mais pequeno. As dimensões do produto continuam a ser usadas quando não se consegue ler nenhum campo.",
-    "pageFieldOnlyHint": "Como acima, mas Envio → Dimensões nunca é lido: um produto cujo campo não se consegue ler não mostra botão em vez de o mostrar com o tamanho errado. Escolha esta opção se as suas dimensões medem o tubo ou o envelope em que a impressão segue. Se um campo pode ser lido só se sabe no navegador: a consola numa página de produto indica o motivo quando não consegue.",
+    "orderIntro": "A primeira destas que o produto tiver é a medida que a pré-visualização desenha:", "orderVariations": "As dimensões das suas variações — a medida que o comprador escolheu.", "orderList": "A lista em Dados do produto → SeeOnWall → Medidas de impressão.", "orderPageField": "O campo de medida na página do produto.", "orderDimensions": "Dados do produto → Envio → Dimensões.", "orderDimensionsFallback": "Dados do produto → Envio → Dimensões — apenas quando nenhum campo de medida pode ser lido.", "orderNone": "Um produto sem nenhuma delas não mostra botão: a pré-visualização precisa de uma medida real para desenhar a impressão à escala.",
+    "pageFieldHint": "Uma opção conta como medida quando se lê como <code>60x40cm</code>, <code>18x24in</code> ou <code>A4</code>; um preço a seguir não muda nada. A pré-visualização abre na medida selecionada, e na mais pequena até escolherem.",
+    "pageFieldOnlyHint": "Escolha isto quando as suas dimensões de Envio medem o tubo ou a embalagem de envio em vez da impressão. Só o navegador sabe se um campo pode ser lido: a consola numa página de produto indica o motivo quando não consegue.",
     "selectorLabel": "Campo de tamanho (opcional)",
     "selectorPlaceholder": "Encontrado automaticamente quando vazio",
     "selectorHint": "Deixe este campo vazio e o campo de tamanho é encontrado automaticamente. Preencha um seletor CSS — <code>select[name=\"size\"]</code>, por exemplo — quando a página oferece tamanhos em mais do que um campo, ou quando nenhum é encontrado. A consola do navegador indica o motivo em qualquer página de produto onde o campo não possa ser lido."
@@ -327,25 +327,45 @@
       "noCatalogue": "A sua loja ainda não tem molduras. Adicione-as no painel do SeeOnWall e depois dê a um valor de atributo do produto o nome de uma delas.",
       "manage": "Gerir molduras"
     },
+    "offers": {
+      "title": "Adicionar ao carrinho a partir da pré-visualização",
+      "blocked": "A pré-visualização não abre para este produto, por isso não há nada a adicionar.",
+      "pageSized": "O tamanho é lido de um controlo na página, por isso o servidor não consegue associar-lhe uma oferta. A pré-visualização oferece antes a página do produto.",
+      "tooMany": "Haveria mais de 250 ofertas; não há nenhuma, para que a lista fique completa. A pré-visualização oferece antes a página do produto.",
+      "none": "Nenhuma variação a oferecer.",
+      "count_one": "{{count}} oferta — a pré-visualização adiciona-a ao carrinho quando o cliente vê esse tamanho e essa moldura.",
+      "count_other": "{{count}} ofertas — a pré-visualização adiciona uma ao carrinho quando o cliente vê o seu tamanho e a sua moldura.",
+      "noneProduced": "Nenhuma oferta — a pré-visualização abre antes a página do produto. Cada linha diz porquê.",
+      "help": "Uma moldura combinada pelo cliente, um passe-partout, ou um tamanho e uma moldura partilhados por duas variações abrem sempre a página do produto: a pré-visualização nunca adivinha qual variação adicionar.",
+      "verdict": {
+        "offer": "Adicionar ao carrinho",
+        "unavailable": "não comprável ou esgotado",
+        "noSize": "sem um tamanho único",
+        "pageSized": "tamanho lido da página",
+        "unknownFrame": "o valor da moldura não está no seu catálogo de molduras",
+        "customFrame": "a moldura predefinida da loja não está no seu catálogo de molduras",
+        "anyAttribute": "um atributo «Qualquer…» deixa-a indefinida",
+        "ambiguous": "outra variação tem o mesmo tamanho e a mesma moldura",
+        "tooMany": "mais de 250 ofertas"
+      }
+    },
     "footer": "Tudo isto é guardado com o produto: prima Atualizar quando terminar.",
     "sizes": {
       "title": "Tamanhos da impressão",
       "intro": "O tamanho, ou os tamanhos, em que os compradores veem a impressão. Com vários, a pré-visualização oferece um seletor de tamanho.",
       "currentLabel": "Disponível agora",
       "currentDimensions": "{{size}}, de Envio → Dimensões.",
-      "currentReplaced": "Substituído na pré-visualização pela lista abaixo; o envio não é afetado.",
+      "currentFromList": "A lista abaixo. Envio → Dimensões não são alteradas.",
       "currentIgnored": "Não usado na pré-visualização; a loja lê o tamanho apenas na página do produto. O envio não é afetado.",
       "currentSecondTo": "Usado apenas quando o campo de tamanho na página do produto não pode ser lido.",
       "currentNone": "Ainda nada: o produto não tem largura nem altura.",
       "currentNoneListed": "Sem dimensões no produto; a pré-visualização usa a lista abaixo.",
-      "variationsRule": "Os tamanhos deste produto estão nas suas variações: a largura e a altura de cada uma. Uma lista aqui seria ignorada, por isso edite as variações.",
+      "variationsRule": "As variações deste produto têm medidas próprias. Uma lista aqui substitui-as na pré-visualização — deixe-a vazia para continuar a usar as dimensões das variações.",
       "listIntro": "Indique os tamanhos aqui quando o produto não tem variações que os contenham: uma impressão vendida em três tamanhos através de uma extensão, ou uma cujas dimensões de envio descrevem a caixa e não a impressão.",
       "listLabel": "Tamanhos da impressão",
-      "widthLabel": "Largura do tamanho {{n}}",
-      "heightLabel": "Altura do tamanho {{n}}",
-      "widthPlaceholder": "L",
-      "heightPlaceholder": "A",
-      "invalidRow": "São precisos dois números.",
+      "entryLabel": "Medida {{n}}",
+      "entryPlaceholder": "30x40", "entryHelp": "Uma medida por linha. Um par de números está em {{unit}} — 30x40. Uma medida também pode indicar a sua unidade ou nomear um formato: 12x16in, 430x510mm, a4.",
+      "invalidComma": "Use um ponto: 29.7x42. A vírgula separa uma medida da seguinte.", "invalidRow": "Não é uma medida. Experimente 30x40, a4 ou 12x16in.",
       "remove": "Remover",
       "add": "Adicionar outro tamanho",
       "addFirst": "Adicionar um tamanho",
@@ -417,6 +437,7 @@
       "private": "Privado"
     },
     "rowEdit": "Editar",
-    "rowView": "Ver"
+    "rowView": "Ver", "createPreset": "Criar predefinição", "overview": "Visão geral", "bulkActions": "Ações em massa", "viewLabel": "Vistas de produtos",
+    "bulk": { "heading": "Ações em massa de dimensões", "intro": "Reveja e atualize as dimensões de impressão guardadas. As dimensões de envio nunca são alteradas.", "dimensionFilter": "Dimensões guardadas", "dimensionPresent": "Dimensões presentes", "dimensionMissing": "Dimensão específica em falta", "dimensionQuery": "Medida a procurar", "sizeEntry": "Medida {{n}}", "sizeHelp": "Uma medida por linha. Um par de números está em {{unit}} — 30x40. Uma medida também pode indicar a sua unidade ou nomear um formato: 12x16in, 430x510mm, a4.", "sizeUnreadable": "Não é uma medida", "presetSizeUnreadable": "Cada dimensão precisa de uma largura e uma altura positivas.", "applyFilter": "Aplicar filtro", "resetFilters": "Repor filtros", "preset": "Predefinição de dimensões", "newPreset": "Nova predefinição", "editPreset": "Editar predefinição", "deletePreset": "Eliminar predefinição", "noPresets": "Crie uma predefinição.", "presetsLoadFailed": "Não foi possível carregar as predefinições.", "presetSaveFailed": "Não foi possível guardar a predefinição.", "editorHeading": "Predefinição de dimensões", "presetName": "Nome", "normalizedPreview": "Pré-visualização normalizada: {{sizes}}", "addDimension": "Adicionar dimensão", "removeDimension": "Remover dimensão", "candidateSource": "Origem: {{source}}.", "savedDimensions": "Dimensões de impressão guardadas", "effectiveDimensions": "Dimensões efetivas", "sourceLabel": "Origem efetiva", "showDetails": "Mostrar mais detalhes", "selected": "{{count}} selecionados", "selectPage": "Selecionar todos os produtos desta página", "selectProduct": "Selecionar {{name}}", "clearSelection": "Limpar seleção", "hiddenSelection": "{{count}} produtos selecionados estão ocultos.", "groupDimensions": "Medidas de impressão", "previewLabel": "Pré-visualização na parede", "groupPreview": "Pré-visualização na parede", "previewOn": "Ativar a pré-visualização na parede", "previewOff": "Desativar a pré-visualização na parede", "previewFollow": "Seguir a definição da loja", "add": "Adicionar dimensões da predefinição", "replace": "Substituir dimensões", "remove": "Remover todas as dimensões guardadas", "operationLabel": "Ação", "needSelection": "Selecione produtos abaixo.", "needPreset": "Escolha primeiro uma predefinição de medidas.", "review": "Rever alterações", "reviewHeading": "Rever alterações", "reviewCounts": "{{changed}} alterados, {{unchanged}} sem alterações, {{skipped}} ignorados.", "apply": "Aplicar alterações", "applied": "Aplicado: {{changed}} alterados, {{unchanged}} sem alterações, {{skipped}} ignorados.", "applyFailed": "Não foi possível guardar a alteração.", "confirmDestructive": "Aplicar a alteração?", "confirmDelete": "Eliminar a predefinição “{{name}}”?", "outcome": { "changed": "Será alterado", "unchanged": "Sem alterações", "skipped": "Ignorado" }, "source": { "declared": "Lista SeeOnWall guardada", "variations": "Variações", "dimensions": "Dimensões WooCommerce", "dimensions_fallback": "Dimensões WooCommerce (fallback)", "page": "Controlo da página do produto", "none": "Sem tamanho" } }
   }
 }

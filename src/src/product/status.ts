@@ -1,4 +1,6 @@
 import type { BlockReason, Draft, DraftImage, DraftSize, ProductSize, SeeOnWallProductConfig, ServerStatus } from './types'
+import { declaresUnit, splitsTheList } from './format'
+import { parseSizeEntry } from './sizeParser'
 
 /**
  * The storefront's verdict, re-derived for what the merchant has typed but not yet saved
@@ -71,9 +73,11 @@ export interface EffectiveSize {
 
 export function effectiveSize(config: SeeOnWallProductConfig, sizes: DraftSize[]): EffectiveSize {
   const { size } = config.status
-  if (size.source === 'variations') return { source: 'variations', sizes: size.sizes }
+  // The list on this tab outranks the variations: it is the size a merchant set by hand for
+  // the preview, and it exists for the product whose other measurements are not the print.
   const declared = parseDraftSizes(sizes, config.store.dimensionUnit)
   if (declared.length > 0) return { source: 'declared', sizes: declared }
+  if (size.source === 'variations') return { source: 'variations', sizes: size.sizes }
 
   // Then the setting, re-asked from scratch the way the PHP re-asks it: a list the merchant
   // clears here falls to whatever the store reads, not to "no size". The Dimensions stand
@@ -86,23 +90,37 @@ export function effectiveSize(config: SeeOnWallProductConfig, sizes: DraftSize[]
   return { source: 'none', sizes: [] }
 }
 
-const PLAIN_DECIMAL = /^\d+(\.\d+)?$/
-
-/** Whether a row is two positive plain decimals — the rule the PHP sanitiser applies. */
+/** Whether a row reads as a size at all — the rule SeeOnWall_Size_Parser applies. */
 export function isValidDraftSize(row: DraftSize): boolean {
-  return PLAIN_DECIMAL.test(row.w.trim()) && PLAIN_DECIMAL.test(row.h.trim()) && Number(row.w) > 0 && Number(row.h) > 0
+  return row.entry.trim() !== '' && !splitsTheList(row.entry) && parseSizeEntry(row.entry, 'cm') !== null
 }
 
-/** The editor's rows as centimetre pairs, skipping rows that are not two positive numbers. */
+/**
+ * A row in centimetres, or null.
+ *
+ * A bare pair means the store's dimension unit, so the store's own conversion does it — the
+ * store may be set to yards, which the ADR 094 grammar has no spelling for. An entry that
+ * declares itself is already absolute and is taken as it stands.
+ */
+export function draftSizeCm(row: DraftSize, unit: string): ProductSize | null {
+  if (splitsTheList(row.entry)) return null
+  const parsed = parseSizeEntry(row.entry, 'cm')
+  if (!parsed) return null
+  const named = parsed.label ? { label: parsed.label } : {}
+  if (declaresUnit(row.entry)) return { w: parsed.widthCm, h: parsed.heightCm, ...named }
+  return { w: toCm(parsed.widthCm, unit), h: toCm(parsed.heightCm, unit), ...named }
+}
+
+/** The editor's rows as centimetre pairs, skipping rows that do not read as a size. */
 export function parseDraftSizes(sizes: DraftSize[], unit: string): ProductSize[] {
-  return sizes.filter(isValidDraftSize).map((row) => ({ w: toCm(Number(row.w), unit), h: toCm(Number(row.h), unit) }))
+  return sizes.map((row) => draftSizeCm(row, unit)).filter((size): size is ProductSize => size !== null)
 }
 
-/** The editor's rows as the "WxH,WxH" the form submits, in the store's unit, as typed. */
+/** The editor's rows as the list the form submits, each entry exactly as typed. */
 export function serializeDraftSizes(sizes: DraftSize[]): string {
   return sizes
     .filter(isValidDraftSize)
-    .map((row) => `${Number(row.w)}x${Number(row.h)}`)
+    .map((row) => row.entry.trim().toLowerCase().replace(/\s+/g, ''))
     .join(',')
 }
 
@@ -178,7 +196,7 @@ export function savedDraftImage(config: SeeOnWallProductConfig): DraftImage | nu
 }
 
 export function savedDraftSizes(config: SeeOnWallProductConfig): DraftSize[] {
-  return (config.meta.sizes ?? []).map((pair) => ({ w: String(pair.w), h: String(pair.h) }))
+  return (config.meta.sizes ?? []).map((pair) => ({ entry: pair.written ?? `${pair.w}x${pair.h}` }))
 }
 
 export function initialDraft(config: SeeOnWallProductConfig): Draft {
