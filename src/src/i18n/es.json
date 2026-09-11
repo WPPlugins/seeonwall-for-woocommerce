@@ -79,8 +79,8 @@
     "label": "Mostrar el botón en",
     "optionAllWithSize": "Todos los productos cuya medida se puede encontrar",
     "optionCustomField": "Solo los productos con la vista previa activada",
-    "customFieldHint": "El botón aparece solo en los productos donde está activado: en el editor de producto, en Datos del producto → SeeOnWall, elige «Mostrar siempre». La edición rápida, la edición en lote y la columna CSV «SeeOnWall preview» establecen lo mismo para muchos productos a la vez. El producto sigue necesitando un tamaño, porque el interruptor solo decide qué productos participan; no aporta el tamaño físico de la lámina.",
-    "allWithSizeHint": "Todo producto que ya tenga una medida recibe el botón — no hay nada que configurar por producto. Tamaño del póster, justo debajo, decide de dónde se lee esa medida; un producto cuya medida no se encuentra no muestra botón. Para quitar el botón de un solo producto, ábrelo y pon Datos del producto → SeeOnWall → Vista previa en la pared en “No mostrar nunca”. Los desarrolladores pueden anular la medida de un producto con los filtros <code>seeonwall_poster_width_cm</code> y <code>seeonwall_poster_height_cm</code>."
+    "customFieldHint": "El botón aparece solo en los productos donde está activado: en el editor de producto, en Datos del producto → SeeOnWall, elige «Mostrar siempre». La edición rápida, la edición en lote y la columna CSV «SeeOnWall preview» establecen lo mismo para muchos productos a la vez. Activar un producto no le da una medida: sigue necesitando una de Tamaño del póster, más abajo, o no muestra botón.",
+    "allWithSizeHint": "Todo producto al que SeeOnWall pueda encontrarle una medida recibe el botón — no hay nada que configurar por producto. Tamaño del póster, justo debajo, decide de dónde se lee esa medida; un producto cuya medida no se encuentra no muestra botón. Para quitar el botón de un solo producto, ábrelo y pon Datos del producto → SeeOnWall → Vista previa en la pared en “No mostrar nunca”."
   },
   "size": {
     "eyebrow": "Tamaño del póster",
@@ -88,12 +88,12 @@
     "optionDimensions": "Las dimensiones del producto",
     "optionPageField": "El campo de tamaño de la página del producto",
     "optionPageFieldOnly": "Solo el campo de tamaño de la página del producto",
-    "orderIntro": "La primera de estas que tenga el producto es la medida que dibuja la vista previa:", "orderVariations": "Las dimensiones de sus variaciones — la medida que eligió el comprador.", "orderList": "La lista en Datos del producto → SeeOnWall → Medidas de impresión.", "orderPageField": "El campo de medida en la página del producto.", "orderDimensions": "Datos del producto → Envío → Dimensiones.", "orderDimensionsFallback": "Datos del producto → Envío → Dimensiones — solo cuando no se puede leer ningún campo de medida.", "orderNone": "Un producto sin ninguna de ellas no muestra botón: la vista previa necesita una medida real para dibujar la lámina a escala.",
-    "pageFieldHint": "Una opción cuenta como medida cuando se lee como <code>60x40cm</code>, <code>18x24in</code> o <code>A4</code>; un precio después no cambia nada. La vista previa abre en la medida seleccionada, y en la más pequeña hasta que elijan.",
-    "pageFieldOnlyHint": "Elige esto cuando tus dimensiones de Envío midan el tubo o el embalaje en que se envía la lámina, y no la lámina. Si un campo se puede leer solo lo sabe el navegador: la consola en una página de producto indica el motivo cuando no se puede.",
+    "orderIntro": "La primera de estas que tenga el producto es la medida que dibuja la vista previa:", "orderVariations": "Las dimensiones de la variación que eligió el comprador.", "orderList": "La lista en Datos del producto → SeeOnWall → Medidas de impresión.", "orderPageField": "El campo de medida en la página del producto.", "orderDimensions": "Datos del producto → Envío → Dimensiones.", "orderDimensionsFallback": "Datos del producto → Envío → Dimensiones — solo cuando no se puede leer ningún campo de medida.", "orderNone": "Un producto sin ninguna de ellas no muestra botón: la vista previa necesita una medida real para dibujar la lámina a escala.",
+    "pageFieldHint": "El desplegable de tamaños de tus páginas de producto se encuentra solo — no hay nada que configurar por producto. Una opción cuenta como medida cuando se lee como <code>60x40cm</code>, <code>18x24in</code> o <code>A4</code>; un precio después no cambia nada. La vista previa abre en la medida seleccionada, y en la más pequeña hasta que elijan.",
+    "pageFieldOnlyHint": "Elige esto cuando tus dimensiones de Envío midan el tubo o el embalaje en que se envía la lámina, y no la lámina. Las dimensiones de las variaciones se omiten por el mismo motivo, así que una lista en Datos del producto → SeeOnWall → Tamaños de la lámina es la única medida que puedes darle aquí a un producto. Un producto cuyo campo de tamaño no se puede leer no muestra botón: mejor ninguna vista previa que una con la medida equivocada.",
     "selectorLabel": "Campo de tamaño (opcional)",
     "selectorPlaceholder": "Vacío: se busca automáticamente",
-    "selectorHint": "Déjalo vacío y el campo se busca automáticamente. Escribe un selector CSS — por ejemplo <code>select[name=\"size\"]</code> — cuando la página ofrezca tamaños en más de un campo o cuando no se encuentre ninguno. La consola del navegador indica el motivo en cada página de producto donde el campo no se puede leer."
+    "selectorHint": "Déjalo vacío: el campo de tamaño se encuentra solo. Rellénalo solo si el botón ofrece medidas equivocadas o ninguna, lo que ocurre cuando una página tiene más de un desplegable que parece de tamaños. Admite un selector CSS, por ejemplo <code>select[name=\"size\"]</code>: quien hizo tu tema puede darte el correcto, y la consola del navegador en una página de producto le dice qué ha fallado."
   },
   "button": {
     "eyebrow": "Botón en la tienda",
@@ -138,13 +138,13 @@
     "styleMatch": "Igualar mi botón «Añadir al carrito»",
     "styleHint": "Igualar copia la tipografía, el tamaño, las esquinas y el espaciado del botón de tu tema, para que el botón encaje en tu tienda sin que consultes ni un solo valor.",
     "matchColors": "Igualar también los colores",
-    "matchColorsHint": "Desactivado por defecto: un color distinto mantiene los dos botones diferenciados. Al activarlo se borran los colores de abajo; define uno de nuevo para anular el color copiado.",
+    "matchColorsHint": "Desactivado por defecto, para que los compradores sigan distinguiendo los dos botones. Al activarlo se borran los colores de abajo; define uno de nuevo para anular el color copiado.",
     "shape": "Forma del botón",
     "shapeSolid": "Sólido",
     "shapeOutline": "Contorno",
     "shapeGlyph": "Icono y texto",
     "shapeIcon": "Solo icono",
-    "shapeHint": "Cada forma usa los ajustes de color que puede aplicar. Las formas sin relleno ignoran el color de fondo, y «Icono y texto» usa solo el color del texto, que pinta tanto el icono como la etiqueta. Con «Solo icono», el texto del botón se mantiene como información sobre herramientas y como etiqueta para lectores de pantalla.",
+    "shapeHint": "Sólido y Contorno muestran la etiqueta completa. Icono y texto es la etiqueta con un icono pequeño; Solo icono es el icono a secas, y el texto del botón se mantiene como información sobre herramientas y para lectores de pantalla. Los ajustes de color de abajo siguen la forma que elijas.",
     "framePresetsHint": "Los marcos que vende tu tienda se configuran en el panel de SeeOnWall, y la vista previa los muestra en lugar de nuestros colores genéricos.",
     "framePresetsCta": "Gestionar marcos",
     "tabLink": "¿Buscas la posición, los colores y las etiquetas del botón? Están en la pestaña Botón."
@@ -158,7 +158,7 @@
     "archives": "La página de la tienda y los archivos de categoría, etiqueta y atributo",
     "search": "Resultados de búsqueda",
     "pages": "Cuadrículas de productos en otras páginas (inicio, páginas de destino, entradas)",
-    "placementHint": "El icono solo aparece a los compradores que ya tienen una pared configurada, y solo en los productos que reciben el botón. Los productos cuyo tamaño se lee de un campo de la página de producto quedan fuera: una ficha no tiene ese campo.",
+    "placementHint": "El icono solo aparece a los compradores que ya tienen una pared configurada, y solo en los productos a los que SeeOnWall puede dar una medida sin abrir la página de producto. Si Tamaño del póster lee un campo de la página de producto, quedan los productos con una lista de Tamaños de la lámina o con dimensiones de variación: una ficha no tiene campo de tamaño.",
     "iconPosition": "Posición del icono en la ficha de producto",
     "iconPositionHint": "Elige la esquina que tu tema deja libre. Un corazón de lista de deseos, una insignia de oferta o un botón de compra rápida en la misma esquina taparían el icono.",
     "positionTopRight": "Arriba a la derecha",
@@ -167,7 +167,7 @@
     "positionBottomLeft": "Abajo a la izquierda",
     "positionTopCenter": "Arriba, centrado",
     "positionBottomCenter": "Abajo, centrado",
-    "quotaShared": "Cada póster que un comprador previsualiza desde un listado cuenta como una vista de póster, de la misma cuota que el visualizador completo; consulta Uso actual en la pestaña Ajustes. Esta función amplía dónde aparecen las vistas previas; no añade cuota."
+    "quotaShared": "Cada póster que un comprador previsualiza desde un listado cuenta como una vista de póster, de la misma cuota que las vistas previas abiertas con el botón; consulta Uso actual en la pestaña Ajustes. Esta función amplía dónde aparecen las vistas previas; no añade cuota."
   },
   "image": {
     "eyebrow": "Imagen de la lámina",
@@ -407,7 +407,13 @@
     "colSize": "Tamaño de la lámina",
     "colImage": "Imagen del póster",
     "colFrame": "Marco",
+    "colFastPreview": "Listo para vista rápida",
     "colButton": "Botón",
+    "fastPreview": {
+      "yes": "Se abre desde una ficha de producto",
+      "no": "No desde una ficha",
+      "fromPage": "Su medida está en la página de producto"
+    },
     "empty": "Aún no hay productos.",
     "emptyFiltered": "Ningún producto coincide.",
     "count_one": "{{count}} producto",

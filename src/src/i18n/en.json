@@ -79,8 +79,8 @@
     "label": "Show the button on",
     "optionAllWithSize": "All products where a size can be found",
     "optionCustomField": "Only products with the preview enabled",
-    "customFieldHint": "The button appears only on products where it’s switched on — in the product editor, under Product data → SeeOnWall, choose “Always show”. Quick edit, bulk edit and the “SeeOnWall preview” CSV column set the same thing for many products at once. The product still needs a size, because the switch only decides which products opt in; it doesn’t supply the print’s physical size.",
-    "allWithSizeHint": "Every product that already has a size gets the button — nothing to set per product. Poster size, just below, decides where that size is read from; a product whose size cannot be found shows no button. To take the button off a single product, open it and set Product data → SeeOnWall → Wall preview to “Never show”. Developers can override a product’s size with the <code>seeonwall_poster_width_cm</code> and <code>seeonwall_poster_height_cm</code> filters."
+    "customFieldHint": "The button appears only on products where it’s switched on — in the product editor, under Product data → SeeOnWall, choose “Always show”. Quick edit, bulk edit and the “SeeOnWall preview” CSV column set the same thing for many products at once. Switching a product on does not give it a size: it still needs one from Poster size below, or it shows no button.",
+    "allWithSizeHint": "Every product SeeOnWall can find a size for gets the button — nothing to set per product. Poster size, just below, decides where that size is read from; a product whose size cannot be found shows no button. To take the button off a single product, open it and set Product data → SeeOnWall → Wall preview to “Never show”."
   },
   "size": {
     "eyebrow": "Poster size",
@@ -88,12 +88,12 @@
     "optionDimensions": "The product’s dimensions",
     "optionPageField": "The size field on the product page",
     "optionPageFieldOnly": "The size field on the product page, only",
-    "orderIntro": "The first of these that a product has is the size the preview draws:", "orderVariations": "Its variations’ dimensions — the size the shopper picked.", "orderList": "The list under Product data → SeeOnWall → Print sizes.", "orderPageField": "The size field on the product page.", "orderDimensions": "Product data → Shipping → Dimensions.", "orderDimensionsFallback": "Product data → Shipping → Dimensions — only when no size field can be read.", "orderNone": "A product with none of these shows no button: the preview needs a real size to draw the print at true scale.",
-    "pageFieldHint": "An option counts as a size when it reads like <code>60x40cm</code>, <code>18x24in</code> or <code>A4</code>; a price after it makes no difference. The preview opens at the size the shopper has selected, or the smallest one until they pick.",
-    "pageFieldOnlyHint": "Pick this when your Shipping → Dimensions measure the tube or the mailer the print is posted in rather than the print itself. Whether a field can be read is only known in the browser, so the console on a product page names the reason when it cannot.",
+    "orderIntro": "The first of these that a product has is the size the preview draws:", "orderVariations": "The dimensions of the variation the shopper picked.", "orderList": "The list under Product data → SeeOnWall → Print sizes.", "orderPageField": "The size field on the product page.", "orderDimensions": "Product data → Shipping → Dimensions.", "orderDimensionsFallback": "Product data → Shipping → Dimensions — only when no size field can be read.", "orderNone": "A product with none of these shows no button: the preview needs a real size to draw the print at true scale.",
+    "pageFieldHint": "The size dropdown on your product pages is found on its own — nothing to set per product. An option counts as a size when it reads like <code>60x40cm</code>, <code>18x24in</code> or <code>A4</code>; a price after it makes no difference. The preview opens at the size the shopper has selected, or the smallest one until they pick.",
+    "pageFieldOnlyHint": "Pick this when your Shipping → Dimensions measure the tube or the mailer the print is posted in rather than the print itself. Variation dimensions are left out for the same reason, so a list under Product data → SeeOnWall → Print sizes is the only size you can give a product here. A product whose size field cannot be read shows no button — no preview is better than one at the wrong size.",
     "selectorLabel": "Size field (optional)",
     "selectorPlaceholder": "Found automatically when empty",
-    "selectorHint": "Leave this empty and the field is found automatically. Fill in a CSS selector — <code>select[name=\"size\"]</code>, for example — when the page offers sizes in more than one field, or when none is found. The browser console names the reason on any product page where the field cannot be read."
+    "selectorHint": "Leave this empty — the size field is found on its own. Fill it in only if the button offers the wrong sizes or none at all, which happens when a page has more than one dropdown that looks like sizes. It takes a CSS selector, such as <code>select[name=\"size\"]</code> — whoever built your theme can give you the right one, and the browser console on a product page tells them what went wrong."
   },
   "button": {
     "eyebrow": "Storefront button",
@@ -138,13 +138,13 @@
     "styleMatch": "Match my Add to cart button",
     "styleHint": "Matching copies your theme button's font, size, corners and spacing, so the button fits your shop without you looking up a single value.",
     "matchColors": "Also match its colors",
-    "matchColorsHint": "Off by default — a different color keeps the two buttons tellable apart. Turning it on clears the colors below; set one again to override the matched color.",
+    "matchColorsHint": "Off by default, so shoppers can still tell the two buttons apart. Turning it on clears the colors below; set one again to override the matched color.",
     "shape": "Button shape",
     "shapeSolid": "Solid",
     "shapeOutline": "Outline",
     "shapeGlyph": "Icon and text",
     "shapeIcon": "Icon only",
-    "shapeHint": "Every shape takes the colour settings it can use. The shapes with no fill ignore the background colour; Icon and text uses the text colour alone, which paints both the mark and the label. With Icon only, the button text stays as the tooltip and the screen-reader label.",
+    "shapeHint": "Solid and Outline show the full label. Icon and text is the label with a small mark; Icon only is the mark alone, and the button text stays as the tooltip and for screen readers. The color settings below follow the shape you pick.",
     "framePresetsHint": "Frames your shop sells are set up in the SeeOnWall dashboard, and the preview shows them in place of our generic colours.",
     "framePresetsCta": "Manage frames",
     "tabLink": "Looking for the button’s position, colours and labels? They’re on the Button tab."
@@ -158,7 +158,7 @@
     "archives": "The shop page and category, tag and attribute archives",
     "search": "Search results",
     "pages": "Product grids on other pages (homepage, landing pages, posts)",
-    "placementHint": "The icon appears only for shoppers who already have a wall set up, and only on products that get the button. Products sized from a field on the product page are left out — a card has no such field.",
+    "placementHint": "The icon appears only for shoppers who already have a wall set up, and only on products SeeOnWall can size without opening the product page. If Poster size reads a field on the product page, that leaves the products with a Print sizes list or variation dimensions — a card has no size field on it.",
     "iconPosition": "Icon position on the product card",
     "iconPositionHint": "Pick the corner your theme leaves free. A wishlist heart, a sale badge or a quick-add button in the same corner would hide the icon.",
     "positionTopRight": "Top right",
@@ -167,7 +167,7 @@
     "positionBottomLeft": "Bottom left",
     "positionTopCenter": "Top centre",
     "positionBottomCenter": "Bottom centre",
-    "quotaShared": "Every poster a shopper previews from a listing counts as a poster view, from the same allowance as the full visualizer — see Current usage on the Settings tab. This feature widens where previews appear; it does not add allowance."
+    "quotaShared": "Every poster a shopper previews from a listing counts as a poster view, from the same allowance as previews opened from the button — see Current usage on the Settings tab. This feature widens where previews appear; it does not add allowance."
   },
   "image": {
     "eyebrow": "Poster image",
@@ -407,7 +407,13 @@
     "colSize": "Print size",
     "colImage": "Poster image",
     "colFrame": "Frame",
+    "colFastPreview": "Ready for fast preview",
     "colButton": "Button",
+    "fastPreview": {
+      "yes": "Opens from a product card",
+      "no": "Not on a card",
+      "fromPage": "Its size is on the product page"
+    },
     "empty": "No products yet.",
     "emptyFiltered": "No products match.",
     "count_one": "{{count}} product",

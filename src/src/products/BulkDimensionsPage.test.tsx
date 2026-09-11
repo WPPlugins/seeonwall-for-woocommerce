@@ -53,6 +53,7 @@ function row(overrides: Partial<ProductRow> = {}): ProductRow {
     image: 'gallery',
     size: { source: 'declared', sizesFrom: '', ignored: '', widthCm: null, heightCm: null, sizes: [{ w: 30, h: 40 }], unit: 'cm' },
     frame: { source: 'none', name: '', names: [] },
+    fastPreview: false,
     declaredSizes: [{ w: 30, h: 40 }],
     presetCandidate: null,
     ...overrides,

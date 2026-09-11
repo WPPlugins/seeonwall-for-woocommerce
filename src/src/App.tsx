@@ -414,7 +414,9 @@ function ButtonCustomizer({
               <p>{t('size.orderIntro')}</p>
               <ol className="seeonwall-size-order">
                 <li>{t('size.orderList')}</li>
-                <li>{t('size.orderVariations')}</li>
+                {/* The strict mode reads no variation size either (ADR 239), so the line that
+                    promises one has to go with the Dimensions line below it. */}
+                {settings.sizeSource !== 'page_field_only' && <li>{t('size.orderVariations')}</li>}
                 {READS_PAGE.includes(settings.sizeSource) && <li>{t('size.orderPageField')}</li>}
                 {settings.sizeSource !== 'page_field_only' && (
                   <li>{t(READS_PAGE.includes(settings.sizeSource) ? 'size.orderDimensionsFallback' : 'size.orderDimensions')}</li>

@@ -160,21 +160,26 @@ class SeeOnWall_Catalogue_Preview {
 	 * Whether a product can open in the fast wall preview.
 	 *
 	 * The product-page verdict (ADR 208), plus one more condition: the size has to be one the
-	 * server knows. A product sized from the size control of its own page (ADR 185) is live
-	 * there, because the control is on that page — but a card has no such control, so there is
-	 * nothing to read the size from, and an icon that opened onto a preview with no size would
+	 * server states outright. A product sized from the size control of its own page (ADR 185) is
+	 * live there, because the control is on that page — but a card has no such control, so there
+	 * is nothing to read the size from, and an icon that opened onto a preview with no size would
 	 * be a broken control.
 	 *
+	 * A fallback is not a size the server states (ADR 239). Under `page_field` a product with
+	 * Dimensions carries both, and on its own page the control answers first; from a card there
+	 * is no control, so the icon would quietly open at the measurement the shopper would never
+	 * have seen. `sizesFrom` is what tells the two apart, and it is empty exactly when nothing on
+	 * the page was going to outrank the number in the record.
+	 *
 	 * Still per product on a store that reads the page (ADR 231): one whose sizes are listed on
-	 * the SeeOnWall tab is sized by the server and keeps its icon, while one that would be sized
-	 * from the control does not have a control on a card.
+	 * the SeeOnWall tab, or stated by its variations, is sized by the server and keeps its icon.
 	 *
 	 * @param WC_Product $product The product.
 	 * @return bool
 	 */
 	public static function is_eligible( WC_Product $product ) {
 		$status = SeeOnWall_Product_Status::resolve( $product );
-		return SeeOnWall_Product_Status::LIVE === $status['verdict'] && 'page' !== $status['size']['source'];
+		return SeeOnWall_Product_Status::LIVE === $status['verdict'] && '' === $status['size']['sizesFrom'];
 	}
 
 	/**

@@ -177,7 +177,9 @@ class SeeOnWall_Product_Status {
 	 * Return the dimensions that can be copied into a local preset without reading a product page.
 	 *
 	 * The order matches {@see self::resolve_size()}: the list a merchant set by hand answers
-	 * first, and the variations behind it.
+	 * first, and the variations behind it. Deliberately also under the strict page mode, which
+	 * reads no variation size itself (ADR 239): seeding a list from the variations is how a
+	 * store on that mode gives such a product a size, so the numbers are offered here.
 	 *
 	 * @param WC_Product $product Product to inspect.
 	 * @return array{source: string, sizes: array<int, array{w: float, h: float}>}|null
@@ -288,7 +290,9 @@ class SeeOnWall_Product_Status {
 	 * The setting decides the rest. It offers the product's Dimensions, or a control on the
 	 * product page (ADR 185) with those Dimensions behind it, or that control alone. The last is
 	 * for the shop whose Dimensions measure what the print is posted in: there the fallback would
-	 * draw the postal tube at true scale, and no preview is better than a wrong one.
+	 * draw the postal tube at true scale, and no preview is better than a wrong one — and for the
+	 * same reason it reads no variation size either, which leaves the list on the tab as the only
+	 * size such a store can state on the server (ADR 239).
 	 *
 	 * @param WC_Product $product The product.
 	 * @return array{source: string, widthCm: float|null, heightCm: float|null, sizes: array, sizesFrom: string, ignored: string, unit: string, dimensions: array|null, declared: array}
@@ -332,8 +336,6 @@ class SeeOnWall_Product_Status {
 			'declared'   => $declared,
 		);
 
-		$variations = SeeOnWall_Variations::for_product( $product );
-
 		// What the product states about itself, before the store setting is consulted at all.
 		// A variation measures the print the shopper is buying; a list is what the merchant
 		// wrote for this one product.
@@ -341,7 +343,16 @@ class SeeOnWall_Product_Status {
 		// the preview*, and it exists precisely for the product whose other measurements are
 		// not the print — a variation sized as the mailer, a parent sized as the tube. A
 		// merchant who wants the variations back clears the list.
-		$list = $declared ? $declared : $variations['sizes'];
+		//
+		// The strict page mode reads no variation size either (ADR 239). A store that says its
+		// own measurements are not the print says it of every measurement it keeps, and a shop
+		// that posts rolled carries the tube on the variation as readily as on the parent. The
+		// list on the tab stays the exception: it is written for the preview and nothing else.
+		$variations = SeeOnWall_Storefront::page_size_only()
+			? array()
+			: SeeOnWall_Variations::for_product( $product )['sizes'];
+
+		$list = $declared ? $declared : $variations;
 		if ( $list ) {
 			return self::with_sizes( $result, $declared ? 'declared' : 'variations', $list );
 		}

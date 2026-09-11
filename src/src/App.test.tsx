@@ -422,7 +422,7 @@ describe('saving the button settings', () => {
     const rails = await screen.findByLabelText('Related and upsell products on product pages')
     expect((screen.getByLabelText('Search results') as HTMLInputElement).checked).toBe(true)
     // A paid plan reads what a preview costs beside the switch that spends it (ADR 175).
-    expect(screen.getByText(/same allowance as the full visualizer/)).toBeTruthy()
+    expect(screen.getByText(/same allowance as previews opened from the button/)).toBeTruthy()
 
     await user.click(rails)
     await user.selectOptions(screen.getByLabelText('Icon position on the product card'), 'bottom_left')
@@ -443,7 +443,7 @@ describe('saving the button settings', () => {
     expect(rails.disabled).toBe(true)
     expect(screen.getByText(/available on the Basic, Premium and Ultra plans/)).toBeTruthy()
     // No spending note for a feature the plan cannot reach.
-    expect(screen.queryByText(/same allowance as the full visualizer/)).toBeNull()
+    expect(screen.queryByText(/same allowance as previews opened from the button/)).toBeNull()
   })
 
   it('leaves the fast wall preview listings editable while the plan is unknown', async () => {

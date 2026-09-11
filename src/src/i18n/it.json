@@ -79,8 +79,8 @@
     "label": "Mostra il pulsante su",
     "optionAllWithSize": "Tutti i prodotti di cui si può trovare una misura",
     "optionCustomField": "Solo i prodotti con l’anteprima attivata",
-    "customFieldHint": "Il pulsante compare solo sui prodotti in cui è attivato: nell’editor del prodotto, in Dati prodotto → SeeOnWall, scegli «Mostra sempre». La modifica rapida, la modifica in blocco e la colonna CSV «SeeOnWall preview» impostano la stessa cosa per molti prodotti insieme. Il prodotto ha comunque bisogno di una dimensione, perché l’interruttore decide solo quali prodotti partecipano; non fornisce la dimensione fisica della stampa.",
-    "allWithSizeHint": "Ogni prodotto che ha già una misura riceve il pulsante — non c’è nulla da impostare per prodotto. Misura del poster, subito sotto, decide da dove viene letta quella misura; un prodotto la cui misura non si trova non mostra il pulsante. Per togliere il pulsante da un singolo prodotto, aprilo e imposta Dati prodotto → SeeOnWall → Anteprima a parete su “Non mostrare mai”. Gli sviluppatori possono sovrascrivere la misura di un prodotto con i filtri <code>seeonwall_poster_width_cm</code> e <code>seeonwall_poster_height_cm</code>."
+    "customFieldHint": "Il pulsante compare solo sui prodotti in cui è attivato: nell’editor del prodotto, in Dati prodotto → SeeOnWall, scegli «Mostra sempre». La modifica rapida, la modifica in blocco e la colonna CSV «SeeOnWall preview» impostano la stessa cosa per molti prodotti insieme. Attivare un prodotto non gli dà una misura: gliene serve comunque una da Misura del poster, qui sotto, altrimenti non mostra il pulsante.",
+    "allWithSizeHint": "Ogni prodotto a cui SeeOnWall riesce a trovare una misura riceve il pulsante — non c’è nulla da impostare per prodotto. Misura del poster, subito sotto, decide da dove viene letta quella misura; un prodotto la cui misura non si trova non mostra il pulsante. Per togliere il pulsante da un singolo prodotto, aprilo e imposta Dati prodotto → SeeOnWall → Anteprima a parete su “Non mostrare mai”."
   },
   "size": {
     "eyebrow": "Dimensione del poster",
@@ -88,12 +88,12 @@
     "optionDimensions": "Le dimensioni del prodotto",
     "optionPageField": "Il campo dimensione nella pagina prodotto",
     "optionPageFieldOnly": "Solo il campo dimensione nella pagina del prodotto",
-    "orderIntro": "La prima di queste che il prodotto ha è la misura che l’anteprima disegna:", "orderVariations": "Le dimensioni delle sue varianti — la misura scelta dall’acquirente.", "orderList": "L’elenco in Dati prodotto → SeeOnWall → Misure di stampa.", "orderPageField": "Il campo della misura sulla pagina prodotto.", "orderDimensions": "Dati prodotto → Spedizione → Dimensioni.", "orderDimensionsFallback": "Dati prodotto → Spedizione → Dimensioni — solo quando nessun campo misura può essere letto.", "orderNone": "Un prodotto senza nessuna di queste non mostra il pulsante: l’anteprima ha bisogno di una misura reale per disegnare la stampa in scala.",
-    "pageFieldHint": "Un’opzione conta come misura quando si legge come <code>60x40cm</code>, <code>18x24in</code> o <code>A4</code>; un prezzo dopo non cambia nulla. L’anteprima si apre sulla misura selezionata, e sulla più piccola finché non se ne sceglie una.",
-    "pageFieldOnlyHint": "Scegli questo quando le tue dimensioni di Spedizione misurano il tubo o l’imballo di spedizione anziché la stampa. Solo il browser sa se un campo può essere letto: la console su una pagina prodotto ne indica il motivo quando non può.",
+    "orderIntro": "La prima di queste che il prodotto ha è la misura che l’anteprima disegna:", "orderVariations": "Le dimensioni della variazione scelta dall’acquirente.", "orderList": "L’elenco in Dati prodotto → SeeOnWall → Misure di stampa.", "orderPageField": "Il campo della misura sulla pagina prodotto.", "orderDimensions": "Dati prodotto → Spedizione → Dimensioni.", "orderDimensionsFallback": "Dati prodotto → Spedizione → Dimensioni — solo quando nessun campo misura può essere letto.", "orderNone": "Un prodotto senza nessuna di queste non mostra il pulsante: l’anteprima ha bisogno di una misura reale per disegnare la stampa in scala.",
+    "pageFieldHint": "Il menu delle misure sulle tue pagine prodotto viene trovato da solo — non c’è nulla da impostare per prodotto. Un’opzione conta come misura quando si legge come <code>60x40cm</code>, <code>18x24in</code> o <code>A4</code>; un prezzo dopo non cambia nulla. L’anteprima si apre sulla misura selezionata, e sulla più piccola finché non se ne sceglie una.",
+    "pageFieldOnlyHint": "Scegli questo quando le tue dimensioni di Spedizione misurano il tubo o l’imballo di spedizione anziché la stampa. Le dimensioni delle variazioni vengono escluse per lo stesso motivo, quindi un elenco in Dati prodotto → SeeOnWall → Dimensioni della stampa è l’unica misura che puoi dare qui a un prodotto. Un prodotto il cui campo delle misure non può essere letto non mostra il pulsante: nessuna anteprima è meglio di una con la misura sbagliata.",
     "selectorLabel": "Campo dimensione (facoltativo)",
     "selectorPlaceholder": "Vuoto: viene trovato automaticamente",
-    "selectorHint": "Lascia vuoto e il campo viene trovato automaticamente. Inserisci un selettore CSS — per esempio <code>select[name=\"size\"]</code> — quando la pagina offre dimensioni in più di un campo o quando non ne viene trovato nessuno. La console del browser indica il motivo in ogni pagina prodotto in cui il campo non può essere letto."
+    "selectorHint": "Lascia vuoto: il campo delle misure viene trovato da solo. Compilalo solo se il pulsante offre le misure sbagliate o nessuna, cosa che succede quando una pagina ha più di un menu che sembra di misure. Accetta un selettore CSS, per esempio <code>select[name=\"size\"]</code>: chi ha realizzato il tuo tema può darti quello giusto, e la console del browser su una pagina prodotto gli dice cosa non ha funzionato."
   },
   "button": {
     "eyebrow": "Pulsante nel negozio",
@@ -138,13 +138,13 @@
     "styleMatch": "Abbina al pulsante «Aggiungi al carrello»",
     "styleHint": "L'abbinamento copia carattere, dimensione, angoli e spaziatura del pulsante del tuo tema, così il pulsante si adatta al negozio senza che tu cerchi un solo valore.",
     "matchColors": "Abbina anche i colori",
-    "matchColorsHint": "Disattivato per impostazione predefinita: un colore diverso rende i due pulsanti distinguibili. Attivarlo azzera i colori sotto; impostane uno di nuovo per sovrascrivere il colore copiato.",
+    "matchColorsHint": "Disattivato per impostazione predefinita, così i clienti distinguono ancora i due pulsanti. Attivarlo azzera i colori sotto; impostane uno di nuovo per sovrascrivere il colore copiato.",
     "shape": "Forma del pulsante",
     "shapeSolid": "Pieno",
     "shapeOutline": "Contorno",
     "shapeGlyph": "Icona e testo",
     "shapeIcon": "Solo icona",
-    "shapeHint": "Ogni forma usa le impostazioni di colore che può applicare. Le forme senza riempimento ignorano il colore di sfondo e «Icona e testo» usa solo il colore del testo, che colora sia l’icona sia l’etichetta. Con «Solo icona», il testo del pulsante resta come descrizione comando ed etichetta per i lettori di schermo.",
+    "shapeHint": "Pieno e Contorno mostrano l’etichetta completa. Icona e testo è l’etichetta con una piccola icona; Solo icona è la sola icona, e il testo del pulsante resta come descrizione comando e per i lettori di schermo. Le impostazioni di colore qui sotto seguono la forma che scegli.",
     "framePresetsHint": "Le cornici che vende il tuo negozio si configurano nella dashboard SeeOnWall, e l’anteprima le mostra al posto dei nostri colori generici.",
     "framePresetsCta": "Gestisci le cornici",
     "tabLink": "Cerchi posizione, colori ed etichette del pulsante? Sono nella scheda Pulsante."
@@ -158,7 +158,7 @@
     "archives": "La pagina del negozio e gli archivi di categoria, tag e attributo",
     "search": "Risultati di ricerca",
     "pages": "Griglie di prodotti in altre pagine (home, landing page, articoli)",
-    "placementHint": "L'icona compare solo ai clienti che hanno già impostato una parete, e solo sui prodotti che ricevono il pulsante. I prodotti la cui misura viene letta da un campo della pagina prodotto sono esclusi: una scheda non ha quel campo.",
+    "placementHint": "L’icona compare solo ai clienti che hanno già impostato una parete, e solo sui prodotti a cui SeeOnWall può dare una misura senza aprire la pagina prodotto. Se Misura del poster legge un campo della pagina prodotto, restano i prodotti con un elenco Dimensioni della stampa o con dimensioni delle variazioni: una scheda non ha un campo delle misure.",
     "iconPosition": "Posizione dell'icona sulla scheda prodotto",
     "iconPositionHint": "Scegli l'angolo che il tuo tema lascia libero. Un cuore della lista dei desideri, un badge di sconto o un pulsante di acquisto rapido nello stesso angolo coprirebbero l'icona.",
     "positionTopRight": "In alto a destra",
@@ -167,7 +167,7 @@
     "positionBottomLeft": "In basso a sinistra",
     "positionTopCenter": "In alto, al centro",
     "positionBottomCenter": "In basso, al centro",
-    "quotaShared": "Ogni poster che un cliente visualizza in anteprima da un elenco conta come una visualizzazione del poster, dalla stessa quota del visualizzatore completo — vedi Utilizzo attuale nella scheda Impostazioni. Questa funzione amplia dove compaiono le anteprime; non aggiunge quota."
+    "quotaShared": "Ogni poster che un cliente visualizza in anteprima da un elenco conta come una visualizzazione del poster, dalla stessa quota delle anteprime aperte con il pulsante — vedi Utilizzo attuale nella scheda Impostazioni. Questa funzione amplia dove compaiono le anteprime; non aggiunge quota."
   },
   "image": {
     "eyebrow": "Immagine del poster",
@@ -407,7 +407,13 @@
     "colSize": "Dimensione della stampa",
     "colImage": "Immagine del poster",
     "colFrame": "Cornice",
+    "colFastPreview": "Pronto per l’anteprima rapida",
     "colButton": "Pulsante",
+    "fastPreview": {
+      "yes": "Si apre da una scheda prodotto",
+      "no": "Non da una scheda",
+      "fromPage": "La sua misura è sulla pagina prodotto"
+    },
     "empty": "Ancora nessun prodotto.",
     "emptyFiltered": "Nessun prodotto corrisponde.",
     "count_one": "{{count}} prodotto",

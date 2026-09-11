@@ -64,7 +64,7 @@ interface ListQuery {
 export function useProductList({ page, perPage, search, status, dimensionFilter, dimension, failedKey }: ListQuery) {
   const { t } = useTranslation()
   const [run, setRun] = useState(0)
-  const [list, setList] = useState<{ key: string; rows: ProductRow[]; total: number; pages: number; error: string | null } | null>(null)
+  const [list, setList] = useState<{ key: string; rows: ProductRow[]; total: number; pages: number; fastPreviewOn: boolean; error: string | null } | null>(null)
   const key = `${page}|${search}|${status}|${dimensionFilter ?? ''}|${dimension ?? ''}|${run}`
 
   useEffect(() => {
@@ -72,14 +72,14 @@ export function useProductList({ page, perPage, search, status, dimensionFilter,
     getProducts({ page, perPage, search, status, dimensionFilter, dimension })
       .then((result) => {
         if (cancelled) return
-        setList({ key, rows: result.items, total: result.total, pages: Math.max(1, result.pages), error: null })
+        setList({ key, rows: result.items, total: result.total, pages: Math.max(1, result.pages), fastPreviewOn: result.fastPreviewOn, error: null })
       })
       .catch((err: unknown) => {
         if (cancelled) return
         // A verdict or dimension filter needs the whole catalogue resolved; the server says so
         // with 409 while it is still working, and the summary poll is what finishes the work.
         const message = err instanceof ApiError && err.status === 409 ? t('products.indexingFilter') : t(failedKey)
-        setList((current) => ({ key, rows: current?.rows ?? [], total: current?.total ?? 0, pages: current?.pages ?? 1, error: message }))
+        setList((current) => ({ key, rows: current?.rows ?? [], total: current?.total ?? 0, pages: current?.pages ?? 1, fastPreviewOn: current?.fastPreviewOn ?? false, error: message }))
       })
     return () => {
       cancelled = true
@@ -96,6 +96,7 @@ export function useProductList({ page, perPage, search, status, dimensionFilter,
     rows: list?.rows ?? null,
     total: list?.total ?? 0,
     pages: list?.pages ?? 1,
+    fastPreviewOn: list?.fastPreviewOn ?? false,
     loading: list?.key !== key,
     error: list?.key === key ? list.error : null,
     reload,

@@ -235,6 +235,18 @@
 #seeonwall-settings-root .seeonwall-products__col-frame { width: 10%; }
 #seeonwall-settings-root .seeonwall-products__col-button { width: 19%; }
 
+/* The seventh column is only on a store that shows the fast preview icon somewhere, so its
+   width cannot simply be added: seven widths summing over 100% are scaled down together, and
+   the Button select is the cell that cannot afford it — its longest option is a sentence. The
+   whole set is therefore restated for the seven-column table, summing to 100% again. */
+#seeonwall-settings-root .seeonwall-products__table--fast .seeonwall-products__col-product { width: 26%; }
+#seeonwall-settings-root .seeonwall-products__table--fast .seeonwall-products__col-status { width: 13%; }
+#seeonwall-settings-root .seeonwall-products__table--fast .seeonwall-products__col-size { width: 11%; }
+#seeonwall-settings-root .seeonwall-products__table--fast .seeonwall-products__col-image { width: 11%; }
+#seeonwall-settings-root .seeonwall-products__table--fast .seeonwall-products__col-frame { width: 9%; }
+#seeonwall-settings-root .seeonwall-products__table--fast .seeonwall-products__col-fast { width: 10%; }
+#seeonwall-settings-root .seeonwall-products__table--fast .seeonwall-products__col-button { width: 20%; }
+
 #seeonwall-settings-root .seeonwall-products__table td {
   vertical-align: middle;
 }

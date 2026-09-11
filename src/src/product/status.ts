@@ -64,6 +64,9 @@ export function effectiveImage(config: SeeOnWallProductConfig, image: DraftImage
  * What the product states about itself first — its variations, then the list on this tab — and
  * only then whatever the store setting reads (ADR 231). Only the list is edited here, so only it
  * comes from the draft.
+ *
+ * The variations are not re-asked: the PHP has already applied the store setting to them, and
+ * the strict page mode keeps them out of the status altogether (ADR 239).
  */
 export interface EffectiveSize {
   source: 'variations' | 'declared' | 'dimensions' | 'page' | 'none'

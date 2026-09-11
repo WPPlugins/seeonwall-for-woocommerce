@@ -79,8 +79,8 @@
     "label": "Afficher le bouton sur",
     "optionAllWithSize": "Tous les produits dont la taille peut être trouvée",
     "optionCustomField": "Uniquement les produits où l’aperçu est activé",
-    "customFieldHint": "Le bouton n’apparaît que sur les produits où il est activé : dans l’éditeur de produit, sous Données produit → SeeOnWall, choisissez « Toujours afficher ». La modification rapide, la modification groupée et la colonne CSV « SeeOnWall preview » règlent la même chose pour de nombreux produits à la fois. Le produit a toujours besoin d’une taille, car l’interrupteur décide seulement quels produits participent ; il ne fournit pas la taille physique du tirage.",
-    "allWithSizeHint": "Tout produit qui a déjà une taille reçoit le bouton — rien à régler produit par produit. Taille du poster, juste en dessous, décide d’où cette taille est lue ; un produit dont la taille est introuvable n’affiche pas de bouton. Pour retirer le bouton d’un seul produit, ouvrez-le et réglez Données produit → SeeOnWall → Aperçu mural sur « Ne jamais afficher ». Les développeurs peuvent remplacer la taille d’un produit avec les filtres <code>seeonwall_poster_width_cm</code> et <code>seeonwall_poster_height_cm</code>."
+    "customFieldHint": "Le bouton n’apparaît que sur les produits où il est activé : dans l’éditeur de produit, sous Données produit → SeeOnWall, choisissez « Toujours afficher ». La modification rapide, la modification groupée et la colonne CSV « SeeOnWall preview » règlent la même chose pour de nombreux produits à la fois. Activer un produit ne lui donne pas de taille : il lui en faut toujours une depuis Taille du poster, ci-dessous, sinon aucun bouton n’apparaît.",
+    "allWithSizeHint": "Tout produit auquel SeeOnWall peut trouver une taille reçoit le bouton — rien à régler produit par produit. Taille du poster, juste en dessous, décide d’où cette taille est lue ; un produit dont la taille est introuvable n’affiche pas de bouton. Pour retirer le bouton d’un seul produit, ouvrez-le et réglez Données produit → SeeOnWall → Aperçu mural sur « Ne jamais afficher »."
   },
   "size": {
     "eyebrow": "Taille de l’affiche",
@@ -88,12 +88,12 @@
     "optionDimensions": "Les dimensions du produit",
     "optionPageField": "Le champ de taille de la page produit",
     "optionPageFieldOnly": "Uniquement le champ de taille de la page produit",
-    "orderIntro": "La première de ces sources que le produit possède est la taille que dessine l’aperçu :", "orderVariations": "Les dimensions de ses variations — la taille choisie par l’acheteur.", "orderList": "La liste sous Données produit → SeeOnWall → Tailles d’impression.", "orderPageField": "Le champ de taille sur la page produit.", "orderDimensions": "Données produit → Expédition → Dimensions.", "orderDimensionsFallback": "Données produit → Expédition → Dimensions — uniquement si aucun champ de taille ne peut être lu.", "orderNone": "Un produit qui n’en a aucune n’affiche pas de bouton : l’aperçu a besoin d’une taille réelle pour dessiner le tirage à l’échelle.",
-    "pageFieldHint": "Une option compte comme une taille quand elle se lit comme <code>60x40cm</code>, <code>18x24in</code> ou <code>A4</code> ; un prix après ne change rien. L’aperçu s’ouvre sur la taille sélectionnée, et sur la plus petite tant qu’aucune n’est choisie.",
-    "pageFieldOnlyHint": "Choisissez ceci lorsque vos dimensions d’Expédition mesurent le tube ou l’emballage d’envoi plutôt que le tirage. Seul le navigateur sait si un champ peut être lu : la console sur une page produit en donne la raison sinon.",
+    "orderIntro": "La première de ces sources que le produit possède est la taille que dessine l’aperçu :", "orderVariations": "Les dimensions de la variation choisie par l’acheteur.", "orderList": "La liste sous Données produit → SeeOnWall → Tailles d’impression.", "orderPageField": "Le champ de taille sur la page produit.", "orderDimensions": "Données produit → Expédition → Dimensions.", "orderDimensionsFallback": "Données produit → Expédition → Dimensions — uniquement si aucun champ de taille ne peut être lu.", "orderNone": "Un produit qui n’en a aucune n’affiche pas de bouton : l’aperçu a besoin d’une taille réelle pour dessiner le tirage à l’échelle.",
+    "pageFieldHint": "Le menu de tailles de vos pages produit est trouvé tout seul — rien à régler produit par produit. Une option compte comme une taille quand elle se lit comme <code>60x40cm</code>, <code>18x24in</code> ou <code>A4</code> ; un prix après ne change rien. L’aperçu s’ouvre sur la taille sélectionnée, et sur la plus petite tant qu’aucune n’est choisie.",
+    "pageFieldOnlyHint": "Choisissez ceci lorsque vos dimensions d’Expédition mesurent le tube ou l’emballage d’envoi plutôt que le tirage. Les dimensions des variations sont écartées pour la même raison : une liste dans Données produit → SeeOnWall → Tailles du tirage est alors la seule taille que vous pouvez donner à un produit. Un produit dont le champ de taille ne peut pas être lu n’affiche pas de bouton — pas d’aperçu vaut mieux qu’un aperçu à la mauvaise taille.",
     "selectorLabel": "Champ de taille (facultatif)",
     "selectorPlaceholder": "Vide : recherché automatiquement",
-    "selectorHint": "Laissez ce champ vide et il sera trouvé automatiquement. Saisissez un sélecteur CSS — par exemple <code>select[name=\"size\"]</code> — lorsque la page propose des tailles dans plusieurs champs ou qu’aucun n’est trouvé. La console du navigateur en donne la raison sur chaque page produit où le champ ne peut pas être lu."
+    "selectorHint": "Laissez ce champ vide : le champ de taille est trouvé tout seul. Ne le remplissez que si le bouton propose les mauvaises tailles ou aucune, ce qui arrive quand une page a plusieurs menus qui ressemblent à des tailles. Il attend un sélecteur CSS, par exemple <code>select[name=\"size\"]</code> — la personne qui a fait votre thème peut vous donner le bon, et la console du navigateur sur une page produit lui dit ce qui a échoué."
   },
   "button": {
     "eyebrow": "Bouton de la boutique",
@@ -138,13 +138,13 @@
     "styleMatch": "Harmoniser avec « Ajouter au panier »",
     "styleHint": "L'harmonisation reprend la police, la taille, les angles et l'espacement du bouton de votre thème, pour que le bouton s'accorde à votre boutique sans que vous cherchiez la moindre valeur.",
     "matchColors": "Reprendre aussi les couleurs",
-    "matchColorsHint": "Désactivé par défaut — une couleur différente distingue les deux boutons. L'activer efface les couleurs ci-dessous ; redéfinissez-en une pour remplacer la couleur copiée.",
+    "matchColorsHint": "Désactivé par défaut, pour que les clients distinguent toujours les deux boutons. L’activer efface les couleurs ci-dessous ; redéfinissez-en une pour remplacer la couleur copiée.",
     "shape": "Forme du bouton",
     "shapeSolid": "Plein",
     "shapeOutline": "Contour",
     "shapeGlyph": "Icône et texte",
     "shapeIcon": "Icône seule",
-    "shapeHint": "Chaque forme reprend les réglages de couleur qu’elle peut appliquer. Les formes sans fond ignorent la couleur de fond, et « Icône et texte » n’utilise que la couleur du texte, qui colore à la fois l’icône et le libellé. Avec « Icône seule », le texte du bouton reste l’infobulle et l’étiquette pour les lecteurs d’écran.",
+    "shapeHint": "Plein et Contour affichent le libellé complet. Icône et texte, c’est le libellé avec une petite icône ; Icône seule, c’est l’icône seule, et le texte du bouton reste l’infobulle et l’étiquette pour les lecteurs d’écran. Les réglages de couleur ci-dessous suivent la forme choisie.",
     "framePresetsHint": "Les cadres que vend votre boutique se configurent dans le tableau de bord SeeOnWall, et l’aperçu les affiche à la place de nos couleurs génériques.",
     "framePresetsCta": "Gérer les cadres",
     "tabLink": "Vous cherchez la position, les couleurs et les libellés du bouton ? Ils sont dans l’onglet Bouton."
@@ -158,7 +158,7 @@
     "archives": "La page boutique et les archives de catégorie, d'étiquette et d'attribut",
     "search": "Les résultats de recherche",
     "pages": "Les grilles de produits des autres pages (accueil, pages de destination, articles)",
-    "placementHint": "L'icône n'apparaît que pour les clients qui ont déjà configuré un mur, et seulement sur les produits qui reçoivent le bouton. Les produits dont la taille est lue dans un champ de la page produit sont exclus : une fiche n'a pas ce champ.",
+    "placementHint": "L’icône n’apparaît que pour les clients qui ont déjà configuré un mur, et seulement sur les produits auxquels SeeOnWall peut donner une taille sans ouvrir la page produit. Si Taille du poster lit un champ de la page produit, il reste les produits ayant une liste Tailles du tirage ou des dimensions de variation : une fiche n’a pas de champ de taille.",
     "iconPosition": "Position de l'icône sur la fiche produit",
     "iconPositionHint": "Choisissez le coin que votre thème laisse libre. Un cœur de liste d'envies, un badge de promotion ou un bouton d'achat rapide dans le même coin masqueraient l'icône.",
     "positionTopRight": "En haut à droite",
@@ -167,7 +167,7 @@
     "positionBottomLeft": "En bas à gauche",
     "positionTopCenter": "En haut, centré",
     "positionBottomCenter": "En bas, centré",
-    "quotaShared": "Chaque affiche qu'un client prévisualise depuis une liste compte comme une vue d'affiche, sur le même quota que le visualiseur complet — voir Utilisation actuelle dans l'onglet Réglages. Cette fonction élargit les endroits où les aperçus apparaissent ; elle n'ajoute pas de quota."
+    "quotaShared": "Chaque affiche qu’un client prévisualise depuis une liste compte comme une vue d’affiche, sur le même quota que les aperçus ouverts avec le bouton — voir Utilisation actuelle dans l’onglet Réglages. Cette fonction élargit les endroits où les aperçus apparaissent ; elle n’ajoute pas de quota."
   },
   "image": {
     "eyebrow": "Image de l’affiche",
@@ -407,7 +407,13 @@
     "colSize": "Taille du tirage",
     "colImage": "Image de l’affiche",
     "colFrame": "Cadre",
+    "colFastPreview": "Prêt pour l’aperçu rapide",
     "colButton": "Bouton",
+    "fastPreview": {
+      "yes": "S’ouvre depuis une fiche produit",
+      "no": "Pas depuis une fiche",
+      "fromPage": "Sa taille est sur la page produit"
+    },
     "empty": "Pas encore de produits.",
     "emptyFiltered": "Aucun produit ne correspond.",
     "count_one": "{{count}} produit",

@@ -79,8 +79,8 @@
     "label": "Mostrar o botão em",
     "optionAllWithSize": "Todos os produtos cuja medida pode ser encontrada",
     "optionCustomField": "Apenas os produtos com a pré-visualização ativada",
-    "customFieldHint": "O botão aparece apenas nos produtos onde está ativado: no editor de produto, em Dados do produto → SeeOnWall, escolha «Mostrar sempre». A edição rápida, a edição em massa e a coluna CSV «SeeOnWall preview» definem o mesmo para muitos produtos de uma vez. O produto continua a precisar de um tamanho, porque o interruptor só decide que produtos participam; não fornece o tamanho físico da impressão.",
-    "allWithSizeHint": "Todos os produtos que já tenham uma medida recebem o botão — não há nada a definir por produto. Tamanho do poster, mesmo abaixo, decide de onde essa medida é lida; um produto cuja medida não é encontrada não mostra botão. Para retirar o botão de um único produto, abra-o e defina Dados do produto → SeeOnWall → Pré-visualização na parede para “Nunca mostrar”. Os programadores podem substituir a medida de um produto com os filtros <code>seeonwall_poster_width_cm</code> e <code>seeonwall_poster_height_cm</code>."
+    "customFieldHint": "O botão aparece apenas nos produtos onde está ativado: no editor de produto, em Dados do produto → SeeOnWall, escolha «Mostrar sempre». A edição rápida, a edição em massa e a coluna CSV «SeeOnWall preview» definem o mesmo para muitos produtos de uma vez. Ativar um produto não lhe dá um tamanho: continua a precisar de um a partir de Tamanho do poster, abaixo, ou não mostra botão.",
+    "allWithSizeHint": "Todos os produtos a que o SeeOnWall consiga encontrar uma medida recebem o botão — não há nada a definir por produto. Tamanho do poster, mesmo abaixo, decide de onde essa medida é lida; um produto cuja medida não é encontrada não mostra botão. Para retirar o botão de um único produto, abra-o e defina Dados do produto → SeeOnWall → Pré-visualização na parede para “Nunca mostrar”."
   },
   "size": {
     "eyebrow": "Tamanho do poster",
@@ -88,12 +88,12 @@
     "optionDimensions": "As dimensões do produto",
     "optionPageField": "O campo de tamanho na página do produto",
     "optionPageFieldOnly": "Apenas o campo de tamanho na página do produto",
-    "orderIntro": "A primeira destas que o produto tiver é a medida que a pré-visualização desenha:", "orderVariations": "As dimensões das suas variações — a medida que o comprador escolheu.", "orderList": "A lista em Dados do produto → SeeOnWall → Medidas de impressão.", "orderPageField": "O campo de medida na página do produto.", "orderDimensions": "Dados do produto → Envio → Dimensões.", "orderDimensionsFallback": "Dados do produto → Envio → Dimensões — apenas quando nenhum campo de medida pode ser lido.", "orderNone": "Um produto sem nenhuma delas não mostra botão: a pré-visualização precisa de uma medida real para desenhar a impressão à escala.",
-    "pageFieldHint": "Uma opção conta como medida quando se lê como <code>60x40cm</code>, <code>18x24in</code> ou <code>A4</code>; um preço a seguir não muda nada. A pré-visualização abre na medida selecionada, e na mais pequena até escolherem.",
-    "pageFieldOnlyHint": "Escolha isto quando as suas dimensões de Envio medem o tubo ou a embalagem de envio em vez da impressão. Só o navegador sabe se um campo pode ser lido: a consola numa página de produto indica o motivo quando não consegue.",
+    "orderIntro": "A primeira destas que o produto tiver é a medida que a pré-visualização desenha:", "orderVariations": "As dimensões da variação que o comprador escolheu.", "orderList": "A lista em Dados do produto → SeeOnWall → Medidas de impressão.", "orderPageField": "O campo de medida na página do produto.", "orderDimensions": "Dados do produto → Envio → Dimensões.", "orderDimensionsFallback": "Dados do produto → Envio → Dimensões — apenas quando nenhum campo de medida pode ser lido.", "orderNone": "Um produto sem nenhuma delas não mostra botão: a pré-visualização precisa de uma medida real para desenhar a impressão à escala.",
+    "pageFieldHint": "O campo de tamanhos nas suas páginas de produto é encontrado sozinho — não há nada a definir por produto. Uma opção conta como medida quando se lê como <code>60x40cm</code>, <code>18x24in</code> ou <code>A4</code>; um preço a seguir não muda nada. A pré-visualização abre na medida selecionada, e na mais pequena até escolherem.",
+    "pageFieldOnlyHint": "Escolha isto quando as suas dimensões de Envio medem o tubo ou a embalagem de envio em vez da impressão. As dimensões das variações ficam de fora pelo mesmo motivo, por isso uma lista em Dados do produto → SeeOnWall → Tamanhos da impressão é o único tamanho que pode dar aqui a um produto. Um produto cujo campo de tamanho não possa ser lido não mostra botão: mais vale nenhuma pré-visualização do que uma com a medida errada.",
     "selectorLabel": "Campo de tamanho (opcional)",
     "selectorPlaceholder": "Encontrado automaticamente quando vazio",
-    "selectorHint": "Deixe este campo vazio e o campo de tamanho é encontrado automaticamente. Preencha um seletor CSS — <code>select[name=\"size\"]</code>, por exemplo — quando a página oferece tamanhos em mais do que um campo, ou quando nenhum é encontrado. A consola do navegador indica o motivo em qualquer página de produto onde o campo não possa ser lido."
+    "selectorHint": "Deixe vazio: o campo de tamanho é encontrado sozinho. Preencha-o só se o botão oferecer os tamanhos errados ou nenhum, o que acontece quando uma página tem mais do que um campo com ar de tamanhos. Aceita um seletor CSS, por exemplo <code>select[name=\"size\"]</code>: quem fez o seu tema pode dar-lhe o certo, e a consola do navegador numa página de produto diz-lhe o que falhou."
   },
   "button": {
     "eyebrow": "Botão na loja",
@@ -138,13 +138,13 @@
     "styleMatch": "Combinar com o meu botão Adicionar ao carrinho",
     "styleHint": "Combinar copia o tipo de letra, o tamanho, os cantos e o espaçamento do botão do seu tema, para que o botão encaixe na sua loja sem que tenha de procurar um único valor.",
     "matchColors": "Combinar também as cores",
-    "matchColorsHint": "Desligado por predefinição — uma cor diferente mantém os dois botões distinguíveis. Ao ligar, as cores abaixo são limpas; defina uma outra vez para prevalecer sobre a cor copiada.",
+    "matchColorsHint": "Desligado por predefinição, para que os clientes continuem a distinguir os dois botões. Ao ligar, as cores abaixo são limpas; defina uma outra vez para prevalecer sobre a cor copiada.",
     "shape": "Forma do botão",
     "shapeSolid": "Preenchido",
     "shapeOutline": "Contorno",
     "shapeGlyph": "Ícone e texto",
     "shapeIcon": "Só ícone",
-    "shapeHint": "Cada forma usa as definições de cor que lhe servem. As formas sem preenchimento ignoram a cor de fundo; Ícone e texto usa apenas a cor do texto, que pinta tanto o símbolo como a etiqueta. Com Só ícone, o texto do botão fica como dica e como etiqueta para leitores de ecrã.",
+    "shapeHint": "Preenchido e Contorno mostram a etiqueta completa. Ícone e texto é a etiqueta com um pequeno ícone; Só ícone é apenas o ícone, e o texto do botão fica como dica e para leitores de ecrã. As definições de cor abaixo seguem a forma que escolher.",
     "framePresetsHint": "As molduras que a sua loja vende configuram-se no painel do SeeOnWall, e a pré-visualização mostra-as em vez das nossas cores genéricas.",
     "framePresetsCta": "Gerir molduras",
     "tabLink": "Procura a posição, as cores e as etiquetas do botão? Estão no separador Botão."
@@ -158,7 +158,7 @@
     "archives": "A página da loja e os arquivos de categoria, etiqueta e atributo",
     "search": "Resultados de pesquisa",
     "pages": "Grelhas de produtos noutras páginas (página inicial, landing pages, artigos)",
-    "placementHint": "O ícone só aparece a clientes que já têm uma parede configurada, e só em produtos que recebem o botão. Os produtos cujo tamanho é lido de um campo na página de produto ficam de fora: uma ficha não tem esse campo.",
+    "placementHint": "O ícone só aparece a clientes que já têm uma parede configurada, e só em produtos a que o SeeOnWall consiga dar uma medida sem abrir a página de produto. Se Tamanho do poster ler um campo na página de produto, ficam os produtos com uma lista de Tamanhos da impressão ou com dimensões das variações: uma ficha não tem campo de tamanho.",
     "iconPosition": "Posição do ícone na ficha de produto",
     "iconPositionHint": "Escolha o canto que o seu tema deixa livre. Um coração de lista de desejos, um selo de promoção ou um botão de compra rápida no mesmo canto tapariam o ícone.",
     "positionTopRight": "Canto superior direito",
@@ -167,7 +167,7 @@
     "positionBottomLeft": "Canto inferior esquerdo",
     "positionTopCenter": "Em cima, ao centro",
     "positionBottomCenter": "Em baixo, ao centro",
-    "quotaShared": "Cada póster que um cliente pré-visualiza a partir de uma listagem conta como uma visualização de póster, da mesma quota do visualizador completo — veja Utilização atual no separador Definições. Esta funcionalidade alarga onde as pré-visualizações aparecem; não acrescenta quota."
+    "quotaShared": "Cada póster que um cliente pré-visualiza a partir de uma listagem conta como uma visualização de póster, da mesma quota das pré-visualizações abertas com o botão — veja Utilização atual no separador Definições. Esta funcionalidade alarga onde as pré-visualizações aparecem; não acrescenta quota."
   },
   "image": {
     "eyebrow": "Imagem do poster",
@@ -407,7 +407,13 @@
     "colSize": "Tamanho da impressão",
     "colImage": "Imagem do póster",
     "colFrame": "Moldura",
+    "colFastPreview": "Pronto para pré-visualização rápida",
     "colButton": "Botão",
+    "fastPreview": {
+      "yes": "Abre a partir de uma ficha de produto",
+      "no": "Não a partir de uma ficha",
+      "fromPage": "O seu tamanho está na página de produto"
+    },
     "empty": "Ainda sem produtos.",
     "emptyFiltered": "Nenhum produto corresponde.",
     "count_one": "{{count}} produto",

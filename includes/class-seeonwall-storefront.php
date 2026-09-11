@@ -220,10 +220,18 @@ class SeeOnWall_Storefront {
 		$variations = SeeOnWall_Variations::for_product( $product );
 
 		$frames = SeeOnWall_Frame_Presets::for_product( $product );
-		// Never in competition with `sizes_from` (ADR 231): variations outrank the store
-		// setting, so a product whose variations state sizes is one the server sizes, and
-		// mount_html() does not ask it to read the page at all.
-		$sizes_vary  = count( $variations['sizes'] ) > 1;
+		// A map goes out only for the product the resolver really sized from its variations.
+		// The script writes a width and a height onto the mount as the shopper picks, so for
+		// any other product it would overwrite the answer mount_html() already wrote with the
+		// one thing that lost: the list on the SeeOnWall tab, which outranks the variations
+		// (ADR 208), or the control on the page under the strict mode, which reads no variation
+		// size at all (ADR 239). Asking the resolver is what keeps the two in step; counting the
+		// variations here answers a different question than the one the mount was built from.
+		//
+		// One distinct size is not a choice, and its map would carry the parent's measurement
+		// for every variation that states none of its own — so the count still decides too.
+		$sizes_vary  = 'variations' === SeeOnWall_Product_Status::resolve( $product )['size']['source']
+			&& count( $variations['sizes'] ) > 1;
 		$frames_vary = SeeOnWall_Frame_Presets::varies( $frames );
 
 		if ( ! $sizes_vary && ! $frames_vary ) {
@@ -502,7 +510,9 @@ class SeeOnWall_Storefront {
 	 *
 	 * True for the store that has said its Dimensions measure what the print is posted in. Such
 	 * a product shows no button until the control answers, because a preview drawn at the size
-	 * of the tube is worse than no preview.
+	 * of the tube is worse than no preview. WooCommerce keeps the same field on a variation, so
+	 * this refuses a variation size too (ADR 239), and the list on the SeeOnWall tab is the only
+	 * size such a store can state on the server.
 	 *
 	 * @return bool
 	 */

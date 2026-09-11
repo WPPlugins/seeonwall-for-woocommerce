@@ -75,14 +75,22 @@ describe('effectiveSize', () => {
 
   it('lets the product answer for itself before either page mode', () => {
     // What the product states — its variations, or the list on the tab — is set per product and
-    // by hand, so it answers whatever the store is configured to read (ADR 231).
+    // by hand, so it answers whatever the store is configured to read (ADR 231). The strict mode
+    // is the exception for the variations, and the PHP settles that before the status is built:
+    // it reports 'page' there, never 'variations' (ADR 239).
     const withVariations = { ...status, size: { ...status.size, source: 'variations' as const, widthCm: null, heightCm: null, sizes: [{ w: 30, h: 40 }, { w: 50, h: 70 }], dimensions: null } }
+    const fallbackStore = { ...config.store, sizeSource: 'page_field' as const }
+    expect(effectiveSize({ ...config, store: fallbackStore, status: withVariations }, []).source).toBe('variations')
 
+    // The list on the tab answers under either mode, because the merchant wrote it here.
     for (const sizeSource of ['page_field', 'page_field_only'] as const) {
       const store = { ...config.store, sizeSource }
-      expect(effectiveSize({ ...config, store, status: withVariations }, []).source).toBe('variations')
       expect(effectiveSize({ ...config, store }, [{ entry: '21x29.7' }]).source).toBe('declared')
     }
+
+    // And clearing it under the strict mode leaves the control, not the variations behind it.
+    const strict = { ...config, store: { ...config.store, sizeSource: 'page_field_only' as const }, status: { ...status, size: { ...status.size, source: 'page' as const, widthCm: null, heightCm: null, sizes: [], sizesFrom: 'auto', dimensions: null } } }
+    expect(effectiveSize(strict, []).source).toBe('page')
   })
 
   it('keeps the Dimensions behind the control in one page mode and not the other', () => {

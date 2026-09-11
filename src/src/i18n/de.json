@@ -79,8 +79,8 @@
     "label": "Button anzeigen bei",
     "optionAllWithSize": "Alle Produkte, für die eine Größe gefunden wird",
     "optionCustomField": "Nur Produkten mit aktivierter Vorschau",
-    "customFieldHint": "Der Button erscheint nur bei Produkten, bei denen er eingeschaltet ist — wählen Sie im Produkteditor unter Produktdaten → SeeOnWall „Immer anzeigen“. Schnellbearbeitung, Mehrfachbearbeitung und die CSV-Spalte „SeeOnWall preview“ setzen dasselbe für viele Produkte auf einmal. Das Produkt braucht weiterhin eine Größe, denn der Schalter entscheidet nur, welche Produkte teilnehmen; die physische Größe des Drucks liefert er nicht.",
-    "allWithSizeHint": "Jedes Produkt, das bereits eine Größe hat, bekommt den Button — pro Produkt ist nichts einzustellen. Poster-Größe, direkt darunter, entscheidet, woher diese Größe gelesen wird; ein Produkt, dessen Größe nicht gefunden wird, zeigt keinen Button. Um den Button bei einem einzelnen Produkt zu entfernen, öffnen Sie es und setzen Produktdaten → SeeOnWall → Wandvorschau auf „Nie anzeigen“. Entwickler können die Größe eines Produkts mit den Filtern <code>seeonwall_poster_width_cm</code> und <code>seeonwall_poster_height_cm</code> überschreiben."
+    "customFieldHint": "Der Button erscheint nur bei Produkten, bei denen er eingeschaltet ist — wählen Sie im Produkteditor unter Produktdaten → SeeOnWall „Immer anzeigen“. Schnellbearbeitung, Mehrfachbearbeitung und die CSV-Spalte „SeeOnWall preview“ setzen dasselbe für viele Produkte auf einmal. Das Einschalten gibt dem Produkt keine Größe: Es braucht weiterhin eine aus Poster-Größe darunter, sonst zeigt es keinen Button.",
+    "allWithSizeHint": "Jedes Produkt, für das SeeOnWall eine Größe findet, bekommt den Button — pro Produkt ist nichts einzustellen. Poster-Größe, direkt darunter, entscheidet, woher diese Größe gelesen wird; ein Produkt, dessen Größe nicht gefunden wird, zeigt keinen Button. Um den Button bei einem einzelnen Produkt zu entfernen, öffnen Sie es und setzen Produktdaten → SeeOnWall → Wandvorschau auf „Nie anzeigen“."
   },
   "size": {
     "eyebrow": "Postergröße",
@@ -88,12 +88,12 @@
     "optionDimensions": "Den Maßen des Produkts",
     "optionPageField": "Dem Größenfeld auf der Produktseite",
     "optionPageFieldOnly": "Nur das Größenfeld auf der Produktseite",
-    "orderIntro": "Die erste dieser Angaben, die ein Produkt hat, ist die Größe, die die Vorschau zeichnet:", "orderVariations": "Die Maße seiner Varianten — die Größe, die der Käufer gewählt hat.", "orderList": "Die Liste unter Produktdaten → SeeOnWall → Druckgrößen.", "orderPageField": "Das Größenfeld auf der Produktseite.", "orderDimensions": "Produktdaten → Versand → Maße.", "orderDimensionsFallback": "Produktdaten → Versand → Maße — nur wenn kein Größenfeld gelesen werden kann.", "orderNone": "Ein Produkt ohne eine dieser Angaben zeigt keinen Button: Die Vorschau braucht eine echte Größe, um den Druck maßstabsgetreu zu zeichnen.",
-    "pageFieldHint": "Eine Option gilt als Größe, wenn sie wie <code>60x40cm</code>, <code>18x24in</code> oder <code>A4</code> aussieht; ein Preis dahinter macht keinen Unterschied. Die Vorschau öffnet in der gewählten Größe, bis zur Wahl in der kleinsten.",
-    "pageFieldOnlyHint": "Wählen Sie dies, wenn Ihre Maße unter Versand die Rolle oder den Versandkarton messen und nicht den Druck selbst. Ob ein Feld gelesen werden kann, weiß nur der Browser — die Konsole auf einer Produktseite nennt den Grund, wenn es nicht geht.",
+    "orderIntro": "Die erste dieser Angaben, die ein Produkt hat, ist die Größe, die die Vorschau zeichnet:", "orderVariations": "Die Maße der Variante, die der Käufer gewählt hat.", "orderList": "Die Liste unter Produktdaten → SeeOnWall → Druckgrößen.", "orderPageField": "Das Größenfeld auf der Produktseite.", "orderDimensions": "Produktdaten → Versand → Maße.", "orderDimensionsFallback": "Produktdaten → Versand → Maße — nur wenn kein Größenfeld gelesen werden kann.", "orderNone": "Ein Produkt ohne eine dieser Angaben zeigt keinen Button: Die Vorschau braucht eine echte Größe, um den Druck maßstabsgetreu zu zeichnen.",
+    "pageFieldHint": "Das Größenfeld auf Ihren Produktseiten wird von selbst gefunden — pro Produkt ist nichts einzustellen. Eine Option gilt als Größe, wenn sie wie <code>60x40cm</code>, <code>18x24in</code> oder <code>A4</code> aussieht; ein Preis dahinter macht keinen Unterschied. Die Vorschau öffnet in der gewählten Größe, bis zur Wahl in der kleinsten.",
+    "pageFieldOnlyHint": "Wählen Sie dies, wenn Ihre Maße unter Versand die Rolle oder den Versandkarton messen und nicht den Druck selbst. Maße von Varianten bleiben aus demselben Grund unberücksichtigt, sodass eine Liste unter Produktdaten → SeeOnWall → Druckgrößen die einzige Größe ist, die Sie einem Produkt hier geben können. Ein Produkt, dessen Größenfeld nicht gelesen werden kann, zeigt keinen Button — keine Vorschau ist besser als eine in der falschen Größe.",
     "selectorLabel": "Größenfeld (optional)",
     "selectorPlaceholder": "Leer: wird automatisch gefunden",
-    "selectorHint": "Bleibt dies leer, wird das Feld automatisch gefunden. Tragen Sie einen CSS-Selektor ein — zum Beispiel <code>select[name=\"size\"]</code> —, wenn die Seite Größen in mehr als einem Feld anbietet oder keines gefunden wird. Die Browser-Konsole nennt den Grund auf jeder Produktseite, auf der das Feld nicht lesbar ist."
+    "selectorHint": "Lassen Sie dies leer — das Größenfeld wird von selbst gefunden. Füllen Sie es nur aus, wenn der Button die falschen Größen oder gar keine anbietet; das passiert, wenn eine Seite mehr als ein Feld hat, das nach Größen aussieht. Es nimmt einen CSS-Selektor, zum Beispiel <code>select[name=\"size\"]</code> — wer Ihr Theme gebaut hat, nennt Ihnen den richtigen, und die Browser-Konsole auf einer Produktseite sagt ihm, woran es lag."
   },
   "button": {
     "eyebrow": "Storefront-Button",
@@ -138,13 +138,13 @@
     "styleMatch": "An „In den Warenkorb“ anpassen",
     "styleHint": "Beim Anpassen werden Schriftart, Größe, Ecken und Abstände Ihres Theme-Buttons übernommen, sodass der Button zu Ihrem Shop passt, ohne dass Sie einen einzigen Wert nachschlagen müssen.",
     "matchColors": "Auch die Farben übernehmen",
-    "matchColorsHint": "Standardmäßig aus — eine andere Farbe hält beide Buttons unterscheidbar. Beim Einschalten werden die Farben unten geleert; setzen Sie eine erneut, um die übernommene Farbe zu überschreiben.",
+    "matchColorsHint": "Standardmäßig aus, damit Kunden die beiden Buttons weiterhin unterscheiden können. Beim Einschalten werden die Farben unten geleert; setzen Sie eine erneut, um die übernommene Farbe zu überschreiben.",
     "shape": "Button-Form",
     "shapeSolid": "Gefüllt",
     "shapeOutline": "Umrandet",
     "shapeGlyph": "Symbol mit Text",
     "shapeIcon": "Nur Symbol",
-    "shapeHint": "Jede Form übernimmt die Farbeinstellungen, die sie verwenden kann. Formen ohne Füllung ignorieren die Hintergrundfarbe, und „Symbol mit Text“ nutzt allein die Textfarbe, die sowohl das Symbol als auch die Beschriftung färbt. Bei „Nur Symbol“ bleibt der Button-Text als Tooltip und als Beschriftung für Screenreader erhalten.",
+    "shapeHint": "Gefüllt und Umrandet zeigen die vollständige Beschriftung. Symbol mit Text ist die Beschriftung mit einem kleinen Symbol; Nur Symbol ist allein das Symbol, und der Button-Text bleibt als Tooltip und für Screenreader erhalten. Die Farbeinstellungen darunter richten sich nach der gewählten Form.",
     "framePresetsHint": "Die Rahmen, die Ihr Shop verkauft, richten Sie im SeeOnWall-Dashboard ein. Die Vorschau zeigt sie dann statt unserer allgemeinen Farben.",
     "framePresetsCta": "Rahmen verwalten",
     "tabLink": "Sie suchen Position, Farben und Beschriftungen des Buttons? Die stehen im Reiter Button."
@@ -158,7 +158,7 @@
     "archives": "Der Shop-Seite und den Kategorie-, Schlagwort- und Attributarchiven",
     "search": "Suchergebnissen",
     "pages": "Produktrastern auf anderen Seiten (Startseite, Landingpages, Beiträge)",
-    "placementHint": "Das Symbol erscheint nur für Kunden, die bereits eine Wand eingerichtet haben, und nur bei Produkten, die den Button erhalten. Produkte, deren Größe aus einem Feld auf der Produktseite gelesen wird, bleiben außen vor — eine Karte hat kein solches Feld.",
+    "placementHint": "Das Symbol erscheint nur für Kunden, die bereits eine Wand eingerichtet haben, und nur bei Produkten, deren Größe SeeOnWall ohne die Produktseite bestimmen kann. Wenn Poster-Größe ein Feld auf der Produktseite liest, bleiben dafür die Produkte mit einer Liste unter Druckgrößen oder mit eigenen Variantenmaßen — eine Karte hat kein Größenfeld.",
     "iconPosition": "Position des Symbols auf der Produktkarte",
     "iconPositionHint": "Wählen Sie die Ecke, die Ihr Theme frei lässt. Ein Wunschlisten-Herz, ein Sale-Badge oder ein Schnellkauf-Button in derselben Ecke würde das Symbol verdecken.",
     "positionTopRight": "Oben rechts",
@@ -167,7 +167,7 @@
     "positionBottomLeft": "Unten links",
     "positionTopCenter": "Oben mittig",
     "positionBottomCenter": "Unten mittig",
-    "quotaShared": "Jedes Poster, das ein Kunde aus einer Liste heraus ansieht, zählt als Posteransicht — aus demselben Kontingent wie der vollständige Visualizer, siehe Aktuelle Nutzung im Tab Einstellungen. Diese Funktion erweitert, wo Vorschauen erscheinen; sie erhöht das Kontingent nicht."
+    "quotaShared": "Jedes Poster, das ein Kunde aus einer Liste heraus ansieht, zählt als Posteransicht — aus demselben Kontingent wie Vorschauen, die über den Button geöffnet werden, siehe Aktuelle Nutzung im Tab Einstellungen. Diese Funktion erweitert, wo Vorschauen erscheinen; sie erhöht das Kontingent nicht."
   },
   "image": {
     "eyebrow": "Posterbild",
@@ -407,7 +407,13 @@
     "colSize": "Druckgröße",
     "colImage": "Posterbild",
     "colFrame": "Rahmen",
+    "colFastPreview": "Bereit für Schnellvorschau",
     "colButton": "Button",
+    "fastPreview": {
+      "yes": "Öffnet sich von einer Produktkarte",
+      "no": "Nicht auf einer Karte",
+      "fromPage": "Seine Größe steht auf der Produktseite"
+    },
     "empty": "Noch keine Produkte.",
     "emptyFiltered": "Kein Produkt passt.",
     "count_one": "{{count}} Produkt",

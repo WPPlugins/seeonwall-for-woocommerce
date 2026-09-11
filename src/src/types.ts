@@ -110,6 +110,8 @@ export interface ProductRow {
     name: string
     names: string[]
   }
+  /** Whether a product card opens this one in the fast wall preview (ADR 239). */
+  fastPreview: boolean
   /** The saved SeeOnWall list, in the store's dimension unit (`size.sizes` is centimetres). */
   declaredSizes?: DimensionSize[]
   /** Sizes a preset can be seeded from, in the store's unit, or null when there are none. */
@@ -121,6 +123,8 @@ export interface ProductsPageResponse {
   total: number
   pages: number
   page: number
+  /** Whether the store shows the fast wall preview on any listing at all (ADR 176). */
+  fastPreviewOn: boolean
 }
 
 export interface ProductsSummaryResponse {

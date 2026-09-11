@@ -54,7 +54,7 @@ function ProductsOverview({ dimensionUnit }: Props) {
   const [searchDraft, setSearchDraft] = useState('')
   const [page, setPage] = useState(1)
 
-  const { rows, total, pages, loading: listLoading, error: listError, reload, patchRow } = useProductList({
+  const { rows, total, pages, fastPreviewOn, loading: listLoading, error: listError, reload, patchRow } = useProductList({
     page,
     perPage: PER_PAGE,
     search,
@@ -165,7 +165,7 @@ function ProductsOverview({ dimensionUnit }: Props) {
         </div>
       )}
 
-      <table className="wp-list-table widefat fixed striped seeonwall-products__table">
+      <table className={`wp-list-table widefat fixed striped seeonwall-products__table${fastPreviewOn ? ' seeonwall-products__table--fast' : ''}`}>
         <thead>
           <tr>
             <th scope="col" className="column-primary seeonwall-products__col-product">{t('products.colProduct')}</th>
@@ -173,21 +173,25 @@ function ProductsOverview({ dimensionUnit }: Props) {
             <th scope="col" className="seeonwall-products__col-size">{t('products.colSize')}</th>
             <th scope="col" className="seeonwall-products__col-image">{t('products.colImage')}</th>
             <th scope="col" className="seeonwall-products__col-frame">{t('products.colFrame')}</th>
+            {/* Only for a store that shows the icon somewhere: a column of dashes would
+                otherwise report a feature the merchant has not switched on (ADR 176). */}
+            {fastPreviewOn && <th scope="col" className="seeonwall-products__col-fast">{t('products.colFastPreview')}</th>}
             <th scope="col" className="seeonwall-products__col-button">{t('products.colButton')}</th>
           </tr>
         </thead>
         <tbody aria-busy={listLoading}>
           {rows === null && listLoading && (
-            <tr><td colSpan={6}>{t('common.loading')}</td></tr>
+            <tr><td colSpan={fastPreviewOn ? 7 : 6}>{t('common.loading')}</td></tr>
           )}
           {rows !== null && rows.length === 0 && !listLoading && (
-            <tr><td colSpan={6}>{search || status ? t('products.emptyFiltered') : t('products.empty')}</td></tr>
+            <tr><td colSpan={fastPreviewOn ? 7 : 6}>{search || status ? t('products.emptyFiltered') : t('products.empty')}</td></tr>
           )}
           {rows?.map((row) => (
             <ProductRowView
               key={row.id}
               row={row}
               unit={unit}
+              fastPreviewOn={fastPreviewOn}
               saving={savingId === row.id}
               onPreview={(enabled) => changePreview(row, enabled)}
             />
@@ -244,11 +248,13 @@ function StatusLink({
 function ProductRowView({
   row,
   unit,
+  fastPreviewOn,
   saving,
   onPreview,
 }: {
   row: ProductRow
   unit: ReturnType<typeof displayUnit>
+  fastPreviewOn: boolean
   saving: boolean
   onPreview: (enabled: ProductPreviewState) => void
 }) {
@@ -305,6 +311,18 @@ function ProductRowView({
       <td>{size}</td>
       <td>{t(`products.image.${row.image}`)}</td>
       <td>{frame}</td>
+      {fastPreviewOn && (
+        <td>
+          <span aria-hidden="true">{row.fastPreview ? '✓' : '—'}</span>
+          <span className="screen-reader-text">{t(row.fastPreview ? 'products.fastPreview.yes' : 'products.fastPreview.no')}</span>
+          {/* A live product is refused a card for one reason only: its size is on the product
+              page, and a card has no product page on it (ADR 239). A blocked one is refused for
+              the reason the status column already gives, so this column stays quiet there. */}
+          {!row.fastPreview && row.verdict === 'live' && (
+            <div className="description">{t('products.fastPreview.fromPage')}</div>
+          )}
+        </td>
+      )}
       <td className="seeonwall-products__col-button">
         <label className="screen-reader-text" htmlFor={selectId}>{t('products.colButton')}</label>
         <select

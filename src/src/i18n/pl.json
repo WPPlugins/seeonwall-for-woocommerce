@@ -79,8 +79,8 @@
     "label": "Pokazuj przycisk w",
     "optionAllWithSize": "Wszystkie produkty, dla których da się ustalić rozmiar",
     "optionCustomField": "Tylko produktach z włączonym podglądem",
-    "customFieldHint": "Przycisk pojawia się tylko na produktach, na których został włączony — w edytorze produktu, w sekcji Dane produktu → SeeOnWall, wybierz „Zawsze pokazuj”. Szybka edycja, edycja zbiorcza i kolumna CSV „SeeOnWall preview” ustawiają to samo dla wielu produktów naraz. Produkt nadal potrzebuje rozmiaru, bo przełącznik decyduje tylko, które produkty biorą udział; nie podaje fizycznego rozmiaru wydruku.",
-    "allWithSizeHint": "Każdy produkt, który ma już rozmiar, dostaje przycisk — nic nie trzeba ustawiać przy produkcie. Rozmiar plakatu, tuż niżej, decyduje, skąd ten rozmiar jest odczytywany; produkt, którego rozmiaru nie da się znaleźć, nie pokazuje przycisku. Aby usunąć przycisk z jednego produktu, otwórz go i ustaw Dane produktu → SeeOnWall → Podgląd na ścianie na „Nigdy nie pokazuj”. Programiści mogą nadpisać rozmiar produktu filtrami <code>seeonwall_poster_width_cm</code> i <code>seeonwall_poster_height_cm</code>."
+    "customFieldHint": "Przycisk pojawia się tylko na produktach, na których został włączony — w edytorze produktu, w sekcji Dane produktu → SeeOnWall, wybierz „Zawsze pokazuj”. Szybka edycja, edycja zbiorcza i kolumna CSV „SeeOnWall preview” ustawiają to samo dla wielu produktów naraz. Włączenie produktu nie nadaje mu rozmiaru: nadal potrzebuje go z sekcji Rozmiar plakatu poniżej, inaczej nie pokaże przycisku.",
+    "allWithSizeHint": "Każdy produkt, dla którego SeeOnWall znajdzie rozmiar, dostaje przycisk — nic nie trzeba ustawiać przy produkcie. Rozmiar plakatu, tuż niżej, decyduje, skąd ten rozmiar jest odczytywany; produkt, którego rozmiaru nie da się znaleźć, nie pokazuje przycisku. Aby usunąć przycisk z jednego produktu, otwórz go i ustaw Dane produktu → SeeOnWall → Podgląd na ścianie na „Nigdy nie pokazuj”."
   },
   "size": {
     "eyebrow": "Rozmiar plakatu",
@@ -88,12 +88,12 @@
     "optionDimensions": "Wymiarów produktu",
     "optionPageField": "Pola rozmiaru na stronie produktu",
     "optionPageFieldOnly": "Tylko pole rozmiaru na stronie produktu",
-    "orderIntro": "Pierwsza z tych wartości, którą ma produkt, jest rozmiarem rysowanym w podglądzie:", "orderVariations": "Wymiary jego wariantów — rozmiar wybrany przez kupującego.", "orderList": "Lista w Dane produktu → SeeOnWall → Rozmiary wydruku.", "orderPageField": "Pole rozmiaru na stronie produktu.", "orderDimensions": "Dane produktu → Wysyłka → Wymiary.", "orderDimensionsFallback": "Dane produktu → Wysyłka → Wymiary — tylko gdy nie da się odczytać pola rozmiaru.", "orderNone": "Produkt bez żadnej z nich nie pokazuje przycisku: podgląd potrzebuje prawdziwego rozmiaru, aby narysować wydruk w skali.",
-    "pageFieldHint": "Opcja liczy się jako rozmiar, gdy wygląda jak <code>60x40cm</code>, <code>18x24in</code> lub <code>A4</code>; cena za nią nie ma znaczenia. Podgląd otwiera się w wybranym rozmiarze, a do wyboru — w najmniejszym.",
-    "pageFieldOnlyHint": "Wybierz to, gdy wymiary w Wysyłce opisują tubę lub opakowanie, a nie sam wydruk. To, czy pole da się odczytać, wie tylko przeglądarka — konsola na stronie produktu podaje powód, gdy się nie da.",
+    "orderIntro": "Pierwsza z tych wartości, którą ma produkt, jest rozmiarem rysowanym w podglądzie:", "orderVariations": "Wymiary wariantu wybranego przez kupującego.", "orderList": "Lista w Dane produktu → SeeOnWall → Rozmiary wydruku.", "orderPageField": "Pole rozmiaru na stronie produktu.", "orderDimensions": "Dane produktu → Wysyłka → Wymiary.", "orderDimensionsFallback": "Dane produktu → Wysyłka → Wymiary — tylko gdy nie da się odczytać pola rozmiaru.", "orderNone": "Produkt bez żadnej z nich nie pokazuje przycisku: podgląd potrzebuje prawdziwego rozmiaru, aby narysować wydruk w skali.",
+    "pageFieldHint": "Pole wyboru rozmiaru na Twoich stronach produktów jest znajdowane samo — nic nie trzeba ustawiać przy produkcie. Opcja liczy się jako rozmiar, gdy wygląda jak <code>60x40cm</code>, <code>18x24in</code> lub <code>A4</code>; cena za nią nie ma znaczenia. Podgląd otwiera się w wybranym rozmiarze, a do wyboru — w najmniejszym.",
+    "pageFieldOnlyHint": "Wybierz to, gdy wymiary w Wysyłce opisują tubę lub opakowanie, a nie sam wydruk. Wymiary wariantów są pomijane z tego samego powodu, więc lista w Dane produktu → SeeOnWall → Rozmiary wydruku to jedyny rozmiar, jaki możesz tu nadać produktowi. Produkt, którego pola rozmiaru nie da się odczytać, nie pokazuje przycisku — brak podglądu jest lepszy niż podgląd w złym rozmiarze.",
     "selectorLabel": "Pole rozmiaru (opcjonalnie)",
     "selectorPlaceholder": "Puste: znajdziemy je automatycznie",
-    "selectorHint": "Zostaw puste, a pole zostanie znalezione automatycznie. Wpisz selektor CSS — na przykład <code>select[name=\"size\"]</code> — gdy strona podaje rozmiary w więcej niż jednym polu albo gdy żadne nie zostanie znalezione. Konsola przeglądarki podaje powód na każdej stronie produktu, na której pola nie da się odczytać."
+    "selectorHint": "Zostaw puste — pole rozmiaru jest znajdowane samo. Wypełnij je tylko wtedy, gdy przycisk podaje złe rozmiary albo żadnych; dzieje się tak, gdy strona ma więcej niż jedno pole wyglądające jak rozmiary. Wpisuje się tu selektor CSS, na przykład <code>select[name=\"size\"]</code> — poda go osoba, która robiła Twój motyw, a konsola przeglądarki na stronie produktu powie jej, co poszło nie tak."
   },
   "button": {
     "eyebrow": "Przycisk w sklepie",
@@ -138,13 +138,13 @@
     "styleMatch": "Dopasuj do przycisku „Dodaj do koszyka”",
     "styleHint": "Dopasowanie kopiuje krój pisma, rozmiar, zaokrąglenia i odstępy przycisku Twojego motywu, dzięki czemu przycisk pasuje do sklepu bez sprawdzania choćby jednej wartości.",
     "matchColors": "Dopasuj także kolory",
-    "matchColorsHint": "Domyślnie wyłączone — inny kolor pozwala odróżnić oba przyciski. Włączenie czyści kolory poniżej; ustaw je ponownie, aby nadpisać dopasowany kolor.",
+    "matchColorsHint": "Domyślnie wyłączone, żeby kupujący nadal odróżniali oba przyciski. Włączenie czyści kolory poniżej; ustaw je ponownie, aby nadpisać dopasowany kolor.",
     "shape": "Kształt przycisku",
     "shapeSolid": "Wypełniony",
     "shapeOutline": "Obrys",
     "shapeGlyph": "Ikona z tekstem",
     "shapeIcon": "Sama ikona",
-    "shapeHint": "Każdy kształt korzysta z tych ustawień koloru, które ma jak zastosować. Kształty bez wypełnienia pomijają kolor tła, a „Ikona z tekstem” używa samego koloru tekstu, którym maluje zarówno ikonę, jak i podpis. Przy opcji „Sama ikona” tekst przycisku pozostaje podpowiedzią i etykietą dla czytników ekranu.",
+    "shapeHint": "Wypełniony i Obrys pokazują pełny podpis. Ikona z tekstem to podpis z małą ikoną; Sama ikona to sama ikona, a tekst przycisku pozostaje podpowiedzią i etykietą dla czytników ekranu. Ustawienia kolorów poniżej zależą od wybranego kształtu.",
     "framePresetsHint": "Ramy sprzedawane przez Twój sklep konfigurujesz w panelu SeeOnWall. Podgląd pokaże je zamiast naszych ogólnych kolorów.",
     "framePresetsCta": "Zarządzaj ramami",
     "tabLink": "Szukasz pozycji, kolorów i etykiet przycisku? Są w zakładce Przycisk."
@@ -158,7 +158,7 @@
     "archives": "Stronie sklepu oraz archiwach kategorii, tagów i atrybutów",
     "search": "Wynikach wyszukiwania",
     "pages": "Siatkach produktów na innych stronach (strona główna, landing pages, wpisy)",
-    "placementHint": "Ikona pojawia się tylko u klientów, którzy mają już ustawioną ścianę, i tylko przy produktach, które dostają przycisk. Produkty, których rozmiar jest odczytywany z pola na stronie produktu, są pomijane — karta nie ma takiego pola.",
+    "placementHint": "Ikona pojawia się tylko u klientów, którzy mają już ustawioną ścianę, i tylko przy produktach, którym SeeOnWall potrafi nadać rozmiar bez otwierania strony produktu. Gdy Rozmiar plakatu czyta pole na stronie produktu, zostają produkty z listą Rozmiary wydruku albo z wymiarami wariantów — karta nie ma pola rozmiaru.",
     "iconPosition": "Położenie ikony na karcie produktu",
     "iconPositionHint": "Wybierz róg, który Twój motyw zostawia wolny. Serduszko listy życzeń, plakietka promocji albo przycisk szybkiego zakupu w tym samym rogu zasłoniłyby ikonę.",
     "positionTopRight": "Prawy górny",
@@ -167,7 +167,7 @@
     "positionBottomLeft": "Lewy dolny",
     "positionTopCenter": "Góra, na środku",
     "positionBottomCenter": "Dół, na środku",
-    "quotaShared": "Każdy plakat, który klient podgląda z listy, liczy się jako wyświetlenie plakatu — z tego samego limitu co pełny wizualizer, patrz Bieżące zużycie w zakładce Ustawienia. Ta funkcja poszerza, gdzie pojawiają się podglądy; nie zwiększa limitu."
+    "quotaShared": "Każdy plakat, który klient podgląda z listy, liczy się jako wyświetlenie plakatu — z tego samego limitu co podglądy otwierane przyciskiem, patrz Bieżące zużycie w zakładce Ustawienia. Ta funkcja poszerza, gdzie pojawiają się podglądy; nie zwiększa limitu."
   },
   "image": {
     "eyebrow": "Zdjęcie plakatu",
@@ -409,7 +409,13 @@
     "colSize": "Rozmiar wydruku",
     "colImage": "Obraz plakatu",
     "colFrame": "Rama",
+    "colFastPreview": "Gotowy do szybkiego podglądu",
     "colButton": "Przycisk",
+    "fastPreview": {
+      "yes": "Otwiera się z karty produktu",
+      "no": "Nie na karcie",
+      "fromPage": "Jego rozmiar jest na stronie produktu"
+    },
     "empty": "Nie ma jeszcze produktów.",
     "emptyFiltered": "Żaden produkt nie pasuje.",
     "count_one": "{{count}} produkt",

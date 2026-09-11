@@ -53,6 +53,7 @@ function row(overrides: Partial<ProductRow> = {}): ProductRow {
     image: 'gallery',
     size: { source: 'dimensions', sizesFrom: '', ignored: '', widthCm: 50, heightCm: 70, sizes: [], unit: 'cm' },
     frame: { source: 'none', name: '', names: [] },
+    fastPreview: true,
     ...overrides,
   }
 }
@@ -117,6 +118,46 @@ describe('the Products tab', () => {
     expect(within(filters).queryByText(/Not connected/)).toBeNull()
 
     await assertNoAxeViolations(container)
+  })
+
+  it('shows which products open from a card, and only where the store shows the icon', async () => {
+    // The fast wall preview column is the storefront's own eligibility (ADR 239), so a live
+    // product whose size is on its page has to say so: its card carries no icon while the
+    // product page still gets a button, and nothing else on the row explains the difference.
+    const listing = {
+      items: [
+        row({ fastPreview: true }),
+        row({ id: 2, name: 'Page sized', fastPreview: false, size: { source: 'page', sizesFrom: 'auto', ignored: '', widthCm: null, heightCm: null, sizes: [], unit: 'cm' } }),
+        row({ id: 3, name: 'No size', fastPreview: false, verdict: 'blocked', reason: 'no_size', label: 'No size' }),
+      ],
+      total: 3,
+      pages: 1,
+      page: 1,
+    }
+
+    routes = {
+      'GET products/summary': { body: COMPLETE },
+      'GET products': { body: { ...listing, fastPreviewOn: true } },
+    }
+    const { container, unmount } = render(<ProductsPage dimensionUnit="cm" />)
+
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Jellyfish' })).toBeTruthy())
+    let table = screen.getByRole('table')
+    expect(within(table).getByRole('columnheader', { name: 'Ready for fast preview' })).toBeTruthy()
+    expect(within(table).getByText('Opens from a product card')).toBeTruthy()
+    // Named for the live product only: the blocked one's status column already says why.
+    expect(within(table).getAllByText('Not on a card')).toHaveLength(2)
+    expect(within(table).getAllByText('Its size is on the product page')).toHaveLength(1)
+    await assertNoAxeViolations(container)
+    unmount()
+
+    // A store with no listing switched on has nothing to report per product.
+    routes['GET products'] = { body: { ...listing, fastPreviewOn: false } }
+    render(<ProductsPage dimensionUnit="cm" />)
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Jellyfish' })).toBeTruthy())
+    table = screen.getByRole('table')
+    expect(within(table).queryByRole('columnheader', { name: 'Ready for fast preview' })).toBeNull()
+    expect(within(table).queryByText('Not on a card')).toBeNull()
   })
 
   it('says when a product carries Dimensions the store does not read', async () => {

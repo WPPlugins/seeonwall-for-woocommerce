@@ -347,10 +347,14 @@ class SeeOnWall_Products_Api {
 	private static function page_response( array $items, $total, $pages, $page ) {
 		return new WP_REST_Response(
 			array(
-				'items' => $items,
-				'total' => (int) $total,
-				'pages' => (int) $pages,
-				'page'  => (int) $page,
+				'items'         => $items,
+				'total'         => (int) $total,
+				'pages'         => (int) $pages,
+				'page'          => (int) $page,
+				// Whether the store shows the fast wall preview at all (ADR 176). The per-row
+				// answer below means nothing to a merchant who has not switched a listing on,
+				// so the column is not shown at all until one is.
+				'fastPreviewOn' => SeeOnWall_Catalogue_Preview::is_active(),
 			),
 			200
 		);
@@ -465,6 +469,10 @@ class SeeOnWall_Products_Api {
 				'sizes'     => $status['size']['sizes'],
 				'unit'      => $status['size']['unit'],
 			),
+			// Whether a card opens this product in the fast wall preview (ADR 239). The
+			// storefront's own gate, asked here, so the table cannot describe a rule the
+			// cards do not follow.
+			'fastPreview'     => SeeOnWall_Catalogue_Preview::is_eligible( $product ),
 			'declaredSizes'   => SeeOnWall_Product_Meta::sizes( $product ),
 			'presetCandidate' => SeeOnWall_Product_Status::preset_candidate( $product ),
 			'frame'           => array(
