@@ -4,6 +4,14 @@ The full release history for SeeOnWall for WooCommerce. The current release is a
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.22.1 =
+* **Fix: a variation with no Dimensions of its own is no longer read as a size.** WooCommerce
+  hands such a variation the parent product's Dimensions, and the plugin read those as a size
+  stated by the variation. On a variable product that sells its sizes as an attribute and carries
+  Dimensions only on the parent, that drew every size at the parent's measurements and overrode
+  Poster size set to read a field on the product page. These products follow the Poster size
+  setting again, and a product where only some variations are measured lists only those sizes.
+
 = 1.22.0 =
 * **New: bulk print dimensions.** Products → Bulk actions filters the saved SeeOnWall print-size
   list by exact width × height, provides local reusable presets, and reviews Add, Replace and

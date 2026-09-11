@@ -39,9 +39,12 @@ class SeeOnWall_Variations {
 	 *
 	 * @param WC_Product $product The product being rendered.
 	 * @return array{map: array<int, array{w: float, h: float}>, sizes: array<int, array{w: float, h: float}>}
-	 *               `map` is variation id -> size; `sizes` is the distinct sizes, smallest
-	 *               area first. Both empty for non-variable products and for variable
-	 *               products whose variations carry no usable dimensions.
+	 *               `map` is variation id -> size, the size WooCommerce reports for each
+	 *               variation, inherited from the parent or not; `sizes` is the distinct
+	 *               sizes the variations state themselves, smallest area first. `map` is
+	 *               empty for non-variable products and for variable products whose
+	 *               variations carry no usable dimensions, `sizes` also for those whose
+	 *               variations all inherit.
 	 */
 	public static function for_product( WC_Product $product ) {
 		$product_id = $product->get_id();
@@ -103,9 +106,15 @@ class SeeOnWall_Variations {
 
 			$map[ (int) $child_id ] = $size;
 
-			// Size x Frame-colour gives four variations per size; a variation with no
-			// dimensions of its own also inherits the parent's, so several can collapse
-			// onto one measurement. The shopper should see each size once.
+			// Only a variation that measures the print itself states a size. One that
+			// inherits reported the parent's numbers just above, and a size list built
+			// from those says the store sizes its variations when it does not.
+			if ( ! self::states_own_size( $variation ) ) {
+				continue;
+			}
+
+			// Size x Frame-colour gives four variations per size, so several can still
+			// collapse onto one measurement. The shopper should see each size once.
 			$distinct[ self::size_key( $size ) ] = $size;
 		}
 
@@ -126,6 +135,24 @@ class SeeOnWall_Variations {
 			'map'   => $map,
 			'sizes' => $sizes,
 		);
+	}
+
+	/**
+	 * Whether the variation measures the print itself.
+	 *
+	 * WooCommerce gives a variation with no dimensions of its own the parent's, so five
+	 * variations that state nothing all read as the parent's box. That is not a statement
+	 * about the print, and it must not outrank the store's Poster size setting (ADR 231):
+	 * a store that reads the size control on the product page needs the control for
+	 * exactly these products, which state their size in an attribute and nowhere else.
+	 *
+	 * The edit context is the variation's own value, empty where it inherits.
+	 *
+	 * @param WC_Product_Variation $variation The variation.
+	 * @return bool
+	 */
+	private static function states_own_size( WC_Product_Variation $variation ) {
+		return '' !== (string) $variation->get_width( 'edit' ) && '' !== (string) $variation->get_height( 'edit' );
 	}
 
 	/**

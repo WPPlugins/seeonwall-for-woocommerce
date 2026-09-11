@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.22.0
+Stable tag: 1.22.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,7 +115,9 @@ preview are asked to try again later. Details: https://seeonwall.com/docs
 
 WooCommerce's own Dimensions (Product data → Shipping → Width/Height), in your store's dimension
 unit. On a variable product each variation's own Dimensions are used, and shoppers get a size
-selector inside the preview listing every size you sell. A simple product sold in several sizes
+selector inside the preview listing every size you sell. A variation left without Dimensions
+states no size — WooCommerce shows it the parent's — so a product whose variations are all like
+that is sized by whatever Poster size names next. A simple product sold in several sizes
 can list them under Product data → SeeOnWall → Print sizes instead. Nothing to type twice.
 
 = Which products show the button, and where does it appear? =
@@ -229,6 +231,14 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
+= 1.22.1 =
+* **Fix: a variation with no Dimensions of its own is no longer read as a size.** WooCommerce
+  hands such a variation the parent product's Dimensions, and the plugin read those as a size
+  stated by the variation. On a variable product that sells its sizes as an attribute and carries
+  Dimensions only on the parent, that drew every size at the parent's measurements and overrode
+  Poster size set to read a field on the product page. These products follow the Poster size
+  setting again, and a product where only some variations are measured lists only those sizes.
+
 = 1.22.0 =
 * **New: sizes can name themselves.** A print size may state its own unit or name a paper
   format — `a4`, `12x16in`, `430x510mm` — beside the plain `30x40` pairs, which still mean the
@@ -270,6 +280,11 @@ Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
+
+= 1.22.1 =
+A variable product whose variations have no Dimensions of their own no longer previews every
+size at the parent product's measurements. With Poster size set to read a field on the product
+page, that field is read for these products again.
 
 = 1.22.0 =
 Print sizes are now written one per row, and a size may name its own unit or a paper format:
