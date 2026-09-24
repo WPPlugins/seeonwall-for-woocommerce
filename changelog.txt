@@ -4,6 +4,26 @@ The full release history for SeeOnWall for WooCommerce. The current release is a
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.23.0 =
+* **New: the Settings tab opens with how many products are ready.** Live, No image and No size
+  counts sit at the top of the page, read from the last check rather than by scanning the
+  catalogue, so Settings says straight away whether the button has anywhere to appear.
+* **New: the Button tab previews the button itself.** The preview is drawn by the same script your
+  product pages load, so its colours, corners and label are the ones a shopper sees. Where the
+  button sits on the product page is still set below and still only visible on your storefront.
+* **New: a one-click fix where a product falls short.** A product listed as No size or No image now
+  carries a link straight to the field that settles it, both in the Products table and in the
+  product's own SeeOnWall tab.
+* **Changed: a product's SeeOnWall tab now says what pressing Update will do.** It reads "Ready to
+  go live" or "Will be hidden after you update" while the change is still unsaved, rather than
+  describing the change in the abstract.
+* **Changed: a dimension preset is now called a print size set.** Products → Bulk actions carries
+  the new wording throughout, walks three numbered steps — select products, choose the change,
+  review it — and holds up to 100 products in one change.
+* **Changed: the Storefront check section has been removed from the Settings tab**, along with the
+  line pointing at the Button tab. The readiness counts open the page in their place, and the
+  Button tab's own preview shows what the button looks like.
+
 = 1.22.2 =
 * **Changed: "The size field on the product page, only" no longer reads variation dimensions.**
   That choice says your stored measurements are the tube or the mailer rather than the print, and

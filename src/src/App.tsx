@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type React from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import {
@@ -33,6 +33,7 @@ import type {
 } from './types'
 import { navigatePopup, openExternalPopup } from './navigation.mjs'
 import { ProductsPage } from './products/ProductsPage'
+import { useProductsSummary, VERDICTS } from './products/useProducts'
 import { validateButtonSettings } from './validation.mjs'
 
 /**
@@ -168,9 +169,9 @@ const BUTTON_TEXT_FIELDS = [
  * One row of a WordPress settings table: the label in the header cell, the control and its
  * description in the body cell. wp-admin styles `.form-table`, so no CSS of ours is involved.
  */
-function Row({ label, htmlFor, children }: { label?: string; htmlFor?: string; children: React.ReactNode }) {
+function Row({ label, htmlFor, hidden, children }: { label?: string; htmlFor?: string; hidden?: boolean; children: React.ReactNode }) {
   return (
-    <tr>
+    <tr hidden={hidden}>
       <th scope="row">{label && (htmlFor ? <label htmlFor={htmlFor}>{label}</label> : label)}</th>
       <td>{children}</td>
     </tr>
@@ -233,6 +234,114 @@ function ColorField({
         </button>
       )}
     </>
+  )
+}
+
+/**
+ * The storefront button, painted from the settings as the merchant edits them.
+ *
+ * A real `.seeonwall-button` mount with the appearance half of the `data-*` contract that
+ * SeeOnWall_Storefront::button_html() writes. The snippet paints the real button, so the
+ * snippet paints this one. A second drawing in admin CSS would have to match the snippet's
+ * stylesheet at all times.
+ *
+ * The snippet injects into mounts it has not seen and does not re-read one. So each change
+ * makes a new element through `key`. The box opens nothing: the poster is a stand-in, the
+ * mount takes no pointer, and `inert` keeps it out of the tab order and the accessibility tree.
+ */
+function ButtonPreview({
+  settings,
+  reach,
+}: {
+  settings: ButtonSettings
+  reach: (typeof COLOR_REACH)[ButtonVariant]
+}) {
+  const { t } = useTranslation()
+  const config = window.seeonwallSettings
+  const stage = useRef<HTMLDivElement>(null)
+  // The snippet is fetched from the API domain. A merchant whose network blocks it gets no
+  // button. The row stays hidden then: an empty frame reads as a fault in their settings.
+  const [painted, setPainted] = useState(false)
+
+  const attrs: Record<string, string> = {
+    // Not fetched. The snippet reads the poster only when a shopper opens a preview, and this
+    // mount cannot open one. The URL is on the store's own domain, which the shop's buttons
+    // are allowed on.
+    'data-poster-url': config.siteUrl,
+    'data-poster-title': t('button.previewPoster'),
+    'data-poster-width': '30cm',
+    'data-poster-height': '40cm',
+    // The label the merchant can read: the admin's language, not the shopper's.
+    'data-lang': config.preferredLanguage,
+  }
+  // Only the colours the chosen shape paints, from the same table as the fields above.
+  if (settings.bgColor && reach.background) attrs['data-bg-color'] = settings.bgColor
+  if (settings.textColor) attrs['data-text-color'] = settings.textColor
+  if (settings.borderColor && reach.border) attrs['data-border-color'] = settings.borderColor
+  // The field holds a number. The storefront writes the unit, and the snippet copies the value
+  // into a CSS custom property as it is.
+  if (settings.borderRadius && reach.radius) attrs['data-border-radius'] = `${settings.borderRadius}px`
+  if (settings.buttonVariant !== 'solid') attrs['data-button-variant'] = settings.buttonVariant
+  for (const { key } of BUTTON_TEXT_FIELDS) {
+    if (settings[key]) attrs[`data-button-text-${key.slice(4).toLowerCase()}`] = settings[key]
+  }
+  // `data-match-button` is left out. Its selector ladder would copy a wp-admin button, not the
+  // theme's. The note below says so.
+  const key = JSON.stringify(attrs)
+
+  // The stage element does not change. The observer sees each new mount and the button the
+  // snippet paints into it.
+  useEffect(() => {
+    const el = stage.current
+    if (!el) return
+    el.setAttribute('inert', '')
+    const look = () => setPainted(el.querySelector('.seeonwall-btn') !== null)
+    look()
+    const observer = new MutationObserver(look)
+    observer.observe(el, { childList: true, subtree: true })
+    return () => observer.disconnect()
+  }, [])
+
+  return (
+    <Row label={t('button.previewLabel')} hidden={!painted}>
+      <div className="seeonwall-preview">
+        <div className="seeonwall-preview__stage" ref={stage}>
+          <div key={key} className="seeonwall-button" {...attrs} />
+        </div>
+      </div>
+      <p className="description">
+        {t(settings.buttonStyle === 'match' ? 'button.previewMatchNote' : 'button.previewNote')}
+      </p>
+    </Row>
+  )
+}
+
+/**
+ * Where the fast wall preview icon sits on a product card (ADR 186).
+ *
+ * A diagram, not a preview. The real icon is positioned on the image the theme's card shows,
+ * and no admin screen has that image. The merchant needs the corner, so the diagram draws
+ * the corner.
+ */
+function CardDiagram({ position }: { position: CatalogueIconPosition }) {
+  const { t } = useTranslation()
+  return (
+    <div className={`seeonwall-card seeonwall-card--${position}`} role="img" aria-label={t('cataloguePreview.diagramAlt')}>
+      <span className="seeonwall-card__image">
+        <span className="seeonwall-card__icon">
+          {/* The one mark of the product (ADR 184), as the storefront control draws it.
+              shopify/test/glyph-sync.test.mjs checks every copy. */}
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="3" y="3" width="18" height="14" rx="1.5" />
+            <path d="m6.5 14 3.2-3.8 2.3 2.4 2.4-3.2L18 14" />
+            <circle cx="15.6" cy="7" r="1.1" />
+            <path d="M2.5 21h19" />
+          </svg>
+        </span>
+      </span>
+      <span className="seeonwall-card__title" />
+      <span className="seeonwall-card__price" />
+    </div>
   )
 }
 
@@ -455,6 +564,8 @@ function ButtonCustomizer({
 
       {show('button') && (
         <Section title={t('button.eyebrow')}>
+          <ButtonPreview settings={settings} reach={reach} />
+
           <Row label={t('button.position')} htmlFor="seeonwall-position">
             <select
               id="seeonwall-position"
@@ -693,6 +804,7 @@ function ButtonCustomizer({
               ))}
             </select>
             <p className="description">{t('cataloguePreview.iconPositionHint')}</p>
+            <CardDiagram position={settings.catalogueIconPosition ?? 'top_right'} />
           </Row>
         </Section>
       )}
@@ -749,6 +861,50 @@ function ButtonCustomizer({
  *
  * `ApiError.message` is empty unless the REST route said something — see wpFetch in api.ts.
  */
+/**
+ * Whether the catalogue is ready, above everything else on the screen.
+ *
+ * A merchant opens this tab to learn whether shoppers will see the button. Only the
+ * per-product verdicts answer that: a connected store with no sizes shows no button. The
+ * counts are the Products tab's own (ADR 208), read without a scan. An index that is not
+ * complete is not scanned here; the Products tab does that.
+ */
+function Readiness({ productsUrl, summary, error, refresh }: { productsUrl?: string } & Pick<ReturnType<typeof useProductsSummary>, 'summary' | 'error' | 'refresh'>) {
+  const { t } = useTranslation()
+  const counted = summary ? VERDICTS.filter((key) => summary.counts[key] > 0) : []
+
+  return (
+    <>
+      <h2>{t('readiness.eyebrow')}</h2>
+      {error ? (
+        <p>
+          {t('products.summaryFailed')}{' '}
+          <button type="button" className="button-link" onClick={refresh}>
+            {t('common.retry')}
+          </button>
+        </p>
+      ) : !summary ? (
+        <p role="status">{t('common.loading')}</p>
+      ) : !summary.complete ? (
+        <p>{t('readiness.pending')}</p>
+      ) : (
+        <p>
+          <strong>
+            {counted.length > 0
+              ? counted.map((key) => `${t(`products.verdict.${key}`)} (${summary.counts[key]})`).join(' · ')
+              : t('readiness.none')}
+          </strong>
+        </p>
+      )}
+      {productsUrl && (
+        <p>
+          <a href={productsUrl}>{t('readiness.manage')}</a>
+        </p>
+      )}
+    </>
+  )
+}
+
 function errorText(err: unknown, fallback: string): string {
   return err instanceof ApiError && err.message ? err.message : fallback
 }
@@ -800,6 +956,8 @@ export function App() {
   // "I already have a SeeOnWall account" (ADR 183). Non-null while a link request is waiting for
   // the merchant to approve it in the tab we opened.
   const [linkPending, setLinkPending] = useState<{ approvalUrl: string } | null>(null)
+  // The Products tab's verdict counts, read without a scan. Shown first.
+  const readiness = useProductsSummary({ advance: false, enabled: connected })
 
   // Dates follow the admin language rather than the browser's, so the whole screen reads as one
   // locale even when a merchant's WordPress profile language differs from their browser's.
@@ -1071,20 +1229,6 @@ export function App() {
     }
   }
 
-  function openStorefront() {
-    const popup = openExternalPopup()
-    if (!popup) {
-      setError(t('errors.popupBlocked'))
-      return
-    }
-    try {
-      navigatePopup(popup, config.storefrontUrl || config.siteUrl)
-    } catch {
-      popup.close()
-      setError(t('errors.storefront'))
-    }
-  }
-
   /**
    * The privacy-policy link the two `<Trans>` blocks below thread the catalog's own wording
    * through.
@@ -1260,6 +1404,18 @@ export function App() {
         </Notice>
       )}
 
+      <Readiness productsUrl={config.productsUrl} {...readiness} />
+
+      {customizerStatus}
+      {buttonSettings && !buttonSettingsLoading && (
+        <ButtonCustomizer
+          initial={buttonSettings}
+          onSaved={setButtonSettings}
+          onManageFrames={() => openDashboard('/frames')}
+          sections={['visibility', 'size', 'image']}
+        />
+      )}
+
       <h2>{t('plan.eyebrow')}</h2>
       <p>
         <strong>
@@ -1283,7 +1439,7 @@ export function App() {
         )}
       </p>
       <p className="submit">
-        <button type="button" className="button button-primary" disabled={busy} onClick={() => openDashboard()}>
+        <button type="button" className="button" disabled={busy} onClick={() => openDashboard()}>
           {busy ? t('common.opening') : t('plan.openDashboard')}
         </button>{' '}
         {canUpgrade && (
@@ -1316,33 +1472,6 @@ export function App() {
           {canUpgrade && <p className="description">{t('usage.upgradeHint')}</p>}
         </>
       )}
-
-      {customizerStatus}
-      {buttonSettings && !buttonSettingsLoading && (
-        <ButtonCustomizer
-          initial={buttonSettings}
-          onSaved={setButtonSettings}
-          onManageFrames={() => openDashboard('/frames')}
-          sections={['visibility', 'size', 'image']}
-        />
-      )}
-      {config.buttonUrl && (
-        <p className="description">
-          <a href={config.buttonUrl}>{t('button.tabLink')}</a>
-        </p>
-      )}
-
-      <h2>{t('storefront.eyebrow')}</h2>
-      <p>
-        <strong>{t('storefront.title')}</strong>
-        <br />
-        {t('storefront.body')}
-      </p>
-      <p className="submit">
-        <button type="button" className="button" disabled={busy} onClick={openStorefront}>
-          {t('storefront.cta')}
-        </button>
-      </p>
 
       <hr />
 

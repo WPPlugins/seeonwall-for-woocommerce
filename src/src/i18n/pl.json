@@ -17,8 +17,8 @@
     "fineprint": "Start za darmo · bez rejestracji · bez kluczy API do kopiowania",
     "step1Title": "Połącz ten sklep",
     "step1Body": "Jedno kliknięcie potwierdza własność domeny i zakłada darmowe konto.",
-    "step2Title": "Przycisk staje się aktywny",
-    "step2Body": "Na stronach produktów pojawia się przycisk „Zobacz na swojej ścianie”, skalowany na podstawie wymiarów każdego produktu.",
+    "step2Title": "Sprawdzimy, które produkty są gotowe",
+    "step2Body": "SeeOnWall czyta rozmiar i obraz każdego produktu i pokazuje, przy których może pojawić się przycisk „Zobacz na swojej ścianie”.",
     "step3Title": "Kupujący decydują pewniej",
     "step3Body": "Widok prawdziwej skali na własnej ścianie zamienia przeglądających w pewnych swojego wyboru kupujących.",
     "privacy": "Podczas łączenia przekazujemy adres URL sklepu i e-mail łączącego administratora, aby założyć konto — e-mail służy wyłącznie do powiadomień o koncie i rozliczeń, nigdy nie jest pokazywany kupującym. Zdjęcia i rozmiary produktów są wysyłane w celu wygenerowania podglądów — nigdy dane klientów. <a>Polityka prywatności ↗</a>",
@@ -31,11 +31,11 @@
   "status": {
     "connected": "Połączono"
   },
-  "storefront": {
-    "eyebrow": "Sprawdzenie sklepu",
-    "title": "Zobacz przycisk w swoim sklepie",
-    "body": "Otwórz sklep i wejdź w produkt z wymiarami, aby sprawdzić, czy przycisk podglądu tam się pojawia, oraz jego położenie i wygląd.",
-    "cta": "Podgląd sklepu"
+  "readiness": {
+    "eyebrow": "Gotowe produkty",
+    "none": "Nie ma jeszcze żadnych produktów.",
+    "pending": "Twoje produkty nie zostały jeszcze sprawdzone. Otwórz zakładkę „Produkty”, aby uruchomić sprawdzanie.",
+    "manage": "Sprawdź produkty, jeden po drugim →"
   },
   "rebind": {
     "title": "Połącz ten sklep ponownie",
@@ -88,7 +88,13 @@
     "optionDimensions": "Wymiarów produktu",
     "optionPageField": "Pola rozmiaru na stronie produktu",
     "optionPageFieldOnly": "Tylko pole rozmiaru na stronie produktu",
-    "orderIntro": "Pierwsza z tych wartości, którą ma produkt, jest rozmiarem rysowanym w podglądzie:", "orderVariations": "Wymiary wariantu wybranego przez kupującego.", "orderList": "Lista w Dane produktu → SeeOnWall → Rozmiary wydruku.", "orderPageField": "Pole rozmiaru na stronie produktu.", "orderDimensions": "Dane produktu → Wysyłka → Wymiary.", "orderDimensionsFallback": "Dane produktu → Wysyłka → Wymiary — tylko gdy nie da się odczytać pola rozmiaru.", "orderNone": "Produkt bez żadnej z nich nie pokazuje przycisku: podgląd potrzebuje prawdziwego rozmiaru, aby narysować wydruk w skali.",
+    "orderIntro": "Pierwsza z tych wartości, którą ma produkt, jest rozmiarem rysowanym w podglądzie:",
+    "orderVariations": "Wymiary wariantu wybranego przez kupującego.",
+    "orderList": "Lista w Dane produktu → SeeOnWall → Rozmiary wydruku.",
+    "orderPageField": "Pole rozmiaru na stronie produktu.",
+    "orderDimensions": "Dane produktu → Wysyłka → Wymiary.",
+    "orderDimensionsFallback": "Dane produktu → Wysyłka → Wymiary — tylko gdy nie da się odczytać pola rozmiaru.",
+    "orderNone": "Produkt bez żadnej z nich nie pokazuje przycisku: podgląd potrzebuje prawdziwego rozmiaru, aby narysować wydruk w skali.",
     "pageFieldHint": "Pole wyboru rozmiaru na Twoich stronach produktów jest znajdowane samo — nic nie trzeba ustawiać przy produkcie. Opcja liczy się jako rozmiar, gdy wygląda jak <code>60x40cm</code>, <code>18x24in</code> lub <code>A4</code>; cena za nią nie ma znaczenia. Podgląd otwiera się w wybranym rozmiarze, a do wyboru — w najmniejszym.",
     "pageFieldOnlyHint": "Wybierz to, gdy wymiary w Wysyłce opisują tubę lub opakowanie, a nie sam wydruk. Wymiary wariantów są pomijane z tego samego powodu, więc lista w Dane produktu → SeeOnWall → Rozmiary wydruku to jedyny rozmiar, jaki możesz tu nadać produktowi. Produkt, którego pola rozmiaru nie da się odczytać, nie pokazuje przycisku — brak podglądu jest lepszy niż podgląd w złym rozmiarze.",
     "selectorLabel": "Pole rozmiaru (opcjonalnie)",
@@ -114,6 +120,10 @@
     "textColor": "Kolor tekstu",
     "borderColor": "Kolor obramowania",
     "borderRadius": "Zaokrąglenie rogów (px)",
+    "previewLabel": "Podgląd na żywo",
+    "previewPoster": "Twój plakat",
+    "previewNote": "Tak przycisk widzą kupujący. Jego miejsce na stronie produktu ustawiasz poniżej i sprawdzisz je tylko w swoim sklepie.",
+    "previewMatchNote": "Podgląd zachowuje nasz domyślny wygląd — w sklepie przycisk skopiuje krój pisma, rozmiar i zaokrąglenia Twojego przycisku „Dodaj do koszyka”. Jego miejsce na stronie też sprawdzisz tylko tam.",
     "defaultsHint": "Pozostaw pole puste, aby zachować domyślny wygląd.",
     "framingHeading": "Oprawa",
     "framingHint": "Podglądy pokazują sam wydruk. Ustaw szerokość tylko wtedy, gdy cena obejmuje ramę — kupujący i tak mogą ją sami dodać lub usunąć.",
@@ -146,8 +156,7 @@
     "shapeIcon": "Sama ikona",
     "shapeHint": "Wypełniony i Obrys pokazują pełny podpis. Ikona z tekstem to podpis z małą ikoną; Sama ikona to sama ikona, a tekst przycisku pozostaje podpowiedzią i etykietą dla czytników ekranu. Ustawienia kolorów poniżej zależą od wybranego kształtu.",
     "framePresetsHint": "Ramy sprzedawane przez Twój sklep konfigurujesz w panelu SeeOnWall. Podgląd pokaże je zamiast naszych ogólnych kolorów.",
-    "framePresetsCta": "Zarządzaj ramami",
-    "tabLink": "Szukasz pozycji, kolorów i etykiet przycisku? Są w zakładce Przycisk."
+    "framePresetsCta": "Zarządzaj ramami"
   },
   "cataloguePreview": {
     "heading": "Szybki podgląd na ścianie",
@@ -161,6 +170,7 @@
     "placementHint": "Ikona pojawia się tylko u klientów, którzy mają już ustawioną ścianę, i tylko przy produktach, którym SeeOnWall potrafi nadać rozmiar bez otwierania strony produktu. Gdy Rozmiar plakatu czyta pole na stronie produktu, zostają produkty z listą Rozmiary wydruku albo z wymiarami wariantów — karta nie ma pola rozmiaru.",
     "iconPosition": "Położenie ikony na karcie produktu",
     "iconPositionHint": "Wybierz róg, który Twój motyw zostawia wolny. Serduszko listy życzeń, plakietka promocji albo przycisk szybkiego zakupu w tym samym rogu zasłoniłyby ikonę.",
+    "diagramAlt": "Karta produktu z ikoną szybkiego podglądu na ścianie w wybranym rogu",
     "positionTopRight": "Prawy górny",
     "positionTopLeft": "Lewy górny",
     "positionBottomRight": "Prawy dolny",
@@ -196,7 +206,6 @@
     "checkout": "Nie udało się rozpocząć płatności.",
     "portal": "Nie udało się otworzyć portalu subskrypcji.",
     "dashboard": "Nie udało się otworzyć panelu.",
-    "storefront": "Nie udało się otworzyć sklepu.",
     "link": "Nie udało się rozpocząć łączenia z istniejącym kontem.",
     "linkExpired": "Żądanie połączenia wygasło. Spróbuj ponownie."
   },
@@ -209,7 +218,15 @@
       "blocked": {
         "title": "Brak przycisku na tym produkcie"
       },
-      "pending": "Zacznie obowiązywać po zaktualizowaniu produktu.",
+      "willGoLive": {
+        "title": "Gotowe do publikacji — zaktualizuj produkt, aby zapisać",
+        "body": "Kupujący zobaczą przycisk „Zobacz na swojej ścianie”, gdy klikniesz Zaktualizuj."
+      },
+      "willHide": {
+        "title": "Zostanie ukryty po zaktualizowaniu"
+      },
+      "pending": "Twoja zmiana zacznie obowiązywać po zaktualizowaniu produktu.",
+      "goToUpdate": "Przejdź do przycisku Zaktualizuj",
       "reason": {
         "not_connected": "Twój sklep nie jest jeszcze połączony z SeeOnWall.",
         "disabled": "Przycisk jest wyłączony dla tego produktu.",
@@ -366,8 +383,10 @@
       "listIntro": "Wypisz rozmiary tutaj, gdy produkt nie ma wariantów, które by je niosły — wydruk sprzedawany w trzech rozmiarach przez dodatek albo taki, którego wymiary wysyłkowe opisują pudełko, a nie wydruk.",
       "listLabel": "Rozmiary wydruku",
       "entryLabel": "Rozmiar {{n}}",
-      "entryPlaceholder": "30x40", "entryHelp": "Jeden rozmiar w wierszu. Sama para liczb jest w {{unit}} — 30x40. Rozmiar może też podać własną jednostkę lub nazwę formatu: 12x16in, 430x510mm, a4.",
-      "invalidComma": "Użyj kropki: 29.7x42. Przecinek oddziela jeden rozmiar od następnego.", "invalidRow": "To nie jest rozmiar. Spróbuj 30x40, a4 lub 12x16in.",
+      "entryPlaceholder": "30x40",
+      "entryHelp": "Jeden rozmiar w wierszu. Sama para liczb jest w {{unit}} — 30x40. Rozmiar może też podać własną jednostkę lub nazwę formatu: 12x16in, 430x510mm, a4.",
+      "invalidComma": "Użyj kropki: 29.7x42. Przecinek oddziela jeden rozmiar od następnego.",
+      "invalidRow": "To nie jest rozmiar. Spróbuj 30x40, a4 lub 12x16in.",
       "remove": "Usuń",
       "add": "Dodaj kolejny rozmiar",
       "addFirst": "Dodaj rozmiar",
@@ -375,6 +394,12 @@
       "clear": "Wyczyść listę",
       "previewList": "Kupujący wybiorą spośród: {{sizes}}."
     }
+  },
+  "fix": {
+    "size": "Dodaj rozmiar wydruku",
+    "image": "Wybierz obraz plakatu",
+    "turnOn": "Włącz",
+    "product": "Popraw produkt"
   },
   "products": {
     "heading": "Produkty",
@@ -446,7 +471,85 @@
       "private": "Prywatny"
     },
     "rowEdit": "Edytuj",
-    "rowView": "Zobacz", "createPreset": "Utwórz preset", "overview": "Przegląd", "bulkActions": "Operacje zbiorcze", "viewLabel": "Widoki produktów",
-    "bulk": { "heading": "Zbiorcze operacje wymiarów", "intro": "Przejrzyj i zaktualizuj zapisane wymiary wydruków SeeOnWall dla wybranych produktów. Wymiary wysyłki WooCommerce nie są zmieniane.", "dimensionFilter": "Zapisane wymiary", "dimensionPresent": "Wymiary obecne", "dimensionMissing": "Brak konkretnego wymiaru", "dimensionQuery": "Szukany rozmiar", "sizeEntry": "Rozmiar {{n}}", "sizeHelp": "Jeden rozmiar w wierszu. Sama para liczb jest w {{unit}} — 30x40. Rozmiar może też podać własną jednostkę lub nazwę formatu: 12x16in, 430x510mm, a4.", "sizeUnreadable": "To nie rozmiar", "presetSizeUnreadable": "Każdy wymiar potrzebuje dodatniej szerokości i wysokości.", "applyFilter": "Zastosuj filtr", "resetFilters": "Resetuj filtry", "preset": "Preset wymiarów", "newPreset": "Nowy preset", "editPreset": "Edytuj preset", "deletePreset": "Usuń preset", "noPresets": "Utwórz preset, aby włączyć operacje zbiorcze.", "presetsLoadFailed": "Nie udało się wczytać presetów.", "presetSaveFailed": "Nie udało się zapisać presetu.", "editorHeading": "Preset wymiarów", "presetName": "Nazwa", "normalizedPreview": "Podgląd znormalizowanej listy: {{sizes}}", "addDimension": "Dodaj wymiar", "removeDimension": "Usuń wymiar", "candidateSource": "Źródło: {{source}}.", "savedDimensions": "Zapisane wymiary wydruku", "effectiveDimensions": "Efektywne wymiary", "sourceLabel": "Efektywne źródło", "showDetails": "Pokaż więcej szczegółów", "selected": "Wybrano: {{count}}", "selectPage": "Zaznacz wszystkie produkty na tej stronie", "selectProduct": "Zaznacz {{name}}", "clearSelection": "Wyczyść zaznaczenie", "hiddenSelection": "{{count}} wybranych produktów ukrywa bieżący filtr.", "groupDimensions": "Wymiary wydruku", "previewLabel": "Podgląd na ścianie", "groupPreview": "Podgląd na ścianie", "previewOn": "Włącz podgląd na ścianie", "previewOff": "Wyłącz podgląd na ścianie", "previewFollow": "Zgodnie z ustawieniem sklepu", "add": "Dodaj wymiary presetu", "replace": "Zastąp wymiary", "remove": "Usuń wszystkie zapisane wymiary", "operationLabel": "Działanie", "needSelection": "Zaznacz produkty poniżej.", "needPreset": "Najpierw wybierz preset wymiarów.", "review": "Przejrzyj zmiany", "reviewHeading": "Przejrzyj zmiany", "reviewCounts": "{{changed}} zmienionych, {{unchanged}} bez zmian, {{skipped}} pominiętych.", "apply": "Zastosuj zmiany", "applied": "Zastosowano: {{changed}} zmienionych, {{unchanged}} bez zmian, {{skipped}} pominiętych.", "applyFailed": "Nie udało się zapisać operacji zbiorczej.", "confirmDestructive": "Zastosować tę zmianę do wybranych produktów?", "confirmDelete": "Usunąć preset „{{name}}”?", "outcome": { "changed": "Zostanie zmieniony", "unchanged": "Bez zmian", "skipped": "Pominięty" }, "source": { "declared": "Zapisana lista SeeOnWall", "variations": "Warianty produktu", "dimensions": "Wymiary WooCommerce", "dimensions_fallback": "Wymiary WooCommerce (awaryjne)", "page": "Kontrolka na stronie produktu", "none": "Brak rozmiaru" } }
+    "rowView": "Zobacz",
+    "createPreset": "Utwórz zestaw rozmiarów z tego produktu",
+    "overview": "Przegląd",
+    "bulkActions": "Operacje zbiorcze",
+    "viewLabel": "Widoki produktów",
+    "bulk": {
+      "heading": "Zbiorcze operacje wymiarów",
+      "intro": "Przejrzyj i zaktualizuj zapisane wymiary wydruków SeeOnWall dla wybranych produktów. Wymiary wysyłki WooCommerce nie są zmieniane.",
+      "dimensionFilter": "Zapisane wymiary",
+      "dimensionPresent": "Wymiary obecne",
+      "dimensionMissing": "Brak konkretnego wymiaru",
+      "dimensionQuery": "Szukany rozmiar",
+      "sizeEntry": "Rozmiar {{n}}",
+      "sizeHelp": "Jeden rozmiar w wierszu. Sama para liczb jest w {{unit}} — 30x40. Rozmiar może też podać własną jednostkę lub nazwę formatu: 12x16in, 430x510mm, a4.",
+      "sizeUnreadable": "To nie rozmiar",
+      "presetSizeUnreadable": "Każdy wymiar potrzebuje dodatniej szerokości i wysokości.",
+      "applyFilter": "Zastosuj filtr",
+      "resetFilters": "Resetuj filtry",
+      "preset": "Zestaw rozmiarów wydruku",
+      "newPreset": "Nowy zestaw",
+      "editPreset": "Edytuj zestaw",
+      "deletePreset": "Usuń zestaw",
+      "noPresets": "Utwórz zestaw rozmiarów wydruku, aby użyć tej akcji.",
+      "presetsLoadFailed": "Nie udało się wczytać zestawów rozmiarów.",
+      "presetSaveFailed": "Nie udało się zapisać zestawu rozmiarów.",
+      "editorHeading": "Zestaw rozmiarów wydruku",
+      "presetName": "Nazwa",
+      "normalizedPreview": "Zapisane jako: {{sizes}}",
+      "addDimension": "Dodaj rozmiar",
+      "removeDimension": "Usuń",
+      "candidateSource": "Wzięte z: {{source}}.",
+      "savedDimensions": "Zapisane wymiary wydruku",
+      "effectiveDimensions": "Rozmiar, który widzą kupujący",
+      "sourceLabel": "Czytany z",
+      "showDetails": "Pokaż więcej szczegółów",
+      "selected": "Wybrano: {{count}}",
+      "selectPage": "Zaznacz wszystkie produkty na tej stronie",
+      "selectProduct": "Zaznacz {{name}}",
+      "clearSelection": "Wyczyść zaznaczenie",
+      "hiddenSelection": "{{count}} wybranych produktów ukrywa bieżący filtr.",
+      "groupDimensions": "Wymiary wydruku",
+      "previewLabel": "Podgląd na ścianie",
+      "groupPreview": "Podgląd na ścianie",
+      "previewOn": "Włącz podgląd na ścianie",
+      "previewOff": "Wyłącz podgląd na ścianie",
+      "previewFollow": "Zgodnie z ustawieniem sklepu",
+      "add": "Dodaj rozmiary z zestawu",
+      "replace": "Zastąp wymiary",
+      "remove": "Usuń wszystkie zapisane wymiary",
+      "operationLabel": "Działanie",
+      "needSelection": "Zaznacz produkty poniżej.",
+      "needPreset": "Najpierw wybierz zestaw rozmiarów.",
+      "review": "Przejrzyj zmiany",
+      "reviewHeading": "Przejrzyj zmiany",
+      "reviewCounts": "{{changed}} zmienionych, {{unchanged}} bez zmian, {{skipped}} pominiętych.",
+      "apply": "Zastosuj zmiany",
+      "applied": "Zastosowano: {{changed}} zmienionych, {{unchanged}} bez zmian, {{skipped}} pominiętych.",
+      "applyFailed": "Nie udało się zapisać operacji zbiorczej.",
+      "confirmDestructive": "Zastosować tę zmianę do wybranych produktów?",
+      "confirmDelete": "Usunąć zestaw rozmiarów „{{name}}”?",
+      "outcome": {
+        "changed": "Zostanie zmieniony",
+        "unchanged": "Bez zmian",
+        "skipped": "Pominięty"
+      },
+      "source": {
+        "declared": "Zapisana lista SeeOnWall",
+        "variations": "Warianty produktu",
+        "dimensions": "Wymiary WooCommerce",
+        "dimensions_fallback": "Wymiary WooCommerce (awaryjne)",
+        "page": "Kontrolka na stronie produktu",
+        "none": "Brak rozmiaru"
+      },
+      "step1": "1. Wybierz produkty",
+      "step2": "2. Wybierz zmianę",
+      "step3": "3. Sprawdź",
+      "maxHint": "Do {{max}} produktów w jednej zmianie.",
+      "atCap": "Wybrano {{max}} produktów — tyle najwyżej obejmuje jedna zmiana. Odznacz część, aby wybrać inne.",
+      "reviewRest": "Nic do zmiany ({{count}})"
+    }
   }
 }

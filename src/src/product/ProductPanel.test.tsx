@@ -75,7 +75,8 @@ function mountFields() {
       <input type="text" id="${FIELDS.inset}" value="" />
       <input type="text" id="${FIELDS.sizes}" value="" />
       <div id="seeonwall-product-test"><div class="seeonwall-button"></div></div>
-    </div>`
+    </div>
+    <input type="submit" id="publish" value="Update" />`
 }
 
 function field(id: string) {
@@ -90,7 +91,15 @@ function renderPanel(config: SeeOnWallProductConfig) {
   })
 }
 
+const NO_IMAGE = { source: 'none', url: '', id: 0, declared: false } as const
+
+/** A Products row's fix link, as the browser would arrive from it. */
+function arriveAt(target: string) {
+  window.history.replaceState({}, '', `/wp-admin/post.php?post=42&action=edit&seeonwall=${target}`)
+}
+
 beforeEach(() => {
+  window.history.replaceState({}, '', '/wp-admin/post.php?post=42&action=edit')
   delete window.wp
 })
 
@@ -162,10 +171,11 @@ describe('the visibility switch', () => {
 
     await user.click(screen.getByRole('radio', { name: /Never show/ }))
 
+    // The storefront stays live until Update. The card says what the change will do.
     const card = screen.getByRole('status')
-    expect(card.textContent).toContain('No button on this product')
+    expect(card.textContent).toContain('Will be hidden after you update')
     expect(card.textContent).toContain('switched off for this product')
-    expect(card.textContent).toContain('Takes effect when you update the product')
+    expect(within(card).getByRole('button', { name: 'Go to the Update button' })).toBeTruthy()
     expect(field(FIELDS.enabled).value).toBe('no')
 
     await user.click(screen.getByRole('radio', { name: /Follow the store setting/ }))
@@ -187,7 +197,9 @@ describe('the visibility switch', () => {
 
     await user.click(screen.getByRole('button', { name: 'Switch on' }))
 
-    expect(screen.getByRole('status').textContent).toContain('Live on your storefront')
+    // Not live yet. The storefront prints the saved product.
+    expect(screen.getByRole('status').textContent).toContain('Ready to go live')
+    expect(screen.getByRole('status').textContent).not.toContain('Live on your storefront')
     expect((screen.getByRole('radio', { name: /Always show/ }) as HTMLInputElement).checked).toBe(true)
     expect(field(FIELDS.enabled).value).toBe('yes')
   })
@@ -237,6 +249,40 @@ describe('the poster image', () => {
     expect(field(FIELDS.imageUrl).value).toBe('')
     // The artwork editor is now available: a chosen image is one a rectangle can be measured on.
     expect(screen.getByRole('button', { name: 'Mark the artwork' })).toBeTruthy()
+  })
+
+  it('lands on the image picker when the row named that fix instead', () => {
+    arriveAt('image')
+    const base = liveConfig()
+    stubMedia(picked)
+    renderPanel(
+      liveConfig({
+        status: { ...base.status, verdict: 'blocked', reason: 'no_image', image: NO_IMAGE, imageSource: 'custom_field' },
+        store: { ...base.store, imageSource: 'custom_field' },
+      }),
+    )
+
+    // Focused, not opened. A media modal that opens by itself on page load is a surprise.
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Choose image' }))
+  })
+
+  it('opens the picker from the checklist, where the failure is reported', async () => {
+    const user = userEvent.setup()
+    stubMedia(picked)
+    const base = liveConfig()
+    // The store previews only images chosen here, and the product has none. The check fails
+    // and must name the way out.
+    renderPanel(
+      liveConfig({
+        status: { ...base.status, verdict: 'blocked', reason: 'no_image', image: NO_IMAGE, imageSource: 'custom_field' },
+        store: { ...base.store, imageSource: 'custom_field' },
+      }),
+    )
+
+    const checklist = screen.getByRole('list', { name: 'What the storefront checks' })
+    await user.click(within(checklist).getByRole('button', { name: 'Choose poster image' }))
+
+    expect(field(FIELDS.imageId).value).toBe('99')
   })
 
   it('closing the picker without choosing changes nothing', async () => {
@@ -404,10 +450,40 @@ describe('the print sizes', () => {
     expect(screen.getByText('Shoppers will pick between: 30 × 40 cm, 50 × 70 cm.')).toBeTruthy()
     // The checklist reads the list, and the change is pending until Update.
     expect(screen.getByText('2 sizes set on this tab: 30 × 40 cm, 50 × 70 cm.')).toBeTruthy()
-    expect(screen.getByRole('status').textContent).toContain('Takes effect when you update')
+    expect(screen.getByRole('status').textContent).toContain('takes effect when you update')
 
     await user.click(screen.getByRole('button', { name: 'Clear the list' }))
     expect(field(FIELDS.sizes).value).toBe('')
+  })
+
+  it('lands on the sizes editor when a Products row sent the merchant to it', async () => {
+    // The row's link names the section, so the merchant does not search for the editor.
+    arriveAt('size')
+    renderPanel(
+      liveConfig({
+        status: { ...liveConfig().status, verdict: 'blocked', reason: 'no_size', size: { source: 'none', widthCm: null, heightCm: null, sizes: [], sizesFrom: '', ignored: '', unit: 'cm', dimensions: null, declared: [] } },
+      }),
+    )
+
+    expect(document.activeElement).toBe(screen.getByLabelText('Size 1'))
+  })
+
+  it('adds a row from the checklist and puts the cursor in it', async () => {
+    const user = userEvent.setup()
+    renderPanel(
+      liveConfig({
+        status: { ...liveConfig().status, verdict: 'blocked', reason: 'no_size', size: { source: 'none', widthCm: null, heightCm: null, sizes: [], sizesFrom: '', ignored: '', unit: 'cm', dimensions: null, declared: [] } },
+      }),
+    )
+
+    const checklist = screen.getByRole('list', { name: 'What the storefront checks' })
+    // The editor is several sections below the checklist. The action puts the merchant in it.
+    await user.click(within(checklist).getByRole('button', { name: 'Add a print size' }))
+
+    const first = screen.getByLabelText('Size 1')
+    expect(document.activeElement).toBe(first)
+    // The other screen is offered second. A variation's dimensions are a valid answer too.
+    expect(within(checklist).getByRole('button', { name: 'Go to Shipping' })).toBeTruthy()
   })
 
   it('gives a product with no size a size, and flips the verdict', async () => {
@@ -424,7 +500,7 @@ describe('the print sizes', () => {
     await user.type(screen.getByLabelText('Size 1'), '21x29.7')
 
     expect(field(FIELDS.sizes).value).toBe('21x29.7')
-    expect(screen.getByRole('status').textContent).toContain('Live on your storefront')
+    expect(screen.getByRole('status').textContent).toContain('Ready to go live')
     expect(screen.getByText('21 × 29.7 cm, set on this tab.')).toBeTruthy()
   })
 

@@ -5,14 +5,16 @@ import { ApiError, bulkProductDimensions, bulkProductPreview, getDimensionPreset
 import type { BulkAction, DimensionBulkOperation, DimensionBulkResponse, DimensionFilter, DimensionPreset, DimensionSize, PreviewBulkResponse, PreviewBulkState, ProductRow, ProductVerdictKey } from '../types'
 import { displayUnit, formatSize, normalizeSizes, splitsTheList, toStoreLength } from '../product/format'
 import { parseSizeEntry } from '../product/sizeParser'
-import { useProductList, useProductsSummary } from './useProducts'
+import { useProductList, useProductsSummary, VERDICTS } from './useProducts'
 
 const PER_PAGE = 20
 const MAX_SELECTED = 100
-const VERDICTS: ProductVerdictKey[] = ['live', 'disabled', 'not_opted_in', 'no_image', 'no_size', 'not_connected']
 
 /** The wall-preview states, and the action that sets each. '' hands the product back to the store. */
 const PREVIEW_STATE: Record<string, PreviewBulkState> = { preview_on: 'yes', preview_off: 'no', preview_follow: '' }
+
+/** One row of either dry run: the two kinds report the same shape with different values. */
+type ReviewRow = DimensionBulkResponse['results'][number] | PreviewBulkResponse['results'][number]
 
 function isPreviewAction(action: BulkAction): boolean {
   return action in PREVIEW_STATE
@@ -177,6 +179,16 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
     return t(value === 'yes' ? 'products.preview.always' : value === 'no' ? 'products.preview.never' : 'products.preview.follow')
   }
 
+  // The review lists the changes first. The rest is counted and folded away.
+  const reviewChanged = current?.results.filter((item) => item.outcome === 'changed') ?? []
+  const reviewRest = current?.results.filter((item) => item.outcome !== 'changed') ?? []
+  const reviewItem = (item: ReviewRow) => (
+    <li key={item.id}>
+      <strong>{item.name}</strong>: {stateText(item.current)} → {stateText(item.result)}{' '}
+      <span>{t(`products.bulk.outcome.${item.outcome}`)}</span>
+    </li>
+  )
+
   // The preview is the server's own dry run, so the outcomes the merchant confirms are
   // computed by the code that will do the work.
   async function makeReview() {
@@ -275,6 +287,10 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
       {summary && !complete && <p role="status" className="seeonwall-products__progress"><span className="spinner is-active" aria-hidden="true" />{t('products.checking', { scanned: summary.scanned, total: summary.total })}</p>}
       {summaryError && <div className="notice notice-warning inline"><p>{t('products.summaryFailed')} <button type="button" className="button-link" onClick={refreshSummary}>{t('common.retry')}</button></p></div>}
 
+      <h3>{t('products.bulk.step1')}</h3>
+      {/* The limit is stated, not only enforced. A checkbox that does not tick needs a reason. */}
+      <p className="description">{t('products.bulk.maxHint', { max: MAX_SELECTED })}</p>
+
       <div className="seeonwall-bulk-dimensions__filters">
         <form className="seeonwall-products__search" onSubmit={(event) => { event.preventDefault(); setSearch(searchDraft.trim()); resetPage() }} role="search">
           <label htmlFor="seeonwall-bulk-search">{t('products.searchLabel')}</label>
@@ -287,6 +303,14 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
         <button type="button" className="button-link" onClick={() => { setSearch(''); setSearchDraft(''); setStatus(''); setDimensionFilter('all'); setDimensionQuery(''); setApplied({ filter: 'all', dimension: '' }); setPage(1) }}>{t('products.bulk.resetFilters')}</button>
       </div>
 
+      {hiddenSelected > 0 && <p className="notice notice-warning inline"><span>{t('products.bulk.hiddenSelection', { count: hiddenSelected })}</span></p>}
+      {atCap && <p className="notice notice-warning inline"><span>{t('products.bulk.atCap', { max: MAX_SELECTED })}</span></p>}
+
+      <table className="wp-list-table widefat fixed striped seeonwall-products__table seeonwall-bulk-dimensions__table"><thead><tr><td className="manage-column check-column"><input type="checkbox" aria-label={t('products.bulk.selectPage')} checked={allOnPage} disabled={atCap && !allOnPage} onChange={togglePage} /></td><th scope="col" className="column-primary">{t('products.colProduct')}</th><th scope="col">{t('products.bulk.savedDimensions')}</th><th scope="col">{t('products.bulk.effectiveDimensions')}</th><th scope="col">{t('products.bulk.sourceLabel')}</th><th scope="col">{t('products.bulk.previewLabel')}</th></tr></thead><tbody aria-busy={listLoading}>{listError && <tr><td colSpan={6}><span role="alert">{listError} <button type="button" className="button-link" onClick={reload}>{t('common.retry')}</button></span></td></tr>}{listLoading && !listError && <tr><td colSpan={6}>{t('common.loading')}</td></tr>}{!listLoading && currentRows.length === 0 && <tr><td colSpan={6}>{t('products.emptyFiltered')}</td></tr>}{currentRows.map((row) => <BulkRow key={row.id} row={row} unit={unit} selected={selected.has(row.id)} disabled={atCap && !selected.has(row.id)} onToggle={() => toggle(row.id)} onCreatePreset={() => openEditor(undefined, row)} />)}</tbody></table>
+      <div className="tablenav bottom"><div className="tablenav-pages"><span className="displaying-num">{t('products.count', { count: total })}</span>{pages > 1 && <span className="pagination-links"><button type="button" className="button" disabled={page <= 1 || listLoading} onClick={() => setPage((current) => current - 1)} aria-label={t('products.prevPage')}>‹</button><span className="paging-input"> {t('products.pageOf', { page, pages })} </span><button type="button" className="button" disabled={page >= pages || listLoading} onClick={() => setPage((current) => current + 1)} aria-label={t('products.nextPage')}>›</button></span>}</div></div>
+
+      <h3>{t('products.bulk.step2')}</h3>
+
       {editing && <PresetEditor preset={editing} unit={unit} saving={presetSaving} error={presetError} source={candidateSource} onChange={setEditing} onCancel={() => { setEditing(null); setPresetError(null); setCandidateSource(null) }} onSave={savePreset} />}
       {presetError && !editing && <div className="notice notice-error inline"><p role="alert">{presetError}</p></div>}
 
@@ -294,7 +318,7 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
           knows. The three operations were buttons that only set a mode and left a bare word
           beside them announcing which — they read as three things to click, and the one in
           force was told apart by an outline. A select says what it will do and shows it. */}
-      <div className="seeonwall-bulk-dimensions__actions">
+      <div className={`seeonwall-bulk-dimensions__actions${selected.size ? ' is-pinned' : ''}`}>
         <span>{t('products.bulk.selected', { count: selected.size })}</span>
         <label htmlFor="seeonwall-bulk-operation">{t('products.bulk.operationLabel')}</label>
         <select id="seeonwall-bulk-operation" value={operation} onChange={(event) => setOperation(event.target.value as BulkAction)}>
@@ -328,14 +352,25 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
         {!selected.size && !!(presets.length || operation === 'remove' || isPreviewAction(operation)) && <span className="description">{t('products.bulk.needSelection')}</span>}
         {selected.size > 0 && operation !== 'remove' && !isPreviewAction(operation) && !!presets.length && !selectedPreset && <span className="description">{t('products.bulk.needPreset')}</span>}
       </div>
-      {hiddenSelected > 0 && <p className="notice notice-warning inline"><span>{t('products.bulk.hiddenSelection', { count: hiddenSelected })}</span></p>}
       {success && <div className="notice notice-success inline"><p>{success}</p></div>}
       {bulkError && <div className="notice notice-error inline"><p role="alert">{bulkError}</p></div>}
 
-      {current && <section className="seeonwall-bulk-dimensions__review" aria-labelledby="seeonwall-bulk-review-heading"><h3 id="seeonwall-bulk-review-heading">{t('products.bulk.reviewHeading')}</h3><p>{t('products.bulk.reviewCounts', { changed: current.changed, unchanged: current.unchanged, skipped: current.skipped })}</p><ul>{current.results.map((item) => <li key={item.id}><strong>{item.name}</strong>: {stateText(item.current)} → {stateText(item.result)} <span>{t(`products.bulk.outcome.${item.outcome}`)}</span></li>)}</ul><button type="button" className="button button-primary" disabled={busy || !current.results.some((item) => item.outcome === 'changed')} onClick={applyReview}>{busy ? t('common.saving') : t('products.bulk.apply')}</button></section>}
-
-      <table className="wp-list-table widefat fixed striped seeonwall-products__table seeonwall-bulk-dimensions__table"><thead><tr><td className="manage-column check-column"><input type="checkbox" aria-label={t('products.bulk.selectPage')} checked={allOnPage} disabled={atCap && !allOnPage} onChange={togglePage} /></td><th scope="col" className="column-primary">{t('products.colProduct')}</th><th scope="col">{t('products.bulk.savedDimensions')}</th><th scope="col">{t('products.bulk.effectiveDimensions')}</th><th scope="col">{t('products.bulk.sourceLabel')}</th><th scope="col">{t('products.bulk.previewLabel')}</th></tr></thead><tbody aria-busy={listLoading}>{listError && <tr><td colSpan={6}><span role="alert">{listError} <button type="button" className="button-link" onClick={reload}>{t('common.retry')}</button></span></td></tr>}{listLoading && !listError && <tr><td colSpan={6}>{t('common.loading')}</td></tr>}{!listLoading && currentRows.length === 0 && <tr><td colSpan={6}>{t('products.emptyFiltered')}</td></tr>}{currentRows.map((row) => <BulkRow key={row.id} row={row} unit={unit} selected={selected.has(row.id)} disabled={atCap && !selected.has(row.id)} onToggle={() => toggle(row.id)} onCreatePreset={() => openEditor(undefined, row)} />)}</tbody></table>
-      <div className="tablenav bottom"><div className="tablenav-pages"><span className="displaying-num">{t('products.count', { count: total })}</span>{pages > 1 && <span className="pagination-links"><button type="button" className="button" disabled={page <= 1 || listLoading} onClick={() => setPage((current) => current - 1)} aria-label={t('products.prevPage')}>‹</button><span className="paging-input"> {t('products.pageOf', { page, pages })} </span><button type="button" className="button" disabled={page >= pages || listLoading} onClick={() => setPage((current) => current + 1)} aria-label={t('products.nextPage')}>›</button></span>}</div></div>
+      {current && (
+        <section className="seeonwall-bulk-dimensions__review" aria-labelledby="seeonwall-bulk-review-heading">
+          <h3 id="seeonwall-bulk-review-heading">{t('products.bulk.step3')}</h3>
+          <p>{t('products.bulk.reviewCounts', { changed: current.changed, unchanged: current.unchanged, skipped: current.skipped })}</p>
+          {/* Many "Unchanged" rows hide the few changes. The list shows the changes. The rest
+              is behind a fold that shows its count. */}
+          <ul>{reviewChanged.map(reviewItem)}</ul>
+          {reviewRest.length > 0 && (
+            <details className="seeonwall-bulk-dimensions__rest">
+              <summary>{t('products.bulk.reviewRest', { count: reviewRest.length })}</summary>
+              <ul>{reviewRest.map(reviewItem)}</ul>
+            </details>
+          )}
+          <button type="button" className="button button-primary" disabled={busy || !reviewChanged.length} onClick={applyReview}>{busy ? t('common.saving') : t('products.bulk.apply')}</button>
+        </section>
+      )}
     </div>
   )
 }

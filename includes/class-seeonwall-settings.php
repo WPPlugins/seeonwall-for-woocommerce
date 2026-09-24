@@ -295,13 +295,18 @@ class SeeOnWall_Settings {
 				'needsRebind'       => SeeOnWall_Connect::needs_rebind(),
 				'shopId'            => SeeOnWall_Connect::get_shop_id(),
 				'siteUrl'           => untrailingslashit( home_url() ),
-				'storefrontUrl'     => function_exists( 'wc_get_page_permalink' ) ? wc_get_page_permalink( 'shop' ) : home_url(),
 				'preferredLanguage' => substr( get_locale(), 0, 2 ),
 				'tab'               => SeeOnWall_Connect::is_connected() ? self::current_tab() : 'settings',
 				'productsUrl'       => self::page_url( 'products' ),
-				'buttonUrl'         => self::page_url( 'button' ),
 				'dimensionUnit'     => (string) get_option( 'woocommerce_dimension_unit', 'cm' ),
 			)
 		);
+
+		// The real snippet, so the Button tab's live preview is the storefront button itself and
+		// not a second drawing of it in admin CSS. wp-admin is on the store's own domain, which
+		// is the domain the shop's buttons are allowed on.
+		if ( SeeOnWall_Connect::is_connected() && 'button' === self::current_tab() ) {
+			SeeOnWall_Storefront::enqueue_snippet_script();
+		}
 	}
 }

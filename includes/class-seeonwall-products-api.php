@@ -386,10 +386,14 @@ class SeeOnWall_Products_Api {
 	 * chunk per request keeps every request short on a host with a low execution limit; the
 	 * cost of a thousand products is then spread over seven quick requests.
 	 *
+	 * With `advance=0` the request reads the index and resolves nothing. The Settings tab uses
+	 * this, so a visit there does not start a scan of the catalogue.
+	 *
+	 * @param WP_REST_Request $request The request, with an optional `advance` query parameter.
 	 * @return WP_REST_Response
 	 */
-	public static function handle_summary() {
-		$index = self::index( true );
+	public static function handle_summary( WP_REST_Request $request ) {
+		$index = self::index( '0' !== (string) $request->get_param( 'advance' ) );
 
 		$counts = array_fill_keys( array_merge( array( SeeOnWall_Product_Status::LIVE ), SeeOnWall_Product_Status::REASONS ), 0 );
 		foreach ( $index['verdicts'] as $verdict ) {

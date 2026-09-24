@@ -28,7 +28,7 @@ interface Reply {
 type Route = Reply | ((body: unknown) => Reply | Promise<Reply>)
 
 let routes: Record<string, Route> = {}
-let calls: { key: string; body: unknown }[] = []
+let calls: { key: string; body: unknown; query: string }[] = []
 let popup: { closed: boolean; opener: unknown; location: { href: string }; close: () => void }
 
 /** Every key a test dispatched, in order. */
@@ -46,7 +46,7 @@ async function fakeFetch(input: RequestInfo | URL, init?: RequestInit) {
   const path = String(input).slice(REST_URL.length)
   const key = `${method} ${path.split('?')[0]}`
   const body = typeof init?.body === 'string' ? JSON.parse(init.body) : undefined
-  calls.push({ key, body })
+  calls.push({ key, body, query: path.split('?')[1] ?? '' })
 
   const route = routes[key]
   const reply: Reply =
@@ -116,13 +116,22 @@ const RATE_LIMITS: RateLimitsResponse = {
   },
 }
 
-/** The three routes a connected screen loads on mount, with per-test overrides on top. */
+const SUMMARY = {
+  complete: true,
+  scanned: 43,
+  total: 43,
+  counts: { live: 32, disabled: 0, not_opted_in: 0, no_image: 3, no_size: 8, not_connected: 0 },
+}
+
+/** The routes a connected screen loads on mount, with per-test overrides on top. */
 function connectedRoutes(overrides: Record<string, Route> = {}) {
   window.seeonwallSettings.connected = true
   routes = {
     'GET button-settings': { body: BUTTON_SETTINGS },
     'GET account/subscription': { body: SUBSCRIPTION },
     'GET account/rate-limits': { body: RATE_LIMITS },
+    'GET products/summary': { body: SUMMARY },
+    'GET products': { body: { items: [], total: 0, pages: 1, page: 1, fastPreviewOn: false } },
     ...overrides,
   }
 }
@@ -152,7 +161,6 @@ beforeEach(() => {
     needsRebind: false,
     shopId: null,
     siteUrl: 'https://store.test',
-    storefrontUrl: 'https://store.test/shop',
     preferredLanguage: 'en',
   }
 })
@@ -393,7 +401,6 @@ describe('saving the button settings', () => {
     settings.unmount()
 
     window.seeonwallSettings.tab = 'button'
-    window.seeonwallSettings.buttonUrl = 'https://store.test/wp-admin/admin.php?page=seeonwall&tab=button'
     render(<App />)
     expect(await screen.findByLabelText('Position on the product page')).toBeTruthy()
     expect(screen.queryByLabelText('Show the button on')).toBeNull()
@@ -469,6 +476,111 @@ describe('saving the button settings', () => {
 
     expect(screen.queryByLabelText('Background color')).toBeNull()
     expect(screen.queryByLabelText('Text color')).toBeTruthy()
+  })
+})
+
+describe('the readiness screen', () => {
+  it('leads with the product counts, then the rules, and only then the plan', async () => {
+    connectedRoutes()
+    window.seeonwallSettings.productsUrl = 'https://store.test/wp-admin/admin.php?page=seeonwall&tab=products'
+
+    render(<App />)
+
+    // The counts are what a merchant came for: a connected store is not a store that shows the
+    // button anywhere.
+    expect(await screen.findByText('Live (32) · No image (3) · No size (8)')).toBeTruthy()
+    const headings = screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)
+    expect(headings.indexOf('Products ready')).toBe(0)
+    expect(headings.indexOf('Your plan')).toBeLessThan(headings.indexOf('Current usage'))
+    // The counts are read without a scan: one request, and no scan from this tab.
+    expect(calls.filter((call) => call.key === 'GET products/summary').map((call) => call.query)).toEqual(['advance=0'])
+    expect(calls.some((call) => call.key === 'GET products')).toBe(false)
+  })
+
+  it('does not scan the catalogue itself when the index is not complete', async () => {
+    connectedRoutes({ 'GET products/summary': { body: { ...SUMMARY, complete: false, scanned: 0 } } })
+
+    render(<App />)
+
+    expect(await screen.findByText('Your products haven’t been checked yet. Open the Products tab to run the check.')).toBeTruthy()
+    await screen.findByRole('heading', { level: 2, name: 'Current usage' })
+    expect(calls.filter((call) => call.key === 'GET products/summary')).toHaveLength(1)
+  })
+
+  it('offers a retry when the counts cannot be loaded, and still shows the rest', async () => {
+    connectedRoutes({ 'GET products/summary': { status: 500, body: { message: 'nope' } } })
+
+    render(<App />)
+
+    expect(await screen.findByText('The counts couldn’t be loaded.')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: 'Your plan' })).toBeTruthy()
+  })
+})
+
+describe('the Button tab previews', () => {
+  /** The mount the snippet paints into, as it stands in the DOM right now. */
+  function mount() {
+    return document.querySelector('.seeonwall-button') as HTMLElement
+  }
+
+  it('writes the appearance settings onto a real mount, and follows an edit', async () => {
+    const user = userEvent.setup()
+    window.seeonwallSettings.tab = 'button'
+    connectedRoutes({
+      'GET button-settings': { body: { ...BUTTON_SETTINGS, buttonVariant: 'outline', textColor: '#112233', borderRadius: '12', textEn: 'On my wall' } },
+    })
+
+    render(<App />)
+    await screen.findByLabelText('Position on the product page')
+
+    // The same data-* contract SeeOnWall_Storefront::button_html() writes, so the snippet paints
+    // the storefront button rather than a second drawing of it.
+    expect(mount().getAttribute('data-button-variant')).toBe('outline')
+    // The field holds a number; the storefront writes `8px`, and the snippet copies it as is.
+    expect(mount().getAttribute('data-border-radius')).toBe('12px')
+    expect(mount().getAttribute('data-text-color')).toBe('#112233')
+    expect(mount().getAttribute('data-button-text-en')).toBe('On my wall')
+    // A shape with no fill of its own paints no background, so it carries no background colour.
+    expect(mount().getAttribute('data-bg-color')).toBeNull()
+    // Nothing here opens a preview, and the theme's Add to cart is not in wp-admin to copy.
+    expect(mount().getAttribute('data-match-button')).toBeNull()
+
+    await user.selectOptions(screen.getByLabelText('Button shape'), 'glyph')
+    expect(mount().getAttribute('data-button-variant')).toBe('glyph')
+  })
+
+  it('keeps the preview frame out of the way until the snippet has painted the button', async () => {
+    window.seeonwallSettings.tab = 'button'
+    connectedRoutes()
+
+    render(<App />)
+    await screen.findByLabelText('Position on the product page')
+
+    // The snippet is fetched from the API domain. A blocked network must not leave an empty box,
+    // or a label and a note about a preview that is not there.
+    const row = mount().closest('tr') as HTMLElement
+    expect(row.hidden).toBe(true)
+    expect(row.textContent).toContain('Live preview')
+
+    const painted = document.createElement('button')
+    painted.className = 'seeonwall-btn'
+    mount().appendChild(painted)
+
+    await waitFor(() => expect(row.hidden).toBe(false))
+  })
+
+  it('moves the fast wall preview icon around the card diagram', async () => {
+    const user = userEvent.setup()
+    window.seeonwallSettings.tab = 'button'
+    connectedRoutes({ 'GET account/subscription': { body: { ...SUBSCRIPTION, tier: 'BASIC', source: 'POLAR' } } })
+
+    render(<App />)
+    const select = await screen.findByLabelText('Icon position on the product card')
+    expect(document.querySelector('.seeonwall-card--top_right')).toBeTruthy()
+
+    await user.selectOptions(select, 'bottom_left')
+    expect(document.querySelector('.seeonwall-card--bottom_left')).toBeTruthy()
+    expect(document.querySelector('.seeonwall-card--top_right')).toBeNull()
   })
 })
 

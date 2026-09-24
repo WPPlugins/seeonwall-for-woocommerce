@@ -145,6 +145,8 @@ export interface Draft {
 declare global {
   interface Window {
     seeonwallProduct?: SeeOnWallProductConfig
+    /** wp-admin's jQuery, as far as main.tsx uses it: one WooCommerce event on the body. */
+    jQuery?: (target: Element) => { one(event: string, handler: () => void): void }
     /** wp.media, loaded by wp_enqueue_media(). Typed to the sliver the picker uses. */
     wp?: {
       media?: WpMediaFactory

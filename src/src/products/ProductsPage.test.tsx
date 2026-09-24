@@ -120,6 +120,22 @@ describe('the Products tab', () => {
     await assertNoAxeViolations(container)
   })
 
+  it('labels every cell for wp-admin\'s stacked mobile row', async () => {
+    routes = {
+      'GET products/summary': { body: COMPLETE },
+      'GET products': { body: { items: [row()], total: 1, pages: 1, page: 1 } },
+    }
+    render(<ProductsPage dimensionUnit="cm" />)
+
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Jellyfish' })).toBeTruthy())
+    const tr = screen.getByRole('link', { name: 'Jellyfish' }).closest('tr')!
+    // Under 782px wp-admin hides every cell after the primary one and reads `data-colname` for
+    // the label it prints in its place, so each header needs its cell to carry the same text.
+    const headers = [...screen.getByRole('table').querySelectorAll('thead th')].map((th) => th.textContent)
+    expect([...tr.children].map((td) => td.getAttribute('data-colname'))).toEqual([null, ...headers.slice(1)])
+    expect(tr.querySelector('.column-primary .toggle-row')).toBeTruthy()
+  })
+
   it('shows which products open from a card, and only where the store shows the icon', async () => {
     // The fast wall preview column is the storefront's own eligibility (ADR 239), so a live
     // product whose size is on its page has to say so: its card carries no icon while the
@@ -236,6 +252,41 @@ describe('the Products tab', () => {
     await user.type(screen.getByRole('searchbox', { name: 'Search products' }), 'jelly{enter}')
     await waitFor(() => expect(calls.filter((c) => c.key === 'GET products').pop()?.query.get('search')).toBe('jelly'))
     expect(calls.filter((c) => c.key === 'GET products').pop()?.query.get('page')).toBe('1')
+  })
+
+  it('names the fix on a blocked row instead of only offering Edit', async () => {
+    const user = userEvent.setup()
+    routes = {
+      'GET products/summary': { body: COMPLETE },
+      'GET products': {
+        body: {
+          items: [
+            row({ id: 2, name: 'Bare poster', editUrl: 'https://store.test/wp-admin/post.php?post=2&action=edit&seeonwall=1', verdict: 'blocked', reason: 'no_size', label: 'No size' }),
+            row({ id: 3, name: 'Hidden poster', verdict: 'blocked', reason: 'not_opted_in', label: 'Not enabled' }),
+          ],
+          total: 2,
+          pages: 1,
+          page: 1,
+        },
+      },
+      'POST products/3/preview': (body) => ({ body: row({ id: 3, name: 'Hidden poster', enabled: (body as { enabled: string }).enabled as 'yes' }) }),
+    }
+    render(<ProductsPage dimensionUnit="cm" />)
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Bare poster' })).toBeTruthy())
+
+    // The fix opens the product's SeeOnWall tab *at the sizes editor*: `seeonwall` carries the
+    // section, and the panel puts the cursor in it on arrival.
+    expect(screen.getByRole('link', { name: 'Add a print size' }).getAttribute('href')).toBe(
+      'https://store.test/wp-admin/post.php?post=2&action=edit&seeonwall=size',
+    )
+    // A blocked row's Edit link says what opening it is for; a live row keeps plain Edit.
+    expect(screen.getAllByRole('link', { name: 'Fix product' })).toHaveLength(2)
+    expect(screen.queryByRole('link', { name: 'Edit' })).toBeNull()
+
+    // A row blocked by the switch is one click from live, so the row does that click.
+    await user.click(screen.getByRole('button', { name: 'Turn on' }))
+    expect(calls.filter((c) => c.key === 'POST products/3/preview').pop()?.body).toEqual({ enabled: 'yes' })
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Turn on' })).toBeNull())
   })
 
   it('switches a product off from the row and sends the state the tab would', async () => {

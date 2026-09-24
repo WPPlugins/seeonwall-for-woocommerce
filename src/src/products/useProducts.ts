@@ -5,27 +5,34 @@ import type { DimensionFilter, ProductRow, ProductVerdictKey, ProductsSummaryRes
 
 /** The overview and the bulk screen ask the same two questions, so they ask them here. */
 
+/** The verdicts, in the order the storefront checks them — the order every count list shows. */
+export const VERDICTS: ProductVerdictKey[] = ['live', 'disabled', 'not_opted_in', 'no_image', 'no_size', 'not_connected']
+
 const POLL_DELAY_MS = 300
 
 /**
  * Poll the summary until the server has resolved every product. One chunk per request, so a
  * large catalogue shows its counts filling in rather than a spinner for a minute.
+ *
+ * With `advance: false` the hook reads the index once and starts no scan. The Settings tab
+ * uses this: the scan runs on the Products tab only. With `enabled: false` it asks nothing.
  */
-export function useProductsSummary() {
+export function useProductsSummary({ advance = true, enabled = true }: { advance?: boolean; enabled?: boolean } = {}) {
   const [summary, setSummary] = useState<ProductsSummaryResponse | null>(null)
   const [error, setError] = useState(false)
   const [run, setRun] = useState(0)
 
   useEffect(() => {
+    if (!enabled) return
     let cancelled = false
     let timer: ReturnType<typeof setTimeout> | undefined
 
     const step = () => {
-      getProductsSummary()
+      getProductsSummary(advance)
         .then((next) => {
           if (cancelled) return
           setSummary(next)
-          if (!next.complete) timer = setTimeout(step, POLL_DELAY_MS)
+          if (advance && !next.complete) timer = setTimeout(step, POLL_DELAY_MS)
         })
         .catch(() => !cancelled && setError(true))
     }
@@ -35,7 +42,7 @@ export function useProductsSummary() {
       cancelled = true
       if (timer) clearTimeout(timer)
     }
-  }, [run])
+  }, [run, advance, enabled])
 
   const refresh = useCallback(() => {
     setError(false)

@@ -2,10 +2,10 @@ import { useCallback, useState } from 'react'
 import type React from 'react'
 import { useTranslation } from 'react-i18next'
 import { setProductPreview } from '../api'
-import type { ProductPreviewState, ProductRow, ProductVerdictKey } from '../types'
+import type { ProductBlockReason, ProductPreviewState, ProductRow, ProductVerdictKey } from '../types'
 import { displayUnit, formatSize, formatSizeName } from '../product/format'
 import { BulkDimensionsPage } from './BulkDimensionsPage'
-import { useProductList, useProductsSummary } from './useProducts'
+import { useProductList, useProductsSummary, VERDICTS } from './useProducts'
 
 /**
  * The Products tab of the settings screen (ADR 208): every product with its storefront
@@ -18,8 +18,24 @@ import { useProductList, useProductsSummary } from './useProducts'
 
 const PER_PAGE = 20
 
-/** The verdicts, in the order the storefront checks them — the order the status links show. */
-const VERDICTS: ProductVerdictKey[] = ['live', 'disabled', 'not_opted_in', 'no_image', 'no_size', 'not_connected']
+/**
+ * The fix for a blocked row: the name of the fix, and the panel section it opens (ADR 208).
+ *
+ * `editUrl` opens the product on the SeeOnWall tab. `seeonwall=<target>` names the section,
+ * and the panel puts the cursor there on arrival. A reason with no entry here, such as a
+ * store that is not connected, is not fixed on the product. That row names no fix.
+ */
+const FIX: Partial<Record<ProductBlockReason, { label: string; target: string }>> = {
+  no_size: { label: 'fix.size', target: 'size' },
+  no_image: { label: 'fix.image', target: 'image' },
+}
+
+/** `editUrl` with the panel section this fix opens in place of its plain `seeonwall=1`. */
+function fixUrl(editUrl: string, target: string): string {
+  const url = new URL(editUrl, window.location.href)
+  url.searchParams.set('seeonwall', target)
+  return url.href
+}
 
 interface Props {
   dimensionUnit: string
@@ -181,10 +197,10 @@ function ProductsOverview({ dimensionUnit }: Props) {
         </thead>
         <tbody aria-busy={listLoading}>
           {rows === null && listLoading && (
-            <tr><td colSpan={fastPreviewOn ? 7 : 6}>{t('common.loading')}</td></tr>
+            <tr className="no-items"><td colSpan={fastPreviewOn ? 7 : 6}>{t('common.loading')}</td></tr>
           )}
           {rows !== null && rows.length === 0 && !listLoading && (
-            <tr><td colSpan={fastPreviewOn ? 7 : 6}>{search || status ? t('products.emptyFiltered') : t('products.empty')}</td></tr>
+            <tr className="no-items"><td colSpan={fastPreviewOn ? 7 : 6}>{search || status ? t('products.emptyFiltered') : t('products.empty')}</td></tr>
           )}
           {rows?.map((row) => (
             <ProductRowView
@@ -261,6 +277,7 @@ function ProductRowView({
   const { t } = useTranslation()
   const selectId = `seeonwall-preview-${row.id}`
   const tone = row.verdict === 'live' ? 'live' : row.reason
+  const fix = row.reason ? FIX[row.reason] : undefined
 
   // A size the merchant named is shown by its name, the way the shopper's size pill shows it.
   const own = row.size.source === 'variations' || row.size.source === 'declared' ? row.size.sizes : []
@@ -300,19 +317,33 @@ function ProductRowView({
         </strong>
         {row.postStatus !== 'publish' && <span className="seeonwall-products__post-status"> — {t(`products.postStatus.${row.postStatus}`, { defaultValue: row.postStatus })}</span>}
         <div className="row-actions">
-          <span className="edit"><a href={row.editUrl}>{t('products.rowEdit')}</a> | </span>
+          {fix && <span className="edit"><a href={fixUrl(row.editUrl, fix.target)}>{t(fix.label)}</a> | </span>}
+          {/* The switch is in the Button column. A row blocked by it is one click from live,
+              so the row carries the fix too. */}
+          {(row.reason === 'disabled' || row.reason === 'not_opted_in') && (
+            <span className="edit">
+              <button type="button" className="button-link" disabled={saving} onClick={() => onPreview('yes')}>
+                {t('fix.turnOn')}
+              </button>
+              {' | '}
+            </span>
+          )}
+          <span className="edit"><a href={row.editUrl}>{t(row.verdict === 'blocked' ? 'fix.product' : 'products.rowEdit')}</a> | </span>
           <span className="view"><a href={row.permalink} target="_blank" rel="noreferrer">{t('products.rowView')}</a></span>
         </div>
+        {/* wp-admin list tables stack a row under 782px with `column-primary`, `data-colname`
+            and this button. Without them, every column but the first is hidden and cannot open. */}
+        <button type="button" className="toggle-row"><span className="screen-reader-text">{t('products.bulk.showDetails')}</span></button>
       </td>
-      <td>
+      <td className="seeonwall-products__col-status" data-colname={t('products.colStatus')}>
         <span className={`seeonwall-status seeonwall-status--${tone}`}>{row.label}</span>
         {row.reason && <div className="description">{t(`products.reason.${row.reason}`)}</div>}
       </td>
-      <td>{size}</td>
-      <td>{t(`products.image.${row.image}`)}</td>
-      <td>{frame}</td>
+      <td className="seeonwall-products__col-size" data-colname={t('products.colSize')}>{size}</td>
+      <td className="seeonwall-products__col-image" data-colname={t('products.colImage')}>{t(`products.image.${row.image}`)}</td>
+      <td className="seeonwall-products__col-frame" data-colname={t('products.colFrame')}>{frame}</td>
       {fastPreviewOn && (
-        <td>
+        <td className="seeonwall-products__col-fast" data-colname={t('products.colFastPreview')}>
           <span aria-hidden="true">{row.fastPreview ? '✓' : '—'}</span>
           <span className="screen-reader-text">{t(row.fastPreview ? 'products.fastPreview.yes' : 'products.fastPreview.no')}</span>
           {/* A live product is refused a card for one reason only: its size is on the product
@@ -323,7 +354,7 @@ function ProductRowView({
           )}
         </td>
       )}
-      <td className="seeonwall-products__col-button">
+      <td className="seeonwall-products__col-button" data-colname={t('products.colButton')}>
         <label className="screen-reader-text" htmlFor={selectId}>{t('products.colButton')}</label>
         <select
           id={selectId}

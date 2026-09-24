@@ -43,7 +43,21 @@ const DETECT_MAX_SIDE = 512
  */
 export function ProductPanel({ config, testMount }: ProductPanelProps) {
   const { t } = useTranslation()
-  const [draft, setDraft] = useState<Draft>(() => initialDraft(config))
+  /**
+   * The section a Products row sent the merchant here to use (ADR 208), or null.
+   *
+   * A row that says "Add a print size" links to `?seeonwall=size`. Without this, the link
+   * opens the tab and the merchant must find the editor.
+   */
+  const [arrivedAt] = useState(() => new URLSearchParams(window.location.search).get('seeonwall'))
+
+  const [draft, setDraft] = useState<Draft>(() => {
+    const initial = initialDraft(config)
+    // The row to type in is part of the initial state, not added by an effect. A merchant
+    // sent here for a size arrives at an editor with a row.
+    if (arrivedAt === 'size' && initial.sizes.length === 0) return { ...initial, sizes: [{ entry: '' }] }
+    return initial
+  })
   const [urlDraft, setUrlDraft] = useState('')
   const [urlOpen, setUrlOpen] = useState(false)
   const [detectNote, setDetectNote] = useState<DetectNote>('')
@@ -137,6 +151,33 @@ export function ProductPanel({ config, testMount }: ProductPanelProps) {
 
   const setSizes = (sizes: DraftSize[]) => setDraft((d) => ({ ...d, sizes }))
 
+  /**
+   * Add a row to the sizes list and put the cursor in it.
+   *
+   * The checklist says a product has no size. The editor is several sections below. Focus on
+   * the new row scrolls it into view and puts the merchant where the typing happens.
+   */
+  const focusSize = useRef<number | null>(null)
+  useEffect(() => {
+    if (focusSize.current === null) return
+    document.getElementById(`sow-size-${focusSize.current}`)?.focus()
+    focusSize.current = null
+  })
+  const addSize = () => {
+    focusSize.current = draft.sizes.length
+    setSizes([...draft.sizes, { entry: '' }])
+  }
+
+  /**
+   * Put the cursor on that section's control once, on arrival. After that the merchant owns
+   * the focus. The image picker gets focus and is not opened. A media modal that opens by
+   * itself on page load is a surprise, and the row named the button.
+   */
+  useEffect(() => {
+    if (arrivedAt === 'size') document.getElementById('sow-size-0')?.focus()
+    else if (arrivedAt === 'image') document.getElementById('sow-image-choose')?.focus()
+  }, [arrivedAt])
+
   const goToTab = (selector: string) => {
     const link = document.querySelector<HTMLAnchorElement>(selector)
     link?.click()
@@ -155,6 +196,8 @@ export function ProductPanel({ config, testMount }: ProductPanelProps) {
             draft={draft}
             unit={unit}
             onEnable={() => setEnabled('yes')}
+            onAddSize={addSize}
+            onChooseImage={mediaAvailable() ? choose : null}
             onGoToSizes={() => goToTab(config.productType === 'variable' ? '.variations_options a' : '.shipping_options a')}
           />
         ))}
@@ -216,7 +259,7 @@ export function ProductPanel({ config, testMount }: ProductPanelProps) {
               {image === null && t(config.store.imageSource === 'custom_field' ? 'product.image.customFieldOnly' : 'product.image.usingGalleryNone')}
             </p>
             <p className="sow-actions">
-              <button type="button" className="button" onClick={choose} disabled={!mediaAvailable()}>
+              <button id="sow-image-choose" type="button" className="button" onClick={choose} disabled={!mediaAvailable()}>
                 {image?.declared ? t('product.image.replace') : t('product.image.choose')}
               </button>
               {image?.source === 'gallery' && (
@@ -340,6 +383,16 @@ function StatusCard({
   // draft decides what the card says.
   const savedLive = config.status.verdict === 'live'
 
+  /**
+   * The card reads the draft, so it must say which side of Update it describes. The storefront
+   * prints the saved product. A draft that changes the verdict gets its own title. "Live" for
+   * an unsaved change is a false statement.
+   */
+  const state = !dirty || live === savedLive ? (live ? 'live' : 'blocked') : live ? 'willGoLive' : 'willHide'
+  // Only the two titles that do not already name Update need the sentence about it.
+  const pending = dirty && (state === 'live' || state === 'blocked')
+  const updateButton = document.getElementById('publish')
+
   const attachTest = (el: HTMLDivElement | null) => {
     if (el && testMount && testMount.parentElement !== el) {
       el.appendChild(testMount)
@@ -347,16 +400,36 @@ function StatusCard({
   }
 
   return (
-    <div className={`sow-status sow-status--${live ? 'live' : 'blocked'}`} role="status">
+    <div className={`sow-status sow-status--${state === 'live' ? 'live' : 'blocked'}`} role="status">
       <div className="sow-status__text">
         <p className="sow-status__title">
           <span className="sow-dot" aria-hidden="true" />
-          {live ? t('product.status.live.title') : t('product.status.blocked.title')}
+          {t(`product.status.${state}.title`)}
         </p>
         <p className="sow-status__body">
-          {live ? t('product.status.live.body') : t(`product.status.reason.${derived.reason}`)}
-          {dirty && <> {t('product.status.pending')}</>}
+          {state === 'live'
+            ? t('product.status.live.body')
+            : state === 'willGoLive'
+              ? t('product.status.willGoLive.body')
+              : t(`product.status.reason.${derived.reason}`)}
+          {pending && <> {t('product.status.pending')}</>}
         </p>
+        {/* The footer says the same, but it is at the end of a long tab. An unsaved change
+            needs the Update button in view from here. */}
+        {dirty && updateButton && (
+          <p className="sow-status__update">
+            <button
+              type="button"
+              className="button button-small"
+              onClick={() => {
+                updateButton.scrollIntoView?.({ block: 'center' })
+                updateButton.focus()
+              }}
+            >
+              {t('product.status.goToUpdate')}
+            </button>
+          </p>
+        )}
       </div>
       {savedLive && testMount && config.status.size.source !== 'page' && (
         <div className="sow-status__test">
@@ -374,6 +447,8 @@ function CheckRow({
   draft,
   unit,
   onEnable,
+  onAddSize,
+  onChooseImage,
   onGoToSizes,
 }: {
   check: Check
@@ -381,6 +456,9 @@ function CheckRow({
   draft: Draft
   unit: ReturnType<typeof displayUnit>
   onEnable: () => void
+  onAddSize: () => void
+  /** Opens the media picker, or null where wp.media is not on the page to open. */
+  onChooseImage: (() => void) | null
   onGoToSizes: () => void
 }) {
   const { t } = useTranslation()
@@ -406,6 +484,9 @@ function CheckRow({
       else if (image?.source === 'library') detail = t('product.checks.image.library')
       else if (image?.source === 'url') detail = t('product.checks.image.url')
       else detail = t(config.store.imageSource === 'custom_field' ? 'product.checks.image.noneCustomField' : 'product.checks.image.none')
+      if (!check.ok && onChooseImage) {
+        action = <button type="button" className="button button-small" onClick={onChooseImage}>{t('fix.image')}</button>
+      }
       break
     }
     case 'size': {
@@ -433,9 +514,14 @@ function CheckRow({
           </>
         )
         action = (
-          <button type="button" className="button button-small" onClick={onGoToSizes}>
-            {t(config.productType === 'variable' ? 'product.checks.size.goVariations' : 'product.checks.size.goShipping')}
-          </button>
+          <>
+            <button type="button" className="button button-small" onClick={onAddSize}>
+              {t('fix.size')}
+            </button>{' '}
+            <button type="button" className="button-link" onClick={onGoToSizes}>
+              {t(config.productType === 'variable' ? 'product.checks.size.goVariations' : 'product.checks.size.goShipping')}
+            </button>
+          </>
         )
       }
       // How the store's setting and this product's Dimensions stand to each other (ADR 231). A

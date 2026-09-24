@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { render, screen, userEvent, waitFor } from '../test/dom'
+import { render, screen, userEvent, waitFor, within } from '../test/dom'
 import { BulkDimensionsPage } from './BulkDimensionsPage'
 import type { DimensionBulkResponse, ProductRow, ProductsSummaryResponse } from '../types'
 import '../i18n'
@@ -110,6 +110,44 @@ afterEach(() => {
 })
 
 describe('the bulk dimensions screen', () => {
+  it('leads the review with what will change and folds the rest away', async () => {
+    const user = userEvent.setup()
+    routes['GET products'] = {
+      body: {
+        items: [row(), row({ id: 2, name: 'Bare poster' }), row({ id: 3, name: 'Tall poster' })],
+        total: 3,
+        pages: 1,
+        page: 1,
+      },
+    }
+    routes['POST products/preview/bulk'] = {
+      body: {
+        changed: 1,
+        unchanged: 1,
+        skipped: 1,
+        results: [
+          { id: 1, name: 'Jellyfish', current: '', result: 'no', outcome: 'unchanged' },
+          { id: 2, name: 'Bare poster', current: '', result: 'no', outcome: 'changed' },
+          { id: 3, name: 'Tall poster', current: '', result: 'no', outcome: 'skipped' },
+        ],
+      },
+    }
+    render(<BulkDimensionsPage dimensionUnit="cm" />)
+
+    await waitFor(() => expect(screen.getByRole('link', { name: 'Jellyfish' })).toBeTruthy())
+    await user.click(screen.getByRole('checkbox', { name: 'Select all products on this page' }))
+    await user.selectOptions(screen.getByLabelText('Action'), 'preview_off')
+    await user.click(screen.getByRole('button', { name: 'Review changes' }))
+
+    const review = await screen.findByRole('region', { name: '3. Review' })
+    // A hundred rows of "Unchanged" would bury the one product that moves, so the review is the
+    // changes, and the rest is a count the merchant can open.
+    const listed = [...review.querySelectorAll('ul')][0].textContent
+    expect(listed).toContain('Bare poster')
+    expect(listed).not.toContain('Jellyfish')
+    expect(within(review).getByText('Nothing to change (2)')).toBeTruthy()
+  })
+
   /**
    * The wall-preview switch across a selection. It shares the screen's selection and review
    * flow, but spends no preset — so the preset group goes, and Review is reachable without one.
@@ -134,13 +172,13 @@ describe('the bulk dimensions screen', () => {
     await user.selectOptions(screen.getByLabelText('Action'), 'preview_off')
 
     // Nothing here reads a preset, so the preset group is gone rather than sitting disabled.
-    expect(screen.queryByLabelText('Dimension preset')).toBeNull()
+    expect(screen.queryByLabelText('Print size set')).toBeNull()
 
     await user.click(screen.getByRole('button', { name: 'Review changes' }))
-    await waitFor(() => expect(screen.getByRole('region', { name: 'Review changes' })).toBeTruthy())
+    await waitFor(() => expect(screen.getByRole('region', { name: '3. Review' })).toBeTruthy())
 
     // The before and after read as the switch's states, not as measurements.
-    expect(screen.getByRole('region', { name: 'Review changes' }).textContent).toContain('Follow the store setting → Never show')
+    expect(screen.getByRole('region', { name: '3. Review' }).textContent).toContain('Follow the store setting → Never show')
 
     await user.click(screen.getByRole('button', { name: 'Apply changes' }))
     await waitFor(() => expect(calls.filter((call) => call.key === 'POST products/preview/bulk')).toHaveLength(2))
@@ -187,14 +225,14 @@ describe('the bulk dimensions screen', () => {
     render(<BulkDimensionsPage dimensionUnit="cm" />)
 
     await waitFor(() => expect(screen.getByRole('link', { name: 'Jellyfish' })).toBeTruthy())
-    await user.click(screen.getByRole('button', { name: 'New preset' }))
+    await user.click(screen.getByRole('button', { name: 'New set' }))
     await user.type(screen.getByLabelText('Name'), 'Paper')
 
     await user.clear(screen.getByLabelText('Size 1'))
     await user.type(screen.getByLabelText('Size 1'), 'a4')
 
     // The preview reads the same parse the save does, so the merchant sees the numbers first.
-    await waitFor(() => expect(screen.getByText(/Normalized preview: 21 × 29.7 cm/)).toBeTruthy())
+    await waitFor(() => expect(screen.getByText(/Saved as: 21 × 29.7 cm/)).toBeTruthy())
 
     await user.click(screen.getByRole('button', { name: 'Save changes' }))
     await waitFor(() => expect(calls.some((call) => call.key === 'PUT products/dimension-presets')).toBe(true))
@@ -210,7 +248,7 @@ describe('the bulk dimensions screen', () => {
     render(<BulkDimensionsPage dimensionUnit="cm" />)
 
     await waitFor(() => expect(screen.getByRole('link', { name: 'Jellyfish' })).toBeTruthy())
-    await user.click(screen.getByRole('button', { name: 'New preset' }))
+    await user.click(screen.getByRole('button', { name: 'New set' }))
     await user.type(screen.getByLabelText('Name'), 'Imperial')
 
     await user.clear(screen.getByLabelText('Size 1'))
@@ -231,14 +269,14 @@ describe('the bulk dimensions screen', () => {
     await user.click(screen.getByRole('checkbox', { name: 'Select Jellyfish' }))
     await user.click(screen.getByRole('button', { name: 'Review changes' }))
 
-    await waitFor(() => expect(screen.getByRole('region', { name: 'Review changes' })).toBeTruthy())
-    expect(screen.getByRole('region', { name: 'Review changes' }).textContent).toContain('21 × 29.7 cm')
+    await waitFor(() => expect(screen.getByRole('region', { name: '3. Review' })).toBeTruthy())
+    expect(screen.getByRole('region', { name: '3. Review' }).textContent).toContain('21 × 29.7 cm')
 
-    await user.selectOptions(screen.getByLabelText('Dimension preset'), 'b')
+    await user.selectOptions(screen.getByLabelText('Print size set'), 'b')
 
     // The review is gone rather than showing the small preset's before/after over a payload that
     // would now write the large one.
-    expect(screen.queryByRole('region', { name: 'Review changes' })).toBeNull()
+    expect(screen.queryByRole('region', { name: '3. Review' })).toBeNull()
     expect(calls.filter((call) => call.key === 'POST products/dimensions/bulk')).toHaveLength(1)
   })
 

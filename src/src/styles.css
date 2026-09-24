@@ -146,6 +146,23 @@
   margin: 8px 0;
 }
 
+/* The action bar is below a long table. With a selection to act on, it stays at the bottom of
+   the screen, not the bottom of the page. */
+#seeonwall-settings-root .seeonwall-bulk-dimensions__actions.is-pinned {
+  position: sticky;
+  bottom: 0;
+  z-index: 10;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.12);
+}
+
+#seeonwall-settings-root .seeonwall-bulk-dimensions__rest {
+  margin: 12px 0;
+}
+
+#seeonwall-settings-root .seeonwall-bulk-dimensions__rest summary {
+  cursor: pointer;
+}
+
 #seeonwall-settings-root .seeonwall-bulk-dimensions__size-row {
   display: flex;
   align-items: center;
@@ -349,3 +366,87 @@
 #seeonwall-settings-root .seeonwall-size-order li {
   margin: 2px 0;
 }
+
+/* ── Button tab previews ── */
+
+/* The snippet paints the button inside this box. The rules here are the frame around it. The
+   box takes no pointer, so a click cannot open a preview of the stand-in poster. `inert` on the
+   stage does the same for focus. This rule also covers a browser without `inert`. */
+#seeonwall-settings-root .seeonwall-preview {
+	display: inline-block;
+	padding: 20px 24px;
+	margin-bottom: 8px;
+	background: #fff;
+	border: 1px solid #c3c4c7;
+	border-radius: 2px;
+}
+
+#seeonwall-settings-root .seeonwall-preview__stage {
+	pointer-events: none;
+}
+
+/* A product card in outline: the picture, the title and the price as plain blocks. The fast
+	 wall preview icon is in the corner the setting names. */
+#seeonwall-settings-root .seeonwall-card {
+	width: 160px;
+	margin: 12px 0 0;
+	padding-bottom: 4px;
+}
+
+/* The picture the icon sits on. The corner rules are measured against it. */
+#seeonwall-settings-root .seeonwall-card__image {
+	position: relative;
+	display: block;
+	height: 120px;
+	background: #f0f0f1;
+	border: 1px solid #dcdcde;
+}
+
+#seeonwall-settings-root .seeonwall-card__title,
+#seeonwall-settings-root .seeonwall-card__price {
+	display: block;
+	height: 8px;
+	margin-top: 8px;
+	background: #dcdcde;
+}
+
+#seeonwall-settings-root .seeonwall-card__price {
+	width: 40%;
+}
+
+/* The control as the storefront draws it (assets/js/catalogue-preview.js), at half size. The
+	 diagram's card is a third of a real one. */
+#seeonwall-settings-root .seeonwall-card__icon {
+	position: absolute;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	width: 22px;
+	height: 22px;
+	padding: 5px;
+	box-sizing: border-box;
+	border: 1px solid rgba(255, 255, 255, 0.85);
+	border-radius: 50%;
+	background: rgba(24, 24, 27, 0.72);
+	color: #fff;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+
+#seeonwall-settings-root .seeonwall-card__icon svg {
+	display: block;
+	width: 100%;
+	height: 100%;
+	fill: none;
+	stroke: currentColor;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+
+/* One rule per corner. Each names only the two sides it uses, as the storefront's rules do. */
+#seeonwall-settings-root .seeonwall-card--top_left .seeonwall-card__icon { top: 6px; left: 6px; }
+#seeonwall-settings-root .seeonwall-card--top_right .seeonwall-card__icon { top: 6px; right: 6px; }
+#seeonwall-settings-root .seeonwall-card--bottom_left .seeonwall-card__icon { bottom: 6px; left: 6px; }
+#seeonwall-settings-root .seeonwall-card--bottom_right .seeonwall-card__icon { bottom: 6px; right: 6px; }
+#seeonwall-settings-root .seeonwall-card--top_center .seeonwall-card__icon { top: 6px; left: 50%; transform: translateX(-50%); }
+#seeonwall-settings-root .seeonwall-card--bottom_center .seeonwall-card__icon { bottom: 6px; left: 50%; transform: translateX(-50%); }

@@ -17,8 +17,8 @@
     "fineprint": "Free to start · no signup · no API keys to copy",
     "step1Title": "Connect this store",
     "step1Body": "One click proves you own the domain and provisions a free account.",
-    "step2Title": "The button goes live",
-    "step2Body": "A “See on your wall” button appears on product pages, sized from each product’s dimensions.",
+    "step2Title": "We’ll check which products are ready",
+    "step2Body": "SeeOnWall reads each product’s size and image and tells you which ones can show the “See on your wall” button.",
     "step3Title": "Buyers commit with confidence",
     "step3Body": "Seeing the real scale on their wall turns browsers into confident buyers.",
     "privacy": "On connect, your store URL and the connecting admin’s email are shared to provision the account — the email is used only for account notifications and billing, never shown to shoppers. Product images and sizes are sent to render previews — never customer data. <a>Privacy policy ↗</a>",
@@ -31,11 +31,11 @@
   "status": {
     "connected": "Connected"
   },
-  "storefront": {
-    "eyebrow": "Storefront check",
-    "title": "See the button on your live shop",
-    "body": "Open your shop and pick a product with dimensions to confirm the preview button appears there, and that its placement and styling look right.",
-    "cta": "Preview storefront"
+  "readiness": {
+    "eyebrow": "Products ready",
+    "none": "No products yet.",
+    "pending": "Your products haven’t been checked yet. Open the Products tab to run the check.",
+    "manage": "Review products, product by product →"
   },
   "rebind": {
     "title": "Reconnect this store",
@@ -88,7 +88,13 @@
     "optionDimensions": "The product’s dimensions",
     "optionPageField": "The size field on the product page",
     "optionPageFieldOnly": "The size field on the product page, only",
-    "orderIntro": "The first of these that a product has is the size the preview draws:", "orderVariations": "The dimensions of the variation the shopper picked.", "orderList": "The list under Product data → SeeOnWall → Print sizes.", "orderPageField": "The size field on the product page.", "orderDimensions": "Product data → Shipping → Dimensions.", "orderDimensionsFallback": "Product data → Shipping → Dimensions — only when no size field can be read.", "orderNone": "A product with none of these shows no button: the preview needs a real size to draw the print at true scale.",
+    "orderIntro": "The first of these that a product has is the size the preview draws:",
+    "orderVariations": "The dimensions of the variation the shopper picked.",
+    "orderList": "The list under Product data → SeeOnWall → Print sizes.",
+    "orderPageField": "The size field on the product page.",
+    "orderDimensions": "Product data → Shipping → Dimensions.",
+    "orderDimensionsFallback": "Product data → Shipping → Dimensions — only when no size field can be read.",
+    "orderNone": "A product with none of these shows no button: the preview needs a real size to draw the print at true scale.",
     "pageFieldHint": "The size dropdown on your product pages is found on its own — nothing to set per product. An option counts as a size when it reads like <code>60x40cm</code>, <code>18x24in</code> or <code>A4</code>; a price after it makes no difference. The preview opens at the size the shopper has selected, or the smallest one until they pick.",
     "pageFieldOnlyHint": "Pick this when your Shipping → Dimensions measure the tube or the mailer the print is posted in rather than the print itself. Variation dimensions are left out for the same reason, so a list under Product data → SeeOnWall → Print sizes is the only size you can give a product here. A product whose size field cannot be read shows no button — no preview is better than one at the wrong size.",
     "selectorLabel": "Size field (optional)",
@@ -114,6 +120,10 @@
     "textColor": "Text color",
     "borderColor": "Border color",
     "borderRadius": "Corner radius (px)",
+    "previewLabel": "Live preview",
+    "previewPoster": "Your poster",
+    "previewNote": "This is the button your shoppers see. Where it sits on the product page is set below and can only be checked on your storefront.",
+    "previewMatchNote": "The preview keeps our default look — on your storefront the button copies your Add to cart button’s font, size and corners. Its place on the page can only be checked there too.",
     "defaultsHint": "Leave a field blank to keep the default look.",
     "framingHeading": "Framing",
     "framingHint": "Previews show the bare print. Set a width only if your price includes a frame — shoppers can add or remove one themselves either way.",
@@ -146,8 +156,7 @@
     "shapeIcon": "Icon only",
     "shapeHint": "Solid and Outline show the full label. Icon and text is the label with a small mark; Icon only is the mark alone, and the button text stays as the tooltip and for screen readers. The color settings below follow the shape you pick.",
     "framePresetsHint": "Frames your shop sells are set up in the SeeOnWall dashboard, and the preview shows them in place of our generic colours.",
-    "framePresetsCta": "Manage frames",
-    "tabLink": "Looking for the button’s position, colours and labels? They’re on the Button tab."
+    "framePresetsCta": "Manage frames"
   },
   "cataloguePreview": {
     "heading": "Fast wall preview",
@@ -161,6 +170,7 @@
     "placementHint": "The icon appears only for shoppers who already have a wall set up, and only on products SeeOnWall can size without opening the product page. If Poster size reads a field on the product page, that leaves the products with a Print sizes list or variation dimensions — a card has no size field on it.",
     "iconPosition": "Icon position on the product card",
     "iconPositionHint": "Pick the corner your theme leaves free. A wishlist heart, a sale badge or a quick-add button in the same corner would hide the icon.",
+    "diagramAlt": "A product card with the fast wall preview icon in the chosen corner",
     "positionTopRight": "Top right",
     "positionTopLeft": "Top left",
     "positionBottomRight": "Bottom right",
@@ -196,7 +206,6 @@
     "checkout": "Could not start checkout.",
     "portal": "Could not open the subscription portal.",
     "dashboard": "Could not open the dashboard.",
-    "storefront": "Could not open the storefront.",
     "link": "Could not start connecting to your existing account.",
     "linkExpired": "The connection request expired. Please try again."
   },
@@ -209,7 +218,15 @@
       "blocked": {
         "title": "No button on this product"
       },
-      "pending": "Takes effect when you update the product.",
+      "willGoLive": {
+        "title": "Ready to go live — update the product to save",
+        "body": "Shoppers see the “See on your wall” button as soon as you press Update."
+      },
+      "willHide": {
+        "title": "Will be hidden after you update"
+      },
+      "pending": "Your change takes effect when you update the product.",
+      "goToUpdate": "Go to the Update button",
       "reason": {
         "not_connected": "Your store isn’t connected to SeeOnWall yet.",
         "disabled": "The button is switched off for this product.",
@@ -364,8 +381,10 @@
       "listIntro": "List the sizes here when the product has no variations to carry them — a print sold in three sizes through an add-on, or one whose shipping dimensions describe the box rather than the print.",
       "listLabel": "Print sizes",
       "entryLabel": "Size {{n}}",
-      "entryPlaceholder": "30x40", "entryHelp": "One size per row. A bare pair is in {{unit}} — 30x40. A size may also state its own unit or name a format: 12x16in, 430x510mm, a4.",
-      "invalidComma": "Use a period: 29.7x42. A comma separates one size from the next.", "invalidRow": "Not a size. Try 30x40, a4, or 12x16in.",
+      "entryPlaceholder": "30x40",
+      "entryHelp": "One size per row. A bare pair is in {{unit}} — 30x40. A size may also state its own unit or name a format: 12x16in, 430x510mm, a4.",
+      "invalidComma": "Use a period: 29.7x42. A comma separates one size from the next.",
+      "invalidRow": "Not a size. Try 30x40, a4, or 12x16in.",
       "remove": "Remove",
       "add": "Add another size",
       "addFirst": "Add a size",
@@ -373,6 +392,12 @@
       "clear": "Clear the list",
       "previewList": "Shoppers will pick between: {{sizes}}."
     }
+  },
+  "fix": {
+    "size": "Add a print size",
+    "image": "Choose poster image",
+    "turnOn": "Turn on",
+    "product": "Fix product"
   },
   "products": {
     "heading": "Products",
@@ -443,7 +468,7 @@
     },
     "rowEdit": "Edit",
     "rowView": "View",
-    "createPreset": "Create preset",
+    "createPreset": "Create a size set from this product",
     "overview": "Overview",
     "bulkActions": "Bulk actions",
     "viewLabel": "Product views",
@@ -454,45 +479,59 @@
       "dimensionPresent": "Dimensions present",
       "dimensionMissing": "Specific dimension missing",
       "dimensionQuery": "Size to match",
-      "sizeEntry": "Size {{n}}", "sizeHelp": "One size per row. A bare pair is in {{unit}} — 30x40. A size may also state its own unit or name a format: 12x16in, 430x510mm, a4.",
+      "sizeEntry": "Size {{n}}",
+      "sizeHelp": "One size per row. A bare pair is in {{unit}} — 30x40. A size may also state its own unit or name a format: 12x16in, 430x510mm, a4.",
       "sizeUnreadable": "Not a size",
       "presetSizeUnreadable": "Every dimension needs a positive width and height.",
       "applyFilter": "Apply filter",
       "resetFilters": "Reset filters",
-      "preset": "Dimension preset",
-      "newPreset": "New preset",
-      "editPreset": "Edit preset",
-      "deletePreset": "Delete preset",
-      "noPresets": "Create a preset to enable bulk actions.",
-      "presetsLoadFailed": "The presets couldn’t be loaded.",
-      "presetSaveFailed": "The preset couldn’t be saved.",
-      "editorHeading": "Dimension preset",
+      "preset": "Print size set",
+      "newPreset": "New set",
+      "editPreset": "Edit set",
+      "deletePreset": "Delete set",
+      "noPresets": "Create a print size set to use this action.",
+      "presetsLoadFailed": "The print size sets couldn’t be loaded.",
+      "presetSaveFailed": "The print size set couldn’t be saved.",
+      "editorHeading": "Print size set",
       "presetName": "Name",
-      "normalizedPreview": "Normalized preview: {{sizes}}",
-      "addDimension": "Add dimension",
-      "removeDimension": "Remove dimension",
-      "candidateSource": "Candidate source: {{source}}.",
+      "normalizedPreview": "Saved as: {{sizes}}",
+      "addDimension": "Add a size",
+      "removeDimension": "Remove",
+      "candidateSource": "Taken from: {{source}}.",
       "savedDimensions": "Saved print dimensions",
-      "effectiveDimensions": "Effective dimensions",
-      "sourceLabel": "Effective source",
+      "effectiveDimensions": "Size shoppers see",
+      "sourceLabel": "Read from",
       "showDetails": "Show more details",
       "selected": "{{count}} selected",
       "selectPage": "Select all products on this page",
       "selectProduct": "Select {{name}}",
       "clearSelection": "Clear selection",
       "hiddenSelection": "{{count}} selected product(s) are hidden by the current filters.",
-      "groupDimensions": "Print dimensions", "previewLabel": "Wall preview", "groupPreview": "Wall preview", "previewOn": "Turn the wall preview on", "previewOff": "Turn the wall preview off", "previewFollow": "Follow the store setting", "add": "Add preset dimensions",
+      "groupDimensions": "Print dimensions",
+      "previewLabel": "Wall preview",
+      "groupPreview": "Wall preview",
+      "previewOn": "Turn the wall preview on",
+      "previewOff": "Turn the wall preview off",
+      "previewFollow": "Follow the store setting",
+      "add": "Add the sizes in the set",
       "replace": "Replace dimensions",
       "remove": "Remove all saved dimensions",
-      "operationLabel": "Action", "needSelection": "Select products below to act on.", "needPreset": "Choose a dimension preset first.", "review": "Review changes",
+      "operationLabel": "Action",
+      "needSelection": "Select products below to act on.",
+      "needPreset": "Choose a print size set first.",
+      "review": "Review changes",
       "reviewHeading": "Review changes",
       "reviewCounts": "{{changed}} changed, {{unchanged}} unchanged, {{skipped}} skipped.",
       "apply": "Apply changes",
       "applied": "Applied: {{changed}} changed, {{unchanged}} unchanged, {{skipped}} skipped.",
       "applyFailed": "The bulk change couldn’t be saved.",
       "confirmDestructive": "Apply this change to the selected products?",
-      "confirmDelete": "Delete the preset “{{name}}”?",
-      "outcome": { "changed": "Will change", "unchanged": "Unchanged", "skipped": "Skipped" },
+      "confirmDelete": "Delete the print size set “{{name}}”?",
+      "outcome": {
+        "changed": "Will change",
+        "unchanged": "Unchanged",
+        "skipped": "Skipped"
+      },
       "source": {
         "declared": "Saved SeeOnWall list",
         "variations": "Product variations",
@@ -500,7 +539,13 @@
         "dimensions_fallback": "WooCommerce dimensions (fallback)",
         "page": "Product-page control",
         "none": "No size"
-      }
+      },
+      "step1": "1. Select products",
+      "step2": "2. Choose the change",
+      "step3": "3. Review",
+      "maxHint": "Up to {{max}} products in one change.",
+      "atCap": "{{max}} products selected — the most one change can carry. Clear some to choose others.",
+      "reviewRest": "Nothing to change ({{count}})"
     }
   }
 }

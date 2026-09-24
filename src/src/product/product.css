@@ -96,6 +96,10 @@
 	background: #00a32a;
 }
 
+#seeonwall_product_data .sow-status__update {
+	margin: 8px 0 0;
+}
+
 #seeonwall_product_data .sow-status__test {
 	flex: 0 1 260px;
 }

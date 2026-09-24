@@ -215,8 +215,9 @@ export function bulkProductPreview(productIds: number[], state: PreviewBulkState
  * The counts per verdict. Each call resolves one more chunk of the catalogue server-side, so a
  * caller keeps calling until `complete` — see SeeOnWall_Products_Api::handle_summary().
  */
-export function getProductsSummary() {
-  return wpFetch<ProductsSummaryResponse>('products/summary')
+/** `advance: false` reads the index without resolving a chunk, so the call starts no scan. */
+export function getProductsSummary(advance = true) {
+  return wpFetch<ProductsSummaryResponse>('products/summary', advance ? undefined : { params: { advance: '0' } })
 }
 
 export function setProductPreview(id: number, enabled: ProductPreviewState) {

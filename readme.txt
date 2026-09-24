@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.22.2
+Stable tag: 1.23.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -236,100 +236,33 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.22.2 =
-* **Changed: "The size field on the product page, only" no longer reads variation dimensions.**
-  That choice says your stored measurements are the tube or the mailer rather than the print, and
-  WooCommerce keeps the same field on a variation, so the dimensions of a variation are now left
-  out for the same reason as Shipping → Dimensions. Products sized this way read the product page
-  as the setting promises. A list under Product data → SeeOnWall still outranks everything, on a
-  variable product as much as a simple one — Products → Bulk actions can write one for a whole
-  catalogue. The other two Poster size choices are unchanged and still use variation dimensions.
-* **Fix: a Print sizes list is no longer overwritten when the shopper picks a variation.** On a
-  variable product with a list under Product data → SeeOnWall, choosing a variation replaced the
-  listed size with that variation's Shipping dimensions — the measurement the list was written to
-  replace. The preview now keeps the listed size whatever the shopper picks.
-* The help text under each setting now says what a shopper ends up seeing, where to click, and
-  what happens when a product cannot be sized — in that order, and without the developer notes
-  that used to end several of them. Those are in the FAQ below and at seeonwall.com/docs.
-* **Changed: the fast wall preview icon follows the same rule.** A product card has no size field
-  on it, so a card now opens only products whose size the store states outright. With Poster size
-  set to read a field on the product page, that means the products sized by a SeeOnWall list or by
-  their variations; a product whose Dimensions merely stand behind that field no longer opens from
-  a card at a size its own page would have overridden. Stores on "The product's dimensions" are
-  unaffected.
-
-= 1.22.1 =
-* **Fix: a variation with no Dimensions of its own is no longer read as a size.** WooCommerce
-  hands such a variation the parent product's Dimensions, and the plugin read those as a size
-  stated by the variation. On a variable product that sells its sizes as an attribute and carries
-  Dimensions only on the parent, that drew every size at the parent's measurements and overrode
-  Poster size set to read a field on the product page. These products follow the Poster size
-  setting again, and a product where only some variations are measured lists only those sizes.
-
-= 1.22.0 =
-* **New: sizes can name themselves.** A print size may state its own unit or name a paper
-  format — `a4`, `12x16in`, `430x510mm` — beside the plain `30x40` pairs, which still mean the
-  store's dimension unit. Shoppers picking between sizes see the format name on the pill rather
-  than the centimetres it works out to. Product data → SeeOnWall and the bulk dimension presets
-  both take one size per row and show what each one measures.
-* **New: bulk actions.** Products → Bulk actions works on up to 100 products at a time. Print
-  dimensions adds, replaces or removes the saved SeeOnWall list; Wall preview turns the button on
-  or off, or hands the products back to the store setting. Filter by status or by a saved size —
-  the size box takes `a4` as readily as `21x29.7` — manage reusable presets, and review the
-  before and after of every product before anything is written. WooCommerce shipping dimensions
-  are never changed.
-* **Changed: the SeeOnWall list now outranks variation dimensions.** A list under Product data →
-  SeeOnWall is what the preview draws, on a variable product as much as a simple one. Clear it to
-  go back to the variations' own sizes.
-* **Changed: the settings say where a size comes from.** Poster size lists the sources in the
-  order they are tried, so you can tell what a given product will use. Product visibility's first
-  option is now "All products where a size can be found" — it was "All products with dimensions
-  set", which named only the last of those sources.
-
-= 1.21.0 =
-* **Fix: the size field on the product page is now read first.** With Poster size set to read a
-  field on the product page, the button reads that field for any product that does not state a
-  size of its own, not only for products that carry no width and height. Product data → Shipping
-  → Dimensions are what it falls back to when no field can be read — the behaviour this setting
-  has always described.
-* **New: “The size field on the product page, only”.** A third choice for Poster size, for shops
-  whose Dimensions measure the tube or the mailer the print is posted in. It never falls back:
-  a product whose field cannot be read shows no button rather than one at the wrong size.
-* Variation sizes, and the size list under Product data → SeeOnWall, are read before either
-  setting, so a single product can still be sized by hand on a store that reads the page.
-* Product cards carry no fast wall preview icon for a product sized from the product page, since
-  a card has no such field on it. Every other product on the store keeps its icon.
-* The Products table and a product's SeeOnWall tab now say which size the button uses and which
-  it only falls back to, so a product that looks Live but sized wrong can be diagnosed from the
-  admin.
+= 1.23.0 =
+* **New: the Settings tab opens with how many products are ready.** Live, No image and No size
+  counts sit at the top of the page, read from the last check rather than by scanning the
+  catalogue, so Settings says straight away whether the button has anywhere to appear.
+* **New: the Button tab previews the button itself.** The preview is drawn by the same script your
+  product pages load, so its colours, corners and label are the ones a shopper sees. Where the
+  button sits on the product page is still set below and still only visible on your storefront.
+* **New: a one-click fix where a product falls short.** A product listed as No size or No image now
+  carries a link straight to the field that settles it, both in the Products table and in the
+  product's own SeeOnWall tab.
+* **Changed: a product's SeeOnWall tab now says what pressing Update will do.** It reads "Ready to
+  go live" or "Will be hidden after you update" while the change is still unsaved, rather than
+  describing the change in the abstract.
+* **Changed: a dimension preset is now called a print size set.** Products → Bulk actions carries
+  the new wording throughout, walks three numbered steps — select products, choose the change,
+  review it — and holds up to 100 products in one change.
+* **Changed: the Storefront check section has been removed from the Settings tab**, along with the
+  line pointing at the Button tab. The readiness counts open the page in their place, and the
+  Button tab's own preview shows what the button looks like.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.22.2 =
-Poster size set to "The size field on the product page, only" now ignores variation dimensions
-as well as Shipping → Dimensions. If a variable product on that setting really is measured by
-its variations, list its sizes under Product data → SeeOnWall or use one of the other two
-Poster size choices. On either page setting, fast wall preview icons now appear only on
-products whose size does not come from the product page.
-
-= 1.22.1 =
-A variable product whose variations have no Dimensions of their own no longer previews every
-size at the parent product's measurements. With Poster size set to read a field on the product
-page, that field is read for these products again.
-
-= 1.22.0 =
-Print sizes are now written one per row, and a size may name its own unit or a paper format:
-a4, 12x16in, 430x510mm. Existing lists are unchanged — a plain 30x40 still means your store's
-dimension unit.
-
-The list under Product data → SeeOnWall now takes priority over a product's variation
-dimensions, where the variations used to win. If any variable product still carries an old list
-there, clear it to go back to using its variations' sizes.
-
-= 1.21.0 =
-Stores reading sizes from a field on the product page now read it on every product, not only on
-products without their own dimensions. If your Dimensions measure the postal tube, switch Poster
-size to the new “only” option so the button never falls back to them.
+= 1.23.0 =
+Nothing to change on your store. The Settings tab now opens with how many products are ready,
+the Button tab previews the button your shoppers see, and a product that is missing a size or an
+image carries a link straight to the field that settles it. Bulk actions call a dimension preset
+a print size set.

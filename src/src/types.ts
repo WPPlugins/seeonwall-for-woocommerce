@@ -8,12 +8,10 @@ export interface SeeOnWallSettingsConfig {
   needsRebind: boolean
   shopId: string | null
   siteUrl: string
-  storefrontUrl?: string
   preferredLanguage: string
   /** Which tab of the page is open (ADR 208). Absent on bundles served by an older plugin. */
   tab?: 'settings' | 'button' | 'products'
   productsUrl?: string
-  buttonUrl?: string
   /** WooCommerce's store-wide dimension unit, for the Products tab's size column. */
   dimensionUnit?: string
 }
