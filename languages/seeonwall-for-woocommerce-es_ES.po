@@ -56,11 +56,11 @@ msgstr "Esta solicitud de conexión ha caducado. Vuelve a empezar."
 
 #: includes/class-seeonwall-connect.php:351
 msgid ""
-"That SeeOnWall account is already connected to another store. Each store "
-"needs its own account."
+"That SeeOnWall account has reached the number of stores its plan allows. "
+"Connect again and replace one of its stores with this one."
 msgstr ""
-"Esa cuenta de SeeOnWall ya está conectada a otra tienda. Cada tienda "
-"necesita su propia cuenta."
+"Esa cuenta de SeeOnWall ha alcanzado el número de tiendas que permite su "
+"plan. Vuelve a conectar y sustituye una de sus tiendas por esta."
 
 #: includes/class-seeonwall-connect.php:352
 msgid ""

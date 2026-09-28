@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.23.1
+Stable tag: 1.23.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -110,6 +110,15 @@ Free / Basic / Premium / Ultra: preview sessions 150 / 500 / 2,500 / 10,000 · p
 100 / 2,500 / 10,000 / 50,000, plus a monthly view budget of 500 / 5,000 / 25,000 / none. Hitting
 a limit never breaks your store — the button still appears and opens, but shoppers who reach the
 preview are asked to try again later. Details: https://seeonwall.com/docs
+
+= Can I connect more than one store to one SeeOnWall account? =
+
+Yes. Connect the first store as usual. In each further store, choose "Already have a SeeOnWall
+account? Connect this store to it" and approve the store in your SeeOnWall dashboard. Free and
+Basic plans take two stores, Premium and Ultra three, and the stores share the plan's limits.
+When the plan is full, the approval screen offers to replace one of your stores instead, which is
+also how you move a store to a new domain. A store installed under a path, such as
+`example.com/eu`, is a store of its own.
 
 = Which product field sets the poster's physical size? =
 
@@ -236,25 +245,26 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.23.1 =
-* **Fixed: the icon on product cards now opens a product on a size when its sizes are written in
-  inches or as a paper size.** For a product sold in several sizes, such as `a4` or `12x16in`, the
-  preview from a shop, category or related-products card now opens on the size closest to the
-  shopper's wall. Before, it chose a size only when the sizes were written in centimetres.
-* **Fixed: Connect and Reconnect no longer save an incomplete connection.** When a proxy or a
-  captive portal answers in place of SeeOnWall, the plugin now shows an error and saves nothing.
-  A network error while you connect the store to an existing SeeOnWall account no longer
-  cancels the request, so the next check can finish a link you have already approved.
-* **Changed: the Elementor widget shows the button only for published products**, as the
-  shortcode and the block already do. On a draft or private product the widget shows nothing.
-* **Changed: the product list in wp-admin loads faster for variable products.** The plugin now
-  loads the variations of the listed products in one query, instead of one query for each.
+= 1.23.2 =
+* **New: one SeeOnWall account can hold several stores.** In a second store, choose "Already have
+  a SeeOnWall account? Connect this store to it" and approve the store in your SeeOnWall
+  dashboard. Free and Basic plans take two stores, Premium and Ultra three. When the plan is
+  full, the approval screen offers to replace one of your stores instead.
+* **New: move a store to a new domain from the approval screen.** Choose to replace the store at
+  the old address. The store keeps its settings and statistics.
+* **New: stores installed under a path can connect**, such as `example.com/eu` and
+  `example.com/us` on one domain. Each one is a store of its own.
+* **Changed: the message when an account has no room for another store** now says that the plan's
+  store limit is reached and that you can replace one of the account's stores.
+* **Fixed: New set in Products → Bulk actions now scrolls to the set editor.** Before, the editor
+  opened under "2. Choose the change", out of view below the pinned action bar. Edit set does the
+  same.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.23.1 =
-Nothing to change on your store. Fixes the card preview for sizes in inches or paper sizes, and
-makes connecting the store safer on unreliable networks.
+= 1.23.2 =
+Nothing to change on your store. One SeeOnWall account can now hold several stores, and stores
+installed under a path can connect.

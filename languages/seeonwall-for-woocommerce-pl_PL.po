@@ -56,11 +56,11 @@ msgstr "To żądanie połączenia wygasło. Zacznij od nowa."
 
 #: includes/class-seeonwall-connect.php:351
 msgid ""
-"That SeeOnWall account is already connected to another store. Each store "
-"needs its own account."
+"That SeeOnWall account has reached the number of stores its plan allows. "
+"Connect again and replace one of its stores with this one."
 msgstr ""
-"To konto SeeOnWall jest już połączone z innym sklepem. Każdy sklep "
-"potrzebuje własnego konta."
+"To konto SeeOnWall osiągnęło liczbę sklepów, na którą pozwala jego plan. "
+"Połącz ponownie i zastąp tym sklepem jeden z jego sklepów."
 
 #: includes/class-seeonwall-connect.php:352
 msgid ""

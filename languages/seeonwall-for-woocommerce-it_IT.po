@@ -55,11 +55,11 @@ msgstr "Questa richiesta di collegamento è scaduta. Ricomincia."
 
 #: includes/class-seeonwall-connect.php:351
 msgid ""
-"That SeeOnWall account is already connected to another store. Each store "
-"needs its own account."
+"That SeeOnWall account has reached the number of stores its plan allows. "
+"Connect again and replace one of its stores with this one."
 msgstr ""
-"Questo account SeeOnWall è già collegato a un altro negozio. Ogni negozio ha "
-"bisogno del proprio account."
+"Questo account SeeOnWall ha raggiunto il numero di negozi consentito dal "
+"suo piano. Collegati di nuovo e sostituisci uno dei suoi negozi con questo."
 
 #: includes/class-seeonwall-connect.php:352
 msgid ""

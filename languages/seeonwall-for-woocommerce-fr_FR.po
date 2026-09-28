@@ -55,11 +55,12 @@ msgstr "Cette demande de connexion a expiré. Veuillez recommencer."
 
 #: includes/class-seeonwall-connect.php:351
 msgid ""
-"That SeeOnWall account is already connected to another store. Each store "
-"needs its own account."
+"That SeeOnWall account has reached the number of stores its plan allows. "
+"Connect again and replace one of its stores with this one."
 msgstr ""
-"Ce compte SeeOnWall est déjà connecté à une autre boutique. Chaque boutique "
-"a besoin de son propre compte."
+"Ce compte SeeOnWall a atteint le nombre de boutiques autorisé par sa "
+"formule. Connectez-vous à nouveau et remplacez l'une de ses boutiques par "
+"celle-ci."
 
 #: includes/class-seeonwall-connect.php:352
 msgid ""

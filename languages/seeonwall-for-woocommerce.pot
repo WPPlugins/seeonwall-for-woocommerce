@@ -67,8 +67,8 @@ msgstr ""
 
 #: includes/class-seeonwall-connect.php:351
 msgid ""
-"That SeeOnWall account is already connected to another store. Each store "
-"needs its own account."
+"That SeeOnWall account has reached the number of stores its plan allows. "
+"Connect again and replace one of its stores with this one."
 msgstr ""
 
 #: includes/class-seeonwall-connect.php:352

@@ -4,6 +4,19 @@ The full release history for SeeOnWall for WooCommerce. The current release is a
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.23.2 =
+* **New: one SeeOnWall account can hold several stores.** In a second store, choose "Already have
+  a SeeOnWall account? Connect this store to it" and approve the store in your SeeOnWall
+  dashboard. Free and Basic plans take two stores, Premium and Ultra three. When the plan is
+  full, the approval screen offers to replace one of your stores instead.
+* **New: move a store to a new domain from the approval screen.** Choose to replace the store at
+  the old address. The store keeps its settings and statistics.
+* **Changed: the message when an account has no room for another store** now says that the plan's
+  store limit is reached and that you can replace one of the account's stores.
+* **Fixed: New set in Products → Bulk actions now scrolls to the set editor.** Before, the editor
+  opened under "2. Choose the change", out of view below the pinned action bar. Edit set does the
+  same.
+
 = 1.23.1 =
 * **Fixed: the icon on product cards now opens a product on a size when its sizes are written in
   inches or as a paper size.** For a product sold in several sizes, such as `a4` or `12x16in`, the

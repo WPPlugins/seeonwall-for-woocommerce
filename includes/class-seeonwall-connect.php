@@ -353,8 +353,9 @@ class SeeOnWall_Connect {
 			if ( 409 === $status ) {
 				$reason = is_array( $data ) && isset( $data['reason'] ) ? $data['reason'] : '';
 				// Two different conflicts, two different things for the merchant to do.
+				// 'account-connected' now means that the account has no room for another store.
 				$message = 'account-connected' === $reason
-					? __( 'That SeeOnWall account is already connected to another store. Each store needs its own account.', 'seeonwall-for-woocommerce' )
+					? __( 'That SeeOnWall account has reached the number of stores its plan allows. Connect again and replace one of its stores with this one.', 'seeonwall-for-woocommerce' )
 					: __( 'This store is still connected to another SeeOnWall account. Disconnect it there first.', 'seeonwall-for-woocommerce' );
 				return new WP_REST_Response( array( 'message' => $message ), 409 );
 			}

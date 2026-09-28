@@ -55,11 +55,11 @@ msgstr "Este pedido de ligação expirou. Comece de novo."
 
 #: includes/class-seeonwall-connect.php:351
 msgid ""
-"That SeeOnWall account is already connected to another store. Each store "
-"needs its own account."
+"That SeeOnWall account has reached the number of stores its plan allows. "
+"Connect again and replace one of its stores with this one."
 msgstr ""
-"Essa conta SeeOnWall já está ligada a outra loja. Cada loja precisa da sua "
-"própria conta."
+"Essa conta SeeOnWall atingiu o número de lojas que o seu plano permite. "
+"Ligue novamente e substitua uma das suas lojas por esta."
 
 #: includes/class-seeonwall-connect.php:352
 msgid ""

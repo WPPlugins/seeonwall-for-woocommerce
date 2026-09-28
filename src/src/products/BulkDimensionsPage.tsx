@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import type React from 'react'
 import { useTranslation } from 'react-i18next'
 import { ApiError, bulkProductDimensions, bulkProductPreview, getDimensionPresets, saveDimensionPresets } from '../api'
@@ -230,6 +230,14 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
     }
   }
 
+  // The editor opens under step 2, and the button that opens it sits in the bar pinned to the
+  // bottom of the window, so the editor is often off-screen. Each opening scrolls to step 2.
+  const step2Ref = useRef<HTMLHeadingElement>(null)
+  const [editorOpenings, setEditorOpenings] = useState(0)
+  useEffect(() => {
+    if (editorOpenings > 0) step2Ref.current?.scrollIntoView?.({ behavior: 'smooth', block: 'start' })
+  }, [editorOpenings])
+
   function openEditor(preset?: DimensionPreset, row?: ProductRow) {
     const candidate = row?.presetCandidate
     const sizes = preset?.sizes ?? candidate?.sizes ?? [{ w: 30, h: 40 }]
@@ -240,6 +248,7 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
     })
     setCandidateSource(candidate?.source ?? null)
     setPresetError(null)
+    setEditorOpenings((count) => count + 1)
   }
 
   async function savePreset(event: React.FormEvent) {
@@ -309,7 +318,7 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
       <table className="wp-list-table widefat fixed striped seeonwall-products__table seeonwall-bulk-dimensions__table"><thead><tr><td className="manage-column check-column"><input type="checkbox" aria-label={t('products.bulk.selectPage')} checked={allOnPage} disabled={atCap && !allOnPage} onChange={togglePage} /></td><th scope="col" className="column-primary">{t('products.colProduct')}</th><th scope="col">{t('products.bulk.savedDimensions')}</th><th scope="col">{t('products.bulk.effectiveDimensions')}</th><th scope="col">{t('products.bulk.sourceLabel')}</th><th scope="col">{t('products.bulk.previewLabel')}</th></tr></thead><tbody aria-busy={listLoading}>{listError && <tr><td colSpan={6}><span role="alert">{listError} <button type="button" className="button-link" onClick={reload}>{t('common.retry')}</button></span></td></tr>}{listLoading && !listError && <tr><td colSpan={6}>{t('common.loading')}</td></tr>}{!listLoading && currentRows.length === 0 && <tr><td colSpan={6}>{t('products.emptyFiltered')}</td></tr>}{currentRows.map((row) => <BulkRow key={row.id} row={row} unit={unit} selected={selected.has(row.id)} disabled={atCap && !selected.has(row.id)} onToggle={() => toggle(row.id)} onCreatePreset={() => openEditor(undefined, row)} />)}</tbody></table>
       <div className="tablenav bottom"><div className="tablenav-pages"><span className="displaying-num">{t('products.count', { count: total })}</span>{pages > 1 && <span className="pagination-links"><button type="button" className="button" disabled={page <= 1 || listLoading} onClick={() => setPage((current) => current - 1)} aria-label={t('products.prevPage')}>‹</button><span className="paging-input"> {t('products.pageOf', { page, pages })} </span><button type="button" className="button" disabled={page >= pages || listLoading} onClick={() => setPage((current) => current + 1)} aria-label={t('products.nextPage')}>›</button></span>}</div></div>
 
-      <h3>{t('products.bulk.step2')}</h3>
+      <h3 ref={step2Ref}>{t('products.bulk.step2')}</h3>
 
       {editing && <PresetEditor preset={editing} unit={unit} saving={presetSaving} error={presetError} source={candidateSource} onChange={setEditing} onCancel={() => { setEditing(null); setPresetError(null); setCandidateSource(null) }} onSave={savePreset} />}
       {presetError && !editing && <div className="notice notice-error inline"><p role="alert">{presetError}</p></div>}

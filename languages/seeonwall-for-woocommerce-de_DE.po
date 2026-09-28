@@ -57,11 +57,12 @@ msgstr "Diese Verbindungsanfrage ist abgelaufen. Bitte beginnen Sie erneut."
 
 #: includes/class-seeonwall-connect.php:351
 msgid ""
-"That SeeOnWall account is already connected to another store. Each store "
-"needs its own account."
+"That SeeOnWall account has reached the number of stores its plan allows. "
+"Connect again and replace one of its stores with this one."
 msgstr ""
-"Dieses SeeOnWall-Konto ist bereits mit einem anderen Shop verbunden. Jeder "
-"Shop braucht ein eigenes Konto."
+"Dieses SeeOnWall-Konto hat die Anzahl an Shops erreicht, die sein Plan "
+"erlaubt. Verbinden Sie erneut und ersetzen Sie einen seiner Shops durch "
+"diesen."
 
 #: includes/class-seeonwall-connect.php:352
 msgid ""
