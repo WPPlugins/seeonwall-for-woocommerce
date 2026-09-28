@@ -230,9 +230,7 @@ class SeeOnWall_Account_Api {
 	 */
 	private static function respond( $result ) {
 		if ( is_wp_error( $result ) ) {
-			$data   = $result->get_error_data();
-			$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 502;
-			return new WP_REST_Response( array( 'message' => $result->get_error_message() ), $status );
+			return new WP_REST_Response( array( 'message' => $result->get_error_message() ), SeeOnWall_Api::status_of( $result ) );
 		}
 		return new WP_REST_Response( $result, 200 );
 	}

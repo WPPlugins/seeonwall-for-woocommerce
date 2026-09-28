@@ -286,10 +286,9 @@
 		if ( product.posterWidth && product.posterHeight ) {
 			return product;
 		}
-		var sizes = String( product.posterSizes || '' ).split( ',' ).map( function ( entry ) {
-			var match = entry.trim().match( /^([\d.]+)x([\d.]+)cm$/ );
-			return match ? { w: parseFloat( match[ 1 ] ), h: parseFloat( match[ 2 ] ) } : null;
-		} ).filter( Boolean );
+		var sizes = ( product.posterSizesCm || [] ).map( function ( pair ) {
+			return { w: pair[ 0 ], h: pair[ 1 ] };
+		} );
 		if ( ! sizes.length ) {
 			return product;
 		}

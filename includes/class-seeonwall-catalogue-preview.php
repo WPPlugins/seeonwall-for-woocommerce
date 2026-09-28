@@ -371,7 +371,8 @@ class SeeOnWall_Catalogue_Preview {
 	 * Answers in the shape the snippet's launcher takes, so the adapter passes the body on
 	 * as it is: `posterUrl`, `posterTitle`, `posterWidth` and `posterHeight` (with their unit,
 	 * or absent when the product is sold in several sizes and the shopper has picked none),
-	 * `posterSizes`, `sizeUnit`, `posterInset`, `framePreset` and `productPageUrl`. The same
+	 * `posterSizes`, `sizeUnit`, `posterInset`, `framePreset` and `productPageUrl`. It also
+	 * gives `posterSizesCm`, which only the storefront script reads. The same
 	 * facts, from the same verdict, that {@see SeeOnWall_Storefront::mount_html()} writes onto
 	 * the product-page button.
 	 *
@@ -447,9 +448,17 @@ class SeeOnWall_Catalogue_Preview {
 
 		if ( count( $size['sizes'] ) > 1 ) {
 			$params['posterSizes'] = SeeOnWall_Variations::to_csv( $size['sizes'] );
+			// The storefront script chooses the size to open on from these. The list above keeps
+			// the unit the merchant wrote (`a4`, `12x16in`), so the script cannot read it.
+			$params['posterSizesCm'] = array_map(
+				function ( $entry ) {
+					return array( (float) SeeOnWall_Size_Parser::format_number( $entry['w'] ), (float) SeeOnWall_Size_Parser::format_number( $entry['h'] ) );
+				},
+				$size['sizes']
+			);
 		} elseif ( $size['widthCm'] && $size['heightCm'] ) {
-			$params['posterWidth']  = SeeOnWall_Variations::format_number( $size['widthCm'] ) . 'cm';
-			$params['posterHeight'] = SeeOnWall_Variations::format_number( $size['heightCm'] ) . 'cm';
+			$params['posterWidth']  = SeeOnWall_Size_Parser::format_number( $size['widthCm'] ) . 'cm';
+			$params['posterHeight'] = SeeOnWall_Size_Parser::format_number( $size['heightCm'] ) . 'cm';
 		}
 
 		$size_unit = SeeOnWall_Storefront::display_size_unit();

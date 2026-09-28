@@ -329,6 +329,13 @@ class SeeOnWall_Frame_Presets {
 		delete_transient( self::TRANSIENT_KEY );
 		delete_transient( self::LOCK_KEY );
 		wp_clear_scheduled_hook( self::CRON_HOOK );
+		self::flush_memo();
+	}
+
+	/**
+	 * Forget the memoised frame of each product, and keep the catalogue.
+	 */
+	public static function flush_memo() {
 		self::$cache = array();
 	}
 
@@ -364,20 +371,9 @@ class SeeOnWall_Frame_Presets {
 		$values  = array(); // Attribute -> value -> the name it gives, or ''.
 		$visible = 0;
 
-		foreach ( $product->get_children() as $child_id ) {
-			// wc_get_product() reads from the object cache that the size pass filled, so this
-			// second walk over the variations does not repeat the queries of the first.
-			$variation = wc_get_product( $child_id );
-			if ( ! $variation instanceof WC_Product_Variation ) {
-				continue;
-			}
-
-			// The same visibility rule as the size pass: a variation the shopper cannot
-			// select must not name the frame of the preview.
-			if ( ! $variation->variation_is_visible() ) {
-				continue;
-			}
-
+		// The variations the size pass loaded, and the same visibility rule: a variation the
+		// shopper cannot select must not name the frame of the preview.
+		foreach ( SeeOnWall_Variations::visible( $product ) as $child_id => $variation ) {
 			++$visible;
 
 			foreach ( $variation->get_attributes() as $attribute => $value ) {

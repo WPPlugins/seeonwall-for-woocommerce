@@ -553,8 +553,8 @@ class SeeOnWall_Storefront {
 		// Absent together when the product is sold in several sizes and none is selected
 		// yet; variations.js writes them once the shopper picks one (ADR 102).
 		if ( $width_cm && $height_cm ) {
-			$attributes['data-poster-width']  = SeeOnWall_Variations::format_number( $width_cm ) . 'cm';
-			$attributes['data-poster-height'] = SeeOnWall_Variations::format_number( $height_cm ) . 'cm';
+			$attributes['data-poster-width']  = SeeOnWall_Size_Parser::format_number( $width_cm ) . 'cm';
+			$attributes['data-poster-height'] = SeeOnWall_Size_Parser::format_number( $height_cm ) . 'cm';
 		}
 
 		// The sizes the shopper can pick between in the preview. Entries state their own

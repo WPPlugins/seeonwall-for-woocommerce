@@ -81,6 +81,35 @@ class SeeOnWall_Product_List {
 	}
 
 	/**
+	 * The list query whose variations are already in the object cache.
+	 *
+	 * @var WP_Query|null
+	 */
+	private static $primed_for = null;
+
+	/**
+	 * Load the variations of the listed products, with their meta, in two queries.
+	 *
+	 * The verdict of each row reads every variation of its product. Without this, each
+	 * variation costs its own post and meta queries.
+	 *
+	 * @param int[] $product_ids The products on the page.
+	 */
+	private static function prime_variations( array $product_ids ) {
+		if ( ! $product_ids ) {
+			return;
+		}
+		get_posts(
+			array(
+				'post_type'       => 'product_variation',
+				'post_parent__in' => $product_ids,
+				'post_status'     => 'any',
+				'numberposts'     => -1,
+			)
+		);
+	}
+
+	/**
 	 * Print the verdict for one row, plus the hidden value quick edit reads.
 	 *
 	 * @param string $column  The column being rendered.
@@ -89,6 +118,12 @@ class SeeOnWall_Product_List {
 	public static function render_column( $column, $post_id ) {
 		if ( self::COLUMN !== $column ) {
 			return;
+		}
+
+		global $wp_query;
+		if ( $wp_query instanceof WP_Query && self::$primed_for !== $wp_query ) {
+			self::$primed_for = $wp_query;
+			self::prime_variations( wp_list_pluck( $wp_query->posts, 'ID' ) );
 		}
 
 		$product = wc_get_product( $post_id );

@@ -374,7 +374,7 @@ class SeeOnWall_Product_Meta {
 
 			// Keyed on the real size, so `a4` and the centimetres it works out to are one
 			// entry rather than two identical pills. The first spelling seen is the one kept.
-			$key = SeeOnWall_Variations::format_number( $size['cmW'] ) . 'x' . SeeOnWall_Variations::format_number( $size['cmH'] );
+			$key = SeeOnWall_Size_Parser::size_key( $size['cmW'], $size['cmH'] );
 			if ( isset( $pairs[ $key ] ) ) {
 				continue;
 			}
@@ -384,19 +384,7 @@ class SeeOnWall_Product_Meta {
 			}
 		}
 
-		$pairs = array_values( $pairs );
-		usort(
-			$pairs,
-			function ( $a, $b ) {
-				$area_a = $a['cmW'] * $a['cmH'];
-				$area_b = $b['cmW'] * $b['cmH'];
-				if ( $area_a === $area_b ) {
-					return 0;
-				}
-				return ( $area_a < $area_b ) ? -1 : 1;
-			}
-		);
-		return $pairs;
+		return SeeOnWall_Size_Parser::sort_by_area( array_values( $pairs ), 'cmW', 'cmH' );
 	}
 
 	/**
@@ -472,7 +460,7 @@ class SeeOnWall_Product_Meta {
 		if ( SeeOnWall_Size_Parser::declares_unit( $entry ) ) {
 			return strtolower( preg_replace( '/\s+/', '', $entry ) );
 		}
-		return SeeOnWall_Variations::format_number( $w ) . 'x' . SeeOnWall_Variations::format_number( $h );
+		return SeeOnWall_Size_Parser::size_key( $w, $h );
 	}
 
 	/**

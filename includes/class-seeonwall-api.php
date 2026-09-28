@@ -146,4 +146,43 @@ class SeeOnWall_Api {
 
 		return is_array( $decoded ) ? $decoded : array();
 	}
+
+	/**
+	 * The HTTP status of a failed request, or 502 when there was no response.
+	 *
+	 * @param WP_Error $error An error from this class.
+	 * @return int
+	 */
+	public static function status_of( WP_Error $error ) {
+		$data = $error->get_error_data();
+		return is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 502;
+	}
+
+	/**
+	 * Make a 2xx result without the given fields into an error.
+	 *
+	 * A proxy or a captive portal can answer with a 200 and a page that is not JSON. The
+	 * request above then returns an empty array, and a caller that reads a field from it stores
+	 * null.
+	 *
+	 * @param array|WP_Error $result The result of a request. An error goes through unchanged.
+	 * @param string[]       $fields The fields the caller reads.
+	 * @return array|WP_Error The result, or a WP_Error with status 502.
+	 */
+	public static function require_fields( $result, array $fields ) {
+		if ( is_wp_error( $result ) ) {
+			return $result;
+		}
+		foreach ( $fields as $field ) {
+			if ( ! isset( $result[ $field ] ) || '' === $result[ $field ] ) {
+				return new WP_Error(
+					'seeonwall_bad_response',
+					// Not shown to the merchant: the REST handlers answer with their own message.
+					'SeeOnWall backend response is not complete.',
+					array( 'status' => 502 )
+				);
+			}
+		}
+		return $result;
+	}
 }

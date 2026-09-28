@@ -531,7 +531,7 @@ class SeeOnWall_Products_Api {
 					$index['verdicts'][ $id ]   = SeeOnWall_Product_Status::LIVE === $status['verdict'] ? SeeOnWall_Product_Status::LIVE : $status['reason'];
 					$index['dimensions'][ $id ] = array();
 					foreach ( SeeOnWall_Product_Meta::sizes( $product ) as $size ) {
-						$index['dimensions'][ $id ][ SeeOnWall_Variations::format_number( $size['w'] ) . 'x' . SeeOnWall_Variations::format_number( $size['h'] ) ] = true;
+						$index['dimensions'][ $id ][ SeeOnWall_Size_Parser::size_key( $size['w'], $size['h'] ) ] = true;
 					}
 				} else {
 					// Trashed or deleted since the ids were listed: not a product with no
@@ -655,7 +655,7 @@ class SeeOnWall_Products_Api {
 		if ( 1 !== count( $sizes ) ) {
 			return '';
 		}
-		return SeeOnWall_Variations::format_number( $sizes[0]['w'] ) . 'x' . SeeOnWall_Variations::format_number( $sizes[0]['h'] );
+		return SeeOnWall_Size_Parser::size_key( $sizes[0]['w'], $sizes[0]['h'] );
 	}
 
 	/**

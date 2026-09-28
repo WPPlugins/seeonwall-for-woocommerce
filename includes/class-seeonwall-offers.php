@@ -183,17 +183,9 @@ class SeeOnWall_Offers {
 		$frames = SeeOnWall_Frame_Presets::for_product( $product );
 		$rows   = array();
 
-		foreach ( $product->get_children() as $child_id ) {
-			$variation = wc_get_product( $child_id );
-			if ( ! $variation instanceof WC_Product_Variation ) {
-				continue;
-			}
-			// The same rule as the size pills: a variation the shopper cannot pick is not a thing
-			// they can buy from the preview either.
-			if ( ! $variation->variation_is_visible() ) {
-				continue;
-			}
-
+		// The same rule as the size pills: a variation the shopper cannot pick is not a thing
+		// they can buy from the preview either.
+		foreach ( SeeOnWall_Variations::visible( $product ) as $child_id => $variation ) {
 			$row = self::candidate( $variation, self::variation_label( $variation ) );
 
 			if ( ! self::purchasable( $variation ) ) {
@@ -312,8 +304,8 @@ class SeeOnWall_Offers {
 	private static function offer( array $row ) {
 		return array(
 			'key'         => (string) $row['id'],
-			'width'       => SeeOnWall_Variations::format_number( $row['widthCm'] ) . 'cm',
-			'height'      => SeeOnWall_Variations::format_number( $row['heightCm'] ) . 'cm',
+			'width'       => SeeOnWall_Size_Parser::format_number( $row['widthCm'] ) . 'cm',
+			'height'      => SeeOnWall_Size_Parser::format_number( $row['heightCm'] ) . 'cm',
 			'framePreset' => $row['framePreset'],
 			'productUrl'  => $row['url'],
 			'purchaseUrl' => self::purchase_url( $row['id'] ),
@@ -449,6 +441,6 @@ class SeeOnWall_Offers {
 	 */
 	private static function identity( array $row ) {
 		$frame = null === $row['framePreset'] ? '' : wc_strtolower( trim( $row['framePreset'] ) );
-		return SeeOnWall_Variations::format_number( $row['widthCm'] ) . 'x' . SeeOnWall_Variations::format_number( $row['heightCm'] ) . '|' . $frame;
+		return SeeOnWall_Size_Parser::size_key( $row['widthCm'], $row['heightCm'] ) . '|' . $frame;
 	}
 }

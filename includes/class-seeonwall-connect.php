@@ -168,23 +168,23 @@ class SeeOnWall_Connect {
 	public static function handle_connect() {
 		$store_url = untrailingslashit( home_url() );
 
-		$start = SeeOnWall_Api::post_public( '/api/woocommerce/register/start', array( 'storeUrl' => $store_url ) );
-		if ( is_wp_error( $start ) ) {
-			return self::error_response( $start, __( 'Could not start the connection.', 'seeonwall-for-woocommerce' ) );
-		}
-
-		// 10 minutes, matching the backend's challenge TTL.
-		set_transient( self::TRANSIENT_CHALLENGE, $start['challenge'], 10 * MINUTE_IN_SECONDS );
-
-		$complete = SeeOnWall_Api::post_public(
-			'/api/woocommerce/register/complete',
-			array(
-				'challengeId' => $start['challengeId'],
-				'email'       => self::current_user_email(),
-			)
+		$complete = self::prove_domain(
+			$store_url,
+			__( 'Could not start the connection.', 'seeonwall-for-woocommerce' ),
+			array( 'shopId', 'storeToken' ),
+			function ( $challenge_id ) {
+				return SeeOnWall_Api::post_public(
+					'/api/woocommerce/register/complete',
+					array(
+						'challengeId' => $challenge_id,
+						'email'       => self::current_user_email(),
+					)
+				);
+			}
 		);
-		delete_transient( self::TRANSIENT_CHALLENGE );
-
+		if ( $complete instanceof WP_REST_Response ) {
+			return $complete;
+		}
 		if ( is_wp_error( $complete ) ) {
 			return self::error_response( $complete, __( 'Could not verify domain ownership. Please try again.', 'seeonwall-for-woocommerce' ) );
 		}
@@ -233,7 +233,10 @@ class SeeOnWall_Connect {
 	public static function handle_link_start() {
 		$store_url = untrailingslashit( home_url() );
 
-		$start = SeeOnWall_Api::post_public( '/api/woocommerce/register/link/start', array( 'storeUrl' => $store_url ) );
+		$start = SeeOnWall_Api::require_fields(
+			SeeOnWall_Api::post_public( '/api/woocommerce/register/link/start', array( 'storeUrl' => $store_url ) ),
+			array( 'linkCode', 'approvalUrl' )
+		);
 		if ( is_wp_error( $start ) ) {
 			return self::error_response( $start, __( 'Could not start the connection.', 'seeonwall-for-woocommerce' ) );
 		}
@@ -278,12 +281,14 @@ class SeeOnWall_Connect {
 			);
 		}
 
-		$status = SeeOnWall_Api::post_public( '/api/woocommerce/register/link/status', array( 'linkCode' => $pending['code'] ) );
+		$status = SeeOnWall_Api::require_fields(
+			SeeOnWall_Api::post_public( '/api/woocommerce/register/link/status', array( 'linkCode' => $pending['code'] ) ),
+			array( 'approved' )
+		);
 		if ( is_wp_error( $status ) ) {
 			// A 404 means the request expired or was already used; anything else is a transport
 			// problem the next poll may well survive, so only the former clears local state.
-			$data = $status->get_error_data();
-			if ( is_array( $data ) && isset( $data['status'] ) && 404 === (int) $data['status'] ) {
+			if ( 404 === SeeOnWall_Api::status_of( $status ) ) {
 				delete_transient( self::TRANSIENT_LINK_CODE );
 				return new WP_REST_Response(
 					array(
@@ -324,26 +329,27 @@ class SeeOnWall_Connect {
 
 		$store_url = untrailingslashit( home_url() );
 
-		$start = SeeOnWall_Api::post_public( '/api/woocommerce/register/start', array( 'storeUrl' => $store_url ) );
-		if ( is_wp_error( $start ) ) {
-			return self::error_response( $start, __( 'Could not start the connection.', 'seeonwall-for-woocommerce' ) );
-		}
-
-		set_transient( self::TRANSIENT_CHALLENGE, $start['challenge'], 10 * MINUTE_IN_SECONDS );
-
-		$complete = SeeOnWall_Api::post_public(
-			'/api/woocommerce/register/complete',
-			array(
-				'challengeId' => $start['challengeId'],
-				'linkCode'    => $pending['code'],
-				'email'       => self::current_user_email(),
-			)
+		$complete = self::prove_domain(
+			$store_url,
+			__( 'Could not start the connection.', 'seeonwall-for-woocommerce' ),
+			array( 'shopId', 'storeToken' ),
+			function ( $challenge_id ) use ( $pending ) {
+				return SeeOnWall_Api::post_public(
+					'/api/woocommerce/register/complete',
+					array(
+						'challengeId' => $challenge_id,
+						'linkCode'    => $pending['code'],
+						'email'       => self::current_user_email(),
+					)
+				);
+			}
 		);
-		delete_transient( self::TRANSIENT_CHALLENGE );
-
+		if ( $complete instanceof WP_REST_Response ) {
+			return $complete;
+		}
 		if ( is_wp_error( $complete ) ) {
 			$data   = $complete->get_error_data();
-			$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 502;
+			$status = SeeOnWall_Api::status_of( $complete );
 			if ( 409 === $status ) {
 				$reason = is_array( $data ) && isset( $data['reason'] ) ? $data['reason'] : '';
 				// Two different conflicts, two different things for the merchant to do.
@@ -357,7 +363,11 @@ class SeeOnWall_Connect {
 			if ( 425 === $status ) {
 				return new WP_REST_Response( array( 'approved' => false ), 425 );
 			}
-			delete_transient( self::TRANSIENT_LINK_CODE );
+			// Keep the request after a network error, a 5xx or a 429. The backend uses the code
+			// only after it verifies the domain, so the next poll can finish an approved link.
+			if ( $status >= 400 && $status < 500 && 429 !== $status ) {
+				delete_transient( self::TRANSIENT_LINK_CODE );
+			}
 			return self::error_response( $complete, __( 'Could not verify domain ownership. Please try again.', 'seeonwall-for-woocommerce' ) );
 		}
 
@@ -431,23 +441,24 @@ class SeeOnWall_Connect {
 
 		$store_url = untrailingslashit( home_url() );
 
-		$start = SeeOnWall_Api::post_public( '/api/woocommerce/register/start', array( 'storeUrl' => $store_url ) );
-		if ( is_wp_error( $start ) ) {
-			return self::error_response( $start, __( 'Could not start the reconnection.', 'seeonwall-for-woocommerce' ) );
-		}
-
-		set_transient( self::TRANSIENT_CHALLENGE, $start['challenge'], 10 * MINUTE_IN_SECONDS );
-
-		$rebind = SeeOnWall_Api::post_authed(
-			'/api/woocommerce/rebind',
-			array(
-				'challengeId' => $start['challengeId'],
-				'email'       => self::current_user_email(),
-			),
-			$store_token
+		$rebind = self::prove_domain(
+			$store_url,
+			__( 'Could not start the reconnection.', 'seeonwall-for-woocommerce' ),
+			array( 'storeToken' ),
+			function ( $challenge_id ) use ( $store_token ) {
+				return SeeOnWall_Api::post_authed(
+					'/api/woocommerce/rebind',
+					array(
+						'challengeId' => $challenge_id,
+						'email'       => self::current_user_email(),
+					),
+					$store_token
+				);
+			}
 		);
-		delete_transient( self::TRANSIENT_CHALLENGE );
-
+		if ( $rebind instanceof WP_REST_Response ) {
+			return $rebind;
+		}
 		if ( is_wp_error( $rebind ) ) {
 			return self::error_response( $rebind, __( 'Could not reconnect this domain.', 'seeonwall-for-woocommerce' ) );
 		}
@@ -524,8 +535,37 @@ class SeeOnWall_Connect {
 	 * @return WP_REST_Response
 	 */
 	private static function error_response( WP_Error $error, $fallback_message ) {
-		$data   = $error->get_error_data();
-		$status = is_array( $data ) && isset( $data['status'] ) ? (int) $data['status'] : 502;
-		return new WP_REST_Response( array( 'message' => $fallback_message ), $status );
+		return new WP_REST_Response( array( 'message' => $fallback_message ), SeeOnWall_Api::status_of( $error ) );
+	}
+
+	/**
+	 * Prove that this site owns its domain, then make the call that uses the proof.
+	 *
+	 * The backend gives a challenge. This site serves it on /verify while $call runs, because
+	 * the backend reads it back during that call.
+	 *
+	 * @param string   $store_url     This site's URL.
+	 * @param string   $start_message Merchant-facing message when the backend gives no challenge.
+	 * @param string[] $fields        The fields the result of $call must have.
+	 * @param callable $call          Takes the challenge ID and returns the backend result.
+	 * @return array|WP_Error|WP_REST_Response The result of $call, or the error response when
+	 *                                         the backend gives no challenge.
+	 */
+	private static function prove_domain( $store_url, $start_message, array $fields, callable $call ) {
+		$start = SeeOnWall_Api::require_fields(
+			SeeOnWall_Api::post_public( '/api/woocommerce/register/start', array( 'storeUrl' => $store_url ) ),
+			array( 'challenge', 'challengeId' )
+		);
+		if ( is_wp_error( $start ) ) {
+			return self::error_response( $start, $start_message );
+		}
+
+		// 10 minutes, matching the backend's challenge TTL.
+		set_transient( self::TRANSIENT_CHALLENGE, $start['challenge'], 10 * MINUTE_IN_SECONDS );
+		try {
+			return SeeOnWall_Api::require_fields( $call( $start['challengeId'] ), $fields );
+		} finally {
+			delete_transient( self::TRANSIENT_CHALLENGE );
+		}
 	}
 }

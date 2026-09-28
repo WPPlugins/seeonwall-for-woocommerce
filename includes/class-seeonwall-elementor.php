@@ -79,7 +79,9 @@ class SeeOnWall_Elementor {
 			return null;
 		}
 
+		// Published products only, as the shortcode and the block do. Without this test, the
+		// `product_id` control puts the title and the image of a draft product into a public page.
 		$product = wc_get_product( $product_id );
-		return $product instanceof WC_Product ? $product : null;
+		return $product instanceof WC_Product && 'publish' === get_post_status( $product_id ) ? $product : null;
 	}
 }

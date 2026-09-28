@@ -35,6 +35,53 @@ class SeeOnWall_Variations {
 	private static $cache = array();
 
 	/**
+	 * The product ID and the result of the last {@see self::visible()} call.
+	 *
+	 * One entry only. The size, frame and offer passes ask for the same product one after the
+	 * other, and the products index resolves the whole catalogue in one request, where a memo
+	 * per product would keep every variation object.
+	 *
+	 * @var array{0: int, 1: array<int, WC_Product_Variation>}
+	 */
+	private static $visible = array( 0, array() );
+
+	/**
+	 * Forget the memoised results.
+	 */
+	public static function flush() {
+		self::$cache   = array();
+		self::$visible = array( 0, array() );
+	}
+
+	/**
+	 * The variations of a product that a shopper can select, keyed by variation ID.
+	 *
+	 * WooCommerce's own visibility rule, the one get_available_variations() applies, so a
+	 * disabled or unpublished variation is never a size, a frame or an offer. Stock is not a
+	 * part of the rule: WooCommerce still lists out-of-stock variations in its picker.
+	 *
+	 * @param WC_Product $product The product.
+	 * @return array<int, WC_Product_Variation>
+	 */
+	public static function visible( WC_Product $product ) {
+		$product_id = $product->get_id();
+		if ( $product_id && self::$visible[0] === $product_id ) {
+			return self::$visible[1];
+		}
+
+		$variations = array();
+		foreach ( $product->get_children() as $child_id ) {
+			$variation = wc_get_product( $child_id );
+			if ( $variation instanceof WC_Product_Variation && $variation->variation_is_visible() ) {
+				$variations[ (int) $child_id ] = $variation;
+			}
+		}
+
+		self::$visible = array( $product_id, $variations );
+		return $variations;
+	}
+
+	/**
 	 * Resolve a product's variation sizes.
 	 *
 	 * @param WC_Product $product The product being rendered.
@@ -75,21 +122,7 @@ class SeeOnWall_Variations {
 		$map      = array();
 		$distinct = array();
 
-		foreach ( $product->get_children() as $child_id ) {
-			$variation = wc_get_product( $child_id );
-			if ( ! $variation instanceof WC_Product_Variation ) {
-				continue;
-			}
-
-			// WooCommerce's own visibility rule — the same one get_available_variations()
-			// applies — so a disabled or unpublished variation never becomes a size pill.
-			// Deliberately not filtered on stock: WooCommerce still lists out-of-stock
-			// variations in its picker, and hiding a size here while the dropdown offers
-			// it would be the more confusing mismatch.
-			if ( ! $variation->variation_is_visible() ) {
-				continue;
-			}
-
+		foreach ( self::visible( $product ) as $child_id => $variation ) {
 			// Routed through the storefront's resolvers so the store's dimension unit is
 			// honoured and the seeonwall_poster_*_cm filters apply to variations exactly
 			// as they already do to simple products.
@@ -115,21 +148,10 @@ class SeeOnWall_Variations {
 
 			// Size x Frame-colour gives four variations per size, so several can still
 			// collapse onto one measurement. The shopper should see each size once.
-			$distinct[ self::size_key( $size ) ] = $size;
+			$distinct[ SeeOnWall_Size_Parser::size_key( $size['w'], $size['h'] ) ] = $size;
 		}
 
-		$sizes = array_values( $distinct );
-		usort(
-			$sizes,
-			function ( $a, $b ) {
-				$area_a = $a['w'] * $a['h'];
-				$area_b = $b['w'] * $b['h'];
-				if ( $area_a === $area_b ) {
-					return 0;
-				}
-				return ( $area_a < $area_b ) ? -1 : 1;
-			}
-		);
+		$sizes = SeeOnWall_Size_Parser::sort_by_area( array_values( $distinct ), 'w', 'h' );
 
 		return array(
 			'map'   => $map,
@@ -155,16 +177,6 @@ class SeeOnWall_Variations {
 		return '' !== (string) $variation->get_width( 'edit' ) && '' !== (string) $variation->get_height( 'edit' );
 	}
 
-	/**
-	 * Identity of a size for de-duplication. Rounded, because two variations measuring
-	 * the same poster can differ in the last float bit and must still count as one size.
-	 *
-	 * @param array{w: float, h: float} $size A single size.
-	 * @return string
-	 */
-	private static function size_key( array $size ) {
-		return self::format_number( $size['w'] ) . 'x' . self::format_number( $size['h'] );
-	}
 
 	/**
 	 * Render the size list as the snippet's `data-poster-sizes` CSV, e.g.
@@ -189,27 +201,11 @@ class SeeOnWall_Variations {
 		$entries = array();
 		foreach ( $sizes as $size ) {
 			$declared  = ! empty( $size['written'] ) && SeeOnWall_Size_Parser::declares_unit( $size['written'] );
-			$entries[] = $declared ? $size['written'] : self::size_key( $size ) . 'cm';
+			$entries[] = $declared ? $size['written'] : SeeOnWall_Size_Parser::size_key( $size['w'], $size['h'] ) . 'cm';
 		}
 		return implode( ',', $entries );
 	}
 
-	/**
-	 * Format a centimetre value for the CSV and for the JS map.
-	 *
-	 * Commas separate entries in `data-poster-sizes`, so a decimal comma would split
-	 * `21x29,7cm` into two unreadable halves — which is why this formats the separator
-	 * explicitly rather than going anywhere near WooCommerce's localized decimal
-	 * helpers. Trailing zeros are trimmed so a whole number stays whole.
-	 *
-	 * @param float $value Value in centimetres.
-	 * @return string
-	 */
-	public static function format_number( $value ) {
-		$formatted = number_format( (float) $value, 2, '.', '' );
-		$formatted = rtrim( rtrim( $formatted, '0' ), '.' );
-		return '' === $formatted ? '0' : $formatted;
-	}
 
 	/**
 	 * The variation id -> size map in the shape the storefront script consumes:
@@ -226,8 +222,8 @@ class SeeOnWall_Variations {
 		$out = array();
 		foreach ( $map as $variation_id => $size ) {
 			$out[ $variation_id ] = array(
-				'w' => self::format_number( $size['w'] ),
-				'h' => self::format_number( $size['h'] ),
+				'w' => SeeOnWall_Size_Parser::format_number( $size['w'] ),
+				'h' => SeeOnWall_Size_Parser::format_number( $size['h'] ),
 			);
 		}
 		return $out;

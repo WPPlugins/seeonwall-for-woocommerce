@@ -94,10 +94,10 @@ class SeeOnWall_Product_Status {
 	 */
 	public static function flush() {
 		self::$cache = array();
-		// The offers are computed from this verdict (ADR 235), so they go with it.
-		if ( class_exists( 'SeeOnWall_Offers' ) ) {
-			SeeOnWall_Offers::flush();
-		}
+		// The verdict is computed from these, and the offers from the verdict (ADR 235).
+		SeeOnWall_Variations::flush();
+		SeeOnWall_Frame_Presets::flush_memo();
+		SeeOnWall_Offers::flush();
 	}
 
 	/**

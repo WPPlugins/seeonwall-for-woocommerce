@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.23.0
+Stable tag: 1.23.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -236,33 +236,25 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.23.0 =
-* **New: the Settings tab opens with how many products are ready.** Live, No image and No size
-  counts sit at the top of the page, read from the last check rather than by scanning the
-  catalogue, so Settings says straight away whether the button has anywhere to appear.
-* **New: the Button tab previews the button itself.** The preview is drawn by the same script your
-  product pages load, so its colours, corners and label are the ones a shopper sees. Where the
-  button sits on the product page is still set below and still only visible on your storefront.
-* **New: a one-click fix where a product falls short.** A product listed as No size or No image now
-  carries a link straight to the field that settles it, both in the Products table and in the
-  product's own SeeOnWall tab.
-* **Changed: a product's SeeOnWall tab now says what pressing Update will do.** It reads "Ready to
-  go live" or "Will be hidden after you update" while the change is still unsaved, rather than
-  describing the change in the abstract.
-* **Changed: a dimension preset is now called a print size set.** Products → Bulk actions carries
-  the new wording throughout, walks three numbered steps — select products, choose the change,
-  review it — and holds up to 100 products in one change.
-* **Changed: the Storefront check section has been removed from the Settings tab**, along with the
-  line pointing at the Button tab. The readiness counts open the page in their place, and the
-  Button tab's own preview shows what the button looks like.
+= 1.23.1 =
+* **Fixed: the icon on product cards now opens a product on a size when its sizes are written in
+  inches or as a paper size.** For a product sold in several sizes, such as `a4` or `12x16in`, the
+  preview from a shop, category or related-products card now opens on the size closest to the
+  shopper's wall. Before, it chose a size only when the sizes were written in centimetres.
+* **Fixed: Connect and Reconnect no longer save an incomplete connection.** When a proxy or a
+  captive portal answers in place of SeeOnWall, the plugin now shows an error and saves nothing.
+  A network error while you connect the store to an existing SeeOnWall account no longer
+  cancels the request, so the next check can finish a link you have already approved.
+* **Changed: the Elementor widget shows the button only for published products**, as the
+  shortcode and the block already do. On a draft or private product the widget shows nothing.
+* **Changed: the product list in wp-admin loads faster for variable products.** The plugin now
+  loads the variations of the listed products in one query, instead of one query for each.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.23.0 =
-Nothing to change on your store. The Settings tab now opens with how many products are ready,
-the Button tab previews the button your shoppers see, and a product that is missing a size or an
-image carries a link straight to the field that settles it. Bulk actions call a dimension preset
-a print size set.
+= 1.23.1 =
+Nothing to change on your store. Fixes the card preview for sizes in inches or paper sizes, and
+makes connecting the store safer on unreliable networks.

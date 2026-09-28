@@ -351,17 +351,47 @@ class SeeOnWall_Size_Parser {
 				$sizes[] = $parsed;
 			}
 		}
+		return self::sort_by_area( $sizes, 'widthCm', 'heightCm' );
+	}
+
+	/**
+	 * Sort sizes by area, the smallest first. Equal areas keep their order.
+	 *
+	 * @param array  $sizes  Sizes to sort.
+	 * @param string $width  Key of the width in each size.
+	 * @param string $height Key of the height in each size.
+	 * @return array
+	 */
+	public static function sort_by_area( array $sizes, $width, $height ) {
 		usort(
 			$sizes,
-			function ( $a, $b ) {
-				$area_a = $a['widthCm'] * $a['heightCm'];
-				$area_b = $b['widthCm'] * $b['heightCm'];
-				if ( $area_a === $area_b ) {
-					return 0;
-				}
-				return ( $area_a < $area_b ) ? -1 : 1;
+			function ( $a, $b ) use ( $width, $height ) {
+				return $a[ $width ] * $a[ $height ] <=> $b[ $width ] * $b[ $height ];
 			}
 		);
 		return $sizes;
+	}
+
+	/**
+	 * A size as `WxH`, for example `21x29.7`. Two sizes that print the same are one size.
+	 *
+	 * @param float $width  Width.
+	 * @param float $height Height.
+	 * @return string
+	 */
+	public static function size_key( $width, $height ) {
+		return self::format_number( $width ) . 'x' . self::format_number( $height );
+	}
+
+	/**
+	 * A number with at most two decimals and no trailing zeros: 30, 29.7, 12.25.
+	 *
+	 * @param float|int|string $value The number.
+	 * @return string
+	 */
+	public static function format_number( $value ) {
+		$formatted = number_format( (float) $value, 2, '.', '' );
+		$formatted = rtrim( rtrim( $formatted, '0' ), '.' );
+		return '' === $formatted ? '0' : $formatted;
 	}
 }

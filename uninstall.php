@@ -2,6 +2,12 @@
 /**
  * Fires only on actual plugin deletion (not deactivation) via the WP-Admin "Delete" action.
  *
+ * WordPress runs this file without the plugin's classes, so the keys are literals. The test
+ * in tests/test-uninstall.php makes sure that they agree with the class constants.
+ *
+ * Product meta (`seeonwall_preview_enabled`, `_seeonwall_poster_sizes` and the others) is
+ * kept. It is the merchant's product data, and a reinstall uses it again.
+ *
  * @package SeeOnWall
  */
 
