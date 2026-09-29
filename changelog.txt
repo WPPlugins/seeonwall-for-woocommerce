@@ -4,6 +4,11 @@ The full release history for SeeOnWall for WooCommerce. The current release is a
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.23.4 =
+* **New: Print sizes accept H and W after a number.** Write `36"H x 24"W` or `36H x 24W` to put
+  the height first. Before, the plugin dropped these sizes. A size without these letters is
+  still read as width × height.
+
 = 1.23.3 =
 * **New: Print sizes accept feet.** Write `2'x3'` or `2′x3′` for a 2 × 3 ft print. The preview
   shows feet as inches.

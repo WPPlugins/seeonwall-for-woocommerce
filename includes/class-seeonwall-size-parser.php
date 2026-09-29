@@ -109,6 +109,12 @@ class SeeOnWall_Size_Parser {
 	const PAIR_SEPARATOR = '/\s*[x×]\s*/iu';
 
 	/**
+	 * A trailing axis letter, "h" or "w", as in 36"H. The letter must not follow another
+	 * letter, so the "h" of "inch" is not an axis.
+	 */
+	const AXIS_SUFFIX = '/^(|.*[^a-z])\s*([hw])$/iu';
+
+	/**
 	 * A fragment that is a lone number, with or without a unit — never a valid entry on its
 	 * own, since an entry is a WxH pair or a format name.
 	 */
@@ -245,10 +251,17 @@ class SeeOnWall_Size_Parser {
 			);
 		}
 
-		$parts = preg_split( self::PAIR_SEPARATOR, $text );
-		if ( 2 !== count( $parts ) ) {
+		$halves = preg_split( self::PAIR_SEPARATOR, $text );
+		if ( 2 !== count( $halves ) ) {
 			return null;
 		}
+
+		// Width comes first, unless an axis letter says that the first half is the height:
+		// 36"H x 24"W.
+		list( $first, $first_axis )   = self::split_axis( $halves[0] );
+		list( $second, $second_axis ) = self::split_axis( $halves[1] );
+		$height_first                 = $first_axis ? 'h' === $first_axis : 'w' === $second_axis;
+		$parts                        = $height_first ? array( $second, $first ) : array( $first, $second );
 
 		// A half that states a unit keeps it. A half without one takes the unit of the other
 		// half ("18x24in", "30cm x 40"), and else the default. The height unit wins when both
@@ -282,6 +295,19 @@ class SeeOnWall_Size_Parser {
 	}
 
 	/**
+	 * One half of a pair without its axis letter, and the letter in lowercase or null.
+	 *
+	 * @param string $half One half of a pair.
+	 * @return array{0: string, 1: string|null}
+	 */
+	private static function split_axis( $half ) {
+		if ( preg_match( self::AXIS_SUFFIX, trim( $half ), $m ) ) {
+			return array( $m[1], strtolower( $m[2] ) );
+		}
+		return array( $half, null );
+	}
+
+	/**
 	 * True when an entry states a unit of its own, or names a format.
 	 *
 	 * PHP-ONLY. The TypeScript copies have no use for this, so it is not in the shared
@@ -304,7 +330,7 @@ class SeeOnWall_Size_Parser {
 		// preg_split gives false for text that is not valid UTF-8.
 		$halves = preg_split( self::PAIR_SEPARATOR, $text );
 		foreach ( false === $halves ? array() : $halves as $half ) {
-			if ( preg_match( self::UNIT_SUFFIX, trim( $half ) ) ) {
+			if ( preg_match( self::UNIT_SUFFIX, trim( self::split_axis( $half )[0] ) ) ) {
 				return true;
 			}
 		}

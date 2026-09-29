@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.23.3
+Stable tag: 1.23.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -245,22 +245,15 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.23.3 =
-* **New: Print sizes accept feet.** Write `2'x3'` or `2′x3′` for a 2 × 3 ft print. The preview
-  shows feet as inches.
-* **Changed: a single quote mark after a number now means feet, not inches.** A size written as
-  `11'x14'` was read as 11 × 14 in and is now read as 11 × 14 ft. Write `11"x14"` or `11x14in`
-  for inches.
-* **Fixed: Print sizes written with the × sign are no longer dropped**, such as `50 × 70` or
-  `50×70cm`.
-* **Fixed: a unit on the first number now applies to the size.** `30cm x 40` is 30 × 40 cm.
-  Before, the plugin dropped this size.
+= 1.23.4 =
+* **New: Print sizes accept H and W after a number.** Write `36"H x 24"W` or `36H x 24W` to put
+  the height first. Before, the plugin dropped these sizes. A size without these letters is
+  still read as width × height.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.23.3 =
-Check Print sizes written with a single quote mark, such as `11'x14'`: that mark now means feet,
-not inches.
+= 1.23.4 =
+Nothing to change on your store. Print sizes can now mark the height and width with H and W.

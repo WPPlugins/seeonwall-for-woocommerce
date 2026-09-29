@@ -140,6 +140,18 @@ export function parseLength(
   return { cm: value * TO_CM[key], unit: DISPLAY_UNIT[key] }
 }
 
+/**
+ * A trailing axis letter, "h" or "w", as in 36"H. The letter must not follow
+ * another letter, so the "h" of "inch" is not an axis.
+ */
+const AXIS_SUFFIX = /^(|.*[^a-z])\s*([hw])$/i
+
+/** One half of a pair without its axis letter, and the letter in lowercase or null. */
+function splitAxis(half: string): [string, string | null] {
+  const m = AXIS_SUFFIX.exec(half.trim())
+  return m ? [m[1], m[2].toLowerCase()] : [half, null]
+}
+
 export interface ParsedSize {
   widthCm: number
   heightCm: number
@@ -172,8 +184,15 @@ export function parseSizeEntry(
 
   // Split on "x" or "×" between two numbers, tolerating a unit token wedged in
   // between as catalogues write it: 11″x14″.
-  const parts = text.split(/\s*[x×]\s*/i)
-  if (parts.length !== 2) return null
+  const halves = text.split(/\s*[x×]\s*/i)
+  if (halves.length !== 2) return null
+
+  // Width comes first, unless an axis letter says that the first half is the
+  // height: 36"H x 24"W.
+  const [first, firstAxis] = splitAxis(halves[0])
+  const [second, secondAxis] = splitAxis(halves[1])
+  const heightFirst = firstAxis ? firstAxis === 'h' : secondAxis === 'w'
+  const parts = heightFirst ? [second, first] : [first, second]
 
   // A half that states a unit keeps it. A half without one takes the unit of
   // the other half ("18x24in", "30cm x 40"), and else the default. The height

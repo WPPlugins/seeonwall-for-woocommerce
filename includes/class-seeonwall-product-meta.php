@@ -412,7 +412,7 @@ class SeeOnWall_Product_Meta {
 		// spelled-out form would refuse both and silently drop a size a merchant already has.
 		$declared = SeeOnWall_Size_Parser::declares_unit( $entry );
 		$compact  = preg_replace( '/\s+/', '', $entry );
-		if ( ! $declared && ! preg_match( '/^\d+(?:\.\d+)?[x×]\d+(?:\.\d+)?$/u', $compact ) ) {
+		if ( ! $declared && ! preg_match( '/^\d+(?:\.\d+)?[hwHW]?[x×]\d+(?:\.\d+)?[hwHW]?$/u', $compact ) ) {
 			return null;
 		}
 
