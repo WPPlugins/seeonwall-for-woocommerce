@@ -81,37 +81,44 @@ class SeeOnWall_Size_Parser {
 		'cm' => 1.0,
 		'm'  => 100.0,
 		'in' => 2.54,
+		'ft' => 30.48,
 	);
 
 	/**
 	 * The unit a value is *displayed* in, once parsed. Millimetres and metres are accepted on
 	 * the way in but collapse to centimetres: they are metric spellings of the same thing, and
 	 * a size selector offering "500mm" beside "70cm" would read as two different systems.
+	 * Feet display as inches for the same reason.
 	 */
 	const DISPLAY_UNIT = array(
 		'mm' => 'cm',
 		'cm' => 'cm',
 		'm'  => 'cm',
 		'in' => 'in',
+		'ft' => 'in',
 	);
 
 	/**
 	 * Trailing unit token. Anchored to the end so it cannot match inside a number, and quote
-	 * marks are included because catalogues write 11" and 11" for inches.
+	 * marks are included because catalogues write 11" and 11" for inches. The single marks '
+	 * and ′ are feet, as in 2'x3'.
 	 */
-	const UNIT_SUFFIX = '/^(.*?)\s*(millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|["”″\'])\s*$/iu';
+	const UNIT_SUFFIX = '/^(.*?)\s*(millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|["”″\'′])\s*$/iu';
+
+	/** The separator between the two halves of a pair: "x" or "×", with or without spaces. */
+	const PAIR_SEPARATOR = '/\s*[x×]\s*/iu';
 
 	/**
 	 * A fragment that is a lone number, with or without a unit — never a valid entry on its
 	 * own, since an entry is a WxH pair or a format name.
 	 */
-	const BARE_NUMBER = '/^\s*\d+(?:[.,]\d+)?\s*(?:millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|["”″\'])?\s*$/iu';
+	const BARE_NUMBER = '/^\s*\d+(?:[.,]\d+)?\s*(?:millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|["”″\'′])?\s*$/iu';
 
 	/**
 	 * Canonical unit key for whatever the suffix regex matched.
 	 *
 	 * @param string $raw Matched token.
-	 * @return string One of mm, cm, m, in.
+	 * @return string One of mm, cm, m, in, ft.
 	 */
 	private static function unit_key( $raw ) {
 		$t = strtolower( $raw );
@@ -124,7 +131,10 @@ class SeeOnWall_Size_Parser {
 		if ( 'm' === $t ) {
 			return 'm';
 		}
-		return 'in'; // inch, inches, in, and every quote mark.
+		if ( "'" === $t || '′' === $t ) {
+			return 'ft';
+		}
+		return 'in'; // inch, inches, in, and the double quote marks.
 	}
 
 	/**
@@ -141,16 +151,6 @@ class SeeOnWall_Size_Parser {
 	private static function to_number( $raw ) {
 		$t = str_replace( ',', '.', trim( $raw ) );
 		return preg_match( '/^\d*\.?\d+$/', $t ) ? (float) $t : null;
-	}
-
-	/**
-	 * Drops a trailing unit token, leaving the bare number.
-	 *
-	 * @param string $raw Raw text.
-	 * @return string
-	 */
-	private static function strip_unit( $raw ) {
-		return preg_match( self::UNIT_SUFFIX, trim( $raw ), $m ) ? $m[1] : $raw;
 	}
 
 	/**
@@ -214,12 +214,12 @@ class SeeOnWall_Size_Parser {
 	}
 
 	/**
-	 * Parses one entry of a sizes list: `"30x40"`, `"18x24in"`, `"50 x 70 cm"`, `"11"x14""`,
+	 * Parses one entry of a sizes list: `"30x40"`, `"18x24in"`, `"50 × 70 cm"`, `"11"x14""`,
 	 * or a bare named format like `"a4"`.
 	 *
-	 * A unit written once applies to both numbers — `"18x24in"` is two inch measurements,
-	 * never one inch and one centimetre. Where an entry is a whole size, a named format means
-	 * that whole size, so `"a4"` here is 21 x 29.7 cm.
+	 * A unit written once applies to both numbers — `"18x24in"` and `"30cm x 40"` are each two
+	 * measurements in one unit. Where an entry is a whole size, a named format means that
+	 * whole size, so `"a4"` here is 21 x 29.7 cm.
 	 *
 	 * @param string|null $raw          Raw entry.
 	 * @param string      $default_unit Unit an entry with none of its own is read in.
@@ -245,24 +245,30 @@ class SeeOnWall_Size_Parser {
 			);
 		}
 
-		$parts = preg_split( '/\s*x\s*/iu', $text );
+		$parts = preg_split( self::PAIR_SEPARATOR, $text );
 		if ( 2 !== count( $parts ) ) {
 			return null;
 		}
 
-		// The trailing unit governs the pair; a unit on the first half (11"x14") is redundant
-		// and dropped, since a single entry cannot mix units.
+		// A half that states a unit keeps it. A half without one takes the unit of the other
+		// half ("18x24in", "30cm x 40"), and else the default. The height unit wins when both
+		// halves state one, for the reported display unit.
 		//
-		// Read off the whole entry rather than taken from the parsed height, because the height
-		// reports the unit it is *displayed* in: "430x510mm" would hand the width "cm" and read
-		// 430 as 430 cm instead of 43 cm.
-		$pair_unit = preg_match( self::UNIT_SUFFIX, $text, $m ) ? self::unit_key( $m[2] ) : $default_unit;
+		// Use the written unit, not the parsed display unit: "430x510mm" would hand the width
+		// "cm" and read 430 as 430 cm instead of 43 cm.
+		if ( preg_match( self::UNIT_SUFFIX, trim( $parts[1] ), $m ) ) {
+			$pair_unit = self::unit_key( $m[2] );
+		} elseif ( preg_match( self::UNIT_SUFFIX, trim( $parts[0] ), $m ) ) {
+			$pair_unit = self::unit_key( $m[2] );
+		} else {
+			$pair_unit = $default_unit;
+		}
 
 		$height = self::parse_length( $parts[1], 'height', $pair_unit );
 		if ( ! $height ) {
 			return null;
 		}
-		$width = self::parse_length( self::strip_unit( $parts[0] ), 'width', $pair_unit );
+		$width = self::parse_length( $parts[0], 'width', $pair_unit );
 		if ( ! $width ) {
 			return null;
 		}
@@ -291,7 +297,18 @@ class SeeOnWall_Size_Parser {
 			return false;
 		}
 		$text = trim( $raw );
-		return isset( self::named_sizes()[ strtolower( $text ) ] ) || 1 === preg_match( self::UNIT_SUFFIX, $text );
+		if ( isset( self::named_sizes()[ strtolower( $text ) ] ) ) {
+			return true;
+		}
+		// A unit on either half declares the pair: "30cm x 40" is 30 x 40 cm.
+		// preg_split gives false for text that is not valid UTF-8.
+		$halves = preg_split( self::PAIR_SEPARATOR, $text );
+		foreach ( false === $halves ? array() : $halves as $half ) {
+			if ( preg_match( self::UNIT_SUFFIX, trim( $half ) ) ) {
+				return true;
+			}
+		}
+		return false;
 	}
 
 	/**

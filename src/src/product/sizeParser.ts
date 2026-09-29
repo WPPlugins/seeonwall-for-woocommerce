@@ -38,15 +38,15 @@ export const NAMED_SIZES: Record<string, { widthCm: number; heightCm: number; la
 }
 
 /** Every unit accepted on a value, and what one of it is in centimetres. */
-const TO_CM: Record<string, number> = { mm: 0.1, cm: 1, m: 100, in: 2.54 }
+const TO_CM: Record<string, number> = { mm: 0.1, cm: 1, m: 100, in: 2.54, ft: 30.48 }
 
 /**
  * The unit a value is *displayed* in, once parsed. Millimetres and metres are
  * accepted on the way in but collapse to centimetres: they are metric spellings
  * of the same thing, and a size selector offering "500mm" beside "70cm" would
- * read as two different systems.
+ * read as two different systems. Feet display as inches for the same reason.
  */
-const DISPLAY_UNIT: Record<string, SizeUnit> = { mm: 'cm', cm: 'cm', m: 'cm', in: 'in' }
+const DISPLAY_UNIT: Record<string, SizeUnit> = { mm: 'cm', cm: 'cm', m: 'cm', in: 'in', ft: 'in' }
 
 /**
  * A unit as it can be *written*, which is wider than the two units anything is
@@ -54,13 +54,14 @@ const DISPLAY_UNIT: Record<string, SizeUnit> = { mm: 'cm', cm: 'cm', m: 'cm', in
  * centimetres for display. The two must stay distinct — reading a value back in
  * its display unit gives a 10x error on "mm" and a 100x error on "m".
  */
-export type WrittenUnit = SizeUnit | 'mm' | 'm'
+export type WrittenUnit = SizeUnit | 'mm' | 'm' | 'ft'
 
 /**
  * Trailing unit token. Anchored to the end so it cannot match inside a number,
  * and quote marks are included because catalogues write 11″ and 11" for inches.
+ * The single marks ' and ′ are feet, as in 2'x3'.
  */
-const UNIT_SUFFIX = /^(.*?)\s*(millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|["”″'])\s*$/i
+const UNIT_SUFFIX = /^(.*?)\s*(millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|["”″'′])\s*$/i
 
 /** Canonical unit key for whatever the suffix regex matched. */
 function unitKey(raw: string): WrittenUnit {
@@ -68,7 +69,8 @@ function unitKey(raw: string): WrittenUnit {
   if (t.startsWith('millimet') || t === 'mm') return 'mm'
   if (t.startsWith('centimet') || t === 'cm') return 'cm'
   if (t === 'm') return 'm'
-  return 'in' // inch, inches, in, and every quote mark
+  if (t === "'" || t === '′') return 'ft'
+  return 'in' // inch, inches, in, and the double quote marks
 }
 
 /**
@@ -148,11 +150,11 @@ export interface ParsedSize {
 }
 
 /**
- * Parses one entry of a sizes list: `"30x40"`, `"18x24in"`, `"50 x 70 cm"`,
+ * Parses one entry of a sizes list: `"30x40"`, `"18x24in"`, `"50 × 70 cm"`,
  * `"11″x14″"`, or a bare named format like `"a4"`.
  *
- * A unit written once applies to both numbers — `"18x24in"` is two inch
- * measurements, never one inch and one centimetre. Where an entry is a whole
+ * A unit written once applies to both numbers — `"18x24in"` and `"30cm x 40"`
+ * are each two measurements in one unit. Where an entry is a whole
  * size, a named format means that whole size, so `"a4"` here is 21 × 29.7 cm.
  */
 export function parseSizeEntry(
@@ -168,39 +170,36 @@ export function parseSizeEntry(
     return { widthCm: named.widthCm, heightCm: named.heightCm, unit: 'cm', label: named.label }
   }
 
-  // Split on the first "x" that separates two numbers, tolerating a unit token
-  // wedged in between as catalogues write it: 11″x14″.
-  const parts = text.split(/\s*x\s*/i)
+  // Split on "x" or "×" between two numbers, tolerating a unit token wedged in
+  // between as catalogues write it: 11″x14″.
+  const parts = text.split(/\s*[x×]\s*/i)
   if (parts.length !== 2) return null
 
-  // The trailing unit governs the pair; a unit on the first half (11″x14″) is
-  // redundant and dropped, since a single entry cannot mix units.
+  // A half that states a unit keeps it. A half without one takes the unit of
+  // the other half ("18x24in", "30cm x 40"), and else the default. The height
+  // unit wins when both halves state one, for the reported display unit.
   //
-  // Read off the whole entry rather than taken from the parsed height, because the
-  // height reports the unit it is *displayed* in: "430x510mm" would hand the width
-  // "cm" and read 430 as 430 cm instead of 43 cm.
-  const suffix = UNIT_SUFFIX.exec(text)
-  const pairUnit = suffix ? unitKey(suffix[2]) : defaultUnit
+  // Use the written unit, not the parsed display unit: "430x510mm" would hand
+  // the width "cm" and read 430 as 430 cm instead of 43 cm.
+  const widthSuffix = UNIT_SUFFIX.exec(parts[0].trim())
+  const heightSuffix = UNIT_SUFFIX.exec(parts[1].trim())
+  const pairUnit = heightSuffix ? unitKey(heightSuffix[2])
+    : widthSuffix ? unitKey(widthSuffix[2])
+    : defaultUnit
 
   const height = parseLength(parts[1], 'height', pairUnit)
   if (!height) return null
-  const width = parseLength(stripUnit(parts[0]), 'width', pairUnit)
+  const width = parseLength(parts[0], 'width', pairUnit)
   if (!width) return null
 
   return { widthCm: width.cm, heightCm: height.cm, unit: height.unit }
-}
-
-/** Drops a trailing unit token, leaving the bare number. */
-function stripUnit(raw: string): string {
-  const m = UNIT_SUFFIX.exec(raw.trim())
-  return m ? m[1] : raw
 }
 
 /**
  * A fragment that is a lone number, with or without a unit — never a valid entry
  * on its own, since an entry is a WxH pair or a format name.
  */
-const BARE_NUMBER = /^\s*\d+(?:[.,]\d+)?\s*(?:millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|["”″'])?\s*$/i
+const BARE_NUMBER = /^\s*\d+(?:[.,]\d+)?\s*(?:millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|["”″'′])?\s*$/i
 
 /**
  * True when a list looks like it was split through a decimal comma.

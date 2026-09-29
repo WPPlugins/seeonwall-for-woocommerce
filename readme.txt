@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.23.2
+Stable tag: 1.23.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -245,26 +245,22 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.23.2 =
-* **New: one SeeOnWall account can hold several stores.** In a second store, choose "Already have
-  a SeeOnWall account? Connect this store to it" and approve the store in your SeeOnWall
-  dashboard. Free and Basic plans take two stores, Premium and Ultra three. When the plan is
-  full, the approval screen offers to replace one of your stores instead.
-* **New: move a store to a new domain from the approval screen.** Choose to replace the store at
-  the old address. The store keeps its settings and statistics.
-* **New: stores installed under a path can connect**, such as `example.com/eu` and
-  `example.com/us` on one domain. Each one is a store of its own.
-* **Changed: the message when an account has no room for another store** now says that the plan's
-  store limit is reached and that you can replace one of the account's stores.
-* **Fixed: New set in Products → Bulk actions now scrolls to the set editor.** Before, the editor
-  opened under "2. Choose the change", out of view below the pinned action bar. Edit set does the
-  same.
+= 1.23.3 =
+* **New: Print sizes accept feet.** Write `2'x3'` or `2′x3′` for a 2 × 3 ft print. The preview
+  shows feet as inches.
+* **Changed: a single quote mark after a number now means feet, not inches.** A size written as
+  `11'x14'` was read as 11 × 14 in and is now read as 11 × 14 ft. Write `11"x14"` or `11x14in`
+  for inches.
+* **Fixed: Print sizes written with the × sign are no longer dropped**, such as `50 × 70` or
+  `50×70cm`.
+* **Fixed: a unit on the first number now applies to the size.** `30cm x 40` is 30 × 40 cm.
+  Before, the plugin dropped this size.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.23.2 =
-Nothing to change on your store. One SeeOnWall account can now hold several stores, and stores
-installed under a path can connect.
+= 1.23.3 =
+Check Print sizes written with a single quote mark, such as `11'x14'`: that mark now means feet,
+not inches.

@@ -4,6 +4,17 @@ The full release history for SeeOnWall for WooCommerce. The current release is a
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.23.3 =
+* **New: Print sizes accept feet.** Write `2'x3'` or `2′x3′` for a 2 × 3 ft print. The preview
+  shows feet as inches.
+* **Changed: a single quote mark after a number now means feet, not inches.** A size written as
+  `11'x14'` was read as 11 × 14 in and is now read as 11 × 14 ft. Write `11"x14"` or `11x14in`
+  for inches.
+* **Fixed: Print sizes written with the × sign are no longer dropped**, such as `50 × 70` or
+  `50×70cm`.
+* **Fixed: a unit on the first number now applies to the size.** `30cm x 40` is 30 × 40 cm.
+  Before, the plugin dropped this size.
+
 = 1.23.2 =
 * **New: one SeeOnWall account can hold several stores.** In a second store, choose "Already have
   a SeeOnWall account? Connect this store to it" and approve the store in your SeeOnWall
