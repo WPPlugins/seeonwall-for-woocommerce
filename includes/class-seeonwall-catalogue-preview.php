@@ -474,6 +474,16 @@ class SeeOnWall_Catalogue_Preview {
 			$params['framePreset'] = $status['frame']['name'];
 		}
 
+		// The mat of the product (ADR 250), in centimetres like the button carries it.
+		$mat = SeeOnWall_Product_Meta::snippet_mat( $product );
+		if ( '' !== $mat ) {
+			$params['posterMat'] = $mat;
+			$color               = SeeOnWall_Product_Meta::mat_color( $product );
+			if ( '' !== $color ) {
+				$params['posterMatColor'] = $color;
+			}
+		}
+
 		return $params;
 	}
 

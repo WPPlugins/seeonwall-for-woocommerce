@@ -336,6 +336,30 @@
         "snap": "Adatta alla dimensione della stampa"
       }
     },
+    "mat": {
+      "title": "Passe-partout",
+      "enable": "Venduto con passe-partout",
+      "enableHelp": "Seleziona questa opzione quando la stampa è venduta con passe-partout. L’anteprima mostra allora il passe-partout attorno all’opera, e i clienti non possono toglierlo.",
+      "defaultLabel": "Larghezza predefinita del passe-partout ({{unit}})",
+      "defaultHelp": "Il passe-partout è disegnato dentro il formato del poster, quindi l’opera appare più piccola. Per un passe-partout diverso su un formato, usa il campo Passe-partout accanto a quel formato in Dimensioni della stampa. I clienti vedono il passe-partout nell’anteprima e non possono toglierlo.",
+      "invalidDefault": "Questo passe-partout è troppo largo per uno dei formati. Inserisci una larghezza minore, o dai a quel formato un passe-partout proprio.",
+      "invalidDefaultUnreadable": "Inserisci una larghezza, come 3.",
+      "column": "Passe-partout",
+      "fieldLabel": "Passe-partout per {{size}}",
+      "columnHelp": "In un campo Passe-partout, una larghezza come 3 dà lo stesso passe-partout a ogni lato. Un formato più grande mette il passe-partout attorno alla stampa: per un formato 21x30, inserisci 30x40. Un formato più piccolo fissa la finestra del passe-partout: per un formato 30x40, inserisci 21x30. Un campo vuoto usa la larghezza predefinita del passe-partout.",
+      "invalidValue": "Inserisci una larghezza come 3, o un formato come 21x30. Il passe-partout deve lasciare spazio alla stampa.",
+      "unusable": "Un passe-partout salvato non si può usare. Controlla la larghezza predefinita e i campi Passe-partout accanto ai formati.",
+      "notShown": "Passe-partout che nessun campo mostra qui: {{list}}. L’anteprima ne usa uno quando il prodotto è venduto nel suo formato.",
+      "dropUnknown": "Rimuovi quei passe-partout",
+      "tooLong": "Troppi formati hanno un passe-partout proprio. Dove più formati usano la stessa larghezza, svuota i loro campi e usa invece la larghezza predefinita.",
+      "colorLabel": "Colore del passe-partout",
+      "colorWhite": "Bianco",
+      "colorOffWhite": "Bianco sporco",
+      "colorCream": "Crema",
+      "colorLightGrey": "Grigio chiaro",
+      "colorBlack": "Nero",
+      "colorCustom": "Colore personalizzato"
+    },
     "frame": {
       "title": "Cornice",
       "fixed": "Venduto in {{name}}: l’anteprima si apre con questa cornice.",

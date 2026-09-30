@@ -60,6 +60,21 @@ class SeeOnWall_Product_Meta {
 	/** The most sizes one product declares. Past this a size picker stops being a picker. */
 	const MAX_SIZES = 20;
 
+	/**
+	 * A mat that is part of the product (ADR 250), as the merchant typed it in the store's
+	 * dimension unit: `3`, `50x70:5`, `21x30:30x40`.
+	 *
+	 * Not tied to the poster image, unlike the inset. The mat is part of what the shop sells,
+	 * not of the picture, so a new image keeps it.
+	 */
+	const MAT_KEY = '_seeonwall_poster_mat';
+
+	/** The colour of that mat, `#RRGGBB`. Kept only with a list, as the backend keeps it. */
+	const MAT_COLOR_KEY = '_seeonwall_poster_mat_color';
+
+	/** The longest list the backend keeps (`PosterMat.MAX_SPEC_LENGTH`). */
+	const MAX_MAT_LENGTH = 1024;
+
 	/** The three values {@see self::ENABLED_KEY} can hold. */
 	const ENABLED_STATES = array( '', 'yes', 'no' );
 
@@ -283,6 +298,138 @@ class SeeOnWall_Product_Meta {
 	}
 
 	/**
+	 * The stored mat list, or '' when unset.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return string
+	 */
+	public static function mat( $product ) {
+		$value = self::read( $product, self::MAT_KEY );
+		return is_string( $value ) ? $value : '';
+	}
+
+	/**
+	 * The stored mat colour, or '' when unset.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return string
+	 */
+	public static function mat_color( $product ) {
+		$value = self::read( $product, self::MAT_COLOR_KEY );
+		return is_string( $value ) ? $value : '';
+	}
+
+	/**
+	 * Store the mat and its colour. A list that is not stored clears the colour too, because
+	 * a colour with no mat to paint means nothing.
+	 *
+	 * @param WC_Product $product The product. The caller saves it.
+	 * @param mixed      $mat     Raw mat list.
+	 * @param mixed      $color   Raw `#RRGGBB` colour.
+	 */
+	public static function set_mat( WC_Product $product, $mat, $color ) {
+		$mat   = self::sanitize_mat( $mat );
+		$color = is_scalar( $color ) ? strtoupper( trim( (string) $color ) ) : '';
+		if ( '' === $mat ) {
+			$product->delete_meta_data( self::MAT_KEY );
+			$product->delete_meta_data( self::MAT_COLOR_KEY );
+			return;
+		}
+		$product->update_meta_data( self::MAT_KEY, $mat );
+		if ( preg_match( '/^#[0-9A-F]{6}$/', $color ) ) {
+			$product->update_meta_data( self::MAT_COLOR_KEY, $color );
+		} else {
+			$product->delete_meta_data( self::MAT_COLOR_KEY );
+		}
+	}
+
+	/**
+	 * The mat list, trimmed, or '' when it is empty or holds anything outside the size grammar.
+	 * The same bound and characters as `PosterMat.sanitizeSpec` on the backend, so a list this
+	 * stores is one the backend keeps. The visualizer reads the entries.
+	 *
+	 * @param mixed $value Raw mat list.
+	 * @return string
+	 */
+	public static function sanitize_mat( $value ) {
+		$value = is_scalar( $value ) ? trim( (string) $value ) : '';
+		if ( '' === $value || mb_strlen( $value ) > self::MAX_MAT_LENGTH ) {
+			return '';
+		}
+		return preg_match( '/^[0-9A-Za-z.,:×\s"\'″′”-]+$/u', $value ) ? $value : '';
+	}
+
+	/**
+	 * The mat list as the snippet takes it: every size and width in centimetres, with the unit
+	 * written out (`3cm,21cmx30cm:30cmx40cm`), or '' for no mat.
+	 *
+	 * The merchant types the list in the store's unit, which can be mm, m or yd. The snippet
+	 * reads a number without a unit in cm or in, so the list is converted here, with the rules
+	 * the sizes list uses. An entry that does not read is left out, as the visualizer leaves it
+	 * out. Two widths without a size refuse the list, because `3,5` is a decimal comma.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return string
+	 */
+	public static function snippet_mat( $product ) {
+		$raw = self::mat( $product );
+		if ( '' === $raw ) {
+			return '';
+		}
+		$cm       = function ( $value ) {
+			return SeeOnWall_Size_Parser::format_number( $value ) . 'cm';
+		};
+		$entries  = array();
+		$defaults = 0;
+		foreach ( explode( ',', $raw ) as $entry ) {
+			$entry = trim( $entry );
+			if ( '' === $entry ) {
+				continue;
+			}
+			$colon = strrpos( $entry, ':' );
+			if ( false === $colon ) {
+				if ( ++$defaults > 1 ) {
+					return '';
+				}
+				$width = self::mat_length_cm( $entry );
+				if ( null !== $width ) {
+					array_unshift( $entries, $cm( $width ) );
+				}
+				continue;
+			}
+			$key = self::read_mat_size( trim( substr( $entry, 0, $colon ) ) );
+			if ( ! $key ) {
+				continue;
+			}
+			$value_raw = trim( substr( $entry, $colon + 1 ) );
+			$size      = self::read_mat_size( $value_raw );
+			$width     = $size ? null : self::mat_length_cm( $value_raw );
+			if ( ! $size && null === $width ) {
+				continue;
+			}
+			$entries[] = $cm( $key['cmW'] ) . 'x' . $cm( $key['cmH'] ) . ':'
+				. ( $size ? $cm( $size['cmW'] ) . 'x' . $cm( $size['cmH'] ) : $cm( $width ) );
+		}
+		return implode( ',', $entries );
+	}
+
+	/**
+	 * One mat width in centimetres, or null. A number without a unit is in the store's unit.
+	 *
+	 * @param string $raw Raw width.
+	 * @return float|null
+	 */
+	private static function mat_length_cm( $raw ) {
+		$parsed = SeeOnWall_Size_Parser::parse_length( $raw, 'width', 'cm' );
+		if ( ! $parsed || '' !== $parsed['label'] ) {
+			return null;
+		}
+		return SeeOnWall_Size_Parser::declares_unit( $raw )
+			? $parsed['cm']
+			: SeeOnWall_Storefront::convert_to_cm( $parsed['cm'] );
+	}
+
+	/**
 	 * The declared sizes, or an empty array. See {@see self::parse_sizes()} for what each
 	 * entry reports: the store's unit, the real centimetres, and the merchant's own spelling.
 	 *
@@ -385,6 +532,25 @@ class SeeOnWall_Product_Meta {
 		}
 
 		return SeeOnWall_Size_Parser::sort_by_area( array_values( $pairs ), 'cmW', 'cmH' );
+	}
+
+	/**
+	 * One size of a mat list, or null. A named format (`A4`) is a size in centimetres whatever the
+	 * store's unit, as the visualizer reads it (ADR 250); any other size as {@see self::read_entry()}
+	 * reads a size of the list, which does not take a named format.
+	 *
+	 * @param string $entry One size, as typed.
+	 * @return array|null With `cmW` and `cmH`.
+	 */
+	private static function read_mat_size( $entry ) {
+		$parsed = '' === $entry ? null : SeeOnWall_Size_Parser::parse_entry( $entry, 'cm' );
+		if ( $parsed && '' !== $parsed['label'] ) {
+			return array(
+				'cmW' => $parsed['widthCm'],
+				'cmH' => $parsed['heightCm'],
+			);
+		}
+		return self::read_entry( $entry );
 	}
 
 	/**

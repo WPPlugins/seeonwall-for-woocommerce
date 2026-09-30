@@ -1,6 +1,7 @@
 import type { BlockReason, Draft, DraftImage, DraftSize, ProductSize, SeeOnWallProductConfig, ServerStatus } from './types'
 import { declaresUnit, splitsTheList } from './format'
-import { parseSizeEntry } from './sizeParser'
+import { parseLength, parseSizeEntry } from './sizeParser'
+import { checkMatList } from './posterMat'
 
 /**
  * The storefront's verdict, re-derived for what the merchant has typed but not yet saved
@@ -121,10 +122,90 @@ export function parseDraftSizes(sizes: DraftSize[], unit: string): ProductSize[]
 
 /** The editor's rows as the list the form submits, each entry exactly as typed. */
 export function serializeDraftSizes(sizes: DraftSize[]): string {
-  return sizes
-    .filter(isValidDraftSize)
-    .map((row) => row.entry.trim().toLowerCase().replace(/\s+/g, ''))
-    .join(',')
+  return sizes.filter(isValidDraftSize).map((row) => sizeKey(row.entry)).join(',')
+}
+
+/** A row of the sizes list as the form submits it. */
+export function sizeKey(entry: string): string {
+  return entry.trim().toLowerCase().replace(/\s+/g, '')
+}
+
+/**
+ * One size of a mat list in centimetres, or null. A named format (`A4`) is a size in centimetres
+ * whatever the store's unit, as the visualizer reads it; any other size as a row of the sizes list.
+ * As SeeOnWall_Product_Meta::read_mat_size().
+ */
+export function matSizeCm(entry: string, unit: string): ProductSize | null {
+  const parsed = parseSizeEntry(entry, 'cm')
+  if (parsed?.label) return { w: parsed.widthCm, h: parsed.heightCm }
+  return draftSizeCm({ entry }, unit)
+}
+
+/**
+ * One mat width in centimetres, or null. A number without a unit is in the store's unit, as
+ * SeeOnWall_Product_Meta::mat_length_cm() reads it.
+ */
+function matWidthCm(raw: string, unit: string): number | null {
+  const asCm = parseLength(raw, 'width', 'cm')
+  if (!asCm || asCm.label) return null
+  const declared = parseLength(raw, 'width', 'in')?.cm === asCm.cm
+  return declared ? asCm.cm : toCm(asCm.cm, unit)
+}
+
+const cmText = (value: number) => `${Number(value.toFixed(2))}cm`
+
+/**
+ * The mat list as the storefront button carries it (ADR 250): every size and width in
+ * centimetres with the unit written out. A port of SeeOnWall_Product_Meta::snippet_mat() — the
+ * merchant types in the store's unit, which may be mm, m or yd, and the preview reads cm or in.
+ *
+ * Returns the list and the number of entries that did not read, or null when the list refuses:
+ * two widths without a size are a decimal comma.
+ */
+export function canonicalMat(raw: string, unit: string): { mat: string; unread: number } | null {
+  const entries: string[] = []
+  let unread = 0
+  let defaults = 0
+  for (const piece of raw.split(',')) {
+    const entry = piece.trim()
+    if (entry === '') continue
+    const colon = entry.lastIndexOf(':')
+    if (colon < 0) {
+      if (++defaults > 1) return null
+      const width = matWidthCm(entry, unit)
+      if (width === null) unread++
+      else entries.unshift(cmText(width))
+      continue
+    }
+    const key = matSizeCm(entry.slice(0, colon).trim(), unit)
+    const valueRaw = entry.slice(colon + 1).trim()
+    const size = matSizeCm(valueRaw, unit)
+    const width = size ? null : matWidthCm(valueRaw, unit)
+    if (!key || (!size && width === null)) {
+      unread++
+      continue
+    }
+    entries.push(`${cmText(key.w)}x${cmText(key.h)}:${size ? `${cmText(size.w)}x${cmText(size.h)}` : cmText(width!)}`)
+  }
+  return { mat: entries.join(','), unread }
+}
+
+export type MatProblem = 'unreadable' | 'sizeNotOffered' | 'noOpening' | 'tooLong'
+
+/**
+ * What is wrong with a mat list against the sizes in force, or null. The rules of
+ * frontend-admin's buildPosterMat: the tab cannot stop WooCommerce's Update, so it warns instead
+ * of refusing. With no sizes known (the page control holds them) only the reading is checked.
+ */
+export function matProblem(raw: string, unit: string, sizes: ProductSize[]): MatProblem | null {
+  if (raw.trim() === '') return null
+  const canonical = canonicalMat(raw, unit)
+  if (!canonical || canonical.unread > 0 || canonical.mat === '') return 'unreadable'
+  // The shared checks, on the list the button sends. With no sizes yet, only the list is read.
+  const offered = sizes.map((s) => ({ widthCm: s.w, heightCm: s.h }))
+  const check = checkMatList(canonical.mat, 'cm', offered)
+  if (check.problem) return check.problem
+  return offered.length > 0 && check.unknownSizes.length > 0 ? 'sizeNotOffered' : null
 }
 
 /** WooCommerce's dimension unit → centimetres, as SeeOnWall_Storefront::convert_to_cm(). */
@@ -175,6 +256,8 @@ export function deriveStatus(config: SeeOnWallProductConfig, draft: Draft): Deri
 export function isDirty(config: SeeOnWallProductConfig, draft: Draft): boolean {
   if (draft.enabled !== config.meta.enabled) return true
   if (draft.inset !== config.meta.inset) return true
+  // The colour counts only with a list: with none, nothing is saved (ADR 250).
+  if (draft.mat !== config.meta.mat || (draft.mat !== '' && draft.matColor !== config.meta.matColor)) return true
   if (serializeDraftSizes(draft.sizes) !== serializeDraftSizes(savedDraftSizes(config))) return true
   const savedImage = savedDraftImage(config)
   if ((draft.image === null) !== (savedImage === null)) return true
@@ -208,6 +291,8 @@ export function initialDraft(config: SeeOnWallProductConfig): Draft {
     image: savedDraftImage(config),
     inset: config.meta.inset,
     sizes: savedDraftSizes(config),
+    mat: config.meta.mat,
+    matColor: config.meta.matColor,
   }
 }
 

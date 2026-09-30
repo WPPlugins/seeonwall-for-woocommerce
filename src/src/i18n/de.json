@@ -34,7 +34,7 @@
   "readiness": {
     "eyebrow": "Produkte bereit",
     "none": "Noch keine Produkte.",
-    "pending": "Deine Produkte wurden noch nicht geprüft. Öffne den Tab „Produkte“, um die Prüfung zu starten.",
+    "pending": "Ihre Produkte wurden noch nicht geprüft. Öffnen Sie den Tab „Produkte“, um die Prüfung zu starten.",
     "manage": "Produkte einzeln prüfen →"
   },
   "rebind": {
@@ -193,7 +193,7 @@
     "disconnectConfirm": "Die Verbindung dieses Shops zu SeeOnWall trennen? Der Storefront-Button wird dann nicht mehr angezeigt."
   },
   "errors": {
-    "popupBlocked": "Dein Browser hat den neuen Tab blockiert. Erlaube Pop-ups für diese Website und versuche es erneut.",
+    "popupBlocked": "Ihr Browser hat den neuen Tab blockiert. Erlauben Sie Pop-ups für diese Website und versuchen Sie es erneut.",
     "loadButtonSettings": "Die Schaltflächeneinstellungen konnten nicht geladen werden.",
     "invalidRadius": "Der Eckenradius muss mindestens 0 Pixel betragen.",
     "invalidFrameWidth": "Die Rahmenbreite muss zwischen 0 und 10 cm liegen. 0 bedeutet kein Rahmen.",
@@ -336,6 +336,30 @@
         "snap": "An die Druckgröße anpassen"
       }
     },
+    "mat": {
+      "title": "Passepartout",
+      "enable": "Mit Passepartout verkauft",
+      "enableHelp": "Aktivieren Sie dies, wenn der Druck mit Passepartout verkauft wird. Die Vorschau zeigt dann das Passepartout um das Motiv, und Kunden können es nicht entfernen.",
+      "defaultLabel": "Standardbreite des Passepartouts ({{unit}})",
+      "defaultHelp": "Das Passepartout liegt innerhalb der Postergröße, das Motiv wirkt also kleiner. Für ein anderes Passepartout bei einer Größe nutzen Sie das Feld Passepartout neben dieser Größe unter Druckgrößen. Kunden sehen das Passepartout in der Vorschau und können es nicht entfernen.",
+      "invalidDefault": "Dieses Passepartout ist für eine der Größen zu breit. Geben Sie eine kleinere Breite ein oder geben Sie dieser Größe ein eigenes Passepartout.",
+      "invalidDefaultUnreadable": "Geben Sie eine Breite ein, z. B. 3.",
+      "column": "Passepartout",
+      "fieldLabel": "Passepartout für {{size}}",
+      "columnHelp": "In einem Feld Passepartout gibt eine Breite wie 3 jeder Seite dasselbe Passepartout. Eine größere Größe legt das Passepartout um den Druck: Geben Sie bei der Größe 21x30 den Wert 30x40 ein. Eine kleinere Größe legt den Ausschnitt im Passepartout fest: Geben Sie bei der Größe 30x40 den Wert 21x30 ein. Ein leeres Feld nutzt die Standardbreite des Passepartouts.",
+      "invalidValue": "Geben Sie eine Breite wie 3 oder eine Größe wie 21x30 ein. Das Passepartout muss Platz für den Druck lassen.",
+      "unusable": "Ein gespeichertes Passepartout kann nicht verwendet werden. Prüfen Sie die Standardbreite und die Felder Passepartout neben den Größen.",
+      "notShown": "Passepartouts, die kein Feld hier zeigt: {{list}}. Die Vorschau nutzt eines, wenn das Produkt in seiner Größe verkauft wird.",
+      "dropUnknown": "Diese Passepartouts entfernen",
+      "tooLong": "Zu viele Größen haben ein eigenes Passepartout. Wo mehrere Größen dieselbe Breite nutzen, leeren Sie deren Felder und nutzen Sie stattdessen die Standardbreite.",
+      "colorLabel": "Farbe des Passepartouts",
+      "colorWhite": "Weiß",
+      "colorOffWhite": "Naturweiß",
+      "colorCream": "Creme",
+      "colorLightGrey": "Hellgrau",
+      "colorBlack": "Schwarz",
+      "colorCustom": "Eigene Farbe"
+    },
     "frame": {
       "title": "Rahmen",
       "fixed": "Verkauft in {{name}} — die Vorschau öffnet sich mit diesem Rahmen.",
@@ -359,8 +383,8 @@
         "unavailable": "nicht kaufbar oder nicht vorrätig",
         "noSize": "keine einzelne Größe",
         "pageSized": "Größe von der Seite",
-        "unknownFrame": "Rahmenwert ist nicht in deinem Rahmenkatalog",
-        "customFrame": "der Standardrahmen des Shops ist nicht in deinem Rahmenkatalog",
+        "unknownFrame": "Rahmenwert ist nicht in Ihrem Rahmenkatalog",
+        "customFrame": "der Standardrahmen des Shops ist nicht in Ihrem Rahmenkatalog",
         "anyAttribute": "ein „Beliebig …“-Attribut lässt sie unbestimmt",
         "ambiguous": "eine andere Variante hat dieselbe Größe und denselben Rahmen",
         "tooMany": "mehr als 250 Angebote"

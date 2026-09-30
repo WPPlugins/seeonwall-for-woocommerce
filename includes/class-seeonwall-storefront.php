@@ -455,7 +455,22 @@ class SeeOnWall_Storefront {
 		}
 		$offers = $with_offers ? SeeOnWall_Offers::to_attribute( $product ) : '';
 
-		$html = self::button_html( $status['image']['url'], self::display_title( $product ), $width_cm, $height_cm, $inset, $sizes_csv, $frame_preset, $size['sizesFrom'], $offers );
+		// Read once: the colour goes out only with a list, and the list is parsed to find out.
+		$mat = SeeOnWall_Product_Meta::snippet_mat( $product );
+
+		$html = self::button_html(
+			$status['image']['url'],
+			self::display_title( $product ),
+			$width_cm,
+			$height_cm,
+			$inset,
+			$sizes_csv,
+			$frame_preset,
+			$size['sizesFrom'],
+			$offers,
+			$mat,
+			'' === $mat ? '' : SeeOnWall_Product_Meta::mat_color( $product )
+		);
 
 		// A mount is only a button once the snippet is on the page, so every mount brings the
 		// snippet with it (ADR 208). On the product's own page enqueue_snippet() already put it
@@ -536,9 +551,11 @@ class SeeOnWall_Storefront {
 	 * @param string     $frame      Name of the frame this product is sold in, or '' (ADR 164).
 	 * @param string     $sizes_from Where the snippet reads the sizes, or '' (ADR 185).
 	 * @param string     $offers     What the store sells of the poster, as JSON, or '' (ADR 235).
+	 * @param string     $mat        The mat of the product in centimetres, or '' (ADR 250).
+	 * @param string     $mat_color  The colour of that mat, or ''.
 	 * @return string
 	 */
-	private static function button_html( $poster_url, $title, $width_cm, $height_cm, $inset = '', $sizes_csv = '', $frame = '', $sizes_from = '', $offers = '' ) {
+	private static function button_html( $poster_url, $title, $width_cm, $height_cm, $inset = '', $sizes_csv = '', $frame = '', $sizes_from = '', $offers = '', $mat = '', $mat_color = '' ) {
 		$style = SeeOnWall_Button_Settings::get();
 
 		// Values carry their own unit (ADR 094). convert_to_cm() has already turned
@@ -638,6 +655,13 @@ class SeeOnWall_Storefront {
 		// one image. Omitted entirely when unset, so the whole image is used as before.
 		if ( $inset ) {
 			$attributes['data-poster-inset'] = $inset;
+		}
+		// A mat that is part of the product (ADR 250). Per product, and not tied to the image.
+		if ( $mat ) {
+			$attributes['data-poster-mat'] = $mat;
+			if ( $mat_color ) {
+				$attributes['data-poster-mat-color'] = $mat_color;
+			}
 		}
 		// What the store sells of this poster (ADR 235). JSON in an attribute: esc_attr()
 		// below turns its quotes into entities, and the browser turns them back before the

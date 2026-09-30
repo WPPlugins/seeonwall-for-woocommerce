@@ -35,33 +35,33 @@ msgid "SeeOnWall backend request failed (HTTP %d)."
 msgstr "Richiesta al backend SeeOnWall non riuscita (HTTP %d)."
 
 #: includes/class-seeonwall-connect.php:173
-#: includes/class-seeonwall-connect.php:238
-#: includes/class-seeonwall-connect.php:329
+#: includes/class-seeonwall-connect.php:241
+#: includes/class-seeonwall-connect.php:334
 msgid "Could not start the connection."
 msgstr "Impossibile avviare il collegamento."
 
 #: includes/class-seeonwall-connect.php:189
-#: includes/class-seeonwall-connect.php:361
+#: includes/class-seeonwall-connect.php:372
 msgid "Could not verify domain ownership. Please try again."
 msgstr "Impossibile verificare la proprietà del dominio. Riprova."
 
-#: includes/class-seeonwall-connect.php:296
+#: includes/class-seeonwall-connect.php:301
 msgid "Could not check the connection request."
 msgstr "Impossibile verificare la richiesta di collegamento."
 
-#: includes/class-seeonwall-connect.php:320
+#: includes/class-seeonwall-connect.php:325
 msgid "This connection request has expired. Please start again."
 msgstr "Questa richiesta di collegamento è scaduta. Ricomincia."
 
-#: includes/class-seeonwall-connect.php:351
+#: includes/class-seeonwall-connect.php:358
 msgid ""
 "That SeeOnWall account has reached the number of stores its plan allows. "
 "Connect again and replace one of its stores with this one."
 msgstr ""
-"Questo account SeeOnWall ha raggiunto il numero di negozi consentito dal "
-"suo piano. Collegati di nuovo e sostituisci uno dei suoi negozi con questo."
+"Questo account SeeOnWall ha raggiunto il numero di negozi consentito dal suo "
+"piano. Collegati di nuovo e sostituisci uno dei suoi negozi con questo."
 
-#: includes/class-seeonwall-connect.php:352
+#: includes/class-seeonwall-connect.php:359
 msgid ""
 "This store is still connected to another SeeOnWall account. Disconnect it "
 "there first."
@@ -69,15 +69,15 @@ msgstr ""
 "Questo negozio è ancora collegato a un altro account SeeOnWall. Scollegalo "
 "prima da quello."
 
-#: includes/class-seeonwall-connect.php:429
+#: includes/class-seeonwall-connect.php:440
 msgid "Not connected yet."
 msgstr "Non ancora collegato."
 
-#: includes/class-seeonwall-connect.php:436
+#: includes/class-seeonwall-connect.php:447
 msgid "Could not start the reconnection."
 msgstr "Impossibile avviare il ricollegamento."
 
-#: includes/class-seeonwall-connect.php:452
+#: includes/class-seeonwall-connect.php:464
 msgid "Could not reconnect this domain."
 msgstr "Impossibile ricollegare questo dominio."
 
@@ -133,7 +133,7 @@ msgstr ""
 "quando ha un’immagine e una dimensione."
 
 #. translators: an attribute the variation leaves open, in its label — "Any, Oak".
-#: includes/class-seeonwall-offers.php:398
+#: includes/class-seeonwall-offers.php:390
 msgid "Any"
 msgstr "Qualsiasi"
 
@@ -263,43 +263,43 @@ msgstr "Area dell’opera SeeOnWall"
 msgid "SeeOnWall sizes"
 msgstr "Dimensioni SeeOnWall"
 
-#: includes/class-seeonwall-product-csv.php:126
+#: includes/class-seeonwall-product-csv.php:124
 #: includes/class-seeonwall-product-list.php:73
 #: includes/class-seeonwall-product-list.php:78
-#: includes/class-seeonwall-product-list.php:124
-#: includes/class-seeonwall-product-list.php:143
-#: includes/class-seeonwall-product-panel.php:70
+#: includes/class-seeonwall-product-list.php:159
+#: includes/class-seeonwall-product-list.php:178
+#: includes/class-seeonwall-product-panel.php:72
 #: includes/class-seeonwall-settings.php:187
 #: includes/class-seeonwall-settings.php:188
 #: includes/class-seeonwall-settings.php:207
 msgid "SeeOnWall"
 msgstr "SeeOnWall"
 
-#: includes/class-seeonwall-product-list.php:127
-#: includes/class-seeonwall-product-list.php:146
+#: includes/class-seeonwall-product-list.php:162
+#: includes/class-seeonwall-product-list.php:181
 msgid "— No change —"
 msgstr "— Nessuna modifica —"
 
-#: includes/class-seeonwall-product-list.php:234
-#: includes/class-seeonwall-product-panel.php:113
+#: includes/class-seeonwall-product-list.php:269
+#: includes/class-seeonwall-product-panel.php:115
 msgid "Follow the store setting"
 msgstr "Segui l’impostazione del negozio"
 
-#: includes/class-seeonwall-product-list.php:235
-#: includes/class-seeonwall-product-panel.php:114
+#: includes/class-seeonwall-product-list.php:270
+#: includes/class-seeonwall-product-panel.php:116
 msgid "Always show the button"
 msgstr "Mostra sempre il pulsante"
 
-#: includes/class-seeonwall-product-list.php:236
-#: includes/class-seeonwall-product-panel.php:115
+#: includes/class-seeonwall-product-list.php:271
+#: includes/class-seeonwall-product-panel.php:117
 msgid "Never show the button"
 msgstr "Non mostrare mai il pulsante"
 
-#: includes/class-seeonwall-product-panel.php:111
+#: includes/class-seeonwall-product-panel.php:113
 msgid "Wall preview"
 msgstr "Anteprima a parete"
 
-#: includes/class-seeonwall-product-panel.php:118
+#: includes/class-seeonwall-product-panel.php:120
 msgid ""
 "Whether this product gets the \"See on your wall\" button. The store "
 "setting, under WooCommerce → SeeOnWall, decides what \"Follow the store "
@@ -309,31 +309,31 @@ msgstr ""
 "del negozio, in WooCommerce → SeeOnWall, decide cosa significa «Segui "
 "l’impostazione del negozio»."
 
-#: includes/class-seeonwall-product-panel.php:136
+#: includes/class-seeonwall-product-panel.php:131
 msgid "Print sizes"
 msgstr "Dimensioni della stampa"
 
 #. translators: %s: the store's dimension unit, e.g. "cm"
-#: includes/class-seeonwall-product-panel.php:140
+#: includes/class-seeonwall-product-panel.php:135
 #, php-format
 msgid ""
 "Optional. The sizes this print is sold in, separated by commas — for a "
 "product that has no variations to carry them. A plain width x height is in "
-"%s; a size may also state its own unit or name a format, such as 12x16in or"
-" a4. A variable product uses its variations' dimensions instead. Leave "
-"blank to use Shipping → Dimensions."
+"%s; a size may also state its own unit or name a format, such as 12x16in or "
+"a4. A variable product uses its variations' dimensions instead. Leave blank "
+"to use Shipping → Dimensions."
 msgstr ""
-"Facoltativo. Le misure in cui questa stampa è venduta, separate da virgole "
-"— per un prodotto senza varianti che le portino. Una semplice larghezza x "
+"Facoltativo. Le misure in cui questa stampa è venduta, separate da virgole — "
+"per un prodotto senza varianti che le portino. Una semplice larghezza x "
 "altezza è in %s; una misura può anche indicare la propria unità o nominare "
-"un formato, come 12x16in o a4. Un prodotto variabile usa le dimensioni "
-"delle sue varianti. Lascia vuoto per usare Spedizione → Dimensioni."
+"un formato, come 12x16in o a4. Un prodotto variabile usa le dimensioni delle "
+"sue varianti. Lascia vuoto per usare Spedizione → Dimensioni."
 
-#: includes/class-seeonwall-product-panel.php:148
+#: includes/class-seeonwall-product-panel.php:143
 msgid "Poster image URL"
 msgstr "URL dell’immagine del poster"
 
-#: includes/class-seeonwall-product-panel.php:151
+#: includes/class-seeonwall-product-panel.php:146
 msgid ""
 "Optional. A clean, flat image of the print to preview instead of the product "
 "image. Leave blank to use the product image."
@@ -342,15 +342,15 @@ msgstr ""
 "anteprima al posto dell’immagine del prodotto. Lascia vuoto per usare "
 "l’immagine del prodotto."
 
-#: includes/class-seeonwall-product-panel.php:159
+#: includes/class-seeonwall-product-panel.php:154
 msgid "Artwork area"
 msgstr "Area dell’opera"
 
-#: includes/class-seeonwall-product-panel.php:160
+#: includes/class-seeonwall-product-panel.php:155
 msgid "e.g. 14.07,23.6,70.07,50.2"
 msgstr "es. 14.07,23.6,70.07,50.2"
 
-#: includes/class-seeonwall-product-panel.php:162
+#: includes/class-seeonwall-product-panel.php:157
 msgid ""
 "Only needed if the poster image is a mockup — the print on a background, or "
 "in a frame. Give the rectangle the print itself occupies as "
@@ -363,57 +363,91 @@ msgstr ""
 "Richiede un’immagine del poster scelta sopra; altrimenti viene ignorato. "
 "Lascia vuoto per usare l’intera immagine."
 
-#: includes/class-seeonwall-product-panel.php:181
+#: includes/class-seeonwall-product-panel.php:165
+msgid "Mat (passe-partout)"
+msgstr "Passe-partout"
+
+#: includes/class-seeonwall-product-panel.php:166
+msgid "e.g. 21x30:30x40, 30x40:40x50"
+msgstr "es. 21x30:30x40, 30x40:40x50"
+
+#. translators: %s: the store's dimension unit, e.g. "cm"
+#: includes/class-seeonwall-product-panel.php:169
+#, php-format
+msgid ""
+"Only if the print is sold with a mat. Write each size, a colon and the mat. "
+"A larger size is the outer size of a mat around the print: 21x30:30x40 is a "
+"21x30 print in a 30x40 mat. A smaller size is the window of a mat inside the "
+"size: 30x40:21x30. A width puts a mat of that width inside the size: "
+"50x70:5. A width on its own applies to every size you do not name. Numbers "
+"without a unit are in %s. Leave blank for no mat."
+msgstr "Solo se la stampa è venduta con un passe-partout. Scrivi ogni formato, i due punti e il passe-partout. Un formato più grande è il formato esterno di un passe-partout intorno alla stampa: 21x30:30x40 è una stampa 21x30 in un passe-partout 30x40. Un formato più piccolo è la finestra di un passe-partout dentro il formato: 30x40:21x30. Una larghezza mette un passe-partout di quella larghezza dentro il formato: 50x70:5. Una larghezza da sola vale per ogni formato che non nomini. I numeri senza unità sono in %s. Lascia vuoto per nessun passe-partout."
+
+#: includes/class-seeonwall-product-panel.php:177
+msgid "Mat colour"
+msgstr "Colore del passe-partout"
+
+#: includes/class-seeonwall-product-panel.php:180
+msgid "The colour of the mat, as #RRGGBB. White when blank."
+msgstr "Il colore del passe-partout, come #RRGGBB. Bianco se vuoto."
+
+#: includes/class-seeonwall-product-panel.php:199
 msgid "Test this product"
 msgstr "Prova questo prodotto"
 
-#: includes/class-seeonwall-product-status.php:420
+#: includes/class-seeonwall-product-status.php:435
 msgid "Live"
 msgstr "Visibile"
 
-#: includes/class-seeonwall-product-status.php:424
+#: includes/class-seeonwall-product-status.php:439
 msgid "Not connected"
 msgstr "Non collegato"
 
-#: includes/class-seeonwall-product-status.php:426
+#: includes/class-seeonwall-product-status.php:441
 msgid "Hidden"
 msgstr "Nascosto"
 
-#: includes/class-seeonwall-product-status.php:428
+#: includes/class-seeonwall-product-status.php:443
 msgid "Not enabled"
 msgstr "Non attivato"
 
-#: includes/class-seeonwall-product-status.php:430
+#: includes/class-seeonwall-product-status.php:445
 msgid "No image"
 msgstr "Nessuna immagine"
 
-#: includes/class-seeonwall-product-status.php:433
+#: includes/class-seeonwall-product-status.php:448
 msgid "No size"
 msgstr "Nessuna dimensione"
 
-#: includes/class-seeonwall-products-api.php:185
-msgid "Enter a valid width and height for this filter."
-msgstr "Inserisci una larghezza e un’altezza valide per questo filtro."
-
-#: includes/class-seeonwall-products-api.php:222
-msgid "Still checking your products — try again in a moment."
-msgstr "I prodotti sono ancora in fase di controllo: riprova tra un istante."
-
-#: includes/class-seeonwall-products-api.php:499
+#: includes/class-seeonwall-products-api.php:197
+#: includes/class-seeonwall-products-api.php:579
 msgid "Select between 1 and 100 products."
 msgstr "Seleziona da 1 a 100 prodotti."
 
-#: includes/class-seeonwall-products-api.php:502
+#: includes/class-seeonwall-products-api.php:202
+msgid "Choose a valid wall preview state."
+msgstr "Scegli uno stato valido per l’anteprima sulla parete."
+
+#: includes/class-seeonwall-products-api.php:209
+#: includes/class-seeonwall-products-api.php:597
+msgid "Every selected item must be an existing parent product."
+msgstr "Ogni elemento selezionato deve essere un prodotto padre esistente."
+
+#: includes/class-seeonwall-products-api.php:260
+msgid "Enter a valid width and height for this filter."
+msgstr "Inserisci una larghezza e un’altezza valide per questo filtro."
+
+#: includes/class-seeonwall-products-api.php:284
+msgid "Still checking your products — try again in a moment."
+msgstr "I prodotti sono ancora in fase di controllo: riprova tra un istante."
+
+#: includes/class-seeonwall-products-api.php:582
 msgid "Choose a valid dimension operation."
 msgstr "Scegli un’operazione sulle dimensioni valida."
 
-#: includes/class-seeonwall-products-api.php:509
+#: includes/class-seeonwall-products-api.php:589
 msgid "Add or replace needs at least one valid dimension."
 msgstr "Aggiungi o Sostituisci richiede almeno una dimensione valida."
-
-#: includes/class-seeonwall-products-api.php:517
-msgid "Every selected item must be an existing parent product."
-msgstr "Ogni elemento selezionato deve essere un prodotto padre esistente."
 
 #: includes/class-seeonwall-settings.php:71
 #: includes/class-seeonwall-settings.php:238

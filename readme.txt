@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.23.4
+Stable tag: 1.24.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -175,6 +175,14 @@ Only if you say so — by default the print is bare and the shopper can add, wid
 remove a frame. Framing sets a shop-wide default, or list the frames you actually sell in the
 SeeOnWall dashboard and shoppers pick from those.
 
+= Can the preview show a mat (passe-partout)? =
+
+Yes, when the print is sold with one. On the product's SeeOnWall tab, tick "Sold with a mat" and
+list the mat for each size: `21x30:30x40` is a 21 × 30 print in a 30 × 40 mat, `30x40:21x30` is a
+30 × 40 print with a 21 × 30 window, and `50x70:5` is a 5 cm mat inside the 50 × 70. Numbers without
+a unit are in your store's dimension unit. Pick the mat colour on the same tab. The mat is set for
+the product, not for each variation, and shoppers cannot remove it in the preview.
+
 = What language do shoppers see the preview in? =
 
 Whatever language your store page is in, out of eleven: English, German, Polish, Spanish, French,
@@ -245,15 +253,19 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.23.4 =
-* **New: Print sizes accept H and W after a number.** Write `36"H x 24"W` or `36H x 24W` to put
-  the height first. Before, the plugin dropped these sizes. A size without these letters is
-  still read as width × height.
+= 1.24.0 =
+* **New: a mat (passe-partout) that is part of the product.** On the product's SeeOnWall tab, tick
+  "Sold with a mat" and list the mat for each size, such as `21x30:30x40` for a 21 × 30 print in a
+  30 × 40 mat, `30x40:21x30` for a 30 × 40 print with a 21 × 30 window, or `50x70:5` for a 5 cm
+  mat inside the 50 × 70. Numbers without a unit are in your store's dimension unit. Choose the
+  colour on the same tab. The preview, the downloaded image and the catalogue preview show the mat,
+  and the print stays at its true size.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.23.4 =
-Nothing to change on your store. Print sizes can now mark the height and width with H and W.
+= 1.24.0 =
+Nothing to change on your store. If a print is sold with a mat, you can now set it on the
+product's SeeOnWall tab.

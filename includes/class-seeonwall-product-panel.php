@@ -41,6 +41,8 @@ class SeeOnWall_Product_Panel {
 	const FIELD_IMAGE_URL = 'seeonwall_image_url';
 	const FIELD_INSET     = 'seeonwall_poster_inset';
 	const FIELD_SIZES     = 'seeonwall_poster_sizes';
+	const FIELD_MAT       = 'seeonwall_poster_mat';
+	const FIELD_MAT_COLOR = 'seeonwall_poster_mat_color';
 
 	/** The element the test button is printed into, which the bundle moves into its own layout. */
 	const TEST_MOUNT_ID = 'seeonwall-product-test';
@@ -156,6 +158,29 @@ class SeeOnWall_Product_Panel {
 			)
 		);
 
+		woocommerce_wp_text_input(
+			array(
+				'id'          => self::FIELD_MAT,
+				'value'       => SeeOnWall_Product_Meta::mat( $product ),
+				'label'       => __( 'Mat (passe-partout)', 'seeonwall-for-woocommerce' ),
+				'placeholder' => __( 'e.g. 21x30:30x40, 30x40:40x50', 'seeonwall-for-woocommerce' ),
+				'desc_tip'    => true,
+				/* translators: %s: the store's dimension unit, e.g. "cm" */
+				'description' => sprintf( __( 'Only if the print is sold with a mat. Write each size, a colon and the mat. A larger size is the outer size of a mat around the print: 21x30:30x40 is a 21x30 print in a 30x40 mat. A smaller size is the window of a mat inside the size: 30x40:21x30. A width puts a mat of that width inside the size: 50x70:5. A width on its own applies to every size you do not name. Numbers without a unit are in %s. Leave blank for no mat.', 'seeonwall-for-woocommerce' ), get_option( 'woocommerce_dimension_unit', 'cm' ) ),
+			)
+		);
+
+		woocommerce_wp_text_input(
+			array(
+				'id'          => self::FIELD_MAT_COLOR,
+				'value'       => SeeOnWall_Product_Meta::mat_color( $product ),
+				'label'       => __( 'Mat colour', 'seeonwall-for-woocommerce' ),
+				'placeholder' => '#FFFFFF',
+				'desc_tip'    => true,
+				'description' => __( 'The colour of the mat, as #RRGGBB. White when blank.', 'seeonwall-for-woocommerce' ),
+			)
+		);
+
 		echo '</div>';
 		echo '</div>';
 
@@ -180,7 +205,7 @@ class SeeOnWall_Product_Panel {
 	}
 
 	/**
-	 * Persist the four fields when the product form is saved.
+	 * Persist the fields when the product form is saved.
 	 *
 	 * Only when the tab was on the form. A save from a form that does not carry the tab —
 	 * a REST client, a form an older version printed — must not read four absent fields as
@@ -203,9 +228,15 @@ class SeeOnWall_Product_Panel {
 		$url     = isset( $_POST[ self::FIELD_IMAGE_URL ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_IMAGE_URL ] ) ) : '';
 		$inset   = isset( $_POST[ self::FIELD_INSET ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_INSET ] ) ) : '';
 		$sizes   = isset( $_POST[ self::FIELD_SIZES ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_SIZES ] ) ) : '';
+		$mat     = isset( $_POST[ self::FIELD_MAT ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_MAT ] ) ) : '';
+		$color   = isset( $_POST[ self::FIELD_MAT_COLOR ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_MAT_COLOR ] ) ) : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		SeeOnWall_Product_Meta::set_sizes( $product, $sizes );
+
+		// The mat is part of the product, not of the image (ADR 250), so it is saved before the
+		// image and a new image does not clear it.
+		SeeOnWall_Product_Meta::set_mat( $product, $mat, $color );
 
 		SeeOnWall_Product_Meta::set_enabled( $product, $enabled );
 
@@ -311,6 +342,8 @@ class SeeOnWall_Product_Panel {
 				'inset'        => SeeOnWall_Product_Meta::inset( $product ),
 				// In the store's unit, as the merchant typed them.
 				'sizes'        => SeeOnWall_Product_Meta::sizes( $product ),
+				'mat'          => SeeOnWall_Product_Meta::mat( $product ),
+				'matColor'     => SeeOnWall_Product_Meta::mat_color( $product ),
 			),
 			'library'           => $library_id ? self::attachment_summary( $library_id ) : null,
 			'gallery'           => $gallery_id ? self::attachment_summary( $gallery_id ) : null,
@@ -327,6 +360,8 @@ class SeeOnWall_Product_Panel {
 				'imageUrl' => self::FIELD_IMAGE_URL,
 				'inset'    => self::FIELD_INSET,
 				'sizes'    => self::FIELD_SIZES,
+				'mat'      => self::FIELD_MAT,
+				'matColor' => self::FIELD_MAT_COLOR,
 			),
 			'testMountId'       => self::TEST_MOUNT_ID,
 			'settingsUrl'       => SeeOnWall_Settings::page_url(),

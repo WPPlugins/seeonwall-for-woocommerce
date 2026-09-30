@@ -336,6 +336,30 @@
         "snap": "Match the print size"
       }
     },
+    "mat": {
+      "title": "Mat (passe-partout)",
+      "enable": "Sold with a mat",
+      "enableHelp": "Tick this when the print is sold in a mat. The preview then shows the mat around the artwork, and shoppers cannot remove it.",
+      "defaultLabel": "Default mat width ({{unit}})",
+      "defaultHelp": "The mat is drawn inside the poster size, so the artwork shows smaller. For a different mat on one size, use the Mat field beside that size under Print sizes. Shoppers see the mat in the preview and cannot remove it.",
+      "invalidDefault": "This mat is too wide for one of the sizes. Enter a narrower width, or give that size its own mat.",
+      "invalidDefaultUnreadable": "Enter a width, like 3.",
+      "column": "Mat",
+      "fieldLabel": "Mat for {{size}}",
+      "columnHelp": "In a Mat field, a width like 3 gives each side the same mat. A larger size puts the mat around the print: for a 21x30 size, enter 30x40. A smaller size sets the opening in the mat: for a 30x40 size, enter 21x30. An empty Mat field uses the default mat width.",
+      "invalidValue": "Enter a width like 3, or a size like 21x30. The mat must leave room for the print.",
+      "unusable": "A saved mat cannot be used. Check the default mat width and the Mat fields beside the sizes.",
+      "notShown": "Mats that no field here shows: {{list}}. The preview uses one when the product is sold in its size.",
+      "dropUnknown": "Remove those mats",
+      "tooLong": "Too many sizes have their own mat. Where several sizes use the same width, clear their Mat fields and use the default mat width instead.",
+      "colorLabel": "Mat colour",
+      "colorWhite": "White",
+      "colorOffWhite": "Off-white",
+      "colorCream": "Cream",
+      "colorLightGrey": "Light grey",
+      "colorBlack": "Black",
+      "colorCustom": "Custom colour"
+    },
     "frame": {
       "title": "Frame",
       "fixed": "Sold in {{name}} — the preview opens with that frame.",

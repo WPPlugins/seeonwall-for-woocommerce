@@ -336,6 +336,30 @@
         "snap": "Ajustar al tamaño de la lámina"
       }
     },
+    "mat": {
+      "title": "Paspartú",
+      "enable": "Se vende con paspartú",
+      "enableHelp": "Marca esta opción cuando la lámina se vende con paspartú. La vista previa muestra entonces el paspartú alrededor de la obra, y los clientes no pueden quitarlo.",
+      "defaultLabel": "Ancho predeterminado del paspartú ({{unit}})",
+      "defaultHelp": "El paspartú se dibuja dentro del tamaño del póster, así que la obra se ve más pequeña. Para un paspartú distinto en un tamaño, usa el campo Paspartú junto a ese tamaño en Tamaños de la lámina. Los clientes ven el paspartú en la vista previa y no pueden quitarlo.",
+      "invalidDefault": "Este paspartú es demasiado ancho para uno de los tamaños. Introduce un ancho menor o da a ese tamaño su propio paspartú.",
+      "invalidDefaultUnreadable": "Introduce un ancho, como 3.",
+      "column": "Paspartú",
+      "fieldLabel": "Paspartú para {{size}}",
+      "columnHelp": "En un campo Paspartú, un ancho como 3 da el mismo paspartú a cada lado. Un tamaño mayor pone el paspartú alrededor de la lámina: para un tamaño 21x30, introduce 30x40. Un tamaño menor fija la ventana del paspartú: para un tamaño 30x40, introduce 21x30. Un campo vacío usa el ancho predeterminado del paspartú.",
+      "invalidValue": "Introduce un ancho como 3, o un tamaño como 21x30. El paspartú debe dejar sitio a la lámina.",
+      "unusable": "Un paspartú guardado no se puede usar. Revisa el ancho predeterminado y los campos Paspartú junto a los tamaños.",
+      "notShown": "Paspartús que ningún campo muestra aquí: {{list}}. La vista previa usa uno cuando el producto se vende en su tamaño.",
+      "dropUnknown": "Quitar esos paspartús",
+      "tooLong": "Demasiados tamaños tienen su propio paspartú. Donde varios tamaños usen el mismo ancho, vacía sus campos y usa el ancho predeterminado.",
+      "colorLabel": "Color del paspartú",
+      "colorWhite": "Blanco",
+      "colorOffWhite": "Blanco roto",
+      "colorCream": "Crema",
+      "colorLightGrey": "Gris claro",
+      "colorBlack": "Negro",
+      "colorCustom": "Color personalizado"
+    },
     "frame": {
       "title": "Marco",
       "fixed": "Se vende en {{name}}: la vista previa se abre con ese marco.",

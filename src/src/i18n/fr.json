@@ -336,6 +336,30 @@
         "snap": "Ajuster à la taille du tirage"
       }
     },
+    "mat": {
+      "title": "Passe-partout",
+      "enable": "Vendu avec un passe-partout",
+      "enableHelp": "Cochez cette case quand le tirage est vendu avec un passe-partout. L’aperçu montre alors le passe-partout autour de l’œuvre, et les clients ne peuvent pas le retirer.",
+      "defaultLabel": "Largeur par défaut du passe-partout ({{unit}})",
+      "defaultHelp": "Le passe-partout est dessiné à l’intérieur du format de l’affiche, donc l’œuvre paraît plus petite. Pour un autre passe-partout sur un format, utilisez le champ Passe-partout à côté de ce format dans Tailles du tirage. Les clients voient le passe-partout dans l’aperçu et ne peuvent pas le retirer.",
+      "invalidDefault": "Ce passe-partout est trop large pour l’un des formats. Saisissez une largeur plus petite, ou donnez à ce format son propre passe-partout.",
+      "invalidDefaultUnreadable": "Saisissez une largeur, comme 3.",
+      "column": "Passe-partout",
+      "fieldLabel": "Passe-partout pour {{size}}",
+      "columnHelp": "Dans un champ Passe-partout, une largeur comme 3 donne le même passe-partout à chaque côté. Un format plus grand place le passe-partout autour du tirage : pour un format 21x30, saisissez 30x40. Un format plus petit fixe la fenêtre du passe-partout : pour un format 30x40, saisissez 21x30. Un champ vide utilise la largeur par défaut du passe-partout.",
+      "invalidValue": "Saisissez une largeur comme 3, ou un format comme 21x30. Le passe-partout doit laisser de la place au tirage.",
+      "unusable": "Un passe-partout enregistré ne peut pas être utilisé. Vérifiez la largeur par défaut et les champs Passe-partout à côté des formats.",
+      "notShown": "Passe-partout qu’aucun champ n’affiche ici : {{list}}. L’aperçu en utilise un quand le produit est vendu dans son format.",
+      "dropUnknown": "Retirer ces passe-partout",
+      "tooLong": "Trop de formats ont leur propre passe-partout. Là où plusieurs formats utilisent la même largeur, videz leurs champs et utilisez plutôt la largeur par défaut.",
+      "colorLabel": "Couleur du passe-partout",
+      "colorWhite": "Blanc",
+      "colorOffWhite": "Blanc cassé",
+      "colorCream": "Crème",
+      "colorLightGrey": "Gris clair",
+      "colorBlack": "Noir",
+      "colorCustom": "Couleur personnalisée"
+    },
     "frame": {
       "title": "Cadre",
       "fixed": "Vendu en {{name}} : l’aperçu s’ouvre avec ce cadre.",

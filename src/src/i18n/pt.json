@@ -336,6 +336,30 @@
         "snap": "Ajustar ao tamanho da impressão"
       }
     },
+    "mat": {
+      "title": "Passe-partout",
+      "enable": "Vendido com passe-partout",
+      "enableHelp": "Marque esta opção quando a impressão é vendida com passe-partout. A pré-visualização mostra então o passe-partout à volta da obra, e os clientes não o podem retirar.",
+      "defaultLabel": "Largura predefinida do passe-partout ({{unit}})",
+      "defaultHelp": "O passe-partout é desenhado dentro do tamanho do poster, por isso a obra parece mais pequena. Para um passe-partout diferente num tamanho, use o campo Passe-partout ao lado desse tamanho em Tamanhos da impressão. Os clientes veem o passe-partout na pré-visualização e não o podem retirar.",
+      "invalidDefault": "Este passe-partout é demasiado largo para um dos tamanhos. Introduza uma largura menor, ou dê a esse tamanho um passe-partout próprio.",
+      "invalidDefaultUnreadable": "Introduza uma largura, como 3.",
+      "column": "Passe-partout",
+      "fieldLabel": "Passe-partout para {{size}}",
+      "columnHelp": "Num campo Passe-partout, uma largura como 3 dá o mesmo passe-partout a cada lado. Um tamanho maior põe o passe-partout à volta da impressão: para um tamanho 21x30, introduza 30x40. Um tamanho menor define a janela do passe-partout: para um tamanho 30x40, introduza 21x30. Um campo vazio usa a largura predefinida do passe-partout.",
+      "invalidValue": "Introduza uma largura como 3, ou um tamanho como 21x30. O passe-partout tem de deixar espaço para a impressão.",
+      "unusable": "Um passe-partout guardado não pode ser usado. Verifique a largura predefinida e os campos Passe-partout ao lado dos tamanhos.",
+      "notShown": "Passe-partout que nenhum campo mostra aqui: {{list}}. A pré-visualização usa um quando o produto é vendido no seu tamanho.",
+      "dropUnknown": "Remover esses passe-partout",
+      "tooLong": "Demasiados tamanhos têm passe-partout próprio. Onde vários tamanhos usam a mesma largura, limpe os campos e use antes a largura predefinida.",
+      "colorLabel": "Cor do passe-partout",
+      "colorWhite": "Branco",
+      "colorOffWhite": "Branco-sujo",
+      "colorCream": "Creme",
+      "colorLightGrey": "Cinzento-claro",
+      "colorBlack": "Preto",
+      "colorCustom": "Cor personalizada"
+    },
     "frame": {
       "title": "Moldura",
       "fixed": "Vendido em {{name}}: a pré-visualização abre com essa moldura.",

@@ -390,9 +390,18 @@
 
 #seeonwall_product_data .sow-sizes__row {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 6px;
 	margin: 0 0 6px;
+}
+
+#seeonwall_product_data .sow-sizes__name {
+	min-width: 120px;
+}
+
+#seeonwall_product_data .sow-sizes__row .sow-sizes__mat-label {
+	margin-left: 12px;
 }
 
 #seeonwall_product_data .sow-sizes__row input.small-text {
@@ -432,4 +441,45 @@
 
 #seeonwall_product_data .sow-offer__label {
 	font-weight: 600;
+}
+
+/* ── Mat of the product (ADR 250) ── */
+
+/* WooCommerce moves each label and legend in an options panel 150px to the left. Put them back. */
+#seeonwall_product_data .sow-mat label,
+#seeonwall_product_data .sow-mat legend,
+#seeonwall_product_data .sow-sizes__mat-label {
+	float: none;
+	width: auto;
+	margin: 0;
+}
+
+#seeonwall_product_data input[aria-invalid='true'] {
+	border-color: #d63638;
+}
+
+#seeonwall_product_data .sow-mat-colors {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+	align-items: center;
+	margin: 0 0 8px;
+}
+
+#seeonwall_product_data .sow-mat-colors legend {
+	margin-bottom: 4px;
+}
+
+#seeonwall_product_data .sow-mat-swatch {
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	border: 1px solid #8c8f94;
+	border-radius: 50%;
+	cursor: pointer;
+}
+
+#seeonwall_product_data .sow-mat-swatch[aria-pressed="true"] {
+	outline: 2px solid #2271b1;
+	outline-offset: 2px;
 }

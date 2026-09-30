@@ -95,6 +95,9 @@ export interface SeeOnWallProductConfig {
     inset: string
     /** The declared sizes, in the store's dimension unit, as saved. */
     sizes: ProductSize[]
+    /** The mat list as the merchant typed it, in the store's unit, and its colour (ADR 250). */
+    mat: string
+    matColor: string
   }
   /** The picked media-library image, when there is one. */
   library: AttachmentSummary | null
@@ -113,6 +116,8 @@ export interface SeeOnWallProductConfig {
     imageUrl: string
     inset: string
     sizes: string
+    mat: string
+    matColor: string
   }
   testMountId: string
   settingsUrl: string
@@ -133,6 +138,8 @@ export type DraftImage =
  */
 export interface DraftSize {
   entry: string
+  /** The mat of this size as typed, when the product is sold with a mat (ADR 250). */
+  mat?: string
 }
 
 export interface Draft {
@@ -140,6 +147,9 @@ export interface Draft {
   image: DraftImage | null
   inset: string
   sizes: DraftSize[]
+  /** The mat list and its colour, as typed. '' for no mat (ADR 250). */
+  mat: string
+  matColor: string
 }
 
 declare global {

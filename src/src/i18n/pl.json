@@ -336,6 +336,30 @@
         "snap": "Dopasuj do rozmiaru wydruku"
       }
     },
+    "mat": {
+      "title": "Passe-partout",
+      "enable": "Sprzedawane z passe-partout",
+      "enableHelp": "Zaznacz, gdy druk jest sprzedawany z passe-partout. Podgląd pokaże wtedy passe-partout wokół grafiki, a klienci nie mogą go usunąć.",
+      "defaultLabel": "Domyślna szerokość passe-partout ({{unit}})",
+      "defaultHelp": "Passe-partout jest rysowane wewnątrz rozmiaru plakatu, więc grafika wygląda na mniejszą. Aby dać jednemu rozmiarowi inne passe-partout, użyj pola Passe-partout obok tego rozmiaru w sekcji Rozmiary wydruku. Klienci widzą passe-partout w podglądzie i nie mogą go usunąć.",
+      "invalidDefault": "To passe-partout jest za szerokie dla jednego z rozmiarów. Wpisz mniejszą szerokość albo daj temu rozmiarowi własne passe-partout.",
+      "invalidDefaultUnreadable": "Wpisz szerokość, np. 3.",
+      "column": "Passe-partout",
+      "fieldLabel": "Passe-partout dla {{size}}",
+      "columnHelp": "W polu Passe-partout szerokość, np. 3, daje takie samo passe-partout z każdej strony. Większy rozmiar umieszcza passe-partout wokół druku: dla rozmiaru 21x30 wpisz 30x40. Mniejszy rozmiar ustala okno w passe-partout: dla rozmiaru 30x40 wpisz 21x30. Puste pole używa domyślnej szerokości passe-partout.",
+      "invalidValue": "Wpisz szerokość, np. 3, albo rozmiar, np. 21x30. Passe-partout musi zostawić miejsce na druk.",
+      "unusable": "Zapisanego passe-partout nie można użyć. Sprawdź domyślną szerokość i pola Passe-partout obok rozmiarów.",
+      "notShown": "Passe-partout, których nie pokazuje tu żadne pole: {{list}}. Podgląd użyje takiego passe-partout, gdy produkt jest sprzedawany w jego rozmiarze.",
+      "dropUnknown": "Usuń te passe-partout",
+      "tooLong": "Zbyt wiele rozmiarów ma własne passe-partout. Tam, gdzie kilka rozmiarów ma tę samą szerokość, wyczyść ich pola i użyj domyślnej szerokości.",
+      "colorLabel": "Kolor passe-partout",
+      "colorWhite": "Biały",
+      "colorOffWhite": "Złamana biel",
+      "colorCream": "Kremowy",
+      "colorLightGrey": "Jasnoszary",
+      "colorBlack": "Czarny",
+      "colorCustom": "Własny kolor"
+    },
     "frame": {
       "title": "Rama",
       "fixed": "Sprzedawany w ramie {{name}} — podgląd otwiera się z tą ramą.",
