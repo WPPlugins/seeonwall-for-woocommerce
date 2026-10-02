@@ -587,6 +587,16 @@
     },
     "showWarnings": "Mostra avvisi",
     "tryIt": "Vedi su una parete",
-    "tryItFailed": "Non è stato possibile aprire l'anteprima."
+    "tryItFailed": "Non è stato possibile aprire l'anteprima.",
+    "quickEdit": {
+      "imageTitle": "Immagine del poster — {{name}}",
+      "sizesTitle": "Formati di stampa — {{name}}",
+      "editImage": "Modifica l’immagine del poster di {{name}}",
+      "editSizes": "{{size}} — modifica i formati di stampa di {{name}}",
+      "save": "Salva",
+      "loadFailed": "Impossibile caricare questo prodotto.",
+      "frameTitle": "Cornice — {{name}}",
+      "editFrame": "{{frame}} — vedi la cornice di {{name}}"
+    }
   }
 }

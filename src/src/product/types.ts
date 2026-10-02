@@ -120,6 +120,9 @@ export interface SeeOnWallProductConfig {
     matColor: string
   }
   testMountId: string
+  /** The plugin's REST base and nonce, for the calls the tab makes itself. */
+  restUrl: string
+  nonce: string
   settingsUrl: string
   preferredLanguage: string
 }

@@ -9,8 +9,8 @@
  *
  * The tab is rendered twice over. PHP prints ordinary WooCommerce form fields, so the tab
  * works with no JavaScript and so that the product form's own Update button is what saves
- * it — there is no second save path, no REST route, and nothing to get out of step with
- * the rest of the product. The React bundle then mounts on top of those fields, hides them,
+ * it. The quick edit on the Products tab saves through the same apply(), so the two paths
+ * cannot write the meta differently. The React bundle then mounts on top of those fields, hides them,
  * and drives the same inputs: the status card, the media-library picker, the artwork editor
  * and the frame summary are all ways of filling in the four fields underneath.
  *
@@ -223,23 +223,57 @@ class SeeOnWall_Product_Panel {
 			return;
 		}
 
-		$enabled = isset( $_POST[ self::FIELD_ENABLED ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_ENABLED ] ) ) : '';
-		$id      = isset( $_POST[ self::FIELD_IMAGE_ID ] ) ? absint( wp_unslash( $_POST[ self::FIELD_IMAGE_ID ] ) ) : 0;
-		$url     = isset( $_POST[ self::FIELD_IMAGE_URL ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_IMAGE_URL ] ) ) : '';
-		$inset   = isset( $_POST[ self::FIELD_INSET ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_INSET ] ) ) : '';
-		$sizes   = isset( $_POST[ self::FIELD_SIZES ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_SIZES ] ) ) : '';
-		$mat     = isset( $_POST[ self::FIELD_MAT ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_MAT ] ) ) : '';
-		$color   = isset( $_POST[ self::FIELD_MAT_COLOR ] ) ? sanitize_text_field( wp_unslash( $_POST[ self::FIELD_MAT_COLOR ] ) ) : '';
+		$fields = array();
+		foreach ( array(
+			'enabled'  => self::FIELD_ENABLED,
+			'imageId'  => self::FIELD_IMAGE_ID,
+			'imageUrl' => self::FIELD_IMAGE_URL,
+			'inset'    => self::FIELD_INSET,
+			'sizes'    => self::FIELD_SIZES,
+			'mat'      => self::FIELD_MAT,
+			'matColor' => self::FIELD_MAT_COLOR,
+		) as $key => $field ) {
+			$fields[ $key ] = isset( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) : '';
+		}
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
-		SeeOnWall_Product_Meta::set_sizes( $product, $sizes );
+		self::apply( $product, $fields );
+	}
+
+	/**
+	 * Write the fields onto the product, without saving it.
+	 *
+	 * The product form sends all the fields. The quick edit on the Products tab sends only
+	 * the fields of its section. A field that is not in $fields is not changed: the image
+	 * (`imageId`, `imageUrl`, `inset`), the sizes, the mat (`mat`, `matColor`) and `enabled`
+	 * are changed as groups.
+	 *
+	 * @param WC_Product $product Product to change.
+	 * @param array      $fields  Sanitized field values, by the keys of script_data()['fields'].
+	 */
+	public static function apply( WC_Product $product, array $fields ) {
+		$fields = array_map( 'strval', $fields );
+
+		if ( isset( $fields['sizes'] ) ) {
+			SeeOnWall_Product_Meta::set_sizes( $product, $fields['sizes'] );
+		}
 
 		// The mat is part of the product, not of the image (ADR 250), so it is saved before the
 		// image and a new image does not clear it.
-		SeeOnWall_Product_Meta::set_mat( $product, $mat, $color );
+		if ( isset( $fields['mat'] ) || isset( $fields['matColor'] ) ) {
+			SeeOnWall_Product_Meta::set_mat( $product, $fields['mat'] ?? '', $fields['matColor'] ?? '' );
+		}
 
-		SeeOnWall_Product_Meta::set_enabled( $product, $enabled );
+		if ( isset( $fields['enabled'] ) ) {
+			SeeOnWall_Product_Meta::set_enabled( $product, $fields['enabled'] );
+		}
 
+		if ( ! isset( $fields['imageId'] ) && ! isset( $fields['imageUrl'] ) && ! isset( $fields['inset'] ) ) {
+			return;
+		}
+
+		$id  = absint( $fields['imageId'] ?? 0 );
+		$url = $fields['imageUrl'] ?? '';
 		if ( $id ) {
 			SeeOnWall_Product_Meta::set_image_id( $product, $id );
 		} elseif ( '' !== $url ) {
@@ -253,6 +287,7 @@ class SeeOnWall_Product_Panel {
 		// there is nothing it could describe, so it goes — whatever the submitted field still
 		// holds. The tab clears the field when the image is cleared; the server does not rely
 		// on the tab having done so.
+		$inset = $fields['inset'] ?? '';
 		if ( null === SeeOnWall_Product_Meta::declared_image( $product ) ) {
 			$inset = '';
 		}
@@ -365,6 +400,9 @@ class SeeOnWall_Product_Panel {
 			),
 			'testMountId'       => self::TEST_MOUNT_ID,
 			'settingsUrl'       => SeeOnWall_Settings::page_url(),
+			// For "Manage frames", which asks account/admin-sso for a dashboard link (ADR 070).
+			'restUrl'           => esc_url_raw( rest_url( 'seeonwall/v1/' ) ),
+			'nonce'             => wp_create_nonce( 'wp_rest' ),
 			'preferredLanguage' => substr( get_locale(), 0, 2 ),
 		);
 	}

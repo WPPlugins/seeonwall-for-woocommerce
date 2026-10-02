@@ -22,6 +22,8 @@ import { detectArtworkInset } from './shared/artworkDetect'
 import { parsePosterInset, serializePosterInset, type PosterInset } from './shared/posterInset'
 import { defaultInset, sizeWarnings, toStorableInset } from './shared/insetGeometry'
 import { InsetEditor } from './InsetEditor'
+import { getAdminDashboardUrl } from '../api'
+import { navigatePopup, openExternalPopup } from '../navigation.mjs'
 import { MAT_COLORS, MAX_MAT_LENGTH } from './posterMat'
 import {
   attachMats,
@@ -43,6 +45,10 @@ interface ProductPanelProps {
   config: SeeOnWallProductConfig
   /** The server-rendered test button, to be moved into the status card. Null when none. */
   testMount: HTMLElement | null
+  /** Draw only these sections: the quick edit on the Products tab. */
+  only?: 'image' | 'sizes' | 'frame'
+  /** Called with the draft after each change. */
+  onDraft?: (draft: Draft) => void
 }
 
 type DetectNote = '' | 'detecting' | 'detected' | 'noBorder' | 'unavailable'
@@ -67,7 +73,7 @@ const WARNING_DELAY_MS = 500
  * button saves it. Everything on screen is derived from the draft and from the status the
  * server resolved for the saved product.
  */
-export function ProductPanel({ config, testMount }: ProductPanelProps) {
+export function ProductPanel({ config, testMount, only, onDraft }: ProductPanelProps) {
   const { t } = useTranslation()
   /**
    * The section a Products row sent the merchant here to use (ADR 208), or null.
@@ -112,7 +118,8 @@ export function ProductPanel({ config, testMount }: ProductPanelProps) {
     setField(config.fields.sizes, serializeDraftSizes(draft.sizes))
     setField(config.fields.mat, draft.mat)
     setField(config.fields.matColor, draft.mat ? draft.matColor : '')
-  }, [config.fields, draft])
+    onDraft?.(draft)
+  }, [config.fields, draft, onDraft])
 
   const setEnabled = (enabled: PreviewState) => setDraft((d) => ({ ...d, enabled }))
 
@@ -269,6 +276,7 @@ export function ProductPanel({ config, testMount }: ProductPanelProps) {
 
   return (
     <div className="sow-panel">
+      {!only && <>
       <StatusCard derived={derived} dirty={dirty} testMount={testMount} config={config} />
 
       <ul className="sow-checks" aria-label={t('product.checks.title')}>
@@ -309,7 +317,9 @@ export function ProductPanel({ config, testMount }: ProductPanelProps) {
           <a href={config.settingsUrl}>{t('product.visibility.storeLink')}</a>
         </p>
       </section>
+      </>}
 
+      {(!only || only === 'sizes') && <>
       <section className="sow-section sow-mat">
         <h4>{t('product.mat.title')}</h4>
         <p>
@@ -373,9 +383,11 @@ export function ProductPanel({ config, testMount }: ProductPanelProps) {
 
       <section className="sow-section">
         <h4>{t('product.sizes.title')}</h4>
-        <SizesSection config={config} sizes={draft.sizes} unit={unit} onChange={setSizes} mat={matFields} onGoToSizes={() => goToTab(config.productType === 'variable' ? '.variations_options a' : '.shipping_options a')} />
+        <SizesSection config={config} sizes={draft.sizes} unit={unit} onChange={setSizes} mat={matFields} onGoToSizes={only ? null : () => goToTab(config.productType === 'variable' ? '.variations_options a' : '.shipping_options a')} />
       </section>
+      </>}
 
+      {(!only || only === 'image') && <>
       <section className="sow-section">
         <h4>{t('product.image.title')}</h4>
         <p className="description">{t('product.image.intro')}</p>
@@ -495,11 +507,16 @@ export function ProductPanel({ config, testMount }: ProductPanelProps) {
           </>
         )}
       </section>
+      </>}
 
+      {(!only || only === 'frame') && (
       <section className="sow-section">
         <h4>{t('product.frame.title')}</h4>
         <FrameSummary config={config} />
       </section>
+      )}
+
+      {!only && <>
 
       <section className="sow-section">
         <h4>{t('product.offers.title')}</h4>
@@ -507,6 +524,7 @@ export function ProductPanel({ config, testMount }: ProductPanelProps) {
       </section>
 
       <p className="description sow-footer">{t('product.footer')}</p>
+      </>}
     </div>
   )
 }
@@ -719,7 +737,8 @@ function SizesSection({
   onChange: (sizes: DraftSize[]) => void
   /** The Mat fields beside the sizes, or null when the product is sold without a mat. */
   mat: MatFields | null
-  onGoToSizes: () => void
+  /** Opens the product's Shipping or Variations tab. Null off the product screen, which has no such tab. */
+  onGoToSizes: (() => void) | null
 }) {
   const { t } = useTranslation()
   const server = config.status.size
@@ -783,7 +802,7 @@ function SizesSection({
           {!fromVariations && !dims && effective.source === 'declared' && server.source !== 'page' && (
             <span className="sow-muted">{t('product.sizes.currentNoneListed')}</span>
           )}
-          {!fromVariations && (
+          {!fromVariations && onGoToSizes && (
             <>
               {' '}
               <button type="button" className="button-link" onClick={onGoToSizes}>
@@ -927,14 +946,47 @@ function FrameSummary({ config }: { config: SeeOnWallProductConfig }) {
 
   if (frame.source === 'fixed') return <p>{t('product.frame.fixed', { name: frame.name })}</p>
   if (frame.source === 'varies') return <p>{t('product.frame.varies', { names: frame.names.join(', ') })}</p>
-  if (frame.catalogue.length === 0) {
-    return (
-      <p className="sow-muted">
-        {t('product.frame.noCatalogue')} <a href={config.settingsUrl}>{t('product.frame.manage')}</a>
-      </p>
-    )
+  return (
+    <p className="sow-muted">
+      {frame.catalogue.length === 0 ? t('product.frame.noCatalogue') : t('product.frame.none', { names: frame.catalogue.join(', ') })}{' '}
+      <ManageFramesButton />
+    </p>
+  )
+}
+
+/** Opens the frame catalogue in the dashboard, through the single sign-on bridge (ADR 070, ADR 162). */
+function ManageFramesButton() {
+  const { t } = useTranslation()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const open = async () => {
+    // Opened in the click, before the await, so the popup blocker allows it.
+    const popup = openExternalPopup()
+    if (!popup) {
+      setError(t('errors.popupBlocked'))
+      return
+    }
+    setBusy(true)
+    setError(null)
+    try {
+      navigatePopup(popup, await getAdminDashboardUrl('/frames'))
+    } catch {
+      popup.close()
+      setError(t('errors.dashboard'))
+    } finally {
+      setBusy(false)
+    }
   }
-  return <p className="sow-muted">{t('product.frame.none', { names: frame.catalogue.join(', ') })}</p>
+
+  return (
+    <>
+      <button type="button" className="button-link" onClick={open} disabled={busy}>
+        {busy ? t('common.opening') : t('product.frame.manage')}
+      </button>
+      {error && <span className="sow-warn" role="alert"> {error}</span>}
+    </>
+  )
 }
 
 /** The catalogue key of each verdict. Camel case, because `_many` reads as a plural form to i18next. */

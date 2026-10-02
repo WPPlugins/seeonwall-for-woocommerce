@@ -587,6 +587,16 @@
     },
     "showWarnings": "Mostrar avisos",
     "tryIt": "Ver en una pared",
-    "tryItFailed": "No se pudo abrir la vista previa."
+    "tryItFailed": "No se pudo abrir la vista previa.",
+    "quickEdit": {
+      "imageTitle": "Imagen del póster — {{name}}",
+      "sizesTitle": "Tamaños de impresión — {{name}}",
+      "editImage": "Editar la imagen del póster de {{name}}",
+      "editSizes": "{{size}} — editar los tamaños de impresión de {{name}}",
+      "save": "Guardar",
+      "loadFailed": "No se ha podido cargar este producto.",
+      "frameTitle": "Marco — {{name}}",
+      "editFrame": "{{frame}} — ver el marco de {{name}}"
+    }
   }
 }

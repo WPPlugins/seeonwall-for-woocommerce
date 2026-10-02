@@ -587,6 +587,16 @@
     },
     "showWarnings": "Afficher les avertissements",
     "tryIt": "Voir sur un mur",
-    "tryItFailed": "L'aperçu n'a pas pu s'ouvrir."
+    "tryItFailed": "L'aperçu n'a pas pu s'ouvrir.",
+    "quickEdit": {
+      "imageTitle": "Image de l’affiche — {{name}}",
+      "sizesTitle": "Formats d’impression — {{name}}",
+      "editImage": "Modifier l’image de l’affiche de {{name}}",
+      "editSizes": "{{size}} — modifier les formats d’impression de {{name}}",
+      "save": "Enregistrer",
+      "loadFailed": "Impossible de charger ce produit.",
+      "frameTitle": "Cadre — {{name}}",
+      "editFrame": "{{frame}} — voir le cadre de {{name}}"
+    }
   }
 }

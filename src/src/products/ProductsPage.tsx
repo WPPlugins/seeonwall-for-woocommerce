@@ -7,6 +7,7 @@ import { displayUnit, formatSize, formatSizeName } from '../product/format'
 import { sizeWarnings } from '../product/shared/insetGeometry'
 import { BulkDimensionsPage } from './BulkDimensionsPage'
 import { TryItDialog } from './TryItDialog'
+import { QuickEditDialog, type QuickEditSection } from './QuickEditDialog'
 import { useProductList, useProductsSummary, VERDICTS } from './useProducts'
 
 /**
@@ -84,6 +85,7 @@ function ProductsOverview({ dimensionUnit }: Props) {
 
   const [savingId, setSavingId] = useState<number | null>(null)
   const [tryIt, setTryIt] = useState<ProductRow | null>(null)
+  const [quickEdit, setQuickEdit] = useState<{ row: ProductRow; section: QuickEditSection } | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   /** Kept in this browser only. */
   const [showWarnings, setShowWarnings] = useState(() => {
@@ -242,12 +244,24 @@ function ProductsOverview({ dimensionUnit }: Props) {
               saving={savingId === row.id}
               onPreview={(enabled) => changePreview(row, enabled)}
               onTryIt={() => setTryIt(row)}
+              onQuickEdit={(section) => setQuickEdit({ row, section })}
             />
           ))}
         </tbody>
       </table>
 
       {tryIt && <TryItDialog row={tryIt} onClose={() => setTryIt(null)} />}
+      {quickEdit && (
+        <QuickEditDialog
+          row={quickEdit.row}
+          section={quickEdit.section}
+          onClose={() => setQuickEdit(null)}
+          onSaved={(next) => {
+            patchRow(next)
+            refreshSummary()
+          }}
+        />
+      )}
 
       <div className="tablenav bottom">
         <div className="tablenav-pages">
@@ -303,6 +317,7 @@ function ProductRowView({
   saving,
   onPreview,
   onTryIt,
+  onQuickEdit,
 }: {
   row: ProductRow
   unit: ReturnType<typeof displayUnit>
@@ -311,6 +326,7 @@ function ProductRowView({
   saving: boolean
   onPreview: (enabled: ProductPreviewState) => void
   onTryIt: () => void
+  onQuickEdit: (section: QuickEditSection) => void
 }) {
   const { t } = useTranslation()
   const selectId = `seeonwall-preview-${row.id}`
@@ -356,9 +372,9 @@ function ProductRowView({
   return (
     <tr>
       <td className="column-primary seeonwall-products__col-product">
-        <span className="seeonwall-products__thumb" aria-hidden="true">
+        <button type="button" className="seeonwall-products__thumb" onClick={() => onQuickEdit('image')} aria-label={t('products.quickEdit.editImage', { name: row.name })}>
           {row.thumb ? <img src={row.thumb} alt="" /> : <span className="seeonwall-products__thumb-empty" />}
-        </span>
+        </button>
         <strong>
           <a href={row.editUrl}>{row.name}</a>
         </strong>
@@ -403,9 +419,15 @@ function ProductRowView({
           </details>
         ))}
       </td>
-      <td className="seeonwall-products__col-size" data-colname={t('products.colSize')}>{size}</td>
-      <td className="seeonwall-products__col-image" data-colname={t('products.colImage')}>{t(`products.image.${row.image}`)}</td>
-      <td className="seeonwall-products__col-frame" data-colname={t('products.colFrame')}>{frame}</td>
+      <td className="seeonwall-products__col-size" data-colname={t('products.colSize')}>
+        <button type="button" className="button-link" onClick={() => onQuickEdit('sizes')} aria-label={t('products.quickEdit.editSizes', { name: row.name, size })}>{size}</button>
+      </td>
+      <td className="seeonwall-products__col-image" data-colname={t('products.colImage')}>
+        <button type="button" className="button-link" onClick={() => onQuickEdit('image')} aria-label={row.image === 'none' ? t('products.quickEdit.editImage', { name: row.name }) : undefined}>{t(`products.image.${row.image}`)}</button>
+      </td>
+      <td className="seeonwall-products__col-frame" data-colname={t('products.colFrame')}>
+        <button type="button" className="button-link" onClick={() => onQuickEdit('frame')} aria-label={t('products.quickEdit.editFrame', { name: row.name, frame })}>{frame}</button>
+      </td>
       {fastPreviewOn && (
         <td className="seeonwall-products__col-fast" data-colname={t('products.colFastPreview')}>
           <span aria-hidden="true">{row.fastPreview ? '✓' : '—'}</span>

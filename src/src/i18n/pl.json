@@ -590,6 +590,16 @@
     },
     "showWarnings": "Pokazuj ostrzeżenia",
     "tryIt": "Podgląd na ścianie",
-    "tryItFailed": "Nie udało się otworzyć podglądu."
+    "tryItFailed": "Nie udało się otworzyć podglądu.",
+    "quickEdit": {
+      "imageTitle": "Obraz plakatu — {{name}}",
+      "sizesTitle": "Rozmiary wydruku — {{name}}",
+      "editImage": "Edytuj obraz plakatu produktu {{name}}",
+      "editSizes": "{{size}} — edytuj rozmiary wydruku produktu {{name}}",
+      "save": "Zapisz",
+      "loadFailed": "Nie udało się wczytać tego produktu.",
+      "frameTitle": "Rama — {{name}}",
+      "editFrame": "{{frame}} — zobacz ramę produktu {{name}}"
+    }
   }
 }

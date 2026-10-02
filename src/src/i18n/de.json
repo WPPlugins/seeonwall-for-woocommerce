@@ -586,6 +586,16 @@
     },
     "showWarnings": "Warnungen anzeigen",
     "tryIt": "An der Wand ansehen",
-    "tryItFailed": "Die Vorschau konnte nicht geöffnet werden."
+    "tryItFailed": "Die Vorschau konnte nicht geöffnet werden.",
+    "quickEdit": {
+      "imageTitle": "Posterbild — {{name}}",
+      "sizesTitle": "Druckgrößen — {{name}}",
+      "editImage": "Posterbild von {{name}} bearbeiten",
+      "editSizes": "{{size}} — Druckgrößen von {{name}} bearbeiten",
+      "save": "Speichern",
+      "loadFailed": "Dieses Produkt konnte nicht geladen werden.",
+      "frameTitle": "Rahmen — {{name}}",
+      "editFrame": "{{frame}} — Rahmen von {{name}} ansehen"
+    }
   }
 }

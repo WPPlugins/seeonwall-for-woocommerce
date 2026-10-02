@@ -302,6 +302,11 @@ class SeeOnWall_Settings {
 			)
 		);
 
+		// The quick edit on the Products tab chooses images with wp.media.
+		if ( 'products' === self::current_tab() ) {
+			wp_enqueue_media();
+		}
+
 		// The real snippet, so the Button tab's live preview is the storefront button itself and
 		// not a second drawing of it in admin CSS. wp-admin is on the store's own domain, which
 		// is the domain the shop's buttons are allowed on.

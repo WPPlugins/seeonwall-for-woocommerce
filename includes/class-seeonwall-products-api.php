@@ -90,7 +90,7 @@ class SeeOnWall_Products_Api {
 
 	/**
 	 * Register `seeonwall/v1/products`, `/products/summary`, `/products/{id}/preview`,
-	 * `/products/{id}/try-it` and `/try-it/session`.
+	 * `/products/{id}/panel`, `/products/{id}/try-it` and `/try-it/session`.
 	 */
 	public static function register_routes() {
 		register_rest_route(
@@ -151,6 +151,23 @@ class SeeOnWall_Products_Api {
 				'methods'             => 'POST',
 				'callback'            => array( __CLASS__, 'handle_preview' ),
 				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
+			)
+		);
+
+		register_rest_route(
+			'seeonwall/v1',
+			'/products/(?P<id>\d+)/panel',
+			array(
+				array(
+					'methods'             => 'GET',
+					'callback'            => array( __CLASS__, 'handle_panel' ),
+					'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
+				),
+				array(
+					'methods'             => 'POST',
+					'callback'            => array( __CLASS__, 'handle_panel_save' ),
+					'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
+				),
 			)
 		);
 
@@ -455,6 +472,52 @@ class SeeOnWall_Products_Api {
 		SeeOnWall_Product_Meta::set_enabled( $product, $enabled );
 		// $product->save() fires woocommerce_update_product, which flushes the index; the row
 		// below is resolved fresh.
+		$product->save();
+
+		return new WP_REST_Response( self::row( wc_get_product( $product->get_id() ) ), 200 );
+	}
+
+	/**
+	 * GET /products/{id}/panel — what the product tab is drawn from, for the quick edit on the
+	 * Products tab.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response
+	 */
+	public static function handle_panel( WP_REST_Request $request ) {
+		$product = wc_get_product( (int) $request->get_param( 'id' ) );
+		if ( ! $product instanceof WC_Product || $product->is_type( 'variation' ) ) {
+			return new WP_REST_Response( null, 404 );
+		}
+		return new WP_REST_Response( SeeOnWall_Product_Panel::script_data( $product ), 200 );
+	}
+
+	/**
+	 * POST /products/{id}/panel — save the fields of one quick-edit section, and answer with
+	 * the row as the storefront now sees it.
+	 *
+	 * The body carries the field keys of script_data()['fields']. A key that is not in the body
+	 * is not changed, see SeeOnWall_Product_Panel::apply().
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response
+	 */
+	public static function handle_panel_save( WP_REST_Request $request ) {
+		$product = wc_get_product( (int) $request->get_param( 'id' ) );
+		if ( ! $product instanceof WC_Product || $product->is_type( 'variation' ) ) {
+			return new WP_REST_Response( null, 404 );
+		}
+
+		$body   = (array) $request->get_json_params();
+		$fields = array();
+		foreach ( array( 'enabled', 'imageId', 'imageUrl', 'inset', 'sizes', 'mat', 'matColor' ) as $key ) {
+			if ( isset( $body[ $key ] ) && is_scalar( $body[ $key ] ) ) {
+				$fields[ $key ] = sanitize_text_field( (string) $body[ $key ] );
+			}
+		}
+
+		SeeOnWall_Product_Panel::apply( $product, $fields );
+		// $product->save() fires woocommerce_update_product, which flushes the index.
 		$product->save();
 
 		return new WP_REST_Response( self::row( wc_get_product( $product->get_id() ) ), 200 );

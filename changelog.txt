@@ -4,6 +4,14 @@ The full release history for SeeOnWall for WooCommerce. The current release is a
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.27.0 =
+* **New: quick edit from the product list.** In WooCommerce → SeeOnWall → Products, click a
+  product's thumbnail or its poster image to change the image and the artwork area, click its print
+  size to change the sizes and the mat, or click its frame to see which frame the preview opens in.
+  Each opens in a window with Cancel and Save, so you do not need to open the product.
+* **Fix: "Manage frames" opens your frames.** On the product's SeeOnWall tab, the link now opens the
+  frames in the SeeOnWall dashboard. It went to the plugin's settings page, which has no frames.
+
 = 1.26.0 =
 * **New: preview a product on a wall from the product list.** In WooCommerce → SeeOnWall →
   Products, each product with an image and a size has a "Preview on a wall" action. It opens the

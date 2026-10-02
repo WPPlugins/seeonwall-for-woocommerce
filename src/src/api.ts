@@ -19,6 +19,7 @@ import type {
   RateLimitsResponse,
   WooCommerceSubscriptionResponse,
 } from './types'
+import type { SeeOnWallProductConfig } from './product/types'
 
 // Every call here is same-origin (wp-admin -> this site's own /wp-json/seeonwall/v1/**).
 // The real seeonwall.com backend is only ever called server-side by the PHP plugin
@@ -39,8 +40,13 @@ class ApiError extends Error {
  * form produces two `?`s and a 404. The route goes onto the path or onto `rest_route`,
  * whichever the site uses, and the query goes on the query string in both.
  */
+/** The settings page localizes `seeonwallSettings`, the product tab `seeonwallProduct`. */
+function restConfig(): { restUrl: string; nonce: string } {
+  return window.seeonwallSettings ?? window.seeonwallProduct!
+}
+
 export function restRouteUrl(path: string, params?: Record<string, string>): string {
-  const url = new URL(window.seeonwallSettings.restUrl, window.location.href)
+  const url = new URL(restConfig().restUrl, window.location.href)
   const [route, inlineQuery] = path.split('?')
   const restRoute = url.searchParams.get('rest_route')
   if (restRoute !== null) {
@@ -55,7 +61,7 @@ export function restRouteUrl(path: string, params?: Record<string, string>): str
 }
 
 async function wpFetch<T>(path: string, init?: RequestInit & { params?: Record<string, string> }): Promise<T> {
-  const { nonce } = window.seeonwallSettings
+  const { nonce } = restConfig()
   const headers = new Headers({
     'Content-Type': 'application/json',
     'X-WP-Nonce': nonce,
@@ -237,5 +243,18 @@ export function createTryItSession(posterWidthCm: number, posterHeightCm: number
   return wpFetch<{ sessionId: string; expiresAt: string; capability?: string }>('try-it/session', {
     method: 'POST',
     body: JSON.stringify({ posterWidthCm, posterHeightCm }),
+  })
+}
+
+/** What the product tab is drawn from — SeeOnWall_Products_Api::handle_panel(). */
+export function getProductPanel(id: number) {
+  return wpFetch<SeeOnWallProductConfig>(`products/${id}/panel`)
+}
+
+/** Saves the given fields only — SeeOnWall_Product_Panel::apply(). */
+export function saveProductPanel(id: number, fields: Partial<Record<keyof SeeOnWallProductConfig['fields'], string>>) {
+  return wpFetch<ProductRow>(`products/${id}/panel`, {
+    method: 'POST',
+    body: JSON.stringify(fields),
   })
 }

@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.26.0
+Stable tag: 1.27.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -166,7 +166,8 @@ the **artwork area** on the same tab — drag a box around the print, with a one
 so the preview shows the print at its true size rather than treating the whole mockup as the poster.
 The tab also says whether the product shows the button and, if not, exactly why, and WooCommerce →
 SeeOnWall → Products lists the whole catalogue by status, marks products whose image or sizes
-will not preview correctly, and opens a product on a wall. For whole catalogues,
+will not preview correctly, opens a product on a wall, and edits a product's image, artwork area,
+sizes and mat in place. For whole catalogues,
 the SeeOnWall preview / image / artwork area columns travel through WooCommerce's product CSV
 export and import.
 
@@ -254,17 +255,19 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.26.0 =
-* **New: preview a product on a wall from the product list.** In WooCommerce → SeeOnWall →
-  Products, each product with an image and a size has a "Preview on a wall" action. It opens the
-  poster on a wall in wp-admin, with its size, image, artwork area, mat and frame, also for a
-  product whose button is not on yet. Your wall photo stays from one preview to the next.
+= 1.27.0 =
+* **New: quick edit from the product list.** In WooCommerce → SeeOnWall → Products, click a
+  product's thumbnail or its poster image to change the image and the artwork area, click its print
+  size to change the sizes and the mat, or click its frame to see which frame the preview opens in.
+  Each opens in a window with Cancel and Save, so you do not need to open the product.
+* **Fix: "Manage frames" opens your frames.** On the product's SeeOnWall tab, the link now opens the
+  frames in the SeeOnWall dashboard. It went to the plugin's settings page, which has no frames.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.26.0 =
-Nothing to change on your store. Open SeeOnWall → Products and choose "Preview on a wall" on a
-product to see it on a wall.
+= 1.27.0 =
+Nothing to change on your store. Open SeeOnWall → Products and click a product's image, size or
+frame to edit it there.

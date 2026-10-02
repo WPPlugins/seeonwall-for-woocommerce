@@ -295,6 +295,8 @@
   align-items: center;
   justify-content: center;
   overflow: hidden;
+  padding: 0;
+  cursor: pointer;
 }
 
 #seeonwall-settings-root .seeonwall-products__thumb img {
@@ -489,4 +491,37 @@
   border: 0;
   border-radius: 8px;
   background: #f6f7f7;
+}
+
+/* Under the wp.media frame (z-index 160000), above the admin bar (99999). */
+.seeonwall-quick-edit__backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(0 0 0 / 60%);
+}
+
+.seeonwall-quick-edit {
+  display: flex;
+  flex-direction: column;
+  width: min(820px, calc(100vw - 32px));
+  max-height: calc(100vh - 64px);
+  padding: 16px;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.seeonwall-quick-edit__body {
+  overflow-y: auto;
+}
+
+.seeonwall-quick-edit__footer {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid #dcdcde;
 }

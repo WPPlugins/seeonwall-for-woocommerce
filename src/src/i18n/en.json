@@ -586,6 +586,16 @@
     },
     "showWarnings": "Show warnings",
     "tryIt": "Preview on a wall",
-    "tryItFailed": "The preview could not open."
+    "tryItFailed": "The preview could not open.",
+    "quickEdit": {
+      "imageTitle": "Poster image — {{name}}",
+      "sizesTitle": "Print sizes — {{name}}",
+      "editImage": "Edit the poster image of {{name}}",
+      "editSizes": "{{size}} — edit the print sizes of {{name}}",
+      "save": "Save",
+      "loadFailed": "Could not load this product.",
+      "frameTitle": "Frame — {{name}}",
+      "editFrame": "{{frame}} — see the frame of {{name}}"
+    }
   }
 }
