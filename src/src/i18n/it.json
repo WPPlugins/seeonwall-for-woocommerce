@@ -7,7 +7,8 @@
     "saved": "Salvato",
     "reset": "Reimposta",
     "opening": "Apertura…",
-    "cancel": "Annulla"
+    "cancel": "Annulla",
+    "close": "Chiudi"
   },
   "connect": {
     "heroTitle": "Guarda ogni poster sulla parete — prima dell’acquisto.",
@@ -584,6 +585,8 @@
       "implausible": "Controlla l’unità",
       "missing": "Misure mancanti"
     },
-    "showWarnings": "Mostra avvisi"
+    "showWarnings": "Mostra avvisi",
+    "tryIt": "Vedi su una parete",
+    "tryItFailed": "Non è stato possibile aprire l'anteprima."
   }
 }

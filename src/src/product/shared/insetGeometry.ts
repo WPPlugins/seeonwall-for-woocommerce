@@ -113,6 +113,8 @@ export interface AspectCheck {
 
 const MINOR_DEVIATION = 0.01
 const SEVERE_DEVIATION = 0.03
+// Looser than SEVERE_DEVIATION: a small spread between sizes is a merchant choice, not an error.
+const SIZES_DEVIATION = 0.05
 
 /**
  * Compares the drawn box against the declared print size.
@@ -215,11 +217,12 @@ export function sizeWarnings(
   if (valid.length === 0) return []
   const ratios = valid.map((s) => s.w / s.h)
   const near = (a: number, b: number) => Math.abs(a / b - 1) < SEVERE_DEVIATION
-  const count = (r: number) => ratios.filter((o) => near(o, r)).length
+  const nearSize = (a: number, b: number) => Math.abs(a / b - 1) < SIZES_DEVIATION
+  const count = (r: number) => ratios.filter((o) => nearSize(o, r)).length
   const common = ratios.reduce((best, r) => (count(r) > count(best) ? r : best))
 
   const warnings: SizeWarning[] = []
-  if (ratios.some((r) => !near(r, common))) warnings.push('sizes')
+  if (ratios.some((r) => !nearSize(r, common))) warnings.push('sizes')
   if (imageAspect && imageAspect > 0 && !near(imageAspect, common)) warnings.push('image')
   if (valid.some((s) => Math.min(s.w, s.h) < IMPLAUSIBLE_MIN_CM || Math.max(s.w, s.h) > IMPLAUSIBLE_MAX_CM)) {
     warnings.push('implausible')

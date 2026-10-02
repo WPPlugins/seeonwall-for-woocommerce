@@ -7,7 +7,8 @@
     "saved": "Guardado",
     "reset": "Restablecer",
     "opening": "Abriendo…",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "close": "Cerrar"
   },
   "connect": {
     "heroTitle": "Mira cada lámina en la pared — antes de que compren.",
@@ -584,6 +585,8 @@
       "implausible": "Revisa la unidad",
       "missing": "Faltan tamaños"
     },
-    "showWarnings": "Mostrar avisos"
+    "showWarnings": "Mostrar avisos",
+    "tryIt": "Ver en una pared",
+    "tryItFailed": "No se pudo abrir la vista previa."
   }
 }

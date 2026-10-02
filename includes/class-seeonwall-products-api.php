@@ -89,7 +89,8 @@ class SeeOnWall_Products_Api {
 	}
 
 	/**
-	 * Register `seeonwall/v1/products`, `/products/summary` and `/products/{id}/preview`.
+	 * Register `seeonwall/v1/products`, `/products/summary`, `/products/{id}/preview`,
+	 * `/products/{id}/try-it` and `/try-it/session`.
 	 */
 	public static function register_routes() {
 		register_rest_route(
@@ -149,6 +150,26 @@ class SeeOnWall_Products_Api {
 			array(
 				'methods'             => 'POST',
 				'callback'            => array( __CLASS__, 'handle_preview' ),
+				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
+			)
+		);
+
+		register_rest_route(
+			'seeonwall/v1',
+			'/products/(?P<id>\d+)/try-it',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( __CLASS__, 'handle_try_it' ),
+				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
+			)
+		);
+
+		register_rest_route(
+			'seeonwall/v1',
+			'/try-it/session',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'handle_try_it_session' ),
 				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
 			)
 		);
@@ -437,6 +458,78 @@ class SeeOnWall_Products_Api {
 		$product->save();
 
 		return new WP_REST_Response( self::row( wc_get_product( $product->get_id() ) ), 200 );
+	}
+
+	/**
+	 * GET /products/{id}/try-it — the visualizer URL parameters of one product, for the
+	 * preview the merchant opens from the Products tab.
+	 *
+	 * The same facts as the storefront button ({@see SeeOnWall_Catalogue_Preview::poster_params()}),
+	 * with the size in centimetres for the session. A product with no image or no known size has
+	 * no preview: 422.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response
+	 */
+	public static function handle_try_it( WP_REST_Request $request ) {
+		$product = wc_get_product( (int) $request->get_param( 'id' ) );
+		if ( ! $product instanceof WC_Product || $product->is_type( 'variation' ) ) {
+			return new WP_REST_Response( null, 404 );
+		}
+
+		$size   = SeeOnWall_Product_Status::resolve( $product )['size'];
+		$first  = count( $size['sizes'] ) > 0
+			? array( $size['sizes'][0]['w'], $size['sizes'][0]['h'] )
+			: array( $size['widthCm'], $size['heightCm'] );
+		$params = SeeOnWall_Catalogue_Preview::poster_params( $product );
+		if ( '' === (string) $params['posterUrl'] || ! $first[0] || ! $first[1] ) {
+			return new WP_REST_Response( null, 422 );
+		}
+
+		$query = array(
+			'shopId'         => SeeOnWall_Connect::get_shop_id(),
+			'posterWidthCm'  => SeeOnWall_Size_Parser::format_number( $first[0] ),
+			'posterHeightCm' => SeeOnWall_Size_Parser::format_number( $first[1] ),
+		);
+		foreach ( array( 'posterUrl', 'posterTitle', 'posterSizes', 'sizeUnit', 'posterInset', 'posterMat', 'posterMatColor', 'framePreset', 'productPageUrl' ) as $key ) {
+			if ( isset( $params[ $key ] ) ) {
+				$query[ $key ] = $params[ $key ];
+			}
+		}
+
+		return new WP_REST_Response(
+			array(
+				'embedUrl' => seeonwall_api_base_url() . '/visualizer/embed',
+				'query'    => $query,
+			),
+			200
+		);
+	}
+
+	/**
+	 * POST /try-it/session — a preview session the merchant owns, from the backend.
+	 *
+	 * @param WP_REST_Request $request The request, with `posterWidthCm` and `posterHeightCm`.
+	 * @return WP_REST_Response
+	 */
+	public static function handle_try_it_session( WP_REST_Request $request ) {
+		$token = SeeOnWall_Connect::get_store_token();
+		if ( ! $token ) {
+			return new WP_REST_Response( null, 400 );
+		}
+		$body   = (array) $request->get_json_params();
+		$result = SeeOnWall_Api::post_authed(
+			'/api/woocommerce/try-it/session',
+			array(
+				'posterWidthCm'  => isset( $body['posterWidthCm'] ) ? (float) $body['posterWidthCm'] : null,
+				'posterHeightCm' => isset( $body['posterHeightCm'] ) ? (float) $body['posterHeightCm'] : null,
+			),
+			$token
+		);
+		if ( is_wp_error( $result ) ) {
+			return new WP_REST_Response( null, SeeOnWall_Api::status_of( $result ) );
+		}
+		return new WP_REST_Response( $result, 200 );
 	}
 
 	/**

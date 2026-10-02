@@ -4,6 +4,12 @@ The full release history for SeeOnWall for WooCommerce. The current release is a
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.26.0 =
+* **New: preview a product on a wall from the product list.** In WooCommerce → SeeOnWall →
+  Products, each product with an image and a size has a "Preview on a wall" action. It opens the
+  poster on a wall in wp-admin, with its size, image, artwork area, mat and frame, also for a
+  product whose button is not on yet. Your wall photo stays from one preview to the next.
+
 = 1.25.0 =
 * **New: warnings for products that will not preview correctly.** WooCommerce → SeeOnWall →
   Products now marks a live product when its sizes do not all have the same proportions, when its

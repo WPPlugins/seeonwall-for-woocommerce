@@ -7,7 +7,8 @@
     "saved": "Gespeichert",
     "reset": "Zurücksetzen",
     "opening": "Wird geöffnet…",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "close": "Schließen"
   },
   "connect": {
     "heroTitle": "Jedes Poster an der Wand sehen — vor dem Kauf.",
@@ -583,6 +584,8 @@
       "implausible": "Einheit prüfen",
       "missing": "Fehlende Größen"
     },
-    "showWarnings": "Warnungen anzeigen"
+    "showWarnings": "Warnungen anzeigen",
+    "tryIt": "An der Wand ansehen",
+    "tryItFailed": "Die Vorschau konnte nicht geöffnet werden."
   }
 }

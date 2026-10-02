@@ -7,7 +7,8 @@
     "saved": "Guardado",
     "reset": "Repor",
     "opening": "A abrir…",
-    "cancel": "Cancelar"
+    "cancel": "Cancelar",
+    "close": "Fechar"
   },
   "connect": {
     "heroTitle": "Veja cada poster na parede — antes da compra.",
@@ -584,6 +585,8 @@
       "implausible": "Verifique a unidade",
       "missing": "Tamanhos em falta"
     },
-    "showWarnings": "Mostrar avisos"
+    "showWarnings": "Mostrar avisos",
+    "tryIt": "Ver numa parede",
+    "tryItFailed": "Não foi possível abrir a pré-visualização."
   }
 }

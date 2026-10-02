@@ -7,7 +7,8 @@
     "saved": "Saved",
     "reset": "Reset",
     "opening": "Opening…",
-    "cancel": "Cancel"
+    "cancel": "Cancel",
+    "close": "Close"
   },
   "connect": {
     "heroTitle": "See every poster on the wall — before they buy.",
@@ -583,6 +584,8 @@
       "implausible": "Check size unit",
       "missing": "Missing sizes"
     },
-    "showWarnings": "Show warnings"
+    "showWarnings": "Show warnings",
+    "tryIt": "Preview on a wall",
+    "tryItFailed": "The preview could not open."
   }
 }

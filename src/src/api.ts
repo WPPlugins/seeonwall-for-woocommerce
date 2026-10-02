@@ -226,3 +226,16 @@ export function setProductPreview(id: number, enabled: ProductPreviewState) {
     body: JSON.stringify({ enabled }),
   })
 }
+
+/** The visualizer URL parameters of one product — SeeOnWall_Products_Api::handle_try_it(). */
+export function getProductTryIt(id: number) {
+  return wpFetch<{ embedUrl: string; query: Record<string, string> }>(`products/${id}/try-it`)
+}
+
+/** A preview session the merchant owns — SeeOnWall_Products_Api::handle_try_it_session(). */
+export function createTryItSession(posterWidthCm: number, posterHeightCm: number) {
+  return wpFetch<{ sessionId: string; expiresAt: string; capability?: string }>('try-it/session', {
+    method: 'POST',
+    body: JSON.stringify({ posterWidthCm, posterHeightCm }),
+  })
+}

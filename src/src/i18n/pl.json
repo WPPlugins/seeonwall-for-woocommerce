@@ -7,7 +7,8 @@
     "saved": "Zapisano",
     "reset": "Resetuj",
     "opening": "Otwieranie…",
-    "cancel": "Anuluj"
+    "cancel": "Anuluj",
+    "close": "Zamknij"
   },
   "connect": {
     "heroTitle": "Zobacz każdy plakat na ścianie — zanim kupią.",
@@ -587,6 +588,8 @@
       "implausible": "Sprawdź jednostkę",
       "missing": "Brak rozmiarów"
     },
-    "showWarnings": "Pokazuj ostrzeżenia"
+    "showWarnings": "Pokazuj ostrzeżenia",
+    "tryIt": "Podgląd na ścianie",
+    "tryItFailed": "Nie udało się otworzyć podglądu."
   }
 }

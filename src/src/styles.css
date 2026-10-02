@@ -458,3 +458,35 @@
 #seeonwall-settings-root .seeonwall-card--bottom_right .seeonwall-card__icon { bottom: 6px; right: 6px; }
 #seeonwall-settings-root .seeonwall-card--top_center .seeonwall-card__icon { top: 6px; left: 50%; transform: translateX(-50%); }
 #seeonwall-settings-root .seeonwall-card--bottom_center .seeonwall-card__icon { bottom: 6px; left: 50%; transform: translateX(-50%); }
+
+.seeonwall-try-it {
+  width: min(1100px, calc(100vw - 32px));
+  padding: 16px;
+  border: 0;
+  border-radius: 8px;
+}
+
+.seeonwall-try-it::backdrop {
+  background: rgb(0 0 0 / 60%);
+}
+
+.seeonwall-try-it__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+
+.seeonwall-try-it__header h2 {
+  margin: 0;
+}
+
+.seeonwall-try-it__frame {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  max-height: calc(100vh - 140px);
+  border: 0;
+  border-radius: 8px;
+  background: #f6f7f7;
+}

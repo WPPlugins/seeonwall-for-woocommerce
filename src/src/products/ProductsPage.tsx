@@ -6,6 +6,7 @@ import type { ProductBlockReason, ProductPreviewState, ProductRow, ProductVerdic
 import { displayUnit, formatSize, formatSizeName } from '../product/format'
 import { sizeWarnings } from '../product/shared/insetGeometry'
 import { BulkDimensionsPage } from './BulkDimensionsPage'
+import { TryItDialog } from './TryItDialog'
 import { useProductList, useProductsSummary, VERDICTS } from './useProducts'
 
 /**
@@ -82,6 +83,7 @@ function ProductsOverview({ dimensionUnit }: Props) {
   })
 
   const [savingId, setSavingId] = useState<number | null>(null)
+  const [tryIt, setTryIt] = useState<ProductRow | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   /** Kept in this browser only. */
   const [showWarnings, setShowWarnings] = useState(() => {
@@ -239,10 +241,13 @@ function ProductsOverview({ dimensionUnit }: Props) {
               showWarnings={showWarnings}
               saving={savingId === row.id}
               onPreview={(enabled) => changePreview(row, enabled)}
+              onTryIt={() => setTryIt(row)}
             />
           ))}
         </tbody>
       </table>
+
+      {tryIt && <TryItDialog row={tryIt} onClose={() => setTryIt(null)} />}
 
       <div className="tablenav bottom">
         <div className="tablenav-pages">
@@ -297,6 +302,7 @@ function ProductRowView({
   showWarnings,
   saving,
   onPreview,
+  onTryIt,
 }: {
   row: ProductRow
   unit: ReturnType<typeof displayUnit>
@@ -304,6 +310,7 @@ function ProductRowView({
   showWarnings: boolean
   saving: boolean
   onPreview: (enabled: ProductPreviewState) => void
+  onTryIt: () => void
 }) {
   const { t } = useTranslation()
   const selectId = `seeonwall-preview-${row.id}`
@@ -370,6 +377,16 @@ function ProductRowView({
           )}
           <span className="edit"><a href={row.editUrl}>{t(row.verdict === 'blocked' ? 'fix.product' : 'products.rowEdit')}</a> | </span>
           <span className="view"><a href={row.permalink} target="_blank" rel="noreferrer">{t('products.rowView')}</a></span>
+          {/* Any product with an image and a known size, live or not: the merchant can look
+              before the button goes on. */}
+          {row.image !== 'none' && sizes.length > 0 && (
+            <span className="view">
+              {' | '}
+              <button type="button" className="button-link" onClick={onTryIt}>
+                <span className="dashicons dashicons-visibility" aria-hidden="true" /> {t('products.tryIt')}
+              </button>
+            </span>
+          )}
         </div>
         {/* wp-admin list tables stack a row under 782px with `column-primary`, `data-colname`
             and this button. Without them, every column but the first is hidden and cannot open. */}
