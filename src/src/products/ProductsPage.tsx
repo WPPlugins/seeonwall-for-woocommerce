@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { setProductPreview } from '../api'
 import type { ProductBlockReason, ProductPreviewState, ProductRow, ProductVerdictKey } from '../types'
 import { displayUnit, formatSize, formatSizeName } from '../product/format'
+import { sizeWarnings } from '../product/shared/insetGeometry'
 import { BulkDimensionsPage } from './BulkDimensionsPage'
 import { useProductList, useProductsSummary, VERDICTS } from './useProducts'
 
@@ -40,6 +41,8 @@ function fixUrl(editUrl: string, target: string): string {
 interface Props {
   dimensionUnit: string
 }
+
+const HIDE_WARNINGS_KEY = 'sow:woocommerce:warnings:hidden'
 
 export function ProductsPage({ dimensionUnit }: Props) {
   const { t } = useTranslation()
@@ -80,6 +83,24 @@ function ProductsOverview({ dimensionUnit }: Props) {
 
   const [savingId, setSavingId] = useState<number | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
+  /** Kept in this browser only. */
+  const [showWarnings, setShowWarnings] = useState(() => {
+    try {
+      return localStorage.getItem(HIDE_WARNINGS_KEY) === null
+    } catch {
+      return true
+    }
+  })
+
+  const changeShowWarnings = (show: boolean) => {
+    try {
+      if (show) localStorage.removeItem(HIDE_WARNINGS_KEY)
+      else localStorage.setItem(HIDE_WARNINGS_KEY, '1')
+    } catch {
+      // The choice still applies until the page is loaded again.
+    }
+    setShowWarnings(show)
+  }
 
   const changePreview = useCallback(async (row: ProductRow, enabled: ProductPreviewState) => {
     setSavingId(row.id)
@@ -164,6 +185,13 @@ function ProductsOverview({ dimensionUnit }: Props) {
         <button type="submit" className="button">{t('products.searchButton')}</button>
       </form>
 
+      <p>
+        <label>
+          <input type="checkbox" checked={showWarnings} onChange={(e) => changeShowWarnings(e.target.checked)} />
+          {t('products.showWarnings')}
+        </label>
+      </p>
+
       {saveError && (
         <div className="notice notice-error inline">
           <p role="alert">{saveError}</p>
@@ -208,6 +236,7 @@ function ProductsOverview({ dimensionUnit }: Props) {
               row={row}
               unit={unit}
               fastPreviewOn={fastPreviewOn}
+              showWarnings={showWarnings}
               saving={savingId === row.id}
               onPreview={(enabled) => changePreview(row, enabled)}
             />
@@ -265,12 +294,14 @@ function ProductRowView({
   row,
   unit,
   fastPreviewOn,
+  showWarnings,
   saving,
   onPreview,
 }: {
   row: ProductRow
   unit: ReturnType<typeof displayUnit>
   fastPreviewOn: boolean
+  showWarnings: boolean
   saving: boolean
   onPreview: (enabled: ProductPreviewState) => void
 }) {
@@ -302,6 +333,15 @@ function ProductRowView({
   if (row.size.source === 'dimensions' && row.size.sizesFrom) {
     size = t('products.sizeFromPageFallback', { size })
   }
+
+  // Only for a live product whose size the server knows. A size read from the product page is
+  // not known here, and a product that is not live has no preview to distort.
+  const known = row.verdict === 'live' && !row.size.sizesFrom
+  const sizes = row.size.sizes.length > 0
+    ? row.size.sizes
+    : row.size.widthCm && row.size.heightCm ? [{ w: row.size.widthCm, h: row.size.heightCm }] : []
+  const warnings: string[] = known && showWarnings ? sizeWarnings(sizes, row.imageAspect) : []
+  if (known && showWarnings && row.missingSizes) warnings.push('missing')
 
   const frame =
     row.frame.source === 'fixed' ? row.frame.name : row.frame.source === 'varies' ? row.frame.names.join(', ') : '—'
@@ -338,6 +378,13 @@ function ProductRowView({
       <td className="seeonwall-products__col-status" data-colname={t('products.colStatus')}>
         <span className={`seeonwall-status seeonwall-status--${tone}`}>{row.label}</span>
         {row.reason && <div className="description">{t(`products.reason.${row.reason}`)}</div>}
+        {warnings.map((key) => (
+          // Not a title attribute: a tap or the keyboard must open the full text too (ADR 135).
+          <details key={key} className="description">
+            <summary className="seeonwall-products__warning">{t(`products.ratioShort.${key}`)}</summary>
+            {t(`products.ratio.${key}`)}
+          </details>
+        ))}
       </td>
       <td className="seeonwall-products__col-size" data-colname={t('products.colSize')}>{size}</td>
       <td className="seeonwall-products__col-image" data-colname={t('products.colImage')}>{t(`products.image.${row.image}`)}</td>

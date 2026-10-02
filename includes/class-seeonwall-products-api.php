@@ -462,6 +462,8 @@ class SeeOnWall_Products_Api {
 			'label'           => SeeOnWall_Product_Status::label( $status ),
 			'enabled'         => $status['enabled'],
 			'image'           => $status['image']['source'],
+			'imageAspect'     => self::image_aspect( $status ),
+			'missingSizes'    => self::missing_sizes( $product, $status ),
 			'size'            => array(
 				'source'    => $status['size']['source'],
 				// Whether the row is read from the page, and whether a measurement it passes
@@ -485,6 +487,46 @@ class SeeOnWall_Products_Api {
 				'names'  => $status['frame']['names'],
 			),
 		);
+	}
+
+	/**
+	 * Width / height of the part of the image the preview shows, or null when it is not known.
+	 *
+	 * Read from the attachment metadata, so a typed image URL has no aspect here.
+	 *
+	 * @param array $status The result of SeeOnWall_Product_Status::resolve().
+	 * @return float|null
+	 */
+	private static function image_aspect( array $status ) {
+		$meta = $status['image']['id'] ? wp_get_attachment_metadata( $status['image']['id'] ) : false;
+		if ( empty( $meta['width'] ) || empty( $meta['height'] ) ) {
+			return null;
+		}
+		$aspect = $meta['width'] / $meta['height'];
+		// The stored meta can be written past the plugin, so it is checked again here. The
+		// storefront ignores an inset that fails the check, and so does this.
+		$inset = $status['insetApplies'] ? SeeOnWall_Button_Settings::sanitize_inset( $status['inset'] ) : '';
+		if ( '' !== $inset ) {
+			// The inset is "left,top,width,height" in percent of each image side.
+			$parts   = array_map( 'floatval', explode( ',', $inset ) );
+			$aspect *= $parts[2] / $parts[3];
+		}
+		return $aspect;
+	}
+
+	/**
+	 * Whether the sizes come from the variations and one or more of them has no size.
+	 *
+	 * @param WC_Product $product The product.
+	 * @param array      $status  The result of SeeOnWall_Product_Status::resolve().
+	 * @return bool
+	 */
+	private static function missing_sizes( WC_Product $product, array $status ) {
+		if ( 'variations' !== $status['size']['source'] ) {
+			return false;
+		}
+		$sized = count( SeeOnWall_Variations::for_product( $product )['map'] );
+		return $sized < count( SeeOnWall_Variations::visible( $product ) );
 	}
 
 	/**

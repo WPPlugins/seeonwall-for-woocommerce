@@ -92,6 +92,10 @@ export interface ProductRow {
   label: string
   enabled: ProductPreviewState
   image: 'library' | 'url' | 'gallery' | 'none'
+  /** Width / height of the part of the image the preview shows. Null for an image URL. */
+  imageAspect: number | null
+  /** Whether the sizes come from the variations and one or more of them has no size. */
+  missingSizes: boolean
   size: {
     source: 'variations' | 'declared' | 'dimensions' | 'page' | 'none'
     /** The control the sizes are read from, or '' when the setting was never reached. */

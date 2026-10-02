@@ -190,6 +190,43 @@ export function snapToDeclared(
   })
 }
 
+export type SizeWarning = 'sizes' | 'image' | 'implausible'
+
+/** Bounds of a plausible wall poster. The Shopify catalog scan uses the same bounds. */
+const IMPLAUSIBLE_MIN_CM = 5
+const IMPLAUSIBLE_MAX_CM = 300
+
+/**
+ * Finds a product whose sizes or image cannot preview correctly.
+ *
+ * `sizes`: one or more sizes do not have the proportions of the most common size.
+ * `image`: the image does not have the proportions of the most common size.
+ * Both renderers stretch the image to the size, so each mismatch distorts the artwork.
+ * `implausible`: a size is too small or too large for a poster, usually inches read as centimetres.
+ *
+ * @param sizes the print sizes in centimetres
+ * @param imageAspect width / height of the part of the image the preview shows, or null
+ */
+export function sizeWarnings(
+  sizes: ReadonlyArray<{ w: number; h: number }>,
+  imageAspect: number | null,
+): SizeWarning[] {
+  const valid = sizes.filter((s) => s.w > 0 && s.h > 0)
+  if (valid.length === 0) return []
+  const ratios = valid.map((s) => s.w / s.h)
+  const near = (a: number, b: number) => Math.abs(a / b - 1) < SEVERE_DEVIATION
+  const count = (r: number) => ratios.filter((o) => near(o, r)).length
+  const common = ratios.reduce((best, r) => (count(r) > count(best) ? r : best))
+
+  const warnings: SizeWarning[] = []
+  if (ratios.some((r) => !near(r, common))) warnings.push('sizes')
+  if (imageAspect && imageAspect > 0 && !near(imageAspect, common)) warnings.push('image')
+  if (valid.some((s) => Math.min(s.w, s.h) < IMPLAUSIBLE_MIN_CM || Math.max(s.w, s.h) > IMPLAUSIBLE_MAX_CM)) {
+    warnings.push('implausible')
+  }
+  return warnings
+}
+
 /** A centred box covering most of the image — the starting point when detection has nothing to offer. */
 export function defaultInset(): PosterInset {
   return { left: 10, top: 10, width: 80, height: 80 }

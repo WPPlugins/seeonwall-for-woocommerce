@@ -570,6 +570,19 @@
       "maxHint": "Bis zu {{max}} Produkte pro Änderung.",
       "atCap": "{{max}} Produkte ausgewählt — mehr kann eine Änderung nicht tragen. Heben Sie eine Auswahl auf, um andere zu wählen.",
       "reviewRest": "Nichts zu ändern ({{count}})"
-    }
+    },
+    "ratio": {
+      "sizes": "Die Größen haben unterschiedliche Proportionen – manche Vorschauen werden verzerrt.",
+      "image": "Die Bildproportionen passen nicht zu den Größen – die Vorschau wird verzerrt.",
+      "implausible": "Eine Größe ist zu klein oder zu groß für ein Poster – prüfe die Einheit (Zoll oder Zentimeter).",
+      "missing": "Einige Variationen haben keine Größe, daher zeigt ihre Vorschau eine andere Größe."
+    },
+    "ratioShort": {
+      "sizes": "Gemischte Proportionen",
+      "image": "Bild passt nicht",
+      "implausible": "Einheit prüfen",
+      "missing": "Fehlende Größen"
+    },
+    "showWarnings": "Warnungen anzeigen"
   }
 }

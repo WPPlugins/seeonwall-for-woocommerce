@@ -571,6 +571,19 @@
       "maxHint": "Jusqu’à {{max}} produits par modification.",
       "atCap": "{{max}} produits sélectionnés — le maximum pour une modification. Retirez-en pour en choisir d’autres.",
       "reviewRest": "Rien à changer ({{count}})"
-    }
+    },
+    "ratio": {
+      "sizes": "Les formats n’ont pas les mêmes proportions : certains aperçus seront déformés.",
+      "image": "Les proportions de l’image ne correspondent pas aux formats : l’aperçu sera déformé.",
+      "implausible": "Un format est trop petit ou trop grand pour une affiche : vérifiez l’unité (pouces ou centimètres).",
+      "missing": "Certaines variations n’ont pas de format : leur aperçu affiche un autre format."
+    },
+    "ratioShort": {
+      "sizes": "Proportions différentes",
+      "image": "L’image ne correspond pas",
+      "implausible": "Vérifiez l’unité",
+      "missing": "Formats manquants"
+    },
+    "showWarnings": "Afficher les avertissements"
   }
 }

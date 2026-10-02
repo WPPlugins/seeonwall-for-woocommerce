@@ -570,6 +570,19 @@
       "maxHint": "Up to {{max}} products in one change.",
       "atCap": "{{max}} products selected — the most one change can carry. Clear some to choose others.",
       "reviewRest": "Nothing to change ({{count}})"
-    }
+    },
+    "ratio": {
+      "sizes": "Sizes have different proportions — some previews will be stretched.",
+      "image": "Image proportions don’t match the sizes — the preview will be stretched.",
+      "implausible": "A size is too small or too large for a poster — check the unit (inches or centimetres).",
+      "missing": "Some variations have no size, so their preview shows another size."
+    },
+    "ratioShort": {
+      "sizes": "Mixed proportions",
+      "image": "Image doesn’t fit",
+      "implausible": "Check size unit",
+      "missing": "Missing sizes"
+    },
+    "showWarnings": "Show warnings"
   }
 }

@@ -574,6 +574,19 @@
       "maxHint": "Do {{max}} produktów w jednej zmianie.",
       "atCap": "Wybrano {{max}} produktów — tyle najwyżej obejmuje jedna zmiana. Odznacz część, aby wybrać inne.",
       "reviewRest": "Nic do zmiany ({{count}})"
-    }
+    },
+    "ratio": {
+      "sizes": "Rozmiary mają różne proporcje — niektóre podglądy będą rozciągnięte.",
+      "image": "Proporcje obrazu nie pasują do rozmiarów — podgląd będzie rozciągnięty.",
+      "implausible": "Rozmiar jest za mały lub za duży jak na plakat — sprawdź jednostkę (cale czy centymetry).",
+      "missing": "Niektóre warianty nie mają rozmiaru, więc ich podgląd pokazuje inny rozmiar."
+    },
+    "ratioShort": {
+      "sizes": "Różne proporcje",
+      "image": "Obraz nie pasuje",
+      "implausible": "Sprawdź jednostkę",
+      "missing": "Brak rozmiarów"
+    },
+    "showWarnings": "Pokazuj ostrzeżenia"
   }
 }

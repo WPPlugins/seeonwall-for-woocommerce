@@ -342,6 +342,14 @@
   background: #dba617;
 }
 
+#seeonwall-settings-root .seeonwall-products__warning {
+  color: #996800;
+}
+
+#seeonwall-settings-root .seeonwall-products__warning::before {
+  content: "⚠ ";
+}
+
 #seeonwall-settings-root .tablenav.bottom {
   height: auto;
 }

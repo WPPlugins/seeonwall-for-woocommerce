@@ -571,6 +571,19 @@
       "maxHint": "Hasta {{max}} productos por cambio.",
       "atCap": "{{max}} productos seleccionados: el máximo por cambio. Quita alguno para elegir otros.",
       "reviewRest": "Nada que cambiar ({{count}})"
-    }
+    },
+    "ratio": {
+      "sizes": "Los tamaños tienen proporciones distintas: algunas vistas previas se verán estiradas.",
+      "image": "Las proporciones de la imagen no coinciden con los tamaños: la vista previa se verá estirada.",
+      "implausible": "Un tamaño es demasiado pequeño o grande para un póster: revisa la unidad (pulgadas o centímetros).",
+      "missing": "Algunas variaciones no tienen tamaño, así que su vista previa muestra otro tamaño."
+    },
+    "ratioShort": {
+      "sizes": "Proporciones distintas",
+      "image": "La imagen no encaja",
+      "implausible": "Revisa la unidad",
+      "missing": "Faltan tamaños"
+    },
+    "showWarnings": "Mostrar avisos"
   }
 }

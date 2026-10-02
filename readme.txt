@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.24.0
+Stable tag: 1.25.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -165,7 +165,8 @@ library or paste an image URL. If the photo shows the print framed or on a colou
 the **artwork area** on the same tab — drag a box around the print, with a one-click starting point —
 so the preview shows the print at its true size rather than treating the whole mockup as the poster.
 The tab also says whether the product shows the button and, if not, exactly why, and WooCommerce →
-SeeOnWall → Products lists the whole catalogue by status. For whole catalogues,
+SeeOnWall → Products lists the whole catalogue by status, and marks products whose image or sizes
+will not preview correctly. For whole catalogues,
 the SeeOnWall preview / image / artwork area columns travel through WooCommerce's product CSV
 export and import.
 
@@ -253,19 +254,19 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.24.0 =
-* **New: a mat (passe-partout) that is part of the product.** On the product's SeeOnWall tab, tick
-  "Sold with a mat" and list the mat for each size, such as `21x30:30x40` for a 21 × 30 print in a
-  30 × 40 mat, `30x40:21x30` for a 30 × 40 print with a 21 × 30 window, or `50x70:5` for a 5 cm
-  mat inside the 50 × 70. Numbers without a unit are in your store's dimension unit. Choose the
-  colour on the same tab. The preview, the downloaded image and the catalogue preview show the mat,
-  and the print stays at its true size.
+= 1.25.0 =
+* **New: warnings for products that will not preview correctly.** WooCommerce → SeeOnWall →
+  Products now marks a live product when its sizes do not all have the same proportions, when its
+  image does not have the proportions of its sizes, when a size is too small or too large for a
+  poster (often inches entered as centimetres), or when some of its variations have no size. The
+  preview stretches the image to the size, so a mismatch shows a distorted print. With an artwork
+  area set, the check uses that area.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.24.0 =
-Nothing to change on your store. If a print is sold with a mat, you can now set it on the
-product's SeeOnWall tab.
+= 1.25.0 =
+Nothing to change on your store. Open SeeOnWall → Products to see which products have an image
+or sizes that will not preview correctly.

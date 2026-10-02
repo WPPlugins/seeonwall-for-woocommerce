@@ -20,7 +20,7 @@ import { mediaAvailable, pickImage } from './media'
 import { loadBitmap } from './imagePixels'
 import { detectArtworkInset } from './shared/artworkDetect'
 import { parsePosterInset, serializePosterInset, type PosterInset } from './shared/posterInset'
-import { defaultInset, toStorableInset } from './shared/insetGeometry'
+import { defaultInset, sizeWarnings, toStorableInset } from './shared/insetGeometry'
 import { InsetEditor } from './InsetEditor'
 import { MAT_COLORS, MAX_MAT_LENGTH } from './posterMat'
 import {
@@ -55,6 +55,9 @@ const MAT_COLOR_PRESETS: { value: string; labelKey: string }[] = MAT_COLORS.map(
 
 /** Longest side, in px, the detector reads. Enough for a border trim; cheap on a 4000px file. */
 const DETECT_MAX_SIDE = 512
+
+/** How long the size warnings wait for the typing to stop. */
+const WARNING_DELAY_MS = 500
 
 /**
  * The SeeOnWall tab (ADR 208).
@@ -724,6 +727,16 @@ function SizesSection({
   const fromVariations = server.source === 'variations'
   const dims = server.dimensions
   const effective = effectiveSize(config, sizes)
+  // Dimensions behind the product-page control are not what the shopper sees, so the Products
+  // list does not check them either. The image is checked in the artwork editor.
+  const checked = config.store.sizeSource === 'page_field' && effective.source === 'dimensions' ? [] : effective.sizes
+  const sizeWarningKey = sizeWarnings(checked, null).join(',')
+  // Shown when the typing stops, so a half-typed size does not flash a warning.
+  const [shownSizeWarnings, setShownSizeWarnings] = useState(sizeWarningKey)
+  useEffect(() => {
+    const id = setTimeout(() => setShownSizeWarnings(sizeWarningKey), WARNING_DELAY_MS)
+    return () => clearTimeout(id)
+  }, [sizeWarningKey])
 
   // The mat is on the row, so it stays with the row as the merchant retypes the size.
   const update = (index: number, value: string) =>
@@ -859,6 +872,11 @@ function SizesSection({
               {t('product.sizes.previewList', { sizes: effective.sizes.map((s) => formatSizeName(s, unit)).join(', ') })}
             </p>
           )}
+          {shownSizeWarnings.split(',').filter(Boolean).map((key) => (
+            <div key={key} className="notice notice-warning inline">
+              <p>{t(`products.ratio.${key}`)}</p>
+            </div>
+          ))}
       </>
     </>
   )
