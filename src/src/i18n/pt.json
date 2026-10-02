@@ -596,7 +596,9 @@
       "save": "Guardar",
       "loadFailed": "Não foi possível carregar este produto.",
       "frameTitle": "Moldura — {{name}}",
-      "editFrame": "{{frame}} — ver a moldura de {{name}}"
+      "editFrame": "{{frame}} — ver a moldura de {{name}}",
+      "saveAndNext": "Guardar e problema seguinte",
+      "next": "Problema seguinte"
     }
   }
 }

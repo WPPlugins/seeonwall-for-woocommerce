@@ -596,7 +596,9 @@
       "save": "Guardar",
       "loadFailed": "No se ha podido cargar este producto.",
       "frameTitle": "Marco — {{name}}",
-      "editFrame": "{{frame}} — ver el marco de {{name}}"
+      "editFrame": "{{frame}} — ver el marco de {{name}}",
+      "saveAndNext": "Guardar y siguiente problema",
+      "next": "Siguiente problema"
     }
   }
 }

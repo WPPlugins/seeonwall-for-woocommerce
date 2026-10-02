@@ -595,7 +595,9 @@
       "save": "Speichern",
       "loadFailed": "Dieses Produkt konnte nicht geladen werden.",
       "frameTitle": "Rahmen — {{name}}",
-      "editFrame": "{{frame}} — Rahmen von {{name}} ansehen"
+      "editFrame": "{{frame}} — Rahmen von {{name}} ansehen",
+      "saveAndNext": "Speichern & nächstes Problem",
+      "next": "Nächstes Problem"
     }
   }
 }

@@ -595,7 +595,9 @@
       "save": "Save",
       "loadFailed": "Could not load this product.",
       "frameTitle": "Frame — {{name}}",
-      "editFrame": "{{frame}} — see the frame of {{name}}"
+      "editFrame": "{{frame}} — see the frame of {{name}}",
+      "saveAndNext": "Save & next issue",
+      "next": "Next issue"
     }
   }
 }

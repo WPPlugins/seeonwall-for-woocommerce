@@ -33,6 +33,43 @@ const FIX: Partial<Record<ProductBlockReason, { label: string; target: string }>
   no_image: { label: 'fix.image', target: 'image' },
 }
 
+/** The sizes the row previews at, in cm. */
+function rowSizes(row: ProductRow) {
+  return row.size.sizes.length > 0
+    ? row.size.sizes
+    : row.size.widthCm && row.size.heightCm ? [{ w: row.size.widthCm, h: row.size.heightCm }] : []
+}
+
+/**
+ * The warnings of a row. Only for a live product whose size the server knows. A size read from
+ * the product page is not known here, and a product that is not live has no preview to distort.
+ */
+function rowWarnings(row: ProductRow): string[] {
+  if (row.verdict !== 'live' || row.size.sizesFrom) return []
+  const warnings: string[] = sizeWarnings(rowSizes(row), row.imageAspect)
+  if (row.missingSizes) warnings.push('missing')
+  return warnings
+}
+
+/**
+ * The issues of a row that a quick edit can fix: the text that names each one, and the section
+ * that fixes it. A product that is switched off is not an issue: the merchant chose that.
+ */
+function rowIssues(row: ProductRow, showWarnings: boolean): { textKey: string; section: QuickEditSection }[] {
+  const issues: { textKey: string; section: QuickEditSection }[] = []
+  if (row.reason === 'no_image') issues.push({ textKey: 'products.reason.no_image', section: 'image' })
+  // The server names one reason, and it checks the image first. A product with no image can have
+  // no size too, and the merchant must see both before going on.
+  if (row.reason === 'no_size' || (row.reason === 'no_image' && row.size.source === 'none')) {
+    issues.push({ textKey: 'products.reason.no_size', section: 'sizes' })
+  }
+  if (showWarnings) {
+    // An image out of proportion is fixed with the image or its artwork area; the others with the sizes.
+    for (const key of rowWarnings(row)) issues.push({ textKey: `products.ratio.${key}`, section: key === 'image' ? 'image' : 'sizes' })
+  }
+  return issues
+}
+
 /** `editUrl` with the panel section this fix opens in place of its plain `seeonwall=1`. */
 function fixUrl(editUrl: string, target: string): string {
   const url = new URL(editUrl, window.location.href)
@@ -132,6 +169,23 @@ function ProductsOverview({ dimensionUnit }: Props) {
   }
 
   const all = summary?.total ?? 0
+
+  // The next row on this page with an issue, after the row in the dialog. The frame section
+  // only reads, so it has no next. Taken before a save, so a fixed row that leaves the filter
+  // does not change it.
+  // ponytail: this page only; go on to the next page if merchants ask for it.
+  let next: { row: ProductRow; section: QuickEditSection } | null = null
+  const at = quickEdit && rows ? rows.findIndex((r) => r.id === quickEdit.row.id) : -1
+  // A row that is not on this page has no place to go on from.
+  if (quickEdit && quickEdit.section !== 'frame' && rows && at >= 0) {
+    for (const candidate of rows.slice(at + 1)) {
+      const issue = rowIssues(candidate, showWarnings)[0]
+      if (issue) {
+        next = { row: candidate, section: issue.section }
+        break
+      }
+    }
+  }
 
   return (
     <div className="seeonwall-products">
@@ -253,11 +307,14 @@ function ProductsOverview({ dimensionUnit }: Props) {
       {tryIt && <TryItDialog row={tryIt} onClose={() => setTryIt(null)} />}
       {quickEdit && (
         <QuickEditDialog
+          key={`${quickEdit.row.id}-${quickEdit.section}`}
           row={quickEdit.row}
           section={quickEdit.section}
           onClose={() => setQuickEdit(null)}
-          onSaved={(next) => {
-            patchRow(next)
+          issues={rowIssues(quickEdit.row, showWarnings).map((issue) => t(issue.textKey))}
+          onNext={next ? () => setQuickEdit(next) : undefined}
+          onSaved={(saved) => {
+            patchRow(saved)
             refreshSummary()
           }}
         />
@@ -357,14 +414,8 @@ function ProductRowView({
     size = t('products.sizeFromPageFallback', { size })
   }
 
-  // Only for a live product whose size the server knows. A size read from the product page is
-  // not known here, and a product that is not live has no preview to distort.
-  const known = row.verdict === 'live' && !row.size.sizesFrom
-  const sizes = row.size.sizes.length > 0
-    ? row.size.sizes
-    : row.size.widthCm && row.size.heightCm ? [{ w: row.size.widthCm, h: row.size.heightCm }] : []
-  const warnings: string[] = known && showWarnings ? sizeWarnings(sizes, row.imageAspect) : []
-  if (known && showWarnings && row.missingSizes) warnings.push('missing')
+  const sizes = rowSizes(row)
+  const warnings = showWarnings ? rowWarnings(row) : []
 
   const frame =
     row.frame.source === 'fixed' ? row.frame.name : row.frame.source === 'varies' ? row.frame.names.join(', ') : '—'

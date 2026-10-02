@@ -4,6 +4,16 @@ The full release history for SeeOnWall for WooCommerce. The current release is a
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.28.0 =
+* **New: fix one product after the other.** The quick edit window lists what is wrong with the
+  product, as the Status column shows it. "Next issue" opens the next product on the page with a
+  problem, and "Save & next issue" saves first.
+* **New: image and sizes in one window.** Quick edit has an Image tab and a Sizes tab. Change both
+  and save once.
+* **Change: the frame window only shows the frame,** so it has Close and no Save.
+* **Change: "Manage frames" is always on the product's SeeOnWall tab,** also when the product has
+  a frame.
+
 = 1.27.0 =
 * **New: quick edit from the product list.** In WooCommerce → SeeOnWall → Products, click a
   product's thumbnail or its poster image to change the image and the artwork area, click its print

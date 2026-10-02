@@ -599,7 +599,9 @@
       "save": "Zapisz",
       "loadFailed": "Nie udało się wczytać tego produktu.",
       "frameTitle": "Rama — {{name}}",
-      "editFrame": "{{frame}} — zobacz ramę produktu {{name}}"
+      "editFrame": "{{frame}} — zobacz ramę produktu {{name}}",
+      "saveAndNext": "Zapisz i następny problem",
+      "next": "Następny problem"
     }
   }
 }

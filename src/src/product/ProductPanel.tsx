@@ -944,12 +944,14 @@ function FrameSummary({ config }: { config: SeeOnWallProductConfig }) {
   const { t } = useTranslation()
   const { frame } = config.status
 
-  if (frame.source === 'fixed') return <p>{t('product.frame.fixed', { name: frame.name })}</p>
-  if (frame.source === 'varies') return <p>{t('product.frame.varies', { names: frame.names.join(', ') })}</p>
+  const text =
+    frame.source === 'fixed' ? t('product.frame.fixed', { name: frame.name })
+      : frame.source === 'varies' ? t('product.frame.varies', { names: frame.names.join(', ') })
+        : frame.catalogue.length === 0 ? t('product.frame.noCatalogue')
+          : t('product.frame.none', { names: frame.catalogue.join(', ') })
   return (
-    <p className="sow-muted">
-      {frame.catalogue.length === 0 ? t('product.frame.noCatalogue') : t('product.frame.none', { names: frame.catalogue.join(', ') })}{' '}
-      <ManageFramesButton />
+    <p className={frame.source === 'none' ? 'sow-muted' : undefined}>
+      {text} <ManageFramesButton />
     </p>
   )
 }

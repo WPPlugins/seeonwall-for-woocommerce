@@ -596,7 +596,9 @@
       "save": "Enregistrer",
       "loadFailed": "Impossible de charger ce produit.",
       "frameTitle": "Cadre — {{name}}",
-      "editFrame": "{{frame}} — voir le cadre de {{name}}"
+      "editFrame": "{{frame}} — voir le cadre de {{name}}",
+      "saveAndNext": "Enregistrer et problème suivant",
+      "next": "Problème suivant"
     }
   }
 }

@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.27.0
+Stable tag: 1.28.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -255,19 +255,21 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.27.0 =
-* **New: quick edit from the product list.** In WooCommerce → SeeOnWall → Products, click a
-  product's thumbnail or its poster image to change the image and the artwork area, click its print
-  size to change the sizes and the mat, or click its frame to see which frame the preview opens in.
-  Each opens in a window with Cancel and Save, so you do not need to open the product.
-* **Fix: "Manage frames" opens your frames.** On the product's SeeOnWall tab, the link now opens the
-  frames in the SeeOnWall dashboard. It went to the plugin's settings page, which has no frames.
+= 1.28.0 =
+* **New: fix one product after the other.** The quick edit window lists what is wrong with the
+  product, as the Status column shows it. "Next issue" opens the next product on the page with a
+  problem, and "Save & next issue" saves first.
+* **New: image and sizes in one window.** Quick edit has an Image tab and a Sizes tab. Change both
+  and save once.
+* **Change: the frame window only shows the frame,** so it has Close and no Save.
+* **Change: "Manage frames" is always on the product's SeeOnWall tab,** also when the product has
+  a frame.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.27.0 =
-Nothing to change on your store. Open SeeOnWall → Products and click a product's image, size or
-frame to edit it there.
+= 1.28.0 =
+Nothing to change on your store. Quick edit now lists the product's issues and goes on to the next
+product with an issue.

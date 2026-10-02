@@ -596,7 +596,9 @@
       "save": "Salva",
       "loadFailed": "Impossibile caricare questo prodotto.",
       "frameTitle": "Cornice — {{name}}",
-      "editFrame": "{{frame}} — vedi la cornice di {{name}}"
+      "editFrame": "{{frame}} — vedi la cornice di {{name}}",
+      "saveAndNext": "Salva e problema successivo",
+      "next": "Problema successivo"
     }
   }
 }
