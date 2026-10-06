@@ -1,6 +1,8 @@
 // Mirrors the DTOs returned by WooCommerceAccountController / WooCommerceConnectController
 // in the seeonwall backend (backend/src/main/kotlin/com/seeonwall/controller/).
 
+import type { PosterFit } from './product/shared/insetGeometry'
+
 export interface SeeOnWallSettingsConfig {
   restUrl: string
   nonce: string
@@ -14,6 +16,8 @@ export interface SeeOnWallSettingsConfig {
   productsUrl?: string
   /** WooCommerce's store-wide dimension unit, for the Products tab's size column. */
   dimensionUnit?: string
+  /** The shop's poster fit, for the Products tab's warnings (ADR 260). */
+  posterFit?: PosterFit
 }
 
 // ── Products tab (ADR 208) — mirrors SeeOnWall_Products_Api in class-seeonwall-products-api.php ──
@@ -285,6 +289,8 @@ export interface ButtonSettings {
    * Read under either page mode, and ignored under 'dimensions'.
    */
   sizeSelector: string
+  /** How the preview fits the image to the size (ADR 260): crop it, or distort it. */
+  posterFit: PosterFit
   buttonStyle: ButtonStyle
   buttonVariant: ButtonVariant
   /**
@@ -308,6 +314,7 @@ export interface ButtonSettings {
   textSv: string
   textNb: string
   textDa: string
+  textFi: string
   /**
    * Frame the wall preview opens with, in centimetres (ADR 087). Empty string —
    * the default — previews the bare print, which is what most shops sell.

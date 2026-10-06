@@ -31,6 +31,7 @@ import type {
   SizeSource,
   WooCommerceSubscriptionResponse,
 } from './types'
+import type { PosterFit } from './product/shared/insetGeometry'
 import { navigatePopup, openExternalPopup } from './navigation.mjs'
 import { ProductsPage } from './products/ProductsPage'
 import { useProductsSummary, VERDICTS } from './products/useProducts'
@@ -130,6 +131,11 @@ const IMAGE_SOURCE_OPTIONS: { value: ImageSource; labelKey: string }[] = [
   { value: 'custom_field', labelKey: 'image.optionCustomField' },
 ]
 
+const POSTER_FIT_OPTIONS: { value: PosterFit; labelKey: string }[] = [
+  { value: 'cover', labelKey: 'image.fitCover' },
+  { value: 'stretch', labelKey: 'image.fitStretch' },
+]
+
 // Representative solid swatches for the integration snippet's actual CSS defaults (a gradient
 // for the background, a semi-transparent border) — shown so the picker never opens on black,
 // not sent anywhere unless the merchant actually changes them.
@@ -163,6 +169,7 @@ const BUTTON_TEXT_FIELDS = [
   { key: 'textSv', labelKey: 'button.textSv', placeholder: 'Se på väggen' },
   { key: 'textNb', labelKey: 'button.textNb', placeholder: 'Se på veggen' },
   { key: 'textDa', labelKey: 'button.textDa', placeholder: 'Se på væggen' },
+  { key: 'textFi', labelKey: 'button.textFi', placeholder: 'Katso seinällä' },
 ] as const
 
 /**
@@ -830,6 +837,22 @@ function ButtonCustomizer({
                 }
                 components={{ code: <code /> }}
               />
+            </p>
+          </Row>
+          <Row label={t('image.fitLabel')} htmlFor="seeonwall-poster-fit">
+            <select
+              id="seeonwall-poster-fit"
+              value={settings.posterFit}
+              onChange={(e) => update('posterFit', e.target.value as PosterFit)}
+            >
+              {POSTER_FIT_OPTIONS.map((opt) => (
+                <option key={opt.value} value={opt.value}>
+                  {t(opt.labelKey)}
+                </option>
+              ))}
+            </select>
+            <p className="description">
+              {t(settings.posterFit === 'stretch' ? 'image.fitStretchHint' : 'image.fitCoverHint')}
             </p>
           </Row>
         </Section>

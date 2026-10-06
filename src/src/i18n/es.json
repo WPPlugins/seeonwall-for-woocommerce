@@ -144,6 +144,7 @@
     "textSv": "Texto del botón — Svenska",
     "textNb": "Texto del botón — Norsk bokmål",
     "textDa": "Texto del botón — Dansk",
+    "textFi": "Texto del botón — Suomi",
     "style": "Estilo del botón",
     "styleBrand": "Estilo de botón predeterminado",
     "styleMatch": "Igualar mi botón «Añadir al carrito»",
@@ -186,7 +187,12 @@
     "optionFirstImage": "Usar la primera imagen del producto",
     "optionCustomField": "Solo una imagen elegida por producto",
     "customFieldHint": "Para la vista previa se usa únicamente una imagen elegida en Datos del producto → SeeOnWall; la galería del producto se ignora por completo. Elígela allí desde la biblioteca de medios, pega la URL de una imagen o rellena la columna CSV «SeeOnWall image». Un producto sin imagen elegida no muestra el botón.",
-    "firstImageHint": "Por defecto, la vista previa en la pared usa la imagen del producto. Cualquier producto puede sustituirla en Datos del producto → SeeOnWall, útil cuando la foto del producto no es una toma limpia y plana de la lámina (p. ej. un mockup enmarcado o una escena de habitación); allí también puedes marcar la obra dentro del mockup."
+    "firstImageHint": "Por defecto, la vista previa en la pared usa la imagen del producto. Cualquier producto puede sustituirla en Datos del producto → SeeOnWall, útil cuando la foto del producto no es una toma limpia y plana de la lámina (p. ej. un mockup enmarcado o una escena de habitación); allí también puedes marcar la obra dentro del mockup.",
+    "fitLabel": "Ajuste al tamaño",
+    "fitCover": "Recortar al tamaño",
+    "fitStretch": "Estirar al tamaño",
+    "fitCoverHint": "Cuando la imagen y el tamaño de impresión tienen proporciones distintas, la vista previa recorta la imagen al tamaño. La obra conserva sus proporciones, pero sus bordes pueden quedar recortados.",
+    "fitStretchHint": "Cuando la imagen y el tamaño de impresión tienen proporciones distintas, la vista previa estira la imagen al tamaño. No se recorta nada, pero la obra se deforma."
   },
   "footer": {
     "privacy": "Las imágenes y medidas de los productos se envían a seeonwall.com para generar las vistas previas — nunca datos de clientes. Tu correo de administración se usa solo para avisos de cuenta y facturación. <a>Política de privacidad ↗</a>",

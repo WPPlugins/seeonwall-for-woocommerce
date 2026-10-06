@@ -299,6 +299,7 @@ class SeeOnWall_Settings {
 				'tab'               => SeeOnWall_Connect::is_connected() ? self::current_tab() : 'settings',
 				'productsUrl'       => self::page_url( 'products' ),
 				'dimensionUnit'     => (string) get_option( 'woocommerce_dimension_unit', 'cm' ),
+				'posterFit'         => SeeOnWall_Button_Settings::get()['posterFit'],
 			)
 		);
 

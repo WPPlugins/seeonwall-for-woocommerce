@@ -144,6 +144,7 @@
     "textSv": "Tekst przycisku — Svenska",
     "textNb": "Tekst przycisku — Norsk bokmål",
     "textDa": "Tekst przycisku — Dansk",
+    "textFi": "Tekst przycisku — Suomi",
     "style": "Styl przycisku",
     "styleBrand": "Domyślny styl przycisku",
     "styleMatch": "Dopasuj do przycisku „Dodaj do koszyka”",
@@ -186,7 +187,12 @@
     "optionFirstImage": "Użyj pierwszego zdjęcia produktu",
     "optionCustomField": "Tylko obraz wybrany dla produktu",
     "customFieldHint": "Do podglądu używany jest wyłącznie obraz wybrany w sekcji Dane produktu → SeeOnWall — galeria produktu jest całkowicie pomijana. Wybierz go tam z biblioteki mediów, wklej adres URL obrazu albo wypełnij kolumnę CSV „SeeOnWall image”. Produkt bez wybranego obrazu nie pokazuje przycisku.",
-    "firstImageHint": "Domyślnie do podglądu na ścianie używane jest zdjęcie produktu. Każdy produkt może je nadpisać w sekcji Dane produktu → SeeOnWall — przydatne, gdy zdjęcie produktu nie jest czystym, płaskim ujęciem wydruku (np. mockup w ramie albo aranżacja pokoju); tam też można zaznaczyć grafikę wewnątrz mockupu."
+    "firstImageHint": "Domyślnie do podglądu na ścianie używane jest zdjęcie produktu. Każdy produkt może je nadpisać w sekcji Dane produktu → SeeOnWall — przydatne, gdy zdjęcie produktu nie jest czystym, płaskim ujęciem wydruku (np. mockup w ramie albo aranżacja pokoju); tam też można zaznaczyć grafikę wewnątrz mockupu.",
+    "fitLabel": "Dopasowanie do rozmiaru",
+    "fitCover": "Przytnij do rozmiaru",
+    "fitStretch": "Rozciągnij do rozmiaru",
+    "fitCoverHint": "Gdy obraz i rozmiar wydruku mają różne proporcje, podgląd przycina obraz do rozmiaru. Grafika zachowuje proporcje, ale jej krawędzie mogą zostać obcięte.",
+    "fitStretchHint": "Gdy obraz i rozmiar wydruku mają różne proporcje, podgląd rozciąga obraz do rozmiaru. Nic nie zostaje obcięte, ale grafika jest zniekształcona."
   },
   "footer": {
     "privacy": "Zdjęcia i rozmiary produktów są wysyłane do seeonwall.com w celu wygenerowania podglądów — nigdy dane klientów. Twój e-mail administratora służy wyłącznie do powiadomień o koncie i rozliczeń. <a>Polityka prywatności ↗</a>",

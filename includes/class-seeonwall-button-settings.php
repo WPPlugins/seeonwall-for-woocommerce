@@ -105,6 +105,12 @@ class SeeOnWall_Button_Settings {
 	const SIZE_SOURCES = array( 'dimensions', 'page_field', 'page_field_only' );
 
 	/**
+	 * How the preview puts the image into a size of other proportions (ADR 260). 'cover' crops
+	 * the image to the size. 'stretch' distorts it, which is what every preview did before.
+	 */
+	const POSTER_FITS = array( 'cover', 'stretch' );
+
+	/**
 	 * The longest CSS selector the size-control setting accepts.
 	 *
 	 * A selector is written by hand into a text field, and the value goes into an attribute
@@ -143,13 +149,13 @@ class SeeOnWall_Button_Settings {
 	/**
 	 * The languages a merchant can write their own button label in.
 	 *
-	 * The seven the merchant UI itself speaks, plus the four the shopper-facing surfaces add
-	 * (ADRs 201, 214, 217). This is the plugin's counterpart to BUTTON_TEXT_LANGS in
+	 * The seven the merchant UI itself speaks, plus the five the shopper-facing surfaces add
+	 * (ADRs 201, 214, 217, 262). This is the plugin's counterpart to BUTTON_TEXT_LANGS in
 	 * integration-snippet/src/i18n.ts, and the one place a new language is added on this side:
 	 * the setting key is `text` + the code capitalised, and the attribute the storefront emits
 	 * is `data-button-text-` + the code.
 	 */
-	const TEXT_LANGS = array( 'en', 'pl', 'de', 'es', 'fr', 'it', 'pt', 'nl', 'sv', 'nb', 'da' );
+	const TEXT_LANGS = array( 'en', 'pl', 'de', 'es', 'fr', 'it', 'pt', 'nl', 'sv', 'nb', 'da', 'fi' );
 
 	/**
 	 * The `textEn`-style settings key for a language code.
@@ -214,6 +220,7 @@ class SeeOnWall_Button_Settings {
 			// Empty means "search the page". A selector is the answer for a shop where the
 			// search finds nothing, or more than one thing.
 			'sizeSelector'          => '',
+			'posterFit'             => 'cover',
 			// 'brand' keeps the look every existing install already has (ADR 114).
 			'buttonStyle'           => 'brand',
 			// 'solid' is the shape every existing install already shows (ADR 184).
@@ -287,6 +294,7 @@ class SeeOnWall_Button_Settings {
 			'attachmentMode'        => self::ATTACHMENT_MODES,
 			'imageSource'           => self::IMAGE_SOURCES,
 			'sizeSource'            => self::SIZE_SOURCES,
+			'posterFit'             => self::POSTER_FITS,
 			'buttonStyle'           => self::BUTTON_STYLES,
 			'buttonVariant'         => self::BUTTON_VARIANTS,
 			'catalogueIconPosition' => self::CATALOGUE_ICON_POSITIONS,
@@ -311,6 +319,7 @@ class SeeOnWall_Button_Settings {
 			'imageSource'           => $chosen['imageSource'],
 			'sizeSource'            => $chosen['sizeSource'],
 			'sizeSelector'          => self::sanitize_size_selector( $input['sizeSelector'] ?? '' ),
+			'posterFit'             => $chosen['posterFit'],
 			'buttonStyle'           => $chosen['buttonStyle'],
 			'buttonVariant'         => $chosen['buttonVariant'],
 			// Cast rather than trust: the SPA sends a real boolean, but the REST route

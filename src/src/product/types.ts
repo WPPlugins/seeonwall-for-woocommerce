@@ -2,6 +2,8 @@
 // woocommerce-plugin/seeonwall-for-woocommerce/includes/class-seeonwall-product-panel.php,
 // which is what `window.seeonwallProduct` is localized from (ADR 208).
 
+import type { PosterFit } from './shared/insetGeometry'
+
 /** '' follows the store setting; 'yes' and 'no' override it either way. */
 export type PreviewState = '' | 'yes' | 'no'
 
@@ -107,6 +109,7 @@ export interface SeeOnWallProductConfig {
     attachmentMode: 'all_with_dimensions' | 'custom_field'
     imageSource: 'first_image' | 'custom_field'
     sizeSource: 'dimensions' | 'page_field' | 'page_field_only'
+    posterFit: PosterFit
     dimensionUnit: string
   }
   fields: {

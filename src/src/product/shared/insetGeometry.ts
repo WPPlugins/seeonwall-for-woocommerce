@@ -115,6 +115,12 @@ const MINOR_DEVIATION = 0.01
 const SEVERE_DEVIATION = 0.03
 // Looser than SEVERE_DEVIATION: a small spread between sizes is a merchant choice, not an error.
 const SIZES_DEVIATION = 0.05
+// With `cover` the preview crops the image to each size and does not distort it.
+// A crop of up to 15% is acceptable, so 45x60 and 80x120 can share one image.
+const COVER_DEVIATION = 0.15
+
+/** How the preview puts an image into a size of other proportions: crop it, or distort it. */
+export type PosterFit = 'cover' | 'stretch'
 
 /**
  * Compares the drawn box against the declared print size.
@@ -203,21 +209,25 @@ const IMPLAUSIBLE_MAX_CM = 300
  *
  * `sizes`: one or more sizes do not have the proportions of the most common size.
  * `image`: the image does not have the proportions of the most common size.
- * Both renderers stretch the image to the size, so each mismatch distorts the artwork.
+ * With `stretch` each mismatch distorts the artwork. With `cover` it crops the artwork,
+ * so a larger mismatch is acceptable.
  * `implausible`: a size is too small or too large for a poster, usually inches read as centimetres.
  *
  * @param sizes the print sizes in centimetres
  * @param imageAspect width / height of the part of the image the preview shows, or null
+ * @param fit the poster fit of the shop
  */
 export function sizeWarnings(
   sizes: ReadonlyArray<{ w: number; h: number }>,
   imageAspect: number | null,
+  fit: PosterFit = 'cover',
 ): SizeWarning[] {
   const valid = sizes.filter((s) => s.w > 0 && s.h > 0)
   if (valid.length === 0) return []
   const ratios = valid.map((s) => s.w / s.h)
-  const near = (a: number, b: number) => Math.abs(a / b - 1) < SEVERE_DEVIATION
-  const nearSize = (a: number, b: number) => Math.abs(a / b - 1) < SIZES_DEVIATION
+  const cover = fit === 'cover'
+  const near = (a: number, b: number) => Math.abs(a / b - 1) < (cover ? COVER_DEVIATION : SEVERE_DEVIATION)
+  const nearSize = (a: number, b: number) => Math.abs(a / b - 1) < (cover ? COVER_DEVIATION : SIZES_DEVIATION)
   const count = (r: number) => ratios.filter((o) => nearSize(o, r)).length
   const common = ratios.reduce((best, r) => (count(r) > count(best) ? r : best))
 

@@ -4,6 +4,20 @@ The full release history for SeeOnWall for WooCommerce. The current release is a
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.29.0 =
+* **New: crop or stretch the image to the print size.** When a product image and its print size
+  have different proportions, the preview now crops the image to the size, so the artwork keeps its
+  proportions. Before, it stretched the image. To keep that, set WooCommerce → SeeOnWall → Button →
+  Poster image → Fit to size to "Stretch to size".
+* **Change: the size warnings follow the fit.** When the preview crops, sizes such as 45x60 and
+  80x120 for one image are no longer marked as a problem on the Products list and the product's
+  SeeOnWall tab.
+* **New: Finnish.** The wall preview and the "See on wall" button speak Finnish, so a store page
+  in Finnish no longer falls back to English. That is the twelfth shopper language; the
+  settings screen still follows your WordPress admin language, which Finnish is not one of.
+* **New: a Finnish field in Button text.** Word the Finnish label yourself, the same way as the
+  other eleven. Left empty, the button reads "Katso seinällä".
+
 = 1.28.0 =
 * **New: fix one product after the other.** The quick edit window lists what is wrong with the
   product, as the Status column shows it. "Next issue" opens the next product on the page with a

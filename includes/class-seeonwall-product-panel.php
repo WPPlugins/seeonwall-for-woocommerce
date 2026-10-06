@@ -386,6 +386,7 @@ class SeeOnWall_Product_Panel {
 				'attachmentMode' => $settings['attachmentMode'],
 				'imageSource'    => $settings['imageSource'],
 				'sizeSource'     => $settings['sizeSource'],
+				'posterFit'      => $settings['posterFit'],
 				'dimensionUnit'  => (string) get_option( 'woocommerce_dimension_unit', 'cm' ),
 			),
 			'fields'            => array(

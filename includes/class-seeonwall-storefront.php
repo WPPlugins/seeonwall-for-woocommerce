@@ -663,6 +663,8 @@ class SeeOnWall_Storefront {
 				$attributes['data-poster-mat-color'] = $mat_color;
 			}
 		}
+		// How the preview fits the image to the size (ADR 260). A shop-wide setting.
+		$attributes['data-poster-fit'] = $style['posterFit'];
 		// What the store sells of this poster (ADR 235). JSON in an attribute: esc_attr()
 		// below turns its quotes into entities, and the browser turns them back before the
 		// snippet parses it.

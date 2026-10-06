@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.28.0
+Stable tag: 1.29.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,9 +29,9 @@ on every poster you sell, now and in the future.
   room. Whichever is faster for them.
 * **Every device, every browser.** Desktop, older phones, and in-app browsers like Instagram and
   Facebook. Start on desktop, scan a QR code, finish on the phone — the preview follows.
-* **Their own language — eleven of them.** English, German, Polish, Spanish, French, Italian,
-  Portuguese, Dutch, Swedish, Norwegian Bokmål and Danish. The preview follows the language your
-  store page is already in, with nothing to configure.
+* **Their own language — twelve of them.** English, German, Polish, Spanish, French, Italian,
+  Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish and Finnish. The preview follows the
+  language your store page is already in, with nothing to configure.
 * **Frames, mats and sizes.** Frame widths and colours, a passe-partout, and every size you sell.
 * **One wall, the whole catalogue.** Once a shopper has set up their wall, a small icon on every
   other product card — in related products, on category pages, in search results — opens that
@@ -45,7 +45,7 @@ on every poster you sell, now and in the future.
   are picked up automatically. No theme surgery, no shortcode per item.
 * **Placement and styling you control.** Nine positions on the product template, or the
   `[seeonwall_button]` shortcode. Label, colour and shape are settings, with a label field for
-  each of the eleven shopper languages.
+  each of the twelve shopper languages.
 * **Analytics on every plan, Free included.** Sessions, views, shares and downloads, plus a
   per-poster breakdown: how many shoppers opened each artwork, and how many got it onto a wall.
 * **A storefront that stays fast.** One small deferred script that never blocks your page, no
@@ -108,8 +108,9 @@ WooCommerce → SeeOnWall shows a live meter for each limit under **Current usag
 Free / Basic / Premium / Ultra: preview sessions 150 / 500 / 2,500 / 10,000 · photo uploads
 20 / 200 / 1,000 / 2,000 · downloads and shares 50 / 250 / 1,000 / 2,000 · poster views
 100 / 2,500 / 10,000 / 50,000, plus a monthly view budget of 500 / 5,000 / 25,000 / none. Hitting
-a limit never breaks your store — the button still appears and opens, but shoppers who reach the
-preview are asked to try again later. Details: https://seeonwall.com/docs
+an hourly limit never breaks your store — the button still appears and opens, but shoppers who
+reach the preview are asked to try again later. When the monthly view budget is used up, the
+button is hidden until the month resets or you upgrade. Details: https://seeonwall.com/docs
 
 = Can I connect more than one store to one SeeOnWall account? =
 
@@ -164,6 +165,8 @@ By default the product's image. Product data → SeeOnWall lets you pick a diffe
 library or paste an image URL. If the photo shows the print framed or on a coloured background, mark
 the **artwork area** on the same tab — drag a box around the print, with a one-click starting point —
 so the preview shows the print at its true size rather than treating the whole mockup as the poster.
+When the image and the print size have different proportions, the preview crops the image to the
+size; WooCommerce → SeeOnWall → Button → Poster image → Fit to size can stretch it instead.
 The tab also says whether the product shows the button and, if not, exactly why, and WooCommerce →
 SeeOnWall → Products lists the whole catalogue by status, marks products whose image or sizes
 will not preview correctly, opens a product on a wall, and edits a product's image, artwork area,
@@ -187,11 +190,11 @@ the product, not for each variation, and shoppers cannot remove it in the previe
 
 = What language do shoppers see the preview in? =
 
-Whatever language your store page is in, out of eleven: English, German, Polish, Spanish, French,
-Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål and Danish. The button reads the page's
-`lang` attribute and follows it — including a language switcher that changes it after load — so
-a multilingual store built with WPML, Polylang or TranslatePress needs no per-language setup.
-A shopper on any other language gets English. Button text under WooCommerce → SeeOnWall has a
+Whatever language your store page is in, out of twelve: English, German, Polish, Spanish, French,
+Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish and Finnish. The button reads
+the page's `lang` attribute and follows it — including a language switcher that changes it after
+load — so a multilingual store built with WPML, Polylang or TranslatePress needs no per-language
+setup. A shopper on any other language gets English. Button text under WooCommerce → SeeOnWall has a
 field per language if our wording is not yours.
 
 = Which editors, themes and page builders does it work with? =
@@ -242,10 +245,10 @@ build`). React and ReactDOM resolve at runtime to the copies WordPress ships.
 
 == Translations ==
 
-**Shoppers get eleven languages.** The wall preview and the "See on wall" button speak English,
-German, Polish, Spanish, French, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål and
-Danish, following the language your store page is in — no setting to change, and no per-language
-setup on a multilingual store.
+**Shoppers get twelve languages.** The wall preview and the "See on wall" button speak English,
+German, Polish, Spanish, French, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål,
+Danish and Finnish, following the language your store page is in — no setting to change, and no
+per-language setup on a multilingual store.
 
 **The settings screen ships six translations** beyond English — German, Polish, Spanish, French,
 Italian and Portuguese — for the PHP strings and the React settings screen, following your
@@ -255,21 +258,24 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.28.0 =
-* **New: fix one product after the other.** The quick edit window lists what is wrong with the
-  product, as the Status column shows it. "Next issue" opens the next product on the page with a
-  problem, and "Save & next issue" saves first.
-* **New: image and sizes in one window.** Quick edit has an Image tab and a Sizes tab. Change both
-  and save once.
-* **Change: the frame window only shows the frame,** so it has Close and no Save.
-* **Change: "Manage frames" is always on the product's SeeOnWall tab,** also when the product has
-  a frame.
+= 1.29.0 =
+* **New: crop or stretch the image to the print size.** When a product image and its print size
+  have different proportions, the preview now crops the image to the size, so the artwork keeps its
+  proportions. Before, it stretched the image. To keep that, set WooCommerce → SeeOnWall → Button →
+  Poster image → Fit to size to "Stretch to size".
+* **Change: the size warnings follow the fit.** When the preview crops, sizes such as 45x60 and
+  80x120 for one image are no longer marked as a problem on the Products list and the product's
+  SeeOnWall tab.
+* **New: Finnish.** Shoppers whose store page is in Finnish get the wall preview and the
+  button in Finnish, alongside the eleven languages already shipped. Button text has a Finnish
+  field, so you can word the label yourself.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.28.0 =
-Nothing to change on your store. Quick edit now lists the product's issues and goes on to the next
-product with an issue.
+= 1.29.0 =
+The preview now crops a product image whose proportions differ from the print size, where it
+stretched it before. Choose "Stretch to size" under Button → Poster image to keep the old preview.
+Shoppers also get the preview in Finnish.

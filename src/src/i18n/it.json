@@ -144,6 +144,7 @@
     "textSv": "Testo del pulsante — Svenska",
     "textNb": "Testo del pulsante — Norsk bokmål",
     "textDa": "Testo del pulsante — Dansk",
+    "textFi": "Testo del pulsante — Suomi",
     "style": "Stile del pulsante",
     "styleBrand": "Stile predefinito del pulsante",
     "styleMatch": "Abbina al pulsante «Aggiungi al carrello»",
@@ -186,7 +187,12 @@
     "optionFirstImage": "Usa la prima immagine del prodotto",
     "optionCustomField": "Solo un’immagine scelta per prodotto",
     "customFieldHint": "Per l’anteprima viene usata solo un’immagine scelta in Dati prodotto → SeeOnWall; la galleria del prodotto viene ignorata del tutto. Scegliela lì dalla libreria media, incolla l’URL di un’immagine o compila la colonna CSV «SeeOnWall image». Un prodotto senza immagine scelta non mostra il pulsante.",
-    "firstImageHint": "Per impostazione predefinita l’anteprima a parete usa l’immagine del prodotto. Ogni prodotto può sostituirla in Dati prodotto → SeeOnWall, utile quando la foto del prodotto non è uno scatto pulito e piatto della stampa (ad es. un mockup incorniciato o una scena d’ambiente); lì puoi anche delimitare l’opera dentro il mockup."
+    "firstImageHint": "Per impostazione predefinita l’anteprima a parete usa l’immagine del prodotto. Ogni prodotto può sostituirla in Dati prodotto → SeeOnWall, utile quando la foto del prodotto non è uno scatto pulito e piatto della stampa (ad es. un mockup incorniciato o una scena d’ambiente); lì puoi anche delimitare l’opera dentro il mockup.",
+    "fitLabel": "Adattamento alla misura",
+    "fitCover": "Ritaglia alla misura",
+    "fitStretch": "Allunga alla misura",
+    "fitCoverHint": "Quando l’immagine e il formato di stampa hanno proporzioni diverse, l’anteprima ritaglia l’immagine alla misura. L’opera mantiene le sue proporzioni, ma i bordi possono essere tagliati.",
+    "fitStretchHint": "Quando l’immagine e il formato di stampa hanno proporzioni diverse, l’anteprima allunga l’immagine alla misura. Non viene tagliato nulla, ma l’opera risulta deformata."
   },
   "footer": {
     "privacy": "Immagini e misure dei prodotti vengono inviate a seeonwall.com per generare le anteprime — mai dati dei clienti. La tua email di amministrazione serve solo per le notifiche dell’account e la fatturazione. <a>Informativa sulla privacy ↗</a>",

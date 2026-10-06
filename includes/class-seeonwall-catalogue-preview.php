@@ -484,6 +484,11 @@ class SeeOnWall_Catalogue_Preview {
 			}
 		}
 
+		// Only 'stretch' is stated. The visualizer reads no value as 'cover' (ADR 260).
+		if ( 'stretch' === SeeOnWall_Button_Settings::get()['posterFit'] ) {
+			$params['posterFit'] = 'stretch';
+		}
+
 		return $params;
 	}
 

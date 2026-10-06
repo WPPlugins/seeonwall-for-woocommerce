@@ -46,7 +46,7 @@ function rowSizes(row: ProductRow) {
  */
 function rowWarnings(row: ProductRow): string[] {
   if (row.verdict !== 'live' || row.size.sizesFrom) return []
-  const warnings: string[] = sizeWarnings(rowSizes(row), row.imageAspect)
+  const warnings: string[] = sizeWarnings(rowSizes(row), row.imageAspect, window.seeonwallSettings.posterFit)
   if (row.missingSizes) warnings.push('missing')
   return warnings
 }

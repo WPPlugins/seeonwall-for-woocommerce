@@ -144,6 +144,7 @@
     "textSv": "Button text — Svenska",
     "textNb": "Button text — Norsk bokmål",
     "textDa": "Button text — Dansk",
+    "textFi": "Button text — Suomi",
     "style": "Button style",
     "styleBrand": "Default button style",
     "styleMatch": "Match my Add to cart button",
@@ -186,7 +187,12 @@
     "optionFirstImage": "Use the product’s first image",
     "optionCustomField": "Only an image chosen per product",
     "customFieldHint": "Only an image chosen under Product data → SeeOnWall is used for the preview — the product’s image gallery is ignored entirely. Pick it from the media library there, paste an image URL, or fill the “SeeOnWall image” CSV column. A product with no image chosen shows no button.",
-    "firstImageHint": "By default, the product’s image is used for the wall preview. Any product can override it under Product data → SeeOnWall — useful when the product photo isn’t a clean flat shot of the print (e.g. a framed mockup or a room scene), where you can also mark the artwork inside the mockup."
+    "firstImageHint": "By default, the product’s image is used for the wall preview. Any product can override it under Product data → SeeOnWall — useful when the product photo isn’t a clean flat shot of the print (e.g. a framed mockup or a room scene), where you can also mark the artwork inside the mockup.",
+    "fitLabel": "Fit to size",
+    "fitCover": "Crop to size",
+    "fitStretch": "Stretch to size",
+    "fitCoverHint": "When the image and the print size have different proportions, the preview crops the image to fill the size. The artwork keeps its proportions, but its edges can be cut off.",
+    "fitStretchHint": "When the image and the print size have different proportions, the preview stretches the image to fill the size. Nothing is cut off, but the artwork is distorted."
   },
   "footer": {
     "privacy": "Product images and sizes are sent to seeonwall.com to render previews — never customer data. Your admin email is used only for account notifications and billing. <a>Privacy policy ↗</a>",

@@ -144,6 +144,7 @@
     "textSv": "Texte du bouton — Svenska",
     "textNb": "Texte du bouton — Norsk bokmål",
     "textDa": "Texte du bouton — Dansk",
+    "textFi": "Texte du bouton — Suomi",
     "style": "Style du bouton",
     "styleBrand": "Style de bouton par défaut",
     "styleMatch": "Harmoniser avec « Ajouter au panier »",
@@ -186,7 +187,12 @@
     "optionFirstImage": "Utiliser la première image du produit",
     "optionCustomField": "Uniquement une image choisie par produit",
     "customFieldHint": "Seule une image choisie sous Données produit → SeeOnWall est utilisée pour l’aperçu ; la galerie du produit est entièrement ignorée. Choisissez-la là depuis la médiathèque, collez l’URL d’une image ou remplissez la colonne CSV « SeeOnWall image ». Un produit sans image choisie n’affiche pas de bouton.",
-    "firstImageHint": "Par défaut, l’aperçu sur le mur utilise l’image du produit. Chaque produit peut la remplacer sous Données produit → SeeOnWall, utile lorsque la photo du produit n’est pas une prise de vue nette et à plat du tirage (par ex. un mockup encadré ou une scène de pièce) ; vous pouvez aussi y délimiter l’œuvre à l’intérieur du mockup."
+    "firstImageHint": "Par défaut, l’aperçu sur le mur utilise l’image du produit. Chaque produit peut la remplacer sous Données produit → SeeOnWall, utile lorsque la photo du produit n’est pas une prise de vue nette et à plat du tirage (par ex. un mockup encadré ou une scène de pièce) ; vous pouvez aussi y délimiter l’œuvre à l’intérieur du mockup.",
+    "fitLabel": "Ajustement à la taille",
+    "fitCover": "Recadrer à la taille",
+    "fitStretch": "Étirer à la taille",
+    "fitCoverHint": "Lorsque l’image et le format d’impression n’ont pas les mêmes proportions, l’aperçu recadre l’image au format. L’œuvre garde ses proportions, mais ses bords peuvent être coupés.",
+    "fitStretchHint": "Lorsque l’image et le format d’impression n’ont pas les mêmes proportions, l’aperçu étire l’image au format. Rien n’est coupé, mais l’œuvre est déformée."
   },
   "footer": {
     "privacy": "Les images et les dimensions des produits sont envoyées à seeonwall.com pour générer les aperçus — jamais de données clients. Votre e-mail d’administration sert uniquement aux notifications de compte et à la facturation. <a>Politique de confidentialité ↗</a>",

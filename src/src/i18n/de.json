@@ -144,6 +144,7 @@
     "textSv": "Button-Text — Svenska",
     "textNb": "Button-Text — Norsk bokmål",
     "textDa": "Button-Text — Dansk",
+    "textFi": "Button-Text — Suomi",
     "style": "Button-Stil",
     "styleBrand": "Standard-Button-Stil",
     "styleMatch": "An „In den Warenkorb“ anpassen",
@@ -186,7 +187,12 @@
     "optionFirstImage": "Erstes Produktbild verwenden",
     "optionCustomField": "Nur ein pro Produkt gewähltes Bild",
     "customFieldHint": "Für die Vorschau wird ausschließlich ein unter Produktdaten → SeeOnWall gewähltes Bild verwendet — die Bildergalerie des Produkts wird vollständig ignoriert. Wählen Sie es dort aus der Mediathek, fügen Sie eine Bild-URL ein oder füllen Sie die CSV-Spalte „SeeOnWall image“. Ein Produkt ohne gewähltes Bild zeigt keinen Button.",
-    "firstImageHint": "Standardmäßig wird das Produktbild für die Wandvorschau verwendet. Jedes Produkt kann es unter Produktdaten → SeeOnWall überschreiben — nützlich, wenn das Produktfoto keine saubere, flache Aufnahme des Drucks ist (z. B. ein gerahmtes Mockup oder eine Raumszene); dort lässt sich auch das Motiv innerhalb des Mockups markieren."
+    "firstImageHint": "Standardmäßig wird das Produktbild für die Wandvorschau verwendet. Jedes Produkt kann es unter Produktdaten → SeeOnWall überschreiben — nützlich, wenn das Produktfoto keine saubere, flache Aufnahme des Drucks ist (z. B. ein gerahmtes Mockup oder eine Raumszene); dort lässt sich auch das Motiv innerhalb des Mockups markieren.",
+    "fitLabel": "An Größe anpassen",
+    "fitCover": "Auf Größe zuschneiden",
+    "fitStretch": "Auf Größe strecken",
+    "fitCoverHint": "Wenn Bild und Druckgröße unterschiedliche Proportionen haben, schneidet die Vorschau das Bild auf die Größe zu. Das Motiv behält seine Proportionen, die Ränder können aber abgeschnitten werden.",
+    "fitStretchHint": "Wenn Bild und Druckgröße unterschiedliche Proportionen haben, streckt die Vorschau das Bild auf die Größe. Nichts wird abgeschnitten, aber das Motiv wird verzerrt."
   },
   "footer": {
     "privacy": "Produktbilder und -größen werden zum Rendern der Vorschauen an seeonwall.com gesendet — niemals Kundendaten. Ihre Admin-E-Mail-Adresse wird nur für Kontobenachrichtigungen und die Abrechnung verwendet. <a>Datenschutzerklärung ↗</a>",

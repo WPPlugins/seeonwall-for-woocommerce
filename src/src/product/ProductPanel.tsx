@@ -749,7 +749,7 @@ function SizesSection({
   // Dimensions behind the product-page control are not what the shopper sees, so the Products
   // list does not check them either. The image is checked in the artwork editor.
   const checked = config.store.sizeSource === 'page_field' && effective.source === 'dimensions' ? [] : effective.sizes
-  const sizeWarningKey = sizeWarnings(checked, null).join(',')
+  const sizeWarningKey = sizeWarnings(checked, null, config.store.posterFit).join(',')
   // Shown when the typing stops, so a half-typed size does not flash a warning.
   const [shownSizeWarnings, setShownSizeWarnings] = useState(sizeWarningKey)
   useEffect(() => {

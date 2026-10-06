@@ -88,3 +88,39 @@ export function posterInsetImageStyle(inset: PosterInset): CSSProperties {
     bottom: 'auto',
   }
 }
+
+/** How the artwork goes into a size of other proportions (ADR 260). */
+export type PosterFit = 'cover' | 'stretch'
+
+/** `stretch` only when the value says so. All other values give the default, `cover`. */
+export function parsePosterFit(raw: string | null | undefined): PosterFit {
+  return raw === 'stretch' ? 'stretch' : 'cover'
+}
+
+/**
+ * The inset that `object-fit: cover` shows: the centre of `inset` (or of the full image) with
+ * the proportions of the size (ADR 260).
+ *
+ * The result is an inset, so every renderer that crops to an inset also crops for `cover`:
+ * the canvas, the backend compositor, bookmarks and shares. An inset that already has the
+ * proportions of the size comes back unchanged.
+ *
+ * @param imageAspect width / height of the full image, in pixels
+ * @param sizeAspect width / height of the size on the wall
+ */
+export function coverInset(
+  inset: PosterInset | null,
+  imageAspect: number,
+  sizeAspect: number,
+): PosterInset | null {
+  if (!(imageAspect > 0) || !(sizeAspect > 0)) return inset
+  const r = inset ?? { left: 0, top: 0, width: 100, height: 100 }
+  const ratio = (imageAspect * r.width) / r.height / sizeAspect
+  if (Math.abs(ratio - 1) < 0.001) return inset
+  if (ratio > 1) {
+    const width = r.width / ratio
+    return { ...r, left: r.left + (r.width - width) / 2, width }
+  }
+  const height = r.height * ratio
+  return { ...r, top: r.top + (r.height - height) / 2, height }
+}

@@ -554,7 +554,7 @@ class SeeOnWall_Products_Api {
 			'posterWidthCm'  => SeeOnWall_Size_Parser::format_number( $first[0] ),
 			'posterHeightCm' => SeeOnWall_Size_Parser::format_number( $first[1] ),
 		);
-		foreach ( array( 'posterUrl', 'posterTitle', 'posterSizes', 'sizeUnit', 'posterInset', 'posterMat', 'posterMatColor', 'framePreset', 'productPageUrl' ) as $key ) {
+		foreach ( array( 'posterUrl', 'posterTitle', 'posterSizes', 'sizeUnit', 'posterInset', 'posterMat', 'posterMatColor', 'posterFit', 'framePreset', 'productPageUrl' ) as $key ) {
 			if ( isset( $params[ $key ] ) ) {
 				$query[ $key ] = $params[ $key ];
 			}
