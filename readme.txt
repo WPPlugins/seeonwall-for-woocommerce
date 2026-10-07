@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.30.0
+Stable tag: 1.31.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -92,7 +92,7 @@ notice-and-action procedure is at https://seeonwall.com/report
 2. Activate it through the "Plugins" screen.
 3. Go to WooCommerce → seeonwall.com and click **Connect to seeonwall.com**.
 
-Step by step, with screenshots: https://seeonwall.com/wordpress-setup-guide
+Step by step, with screenshots: https://seeonwall.com/guides/wordpress-setup
 
 == Frequently Asked Questions ==
 
@@ -171,7 +171,8 @@ The tab also says whether the product shows the button and, if not, exactly why,
 seeonwall.com → Products lists the whole catalogue by status, marks products whose image or sizes
 will not preview correctly, opens a product on a wall, and edits a product's image, artwork area,
 sizes and mat in place. When many products use the same mockup, mark the artwork area on one
-of them and use "Apply artwork area to the same mockup" on its row to set it on the others. For
+of them and use "Apply artwork area to the same mockup" on its row to set it on the others (step by
+step: https://seeonwall.com/guides/woocommerce-mockup-artwork). For
 whole catalogues, the SeeOnWall preview / image / artwork area columns travel through
 WooCommerce's product CSV export and import.
 
@@ -259,29 +260,20 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.30.0 =
-* **Change: the plugin is now called seeonwall.com.** Its settings are under WooCommerce →
-  seeonwall.com, and each product has a seeonwall.com tab under Product data. Your settings and
-  products do not change. The product CSV columns keep their names: SeeOnWall preview, SeeOnWall
-  image, SeeOnWall artwork area and SeeOnWall sizes.
-* **New: apply an artwork area to every product with the same mockup.** Mark the artwork area on
-  one product, then use "Apply artwork area to the same mockup" on its row in WooCommerce →
-  seeonwall.com → Products. The plugin finds the products whose image has the same border and
-  background around the artwork, lists them for you to check, and sets the same area on the ones
-  you select. A product that has its own artwork area is listed but not selected. Images must be
-  in your media library, or on a site that allows other sites to read them. A product that shows
-  its gallery image gets that image set as its seeonwall.com image.
-* **Change: the preview opens on the middle size.** When a product is sold in several sizes and
-  the shopper has not picked one, the preview now opens on the middle size, not the smallest.
-  With an even number of sizes it opens on the smaller of the two middle ones. A default
-  variation you set in WooCommerce still decides the size.
+= 1.31.0 =
+* **Change: "Apply artwork area to the same mockup" works with room scenes.** The plugin now
+  compares everything around the artwork area — the wall, the floor, the frame and the shadow —
+  and ignores the print inside it. Before, it found only mockups with a plain, one-colour border,
+  and showed "This image has no plain border around the artwork" for any other image.
+* **Fix: the Products list shows the poster image.** When a product has its own seeonwall.com
+  image, the thumbnail on WooCommerce → seeonwall.com → Products now shows that image, not the
+  product image.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.30.0 =
-The plugin is now called seeonwall.com. Its settings are under WooCommerce → seeonwall.com.
-The preview now opens on the middle size, and one artwork area can be applied to every product
-with the same mockup.
+= 1.31.0 =
+One artwork area can now be applied to products whose mockup is a room scene, not only a plain
+background. The Products list shows each product's poster image.

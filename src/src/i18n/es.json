@@ -609,9 +609,8 @@
     "mockup": {
       "action": "Aplicar el área de la obra al mismo mockup",
       "title": "Mismo mockup que {{name}}",
-      "intro": "Busca los productos cuya imagen usa el mismo mockup: el mismo borde y fondo alrededor de la obra, con la obra en el mismo lugar. El área de la obra de este producto se aplica después a los productos que selecciones.",
+      "intro": "Busca los productos cuya imagen usa el mismo mockup: la misma imagen alrededor del área de la obra de este producto, y una obra que llena esa área. El área de la obra de este producto se aplica después a los productos que selecciones.",
       "scanning": "Comprobando imágenes: {{checked}} de {{total}}",
-      "notTemplate": "Esta imagen no tiene un borde liso alrededor de la obra, así que no se pueden emparejar otras imágenes con ella.",
       "scanFailed": "No se pudieron cargar los productos.",
       "found": "Productos con el mismo mockup: {{n}}",
       "alreadySet": "tiene su propia área de la obra",
@@ -620,6 +619,7 @@
       "changed": "Productos actualizados: {{n}}.",
       "skipped": "Omitidos porque la imagen cambió: {{n}}.",
       "failed": "No se pudo guardar. Productos actualizados antes del error: {{n}}.",
+      "notTemplate": "Queda muy poco de esta imagen fuera del área de la obra, así que no se pueden comparar otras imágenes con ella. Configura el área de la obra de cada producto por separado.",
       "notReadable": "El navegador no pudo leer esta imagen. Una imagen de otro sitio web solo se puede leer si ese sitio lo permite (CORS). Sube la imagen a la biblioteca de medios y selecciónala allí."
     }
   }

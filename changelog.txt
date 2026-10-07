@@ -4,6 +4,15 @@ The full release history for seeonwall.com for WooCommerce. The current release 
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.31.0 =
+* **Change: "Apply artwork area to the same mockup" works with room scenes.** The plugin now
+  compares everything around the artwork area — the wall, the floor, the frame and the shadow —
+  and ignores the print inside it. Before, it found only mockups with a plain, one-colour border,
+  and showed "This image has no plain border around the artwork" for any other image.
+* **Fix: the Products list shows the poster image.** When a product has its own seeonwall.com
+  image, the thumbnail on WooCommerce → seeonwall.com → Products now shows that image, not the
+  product image.
+
 = 1.30.0 =
 * **Change: the plugin is now called seeonwall.com.** Its settings are under WooCommerce →
   seeonwall.com, and each product has a seeonwall.com tab under Product data. Your settings and

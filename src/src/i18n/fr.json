@@ -609,9 +609,8 @@
     "mockup": {
       "action": "Appliquer la zone de l’œuvre au même mockup",
       "title": "Même mockup que {{name}}",
-      "intro": "Trouve les produits dont l’image utilise le même mockup : même bordure et même fond autour de l’œuvre, avec l’œuvre au même endroit. La zone de l’œuvre de ce produit est ensuite appliquée aux produits que vous sélectionnez.",
+      "intro": "Trouve les produits dont l’image utilise le même mockup : la même image autour de la zone de l’œuvre de ce produit, et une œuvre qui remplit cette zone. La zone de l’œuvre de ce produit est ensuite appliquée aux produits que vous sélectionnez.",
       "scanning": "Vérification des images : {{checked}} sur {{total}}",
-      "notTemplate": "Cette image n’a pas de bordure unie autour de l’œuvre, donc aucune autre image ne peut y être associée.",
       "scanFailed": "Impossible de charger les produits.",
       "found": "Produits avec le même mockup : {{n}}",
       "alreadySet": "a sa propre zone de l’œuvre",
@@ -620,6 +619,7 @@
       "changed": "Produits mis à jour : {{n}}.",
       "skipped": "Ignorés car l’image a changé : {{n}}.",
       "failed": "L’enregistrement a échoué. Produits mis à jour avant l’erreur : {{n}}.",
+      "notTemplate": "Trop peu de cette image se trouve hors de la zone de l’œuvre : les autres images ne peuvent donc pas lui être comparées. Réglez la zone de l’œuvre de chaque produit séparément.",
       "notReadable": "Le navigateur n’a pas pu lire cette image. Une image d’un autre site ne peut être lue que si ce site l’autorise (CORS). Téléversez l’image dans la médiathèque et sélectionnez-la depuis celle-ci."
     }
   }

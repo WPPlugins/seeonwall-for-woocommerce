@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { bulkProductInset, getProducts } from '../api'
 import type { ProductRow } from '../types'
-import { FINGERPRINT_PX, fingerprint, fingerprintsMatch } from '../product/shared/artworkDetect'
+import { FINGERPRINT_PX, canMatchMockupTemplate, matchesMockupTemplate, mockupTemplate } from '../product/shared/artworkDetect'
+import { parsePosterInset } from '../product/shared/posterInset'
 import { loadBitmap } from '../product/imagePixels'
 
 /** The largest page the products route gives, and the largest bulk request it takes. */
@@ -30,9 +31,9 @@ async function eachWithLimit<T>(items: T[], limit: number, stop: () => boolean, 
  * Finds the products whose image comes from the same mockup template as the image of `row`,
  * and sets the inset of `row` on the products that the merchant selects (ADR 267).
  *
- * The match compares the border and the background around the artwork, not the artwork
- * (`fingerprintsMatch`). Each image is read in the browser, so an image that the browser
- * cannot read is counted and not matched.
+ * The match compares the image around the artwork area of `row`, not the artwork
+ * (`matchesMockupTemplate`), so a room scene is a template too. Each image is read in the
+ * browser, so an image that the browser cannot read is counted and not matched.
  */
 export function MockupMatchDialog({ row, onClose, onApplied }: {
   row: ProductRow & { poster: NonNullable<ProductRow['poster']> }
@@ -56,13 +57,15 @@ export function MockupMatchDialog({ row, onClose, onApplied }: {
     let cancelled = false
     const scan = async () => {
       const bitmap = await loadBitmap(row.poster.scanUrl, FINGERPRINT_PX)
-      const reference = bitmap && fingerprint(bitmap)
       if (cancelled) return
       if (!bitmap) {
         setPhase('notReadable')
         return
       }
-      if (!reference) {
+      // The row action is only given for a row with an inset, thus a box is there.
+      const box = parsePosterInset(row.poster.inset)
+      const reference = box && mockupTemplate(bitmap, box)
+      if (!reference || !canMatchMockupTemplate(reference)) {
         setPhase('notTemplate')
         return
       }
@@ -78,7 +81,7 @@ export function MockupMatchDialog({ row, onClose, onApplied }: {
           const image = await loadBitmap(item.poster!.scanUrl, FINGERPRINT_PX)
           if (cancelled) return
           if (!image) setUnreadable((n) => n + 1)
-          else if (fingerprintsMatch(reference, fingerprint(image))) found.push({ row: item, alreadySet: item.poster!.inset !== '' })
+          else if (matchesMockupTemplate(reference, image)) found.push({ row: item, alreadySet: item.poster!.inset !== '' })
           setChecked((n) => n + 1)
         })
         if (cancelled) return

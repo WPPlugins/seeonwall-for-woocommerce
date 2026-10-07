@@ -608,9 +608,8 @@
     "mockup": {
       "action": "Apply artwork area to the same mockup",
       "title": "Same mockup as {{name}}",
-      "intro": "Finds the products whose image uses the same mockup: the same border and background around the artwork, with the artwork in the same place. The artwork area of this product is then set on the products you select.",
+      "intro": "Finds the products whose image uses the same mockup: the same picture around the artwork area of this product, and artwork that fills that area. The artwork area of this product is then set on the products you select.",
       "scanning": "Checking images: {{checked}} of {{total}}",
-      "notTemplate": "This image has no plain border around the artwork, so other images cannot be matched to it.",
       "scanFailed": "Could not load the products.",
       "found": "Products with the same mockup: {{n}}",
       "alreadySet": "has its own artwork area",
@@ -619,6 +618,7 @@
       "changed": "Products updated: {{n}}.",
       "skipped": "Skipped because the image changed: {{n}}.",
       "failed": "Saving failed. Products updated before the error: {{n}}.",
+      "notTemplate": "Too little of this image is outside the artwork area, so other images cannot be compared with it. Set the artwork area of each product separately.",
       "notReadable": "The browser could not read this image. An image on another website can only be read when that website allows it (CORS). Upload the image to the Media Library and select it there."
     }
   }

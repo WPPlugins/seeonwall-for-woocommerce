@@ -612,9 +612,8 @@
     "mockup": {
       "action": "Zastosuj obszar grafiki do tego samego mockupu",
       "title": "Ten sam mockup co {{name}}",
-      "intro": "Wyszukuje produkty, których zdjęcie używa tego samego mockupu: ta sama ramka i tło wokół grafiki, grafika w tym samym miejscu. Obszar grafiki tego produktu zostanie ustawiony w wybranych produktach.",
+      "intro": "Wyszukuje produkty, których zdjęcie używa tego samego mockupu: ten sam obraz wokół obszaru grafiki tego produktu i grafika, która wypełnia ten obszar. Obszar grafiki tego produktu zostanie ustawiony w wybranych produktach.",
       "scanning": "Sprawdzanie zdjęć: {{checked}} z {{total}}",
-      "notTemplate": "To zdjęcie nie ma jednolitej ramki wokół grafiki, więc nie można do niego dopasować innych zdjęć.",
       "scanFailed": "Nie udało się wczytać produktów.",
       "found": "Produkty z tym samym mockupem: {{n}}",
       "alreadySet": "ma własny obszar grafiki",
@@ -623,6 +622,7 @@
       "changed": "Zaktualizowane produkty: {{n}}.",
       "skipped": "Pominięte, bo zdjęcie się zmieniło: {{n}}.",
       "failed": "Zapis nie powiódł się. Produkty zaktualizowane przed błędem: {{n}}.",
+      "notTemplate": "Za mała część tego zdjęcia leży poza obszarem grafiki, więc nie da się z nim porównać innych zdjęć. Ustaw obszar grafiki każdego produktu osobno.",
       "notReadable": "Przeglądarka nie mogła odczytać tego zdjęcia. Zdjęcie z innej strony można odczytać tylko wtedy, gdy ta strona na to pozwala (CORS). Prześlij zdjęcie do biblioteki mediów i wybierz je stamtąd."
     }
   }

@@ -608,9 +608,8 @@
     "mockup": {
       "action": "Motivbereich auf dasselbe Mockup übertragen",
       "title": "Dasselbe Mockup wie {{name}}",
-      "intro": "Sucht die Produkte, deren Bild dasselbe Mockup verwendet: derselbe Rand und Hintergrund um das Motiv, das Motiv an derselben Stelle. Der Motivbereich dieses Produkts wird dann auf die ausgewählten Produkte übertragen.",
+      "intro": "Sucht die Produkte, deren Bild dasselbe Mockup verwendet: dasselbe Bild um den Motivbereich dieses Produkts und ein Motiv, das diesen Bereich ausfüllt. Der Motivbereich dieses Produkts wird dann auf die ausgewählten Produkte übertragen.",
       "scanning": "Bilder werden geprüft: {{checked}} von {{total}}",
-      "notTemplate": "Dieses Bild hat keinen einfarbigen Rand um das Motiv, daher können andere Bilder nicht zugeordnet werden.",
       "scanFailed": "Die Produkte konnten nicht geladen werden.",
       "found": "Produkte mit demselben Mockup: {{n}}",
       "alreadySet": "hat einen eigenen Motivbereich",
@@ -619,6 +618,7 @@
       "changed": "Aktualisierte Produkte: {{n}}.",
       "skipped": "Übersprungen, weil sich das Bild geändert hat: {{n}}.",
       "failed": "Speichern fehlgeschlagen. Vor dem Fehler aktualisierte Produkte: {{n}}.",
+      "notTemplate": "Zu wenig von diesem Bild liegt außerhalb des Motivbereichs, daher können andere Bilder nicht damit verglichen werden. Legen Sie den Motivbereich jedes Produkts einzeln fest.",
       "notReadable": "Der Browser konnte dieses Bild nicht lesen. Ein Bild auf einer anderen Website kann nur gelesen werden, wenn diese Website es erlaubt (CORS). Laden Sie das Bild in die Mediathek hoch und wählen Sie es dort aus."
     }
   }

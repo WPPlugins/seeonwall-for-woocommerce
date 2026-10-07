@@ -613,7 +613,10 @@ class SeeOnWall_Products_Api {
 	 */
 	public static function row( WC_Product $product ) {
 		$status = SeeOnWall_Product_Status::resolve( $product );
-		$thumb  = $product->get_image_id() ? wp_get_attachment_image_url( (int) $product->get_image_id(), 'thumbnail' ) : '';
+		// Show the image the preview uses. If it has no attachment (no image, or a typed URL), show
+		// the product image: a typed URL has no thumbnail size, and the full image is too large for a row.
+		$image_id = $status['image']['id'] ? $status['image']['id'] : (int) $product->get_image_id();
+		$thumb    = $image_id ? wp_get_attachment_image_url( $image_id, 'thumbnail' ) : '';
 
 		return array(
 			'id'              => $product->get_id(),

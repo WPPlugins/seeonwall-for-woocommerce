@@ -226,3 +226,175 @@ export function fingerprintsMatch(
     Math.abs(a.box.height - b.box.height) <= BOX_TOL_PP
   )
 }
+
+/** Cells per side of the grid that {@link mockupTemplate} compares. */
+const TEMPLATE_GRID = 32
+
+/** Segments per side of the artwork box that {@link mockupTemplate} reads along each edge. */
+const EDGE_SEGMENTS = 8
+
+/**
+ * Mean channel difference above which one cell of two images is different. JPEG noise and
+ * resampling change a cell by a few levels. A different wall, frame or shadow changes it more.
+ */
+const TEMPLATE_CELL_TOL = 12
+
+/** Fraction of the compared cells that can be different in two images of one template. */
+const TEMPLATE_DIFFERENT_RATIO = 0.03
+
+type Rgb = [number, number, number]
+
+/** The part of an image around a known artwork box (see {@link mockupTemplate}). */
+export interface MockupTemplate {
+  box: PosterInset
+  /** The fingerprint of an image with a plain border. When set, it is the whole match. */
+  border: TemplateFingerprint | null
+  /** One mean colour per grid cell, null for a cell at the box. */
+  cells: Array<Rgb | null>
+  /** The mean colour just outside each edge segment of the box, null where that is off the image. */
+  edges: Array<Rgb | null>
+  canvasAspect: number
+}
+
+/** The box in pixels, and the margin in pixels that artwork bleed and resampling can cross. */
+function pixelBox(bm: Bitmap, box: PosterInset) {
+  return {
+    l: (box.left / 100) * bm.width,
+    r: ((box.left + box.width) / 100) * bm.width,
+    t: (box.top / 100) * bm.height,
+    b: ((box.top + box.height) / 100) * bm.height,
+    m: Math.max(2, Math.round(Math.min(bm.width, bm.height) * 0.01)),
+  }
+}
+
+/** Mean colour of a pixel rectangle, clipped to the image. Null when nothing is left. */
+function meanColour(bm: Bitmap, x0: number, y0: number, x1: number, y1: number): Rgb | null {
+  const xa = Math.max(0, Math.round(x0))
+  const xb = Math.min(bm.width, Math.round(x1))
+  const ya = Math.max(0, Math.round(y0))
+  const yb = Math.min(bm.height, Math.round(y1))
+  if (xb <= xa || yb <= ya) return null
+  const sum: Rgb = [0, 0, 0]
+  for (let y = ya; y < yb; y++) {
+    for (let x = xa; x < xb; x++) {
+      const i = at(bm, x, y)
+      sum[0] += bm.data[i]
+      sum[1] += bm.data[i + 1]
+      sum[2] += bm.data[i + 2]
+    }
+  }
+  const n = (xb - xa) * (yb - ya)
+  return [sum[0] / n, sum[1] / n, sum[2] / n]
+}
+
+function differs(a: Rgb, b: Rgb): boolean {
+  return (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2])) / 3 > TEMPLATE_CELL_TOL
+}
+
+function templateCells(bm: Bitmap, box: PosterInset): Array<Rgb | null> {
+  const { l, r, t, b, m } = pixelBox(bm, box)
+  const cells: Array<Rgb | null> = []
+  for (let gy = 0; gy < TEMPLATE_GRID; gy++) {
+    for (let gx = 0; gx < TEMPLATE_GRID; gx++) {
+      const x0 = Math.floor((gx * bm.width) / TEMPLATE_GRID)
+      const x1 = Math.max(x0 + 1, Math.floor(((gx + 1) * bm.width) / TEMPLATE_GRID))
+      const y0 = Math.floor((gy * bm.height) / TEMPLATE_GRID)
+      const y1 = Math.max(y0 + 1, Math.floor(((gy + 1) * bm.height) / TEMPLATE_GRID))
+      // A cell at the box, or within the margin of it, can hold artwork, so it is not compared.
+      const nearBox = x1 > l - m && x0 < r + m && y1 > t - m && y0 < b + m
+      cells.push(nearBox ? null : meanColour(bm, x0, y0, x1, y1))
+    }
+  }
+  return cells
+}
+
+/**
+ * One strip per edge segment of the box, `m` px wide, at a distance of `m` px from the edge:
+ * outside the box when `side` is -1, inside it when `side` is 1.
+ */
+function edgeStrips(bm: Bitmap, box: PosterInset, side: -1 | 1): Array<Rgb | null> {
+  const { l, r, t, b, m } = pixelBox(bm, box)
+  const near = side === 1 ? m : -2 * m
+  const far = near + m
+  const strips: Array<Rgb | null> = []
+  for (let s = 0; s < EDGE_SEGMENTS; s++) {
+    const x0 = l + ((r - l) * s) / EDGE_SEGMENTS
+    const x1 = l + ((r - l) * (s + 1)) / EDGE_SEGMENTS
+    const y0 = t + ((b - t) * s) / EDGE_SEGMENTS
+    const y1 = t + ((b - t) * (s + 1)) / EDGE_SEGMENTS
+    strips.push(
+      meanColour(bm, x0, t + near, x1, t + far),
+      meanColour(bm, x0, b - far, x1, b - near),
+      meanColour(bm, l + near, y0, l + far, y1),
+      meanColour(bm, r - far, y0, r - near, y1),
+    )
+  }
+  return strips
+}
+
+/**
+ * Reads the mockup template of an image whose artwork box is known, for example because the
+ * merchant set it. An image with a plain border is matched by its {@link fingerprint}, which
+ * also finds where the artwork is. Any other image, for example a room scene with a gradient
+ * wall, a floor and a shadow, is matched by the pixels around the box.
+ * Compute it from a bitmap of the [FINGERPRINT_PX] rendition.
+ */
+export function mockupTemplate(bm: Bitmap, box: PosterInset): MockupTemplate | null {
+  if (bm.width <= 0 || bm.height <= 0) return null
+  return {
+    box,
+    border: fingerprint(bm),
+    cells: templateCells(bm, box),
+    edges: edgeStrips(bm, box, -1),
+    canvasAspect: bm.width / bm.height,
+  }
+}
+
+/**
+ * Whether {@link matchesMockupTemplate} can match anything against `template`. False when the
+ * image has no plain border and the box leaves no cell of the image around it.
+ */
+export function canMatchMockupTemplate(template: MockupTemplate): boolean {
+  return template.border !== null || template.cells.some((cell) => cell !== null)
+}
+
+/**
+ * Whether `bm` comes from the same mockup template, with its artwork in the box of the template.
+ *
+ * With a plain border, the fingerprints must match: the same field colour and the same artwork
+ * box. Otherwise the pixels around the box must be the same, and the artwork must fill the box:
+ * just inside the edges of the box, most of `bm` must not look like the template just outside
+ * them. Thus an image with smaller artwork, artwork in a different place, or no artwork in the
+ * box does not match. The artwork itself is not compared.
+ * Compute both sides from a bitmap of the same [FINGERPRINT_PX] rendition.
+ */
+export function matchesMockupTemplate(template: MockupTemplate, bm: Bitmap): boolean {
+  if (bm.width <= 0 || bm.height <= 0) return false
+  const aspect = bm.width / bm.height
+  if (Math.abs(template.canvasAspect - aspect) > ASPECT_TOL * Math.max(template.canvasAspect, aspect)) {
+    return false
+  }
+  if (template.border) return fingerprintsMatch(template.border, fingerprint(bm))
+
+  const cells = templateCells(bm, template.box)
+  let compared = 0
+  let different = 0
+  template.cells.forEach((a, i) => {
+    const b = cells[i]
+    if (!a || !b) return
+    compared++
+    if (differs(a, b)) different++
+  })
+  if (compared === 0 || different > compared * TEMPLATE_DIFFERENT_RATIO) return false
+
+  const inside = edgeStrips(bm, template.box, 1)
+  let edges = 0
+  let background = 0
+  template.edges.forEach((outside, i) => {
+    const strip = inside[i]
+    if (!outside || !strip) return
+    edges++
+    if (!differs(outside, strip)) background++
+  })
+  return background * 2 <= edges
+}
