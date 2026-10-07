@@ -276,9 +276,9 @@
 	/**
 	 * Which size to open a many-sized product on, from the sizes the resolver listed.
 	 *
-	 * The launcher needs one width and one height. The product page opens on the smallest
+	 * The launcher needs one width and one height. The product page opens on the middle
 	 * size until the shopper picks one; a card has no picker, so the size closest in area to
-	 * the wall the shopper set up is the one to open on, and the smallest when the snippet has
+	 * the wall the shopper set up is the one to open on, and the middle size when the snippet has
 	 * recorded no such size. The preview route keeps the whole list for its size pills, and
 	 * moves to the nearest size that fits when this one does not (ADR 172).
 	 */
@@ -293,7 +293,7 @@
 			return product;
 		}
 		var reference = sessionEntry().referenceSize;
-		var chosen = sizes[ 0 ];
+		var chosen = sizes[ Math.floor( ( sizes.length - 1 ) / 2 ) ];
 		if ( reference && reference.widthCm > 0 && reference.heightCm > 0 ) {
 			var target = reference.widthCm * reference.heightCm;
 			sizes.forEach( function ( size ) {

@@ -121,7 +121,7 @@ class SeeOnWall_Product_CSV {
 	 */
 	public static function add_import_options( array $options ) {
 		$options['seeonwall'] = array(
-			'name'    => __( 'SeeOnWall', 'seeonwall-for-woocommerce' ),
+			'name'    => __( 'seeonwall.com', 'seeonwall-for-woocommerce' ),
 			'options' => self::columns(),
 		);
 		return $options;

@@ -116,10 +116,10 @@ class SeeOnWall_Settings {
 
 		$message = sprintf(
 			'<p><strong>%s</strong> %s</p><p><a class="button button-primary" href="%s">%s</a> <a href="%s">%s</a></p>',
-			esc_html__( 'SeeOnWall is active.', 'seeonwall-for-woocommerce' ),
+			esc_html__( 'seeonwall.com is active.', 'seeonwall-for-woocommerce' ),
 			esc_html__( 'Connect your store to put a "See on your wall" button on your product pages. It takes one click — there is no signup and no API key to copy.', 'seeonwall-for-woocommerce' ),
 			esc_url( self::page_url() ),
-			esc_html__( 'Connect to SeeOnWall', 'seeonwall-for-woocommerce' ),
+			esc_html__( 'Connect to seeonwall.com', 'seeonwall-for-woocommerce' ),
 			esc_url( $dismiss_url ),
 			esc_html__( 'Dismiss', 'seeonwall-for-woocommerce' )
 		);
@@ -184,8 +184,8 @@ class SeeOnWall_Settings {
 	public static function register_menu() {
 		add_submenu_page(
 			'woocommerce',
-			__( 'SeeOnWall', 'seeonwall-for-woocommerce' ),
-			__( 'SeeOnWall', 'seeonwall-for-woocommerce' ),
+			__( 'seeonwall.com', 'seeonwall-for-woocommerce' ),
+			__( 'seeonwall.com', 'seeonwall-for-woocommerce' ),
 			'manage_woocommerce',
 			self::PAGE_SLUG,
 			array( __CLASS__, 'render_page' )
@@ -204,7 +204,7 @@ class SeeOnWall_Settings {
 
 		// The standard wp-admin page shell: `.wrap` plus the page title, so the screen sits in
 		// WordPress' own chrome and admin notices land where merchants expect them.
-		echo '<div class="wrap"><h1>' . esc_html__( 'SeeOnWall', 'seeonwall-for-woocommerce' ) . '</h1>';
+		echo '<div class="wrap"><h1>' . esc_html__( 'seeonwall.com', 'seeonwall-for-woocommerce' ) . '</h1>';
 
 		// The tabs of a connected store (ADR 208): the settings, the button, and every product
 		// with its storefront verdict. wp-admin's own tab strip, the one WooCommerce → Settings

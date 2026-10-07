@@ -69,7 +69,7 @@ class SeeOnWall_Product_Panel {
 	 */
 	public static function register_tab( array $tabs ) {
 		$tabs['seeonwall'] = array(
-			'label'    => __( 'SeeOnWall', 'seeonwall-for-woocommerce' ),
+			'label'    => __( 'seeonwall.com', 'seeonwall-for-woocommerce' ),
 			'target'   => self::PANEL_ID,
 			'class'    => array(),
 			'priority' => 75,
@@ -117,7 +117,7 @@ class SeeOnWall_Product_Panel {
 					'no'  => __( 'Never show the button', 'seeonwall-for-woocommerce' ),
 				),
 				'desc_tip'    => true,
-				'description' => __( 'Whether this product gets the "See on your wall" button. The store setting, under WooCommerce → SeeOnWall, decides what "Follow the store setting" means.', 'seeonwall-for-woocommerce' ),
+				'description' => __( 'Whether this product gets the "See on your wall" button. The store setting, under WooCommerce → seeonwall.com, decides what "Follow the store setting" means.', 'seeonwall-for-woocommerce' ),
 			)
 		);
 

@@ -13,17 +13,17 @@
   "connect": {
     "heroTitle": "See every poster on the wall — before they buy.",
     "heroSub": "Shoppers preview any poster at true-to-scale on their own wall, right on your product pages. Less hesitation, fewer returns.",
-    "cta": "Connect to SeeOnWall",
+    "cta": "Connect to seeonwall.com",
     "ctaBusy": "Connecting…",
     "fineprint": "Free to start · no signup · no API keys to copy",
     "step1Title": "Connect this store",
     "step1Body": "One click proves you own the domain and provisions a free account.",
     "step2Title": "We’ll check which products are ready",
-    "step2Body": "SeeOnWall reads each product’s size and image and tells you which ones can show the “See on your wall” button.",
+    "step2Body": "seeonwall.com reads each product’s size and image and tells you which ones can show the “See on your wall” button.",
     "step3Title": "Buyers commit with confidence",
     "step3Body": "Seeing the real scale on their wall turns browsers into confident buyers.",
     "privacy": "On connect, your store URL and the connecting admin’s email are shared to provision the account — the email is used only for account notifications and billing, never shown to shoppers. Product images and sizes are sent to render previews — never customer data. <a>Privacy policy ↗</a>",
-    "linkExisting": "Already have a SeeOnWall account? Connect this store to it",
+    "linkExisting": "Already have a seeonwall.com account? Connect this store to it",
     "linkWaitingTitle": "Waiting for your approval",
     "linkWaitingBody": "A tab opened on seeonwall.com. Sign in there and approve this store — this page finishes the connection on its own.",
     "linkReopen": "Open the approval page again",
@@ -40,7 +40,7 @@
   },
   "rebind": {
     "title": "Reconnect this store",
-    "body": "This site’s URL no longer matches the domain SeeOnWall connected to ({{siteUrl}}). Reconnect to keep the preview button working.",
+    "body": "This site’s URL no longer matches the domain seeonwall.com connected to ({{siteUrl}}). Reconnect to keep the preview button working.",
     "cta": "Reconnect",
     "ctaBusy": "Reconnecting…"
   },
@@ -80,8 +80,8 @@
     "label": "Show the button on",
     "optionAllWithSize": "All products where a size can be found",
     "optionCustomField": "Only products with the preview enabled",
-    "customFieldHint": "The button appears only on products where it’s switched on — in the product editor, under Product data → SeeOnWall, choose “Always show”. Quick edit, bulk edit and the “SeeOnWall preview” CSV column set the same thing for many products at once. Switching a product on does not give it a size: it still needs one from Poster size below, or it shows no button.",
-    "allWithSizeHint": "Every product SeeOnWall can find a size for gets the button — nothing to set per product. Poster size, just below, decides where that size is read from; a product whose size cannot be found shows no button. To take the button off a single product, open it and set Product data → SeeOnWall → Wall preview to “Never show”."
+    "customFieldHint": "The button appears only on products where it’s switched on — in the product editor, under Product data → seeonwall.com, choose “Always show”. Quick edit, bulk edit and the “seeonwall.com preview” CSV column set the same thing for many products at once. Switching a product on does not give it a size: it still needs one from Poster size below, or it shows no button.",
+    "allWithSizeHint": "Every product seeonwall.com can find a size for gets the button — nothing to set per product. Poster size, just below, decides where that size is read from; a product whose size cannot be found shows no button. To take the button off a single product, open it and set Product data → seeonwall.com → Wall preview to “Never show”."
   },
   "size": {
     "eyebrow": "Poster size",
@@ -91,13 +91,13 @@
     "optionPageFieldOnly": "The size field on the product page, only",
     "orderIntro": "The first of these that a product has is the size the preview draws:",
     "orderVariations": "The dimensions of the variation the shopper picked.",
-    "orderList": "The list under Product data → SeeOnWall → Print sizes.",
+    "orderList": "The list under Product data → seeonwall.com → Print sizes.",
     "orderPageField": "The size field on the product page.",
     "orderDimensions": "Product data → Shipping → Dimensions.",
     "orderDimensionsFallback": "Product data → Shipping → Dimensions — only when no size field can be read.",
     "orderNone": "A product with none of these shows no button: the preview needs a real size to draw the print at true scale.",
-    "pageFieldHint": "The size dropdown on your product pages is found on its own — nothing to set per product. An option counts as a size when it reads like <code>60x40cm</code>, <code>18x24in</code> or <code>A4</code>; a price after it makes no difference. The preview opens at the size the shopper has selected, or the smallest one until they pick.",
-    "pageFieldOnlyHint": "Pick this when your Shipping → Dimensions measure the tube or the mailer the print is posted in rather than the print itself. Variation dimensions are left out for the same reason, so a list under Product data → SeeOnWall → Print sizes is the only size you can give a product here. A product whose size field cannot be read shows no button — no preview is better than one at the wrong size.",
+    "pageFieldHint": "The size dropdown on your product pages is found on its own — nothing to set per product. An option counts as a size when it reads like <code>60x40cm</code>, <code>18x24in</code> or <code>A4</code>; a price after it makes no difference. The preview opens at the size the shopper has selected, or the middle one until they pick.",
+    "pageFieldOnlyHint": "Pick this when your Shipping → Dimensions measure the tube or the mailer the print is posted in rather than the print itself. Variation dimensions are left out for the same reason, so a list under Product data → seeonwall.com → Print sizes is the only size you can give a product here. A product whose size field cannot be read shows no button — no preview is better than one at the wrong size.",
     "selectorLabel": "Size field (optional)",
     "selectorPlaceholder": "Found automatically when empty",
     "selectorHint": "Leave this empty — the size field is found on its own. Fill it in only if the button offers the wrong sizes or none at all, which happens when a page has more than one dropdown that looks like sizes. It takes a CSS selector, such as <code>select[name=\"size\"]</code> — whoever built your theme can give you the right one, and the browser console on a product page tells them what went wrong."
@@ -157,7 +157,7 @@
     "shapeGlyph": "Icon and text",
     "shapeIcon": "Icon only",
     "shapeHint": "Solid and Outline show the full label. Icon and text is the label with a small mark; Icon only is the mark alone, and the button text stays as the tooltip and for screen readers. The color settings below follow the shape you pick.",
-    "framePresetsHint": "Frames your shop sells are set up in the SeeOnWall dashboard, and the preview shows them in place of our generic colours.",
+    "framePresetsHint": "Frames your shop sells are set up in the seeonwall.com dashboard, and the preview shows them in place of our generic colours.",
     "framePresetsCta": "Manage frames"
   },
   "cataloguePreview": {
@@ -169,7 +169,7 @@
     "archives": "The shop page and category, tag and attribute archives",
     "search": "Search results",
     "pages": "Product grids on other pages (homepage, landing pages, posts)",
-    "placementHint": "The icon appears only for shoppers who already have a wall set up, and only on products SeeOnWall can size without opening the product page. If Poster size reads a field on the product page, that leaves the products with a Print sizes list or variation dimensions — a card has no size field on it.",
+    "placementHint": "The icon appears only for shoppers who already have a wall set up, and only on products seeonwall.com can size without opening the product page. If Poster size reads a field on the product page, that leaves the products with a Print sizes list or variation dimensions — a card has no size field on it.",
     "iconPosition": "Icon position on the product card",
     "iconPositionHint": "Pick the corner your theme leaves free. A wishlist heart, a sale badge or a quick-add button in the same corner would hide the icon.",
     "diagramAlt": "A product card with the fast wall preview icon in the chosen corner",
@@ -186,8 +186,8 @@
     "label": "Use for the poster preview",
     "optionFirstImage": "Use the product’s first image",
     "optionCustomField": "Only an image chosen per product",
-    "customFieldHint": "Only an image chosen under Product data → SeeOnWall is used for the preview — the product’s image gallery is ignored entirely. Pick it from the media library there, paste an image URL, or fill the “SeeOnWall image” CSV column. A product with no image chosen shows no button.",
-    "firstImageHint": "By default, the product’s image is used for the wall preview. Any product can override it under Product data → SeeOnWall — useful when the product photo isn’t a clean flat shot of the print (e.g. a framed mockup or a room scene), where you can also mark the artwork inside the mockup.",
+    "customFieldHint": "Only an image chosen under Product data → seeonwall.com is used for the preview — the product’s image gallery is ignored entirely. Pick it from the media library there, paste an image URL, or fill the “seeonwall.com image” CSV column. A product with no image chosen shows no button.",
+    "firstImageHint": "By default, the product’s image is used for the wall preview. Any product can override it under Product data → seeonwall.com — useful when the product photo isn’t a clean flat shot of the print (e.g. a framed mockup or a room scene), where you can also mark the artwork inside the mockup.",
     "fitLabel": "Fit to size",
     "fitCover": "Crop to size",
     "fitStretch": "Stretch to size",
@@ -197,7 +197,7 @@
   "footer": {
     "privacy": "Product images and sizes are sent to seeonwall.com to render previews — never customer data. Your admin email is used only for account notifications and billing. <a>Privacy policy ↗</a>",
     "disconnect": "Disconnect this store",
-    "disconnectConfirm": "Disconnect this store from SeeOnWall? The storefront button will stop appearing."
+    "disconnectConfirm": "Disconnect this store from seeonwall.com? The storefront button will stop appearing."
   },
   "errors": {
     "popupBlocked": "Your browser blocked the new tab. Allow pop-ups for this site and try again.",
@@ -205,11 +205,11 @@
     "invalidRadius": "Corner radius must be 0 or greater.",
     "invalidFrameWidth": "Frame width must be between 0 and 10 cm. Use 0 for no frame.",
     "invalidButtonText": "The {{field}} must be 120 characters or fewer.",
-    "connect": "Could not connect to SeeOnWall.",
+    "connect": "Could not connect to seeonwall.com.",
     "disconnect": "Could not disconnect.",
     "rebind": "Could not reconnect this domain.",
     "saveButtonSettings": "Could not save button settings.",
-    "loadAccount": "Failed to load SeeOnWall account data.",
+    "loadAccount": "Failed to load seeonwall.com account data.",
     "checkout": "Could not start checkout.",
     "portal": "Could not open the subscription portal.",
     "dashboard": "Could not open the dashboard.",
@@ -235,7 +235,7 @@
       "pending": "Your change takes effect when you update the product.",
       "goToUpdate": "Go to the Update button",
       "reason": {
-        "not_connected": "Your store isn’t connected to SeeOnWall yet.",
+        "not_connected": "Your store isn’t connected to seeonwall.com yet.",
         "disabled": "The button is switched off for this product.",
         "not_opted_in": "Your store shows the button only on products where it’s switched on, and it isn’t on here yet.",
         "no_image": "There’s no image to preview.",
@@ -251,7 +251,7 @@
       "fail": "needs attention",
       "connected": {
         "label": "Store connected",
-        "ok": "Connected to SeeOnWall.",
+        "ok": "Connected to seeonwall.com.",
         "fail": "Not connected yet.",
         "action": "Connect"
       },
@@ -281,7 +281,7 @@
         "pageIgnoresDimensions": "Its {{size}} under Shipping → Dimensions is not used for the preview.",
         "noneSimple": "No size yet. Enter the print’s width and height under Shipping → Dimensions.",
         "noneVariable": "No size yet. Enter each print size as the width and height of its variation.",
-        "pageHint": "If your sizes live in an add-on’s field on the product page instead, set Poster size to read it there in the SeeOnWall settings.",
+        "pageHint": "If your sizes live in an add-on’s field on the product page instead, set Poster size to read it there in the seeonwall.com settings.",
         "goShipping": "Go to Shipping",
         "goVariations": "Go to Variations",
         "declaredOne": "{{size}}, set on this tab.",
@@ -372,7 +372,7 @@
       "fixed": "Sold in {{name}} — the preview opens with that frame.",
       "varies": "Changes with the variation: {{names}}. The preview follows the shopper’s choice.",
       "none": "No frame matched. Name a product attribute value after one of your frames — {{names}} — and the preview opens in it.",
-      "noCatalogue": "Your shop has no frames yet. Add them in the SeeOnWall dashboard, then name a product attribute value after one.",
+      "noCatalogue": "Your shop has no frames yet. Add them in the seeonwall.com dashboard, then name a product attribute value after one.",
       "manage": "Manage frames"
     },
     "offers": {
@@ -505,7 +505,7 @@
     "viewLabel": "Product views",
     "bulk": {
       "heading": "Bulk dimension actions",
-      "intro": "Review and update saved SeeOnWall print dimensions across selected products. WooCommerce shipping dimensions are never changed.",
+      "intro": "Review and update saved seeonwall.com print dimensions across selected products. WooCommerce shipping dimensions are never changed.",
       "dimensionFilter": "Saved dimensions",
       "dimensionPresent": "Dimensions present",
       "dimensionMissing": "Specific dimension missing",
@@ -564,7 +564,7 @@
         "skipped": "Skipped"
       },
       "source": {
-        "declared": "Saved SeeOnWall list",
+        "declared": "Saved seeonwall.com list",
         "variations": "Product variations",
         "dimensions": "WooCommerce dimensions",
         "dimensions_fallback": "WooCommerce dimensions (fallback)",
@@ -604,6 +604,22 @@
       "editFrame": "{{frame}} — see the frame of {{name}}",
       "saveAndNext": "Save & next issue",
       "next": "Next issue"
+    },
+    "mockup": {
+      "action": "Apply artwork area to the same mockup",
+      "title": "Same mockup as {{name}}",
+      "intro": "Finds the products whose image uses the same mockup: the same border and background around the artwork, with the artwork in the same place. The artwork area of this product is then set on the products you select.",
+      "scanning": "Checking images: {{checked}} of {{total}}",
+      "notTemplate": "This image has no plain border around the artwork, so other images cannot be matched to it.",
+      "scanFailed": "Could not load the products.",
+      "found": "Products with the same mockup: {{n}}",
+      "alreadySet": "has its own artwork area",
+      "unreadable": "Images that could not be read: {{n}}",
+      "apply": "Apply to selected ({{n}})",
+      "changed": "Products updated: {{n}}.",
+      "skipped": "Skipped because the image changed: {{n}}.",
+      "failed": "Saving failed. Products updated before the error: {{n}}.",
+      "notReadable": "The browser could not read this image. An image on another website can only be read when that website allows it (CORS). Upload the image to the Media Library and select it there."
     }
   }
 }

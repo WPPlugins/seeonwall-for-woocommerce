@@ -20,7 +20,7 @@
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: SeeOnWall for WooCommerce 1.22.0\n"
+"Project-Id-Version: seeonwall.com for WooCommerce 1.22.0\n"
 "Report-Msgid-Bugs-To: https://seeonwall.com\n"
 "POT-Creation-Date: 2026-09-10 23:50+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -33,17 +33,17 @@ msgstr ""
 "X-Domain: seeonwall-for-woocommerce\n"
 
 #: seeonwall-for-woocommerce.php:99
-msgid "SeeOnWall requires WooCommerce to be installed and active."
+msgid "seeonwall.com requires WooCommerce to be installed and active."
 msgstr ""
 
 #: includes/class-seeonwall-account-api.php:222
-msgid "Not connected to SeeOnWall."
+msgid "Not connected to seeonwall.com."
 msgstr ""
 
 #. translators: %d: HTTP status code
 #: includes/class-seeonwall-api.php:134
 #, php-format
-msgid "SeeOnWall backend request failed (HTTP %d)."
+msgid "seeonwall.com backend request failed (HTTP %d)."
 msgstr ""
 
 #: includes/class-seeonwall-connect.php:173
@@ -67,13 +67,13 @@ msgstr ""
 
 #: includes/class-seeonwall-connect.php:358
 msgid ""
-"That SeeOnWall account has reached the number of stores its plan allows. "
+"That seeonwall.com account has reached the number of stores its plan allows. "
 "Connect again and replace one of its stores with this one."
 msgstr ""
 
 #: includes/class-seeonwall-connect.php:359
 msgid ""
-"This store is still connected to another SeeOnWall account. Disconnect it "
+"This store is still connected to another seeonwall.com account. Disconnect it "
 "there first."
 msgstr ""
 
@@ -111,7 +111,7 @@ msgid "Every dimension needs a positive width and height."
 msgstr ""
 
 #: includes/class-seeonwall-elementor-widget.php:33
-msgid "SeeOnWall button"
+msgid "seeonwall.com button"
 msgstr ""
 
 #: includes/class-seeonwall-elementor-widget.php:70
@@ -130,7 +130,7 @@ msgstr ""
 
 #: includes/class-seeonwall-elementor-widget.php:105
 msgid ""
-"SeeOnWall button — shown on the storefront for the product being viewed, "
+"seeonwall.com button — shown on the storefront for the product being viewed, "
 "when it has an image and a size."
 msgstr ""
 
@@ -141,7 +141,7 @@ msgstr ""
 
 #: includes/class-seeonwall-privacy.php:42
 msgid ""
-"This plugin connects your store to SeeOnWall, a hosted service that draws "
+"This plugin connects your store to seeonwall.com, a hosted service that draws "
 "your posters on a photo of the shopper's own wall. The plugin itself stores "
 "no personal data and sets no cookies, but it loads the viewer from "
 "seeonwall.com on your product pages, and shoppers who use the viewer send "
@@ -152,7 +152,7 @@ msgstr ""
 
 #: includes/class-seeonwall-privacy.php:46
 msgid ""
-"SeeOnWall acts as a processor for the wall photos your shoppers upload. "
+"seeonwall.com acts as a processor for the wall photos your shoppers upload. "
 "Depending on where you and your shoppers are, you may need a data processing "
 "agreement with the service and an entry for it in your record of processing "
 "activities."
@@ -165,7 +165,7 @@ msgstr ""
 #: includes/class-seeonwall-privacy.php:52
 msgid ""
 "Our product pages offer a \"See on your wall\" preview, provided by "
-"SeeOnWall (seeonwall.com). To make the preview work, your browser loads a "
+"seeonwall.com. To make the preview work, your browser loads a "
 "script from seeonwall.com, and the poster image address and physical "
 "dimensions of the product you are looking at are passed to it. This happens "
 "on every product page that offers the preview, whether or not you open it."
@@ -173,10 +173,10 @@ msgstr ""
 
 #: includes/class-seeonwall-privacy.php:56
 msgid ""
-"If you open the preview, you interact with SeeOnWall directly rather than "
+"If you open the preview, you interact with seeonwall.com directly rather than "
 "with this store. You can either pick a stock room scene, which uploads "
 "nothing at all, or upload or take a photo of your own wall. A wall photo you "
-"upload is stored by SeeOnWall in a Cloudflare R2 bucket in the European "
+"upload is stored by seeonwall.com in a Cloudflare R2 bucket in the European "
 "Union and analysed by Google Vertex AI, through Google's EU Data Boundary "
 "endpoint, to find the corners of the wall so the poster can be drawn at the "
 "right size. The photo stays within the EU for its whole lifetime and is "
@@ -195,14 +195,14 @@ msgstr ""
 #: includes/class-seeonwall-privacy.php:66
 #, php-format
 msgid ""
-"What SeeOnWall collects and how long it keeps it is described in its privacy "
+"What seeonwall.com collects and how long it keeps it is described in its privacy "
 "policy at %1$s, and the companies it relies on to run the service are listed "
 "at %2$s."
 msgstr ""
 
 #: includes/class-seeonwall-privacy.php:73
 msgid ""
-"If you have connected the plugin to SeeOnWall, the email address of the "
+"If you have connected the plugin to seeonwall.com, the email address of the "
 "WordPress administrator who clicked Connect was sent to the service to "
 "create the account, and is used for account notices and billing. That is "
 "your data as the store owner, not your shoppers', so it does not belong in "
@@ -234,7 +234,7 @@ msgstr ""
 #: includes/class-seeonwall-settings.php:187
 #: includes/class-seeonwall-settings.php:188
 #: includes/class-seeonwall-settings.php:207
-msgid "SeeOnWall"
+msgid "seeonwall.com"
 msgstr ""
 
 #: includes/class-seeonwall-product-list.php:162
@@ -264,7 +264,7 @@ msgstr ""
 #: includes/class-seeonwall-product-panel.php:120
 msgid ""
 "Whether this product gets the \"See on your wall\" button. The store "
-"setting, under WooCommerce → SeeOnWall, decides what \"Follow the store "
+"setting, under WooCommerce → seeonwall.com, decides what \"Follow the store "
 "setting\" means."
 msgstr ""
 
@@ -370,6 +370,10 @@ msgstr ""
 msgid "Select between 1 and 100 products."
 msgstr ""
 
+#: includes/class-seeonwall-products-api.php
+msgid "The artwork area is not valid."
+msgstr ""
+
 #: includes/class-seeonwall-products-api.php:202
 msgid "Choose a valid wall preview state."
 msgstr ""
@@ -405,7 +409,7 @@ msgid "Connect"
 msgstr ""
 
 #: includes/class-seeonwall-settings.php:119
-msgid "SeeOnWall is active."
+msgid "seeonwall.com is active."
 msgstr ""
 
 #: includes/class-seeonwall-settings.php:120
@@ -415,7 +419,7 @@ msgid ""
 msgstr ""
 
 #: includes/class-seeonwall-settings.php:122
-msgid "Connect to SeeOnWall"
+msgid "Connect to seeonwall.com"
 msgstr ""
 
 #: includes/class-seeonwall-settings.php:124

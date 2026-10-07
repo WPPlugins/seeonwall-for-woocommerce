@@ -57,7 +57,7 @@
 					Placeholder,
 					{
 						icon: 'format-image',
-						label: __( 'SeeOnWall button', 'seeonwall-for-woocommerce' ),
+						label: __( 'seeonwall.com button', 'seeonwall-for-woocommerce' ),
 						instructions: body,
 					}
 				)

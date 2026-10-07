@@ -30,7 +30,7 @@ class SeeOnWall_Elementor_Widget extends \Elementor\Widget_Base {
 	 * @return string
 	 */
 	public function get_title() {
-		return __( 'SeeOnWall button', 'seeonwall-for-woocommerce' );
+		return __( 'seeonwall.com button', 'seeonwall-for-woocommerce' );
 	}
 
 	/**
@@ -102,7 +102,7 @@ class SeeOnWall_Elementor_Widget extends \Elementor\Widget_Base {
 		// Only in the editor: the storefront prints nothing for a product with no button.
 		if ( \Elementor\Plugin::$instance->editor->is_edit_mode() ) {
 			echo '<p class="seeonwall-elementor seeonwall-elementor--empty">'
-				. esc_html__( 'SeeOnWall button — shown on the storefront for the product being viewed, when it has an image and a size.', 'seeonwall-for-woocommerce' )
+				. esc_html__( 'seeonwall.com button — shown on the storefront for the product being viewed, when it has an image and a size.', 'seeonwall-for-woocommerce' )
 				. '</p>';
 		}
 	}

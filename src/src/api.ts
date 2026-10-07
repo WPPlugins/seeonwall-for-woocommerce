@@ -217,6 +217,14 @@ export function bulkProductPreview(productIds: number[], state: PreviewBulkState
   })
 }
 
+/** Set one artwork inset on many products. A product whose image is not `imageId` and `scanUrl` any more is skipped. */
+export function bulkProductInset(items: { id: number; imageId: number; scanUrl: string }[], inset: string) {
+  return wpFetch<{ changed: number; skipped: number }>('products/inset/bulk', {
+    method: 'POST',
+    body: JSON.stringify({ items, inset }),
+  })
+}
+
 /**
  * The counts per verdict. Each call resolves one more chunk of the catalogue server-side, so a
  * caller keeps calling until `complete` — see SeeOnWall_Products_Api::handle_summary().

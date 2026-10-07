@@ -529,3 +529,13 @@
 .seeonwall-quick-edit__tabs {
   margin-bottom: 12px;
 }
+
+.seeonwall-mockup__list label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.seeonwall-mockup__list img {
+  object-fit: cover;
+}

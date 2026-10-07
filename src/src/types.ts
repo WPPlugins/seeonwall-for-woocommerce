@@ -122,6 +122,8 @@ export interface ProductRow {
   declaredSizes?: DimensionSize[]
   /** Sizes a preset can be seeded from, in the store's unit, or null when there are none. */
   presetCandidate?: { source: string; sizes: DimensionSize[] } | null
+  /** The image the preview shows. `inset` is '' when no inset is used for it. */
+  poster?: { id: number; scanUrl: string; inset: string }
 }
 
 export interface ProductsPageResponse {

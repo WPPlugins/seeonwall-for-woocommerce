@@ -428,7 +428,7 @@ class SeeOnWall_Storefront {
 		// which one is selected — WooCommerce preselects a variation only when the merchant
 		// set default attributes, and variations.js reports that through `found_variation`
 		// on the form's own init. Naming a size here instead would preselect a pill the
-		// shopper never picked. The preview opens on the smallest size until they choose,
+		// shopper never picked. The preview opens on the middle size until they choose,
 		// which is the snippet's documented sizes-only behaviour.
 		if ( count( $size['sizes'] ) > 1 ) {
 			$sizes_csv = SeeOnWall_Variations::to_csv( $size['sizes'] );

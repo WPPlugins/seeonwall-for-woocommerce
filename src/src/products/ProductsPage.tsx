@@ -8,6 +8,7 @@ import { sizeWarnings } from '../product/shared/insetGeometry'
 import { BulkDimensionsPage } from './BulkDimensionsPage'
 import { TryItDialog } from './TryItDialog'
 import { QuickEditDialog, type QuickEditSection } from './QuickEditDialog'
+import { MockupMatchDialog } from './MockupMatchDialog'
 import { useProductList, useProductsSummary, VERDICTS } from './useProducts'
 
 /**
@@ -123,6 +124,7 @@ function ProductsOverview({ dimensionUnit }: Props) {
   const [savingId, setSavingId] = useState<number | null>(null)
   const [tryIt, setTryIt] = useState<ProductRow | null>(null)
   const [quickEdit, setQuickEdit] = useState<{ row: ProductRow; section: QuickEditSection } | null>(null)
+  const [mockup, setMockup] = useState<ProductRow & { poster: NonNullable<ProductRow['poster']> } | null>(null)
   const [saveError, setSaveError] = useState<string | null>(null)
   /** Kept in this browser only. */
   const [showWarnings, setShowWarnings] = useState(() => {
@@ -299,12 +301,23 @@ function ProductsOverview({ dimensionUnit }: Props) {
               onPreview={(enabled) => changePreview(row, enabled)}
               onTryIt={() => setTryIt(row)}
               onQuickEdit={(section) => setQuickEdit({ row, section })}
+              onMockup={row.poster?.inset ? () => setMockup({ ...row, poster: row.poster! }) : undefined}
             />
           ))}
         </tbody>
       </table>
 
       {tryIt && <TryItDialog row={tryIt} onClose={() => setTryIt(null)} />}
+      {mockup && (
+        <MockupMatchDialog
+          row={mockup}
+          onClose={() => setMockup(null)}
+          onApplied={() => {
+            reload()
+            refreshSummary()
+          }}
+        />
+      )}
       {quickEdit && (
         <QuickEditDialog
           key={`${quickEdit.row.id}-${quickEdit.section}`}
@@ -375,6 +388,7 @@ function ProductRowView({
   onPreview,
   onTryIt,
   onQuickEdit,
+  onMockup,
 }: {
   row: ProductRow
   unit: ReturnType<typeof displayUnit>
@@ -384,6 +398,8 @@ function ProductRowView({
   onPreview: (enabled: ProductPreviewState) => void
   onTryIt: () => void
   onQuickEdit: (section: QuickEditSection) => void
+  /** Opens the mockup match. Only given for a product whose image has an inset. */
+  onMockup?: () => void
 }) {
   const { t } = useTranslation()
   const selectId = `seeonwall-preview-${row.id}`
@@ -452,6 +468,12 @@ function ProductRowView({
               <button type="button" className="button-link" onClick={onTryIt}>
                 <span className="dashicons dashicons-visibility" aria-hidden="true" /> {t('products.tryIt')}
               </button>
+            </span>
+          )}
+          {onMockup && (
+            <span className="edit">
+              {' | '}
+              <button type="button" className="button-link" onClick={onMockup}>{t('products.mockup.action')}</button>
             </span>
           )}
         </div>

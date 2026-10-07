@@ -1,8 +1,25 @@
 == Changelog ==
 
-The full release history for SeeOnWall for WooCommerce. The current release is also listed in
+The full release history for seeonwall.com for WooCommerce. The current release is also listed in
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
+
+= 1.30.0 =
+* **Change: the plugin is now called seeonwall.com.** Its settings are under WooCommerce →
+  seeonwall.com, and each product has a seeonwall.com tab under Product data. Your settings and
+  products do not change. The product CSV columns keep their names: SeeOnWall preview, SeeOnWall
+  image, SeeOnWall artwork area and SeeOnWall sizes.
+* **New: apply an artwork area to every product with the same mockup.** Mark the artwork area on
+  one product, then use "Apply artwork area to the same mockup" on its row in WooCommerce →
+  seeonwall.com → Products. The plugin finds the products whose image has the same border and
+  background around the artwork, lists them for you to check, and sets the same area on the ones
+  you select. A product that has its own artwork area is listed but not selected. Images must be
+  in your media library, or on a site that allows other sites to read them. A product that shows
+  its gallery image gets that image set as its seeonwall.com image.
+* **Change: the preview opens on the middle size.** When a product is sold in several sizes and
+  the shopper has not picked one, the preview now opens on the middle size, not the smallest.
+  With an even number of sizes it opens on the smaller of the two middle ones. A default
+  variation you set in WooCommerce still decides the size.
 
 = 1.29.0 =
 * **New: crop or stretch the image to the print size.** When a product image and its print size

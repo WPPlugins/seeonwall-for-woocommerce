@@ -219,7 +219,7 @@ class SeeOnWall_Account_Api {
 	 * @return WP_REST_Response
 	 */
 	private static function not_connected() {
-		return new WP_REST_Response( array( 'message' => __( 'Not connected to SeeOnWall.', 'seeonwall-for-woocommerce' ) ), 400 );
+		return new WP_REST_Response( array( 'message' => __( 'Not connected to seeonwall.com.', 'seeonwall-for-woocommerce' ) ), 400 );
 	}
 
 	/**

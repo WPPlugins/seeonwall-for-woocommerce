@@ -39,21 +39,21 @@ class SeeOnWall_Privacy {
 	public static function add_privacy_policy_content() {
 		$content =
 			'<p class="privacy-policy-tutorial">'
-			. esc_html__( 'This plugin connects your store to SeeOnWall, a hosted service that draws your posters on a photo of the shopper\'s own wall. The plugin itself stores no personal data and sets no cookies, but it loads the viewer from seeonwall.com on your product pages, and shoppers who use the viewer send data to that service directly. The suggested text below covers what leaves your site and what the service does with it. Check it against the plan you are on and edit it to match how you describe other services in your policy.', 'seeonwall-for-woocommerce' )
+			. esc_html__( 'This plugin connects your store to seeonwall.com, a hosted service that draws your posters on a photo of the shopper\'s own wall. The plugin itself stores no personal data and sets no cookies, but it loads the viewer from seeonwall.com on your product pages, and shoppers who use the viewer send data to that service directly. The suggested text below covers what leaves your site and what the service does with it. Check it against the plan you are on and edit it to match how you describe other services in your policy.', 'seeonwall-for-woocommerce' )
 			. '</p>'
 
 			. '<p class="privacy-policy-tutorial">'
-			. esc_html__( 'SeeOnWall acts as a processor for the wall photos your shoppers upload. Depending on where you and your shoppers are, you may need a data processing agreement with the service and an entry for it in your record of processing activities.', 'seeonwall-for-woocommerce' )
+			. esc_html__( 'seeonwall.com acts as a processor for the wall photos your shoppers upload. Depending on where you and your shoppers are, you may need a data processing agreement with the service and an entry for it in your record of processing activities.', 'seeonwall-for-woocommerce' )
 			. '</p>'
 
 			. '<p><strong class="privacy-policy-tutorial">'
 			. esc_html__( 'Suggested text:', 'seeonwall-for-woocommerce' )
 			. ' </strong>'
-			. esc_html__( 'Our product pages offer a "See on your wall" preview, provided by SeeOnWall (seeonwall.com). To make the preview work, your browser loads a script from seeonwall.com, and the poster image address and physical dimensions of the product you are looking at are passed to it. This happens on every product page that offers the preview, whether or not you open it.', 'seeonwall-for-woocommerce' )
+			. esc_html__( 'Our product pages offer a "See on your wall" preview, provided by seeonwall.com. To make the preview work, your browser loads a script from seeonwall.com, and the poster image address and physical dimensions of the product you are looking at are passed to it. This happens on every product page that offers the preview, whether or not you open it.', 'seeonwall-for-woocommerce' )
 			. '</p>'
 
 			. '<p>'
-			. esc_html__( 'If you open the preview, you interact with SeeOnWall directly rather than with this store. You can either pick a stock room scene, which uploads nothing at all, or upload or take a photo of your own wall. A wall photo you upload is stored by SeeOnWall in a Cloudflare R2 bucket in the European Union and analysed by Google Vertex AI, through Google\'s EU Data Boundary endpoint, to find the corners of the wall so the poster can be drawn at the right size. The photo stays within the EU for its whole lifetime and is never used to train models.', 'seeonwall-for-woocommerce' )
+			. esc_html__( 'If you open the preview, you interact with seeonwall.com directly rather than with this store. You can either pick a stock room scene, which uploads nothing at all, or upload or take a photo of your own wall. A wall photo you upload is stored by seeonwall.com in a Cloudflare R2 bucket in the European Union and analysed by Google Vertex AI, through Google\'s EU Data Boundary endpoint, to find the corners of the wall so the poster can be drawn at the right size. The photo stays within the EU for its whole lifetime and is never used to train models.', 'seeonwall-for-woocommerce' )
 			. '</p>'
 
 			. '<p>'
@@ -63,16 +63,16 @@ class SeeOnWall_Privacy {
 			. '<p>'
 			. sprintf(
 				/* translators: 1: privacy policy URL, 2: sub-processor list URL. */
-				esc_html__( 'What SeeOnWall collects and how long it keeps it is described in its privacy policy at %1$s, and the companies it relies on to run the service are listed at %2$s.', 'seeonwall-for-woocommerce' ),
+				esc_html__( 'What seeonwall.com collects and how long it keeps it is described in its privacy policy at %1$s, and the companies it relies on to run the service are listed at %2$s.', 'seeonwall-for-woocommerce' ),
 				'<a href="https://seeonwall.com/privacy">https://seeonwall.com/privacy</a>',
 				'<a href="https://seeonwall.com/subprocessors">https://seeonwall.com/subprocessors</a>'
 			)
 			. '</p>'
 
 			. '<p class="privacy-policy-tutorial">'
-			. esc_html__( 'If you have connected the plugin to SeeOnWall, the email address of the WordPress administrator who clicked Connect was sent to the service to create the account, and is used for account notices and billing. That is your data as the store owner, not your shoppers\', so it does not belong in the text above.', 'seeonwall-for-woocommerce' )
+			. esc_html__( 'If you have connected the plugin to seeonwall.com, the email address of the WordPress administrator who clicked Connect was sent to the service to create the account, and is used for account notices and billing. That is your data as the store owner, not your shoppers\', so it does not belong in the text above.', 'seeonwall-for-woocommerce' )
 			. '</p>';
 
-		wp_add_privacy_policy_content( 'SeeOnWall', wp_kses_post( $content ) );
+		wp_add_privacy_policy_content( 'seeonwall.com', wp_kses_post( $content ) );
 	}
 }

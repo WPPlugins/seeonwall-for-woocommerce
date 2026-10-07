@@ -3,7 +3,7 @@
 	"apiVersion": 3,
 	"name": "seeonwall/button",
 	"version": "1.22.1",
-	"title": "SeeOnWall button",
+	"title": "seeonwall.com button",
 	"category": "woocommerce",
 	"icon": "format-image",
 	"description": "The “See on your wall” button for the product of the page — for block product templates in the Site Editor, and for any page that names a product.",

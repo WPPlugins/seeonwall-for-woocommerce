@@ -131,7 +131,7 @@ class SeeOnWall_Api {
 				'seeonwall_http_' . $status,
 				sprintf(
 					/* translators: %d: HTTP status code */
-					__( 'SeeOnWall backend request failed (HTTP %d).', 'seeonwall-for-woocommerce' ),
+					__( 'seeonwall.com backend request failed (HTTP %d).', 'seeonwall-for-woocommerce' ),
 					$status
 				),
 				array(
@@ -178,7 +178,7 @@ class SeeOnWall_Api {
 				return new WP_Error(
 					'seeonwall_bad_response',
 					// Not shown to the merchant: the REST handlers answer with their own message.
-					'SeeOnWall backend response is not complete.',
+					'seeonwall.com backend response is not complete.',
 					array( 'status' => 502 )
 				);
 			}

@@ -13,17 +13,17 @@
   "connect": {
     "heroTitle": "Mira cada lámina en la pared — antes de que compren.",
     "heroSub": "Tus clientes ven cualquier lámina a tamaño real en su propia pared, en las mismas páginas de producto. Menos dudas, menos devoluciones.",
-    "cta": "Conectar con SeeOnWall",
+    "cta": "Conectar con seeonwall.com",
     "ctaBusy": "Conectando…",
     "fineprint": "Empieza gratis · sin registro · sin claves de API que copiar",
     "step1Title": "Conecta esta tienda",
     "step1Body": "Un clic demuestra que el dominio es tuyo y crea una cuenta gratuita.",
     "step2Title": "Comprobaremos qué productos están listos",
-    "step2Body": "SeeOnWall lee el tamaño y la imagen de cada producto y te dice en cuáles puede aparecer el botón «Ver en tu pared».",
+    "step2Body": "seeonwall.com lee el tamaño y la imagen de cada producto y te dice en cuáles puede aparecer el botón «Ver en tu pared».",
     "step3Title": "Compran con confianza",
     "step3Body": "Ver el tamaño real en su propia pared convierte a quien solo mira en alguien que compra con seguridad.",
     "privacy": "Al conectar se comparten la URL de tu tienda y el correo del administrador que conecta para crear la cuenta — ese correo se usa solo para avisos de cuenta y facturación, y nunca se muestra a los clientes. Las imágenes y medidas de los productos se envían para generar las vistas previas — nunca datos de clientes. <a>Política de privacidad ↗</a>",
-    "linkExisting": "¿Ya tienes una cuenta de SeeOnWall? Conecta esta tienda a ella",
+    "linkExisting": "¿Ya tienes una cuenta de seeonwall.com? Conecta esta tienda a ella",
     "linkWaitingTitle": "Esperando tu aprobación",
     "linkWaitingBody": "Se ha abierto una pestaña en seeonwall.com. Inicia sesión allí y aprueba esta tienda: esta página termina la conexión sola.",
     "linkReopen": "Volver a abrir la página de aprobación",
@@ -40,7 +40,7 @@
   },
   "rebind": {
     "title": "Vuelve a conectar esta tienda",
-    "body": "La URL de este sitio ya no coincide con el dominio con el que se conectó SeeOnWall ({{siteUrl}}). Vuelve a conectar para que el botón de vista previa siga funcionando.",
+    "body": "La URL de este sitio ya no coincide con el dominio con el que se conectó seeonwall.com ({{siteUrl}}). Vuelve a conectar para que el botón de vista previa siga funcionando.",
     "cta": "Volver a conectar",
     "ctaBusy": "Reconectando…"
   },
@@ -80,8 +80,8 @@
     "label": "Mostrar el botón en",
     "optionAllWithSize": "Todos los productos cuya medida se puede encontrar",
     "optionCustomField": "Solo los productos con la vista previa activada",
-    "customFieldHint": "El botón aparece solo en los productos donde está activado: en el editor de producto, en Datos del producto → SeeOnWall, elige «Mostrar siempre». La edición rápida, la edición en lote y la columna CSV «SeeOnWall preview» establecen lo mismo para muchos productos a la vez. Activar un producto no le da una medida: sigue necesitando una de Tamaño del póster, más abajo, o no muestra botón.",
-    "allWithSizeHint": "Todo producto al que SeeOnWall pueda encontrarle una medida recibe el botón — no hay nada que configurar por producto. Tamaño del póster, justo debajo, decide de dónde se lee esa medida; un producto cuya medida no se encuentra no muestra botón. Para quitar el botón de un solo producto, ábrelo y pon Datos del producto → SeeOnWall → Vista previa en la pared en “No mostrar nunca”."
+    "customFieldHint": "El botón aparece solo en los productos donde está activado: en el editor de producto, en Datos del producto → seeonwall.com, elige «Mostrar siempre». La edición rápida, la edición en lote y la columna CSV «seeonwall.com preview» establecen lo mismo para muchos productos a la vez. Activar un producto no le da una medida: sigue necesitando una de Tamaño del póster, más abajo, o no muestra botón.",
+    "allWithSizeHint": "Todo producto al que seeonwall.com pueda encontrarle una medida recibe el botón — no hay nada que configurar por producto. Tamaño del póster, justo debajo, decide de dónde se lee esa medida; un producto cuya medida no se encuentra no muestra botón. Para quitar el botón de un solo producto, ábrelo y pon Datos del producto → seeonwall.com → Vista previa en la pared en “No mostrar nunca”."
   },
   "size": {
     "eyebrow": "Tamaño del póster",
@@ -91,13 +91,13 @@
     "optionPageFieldOnly": "Solo el campo de tamaño de la página del producto",
     "orderIntro": "La primera de estas que tenga el producto es la medida que dibuja la vista previa:",
     "orderVariations": "Las dimensiones de la variación que eligió el comprador.",
-    "orderList": "La lista en Datos del producto → SeeOnWall → Medidas de impresión.",
+    "orderList": "La lista en Datos del producto → seeonwall.com → Medidas de impresión.",
     "orderPageField": "El campo de medida en la página del producto.",
     "orderDimensions": "Datos del producto → Envío → Dimensiones.",
     "orderDimensionsFallback": "Datos del producto → Envío → Dimensiones — solo cuando no se puede leer ningún campo de medida.",
     "orderNone": "Un producto sin ninguna de ellas no muestra botón: la vista previa necesita una medida real para dibujar la lámina a escala.",
-    "pageFieldHint": "El desplegable de tamaños de tus páginas de producto se encuentra solo — no hay nada que configurar por producto. Una opción cuenta como medida cuando se lee como <code>60x40cm</code>, <code>18x24in</code> o <code>A4</code>; un precio después no cambia nada. La vista previa abre en la medida seleccionada, y en la más pequeña hasta que elijan.",
-    "pageFieldOnlyHint": "Elige esto cuando tus dimensiones de Envío midan el tubo o el embalaje en que se envía la lámina, y no la lámina. Las dimensiones de las variaciones se omiten por el mismo motivo, así que una lista en Datos del producto → SeeOnWall → Tamaños de la lámina es la única medida que puedes darle aquí a un producto. Un producto cuyo campo de tamaño no se puede leer no muestra botón: mejor ninguna vista previa que una con la medida equivocada.",
+    "pageFieldHint": "El desplegable de tamaños de tus páginas de producto se encuentra solo — no hay nada que configurar por producto. Una opción cuenta como medida cuando se lee como <code>60x40cm</code>, <code>18x24in</code> o <code>A4</code>; un precio después no cambia nada. La vista previa abre en la medida seleccionada, y en la del medio hasta que elijan.",
+    "pageFieldOnlyHint": "Elige esto cuando tus dimensiones de Envío midan el tubo o el embalaje en que se envía la lámina, y no la lámina. Las dimensiones de las variaciones se omiten por el mismo motivo, así que una lista en Datos del producto → seeonwall.com → Tamaños de la lámina es la única medida que puedes darle aquí a un producto. Un producto cuyo campo de tamaño no se puede leer no muestra botón: mejor ninguna vista previa que una con la medida equivocada.",
     "selectorLabel": "Campo de tamaño (opcional)",
     "selectorPlaceholder": "Vacío: se busca automáticamente",
     "selectorHint": "Déjalo vacío: el campo de tamaño se encuentra solo. Rellénalo solo si el botón ofrece medidas equivocadas o ninguna, lo que ocurre cuando una página tiene más de un desplegable que parece de tamaños. Admite un selector CSS, por ejemplo <code>select[name=\"size\"]</code>: quien hizo tu tema puede darte el correcto, y la consola del navegador en una página de producto le dice qué ha fallado."
@@ -157,7 +157,7 @@
     "shapeGlyph": "Icono y texto",
     "shapeIcon": "Solo icono",
     "shapeHint": "Sólido y Contorno muestran la etiqueta completa. Icono y texto es la etiqueta con un icono pequeño; Solo icono es el icono a secas, y el texto del botón se mantiene como información sobre herramientas y para lectores de pantalla. Los ajustes de color de abajo siguen la forma que elijas.",
-    "framePresetsHint": "Los marcos que vende tu tienda se configuran en el panel de SeeOnWall, y la vista previa los muestra en lugar de nuestros colores genéricos.",
+    "framePresetsHint": "Los marcos que vende tu tienda se configuran en el panel de seeonwall.com, y la vista previa los muestra en lugar de nuestros colores genéricos.",
     "framePresetsCta": "Gestionar marcos"
   },
   "cataloguePreview": {
@@ -169,7 +169,7 @@
     "archives": "La página de la tienda y los archivos de categoría, etiqueta y atributo",
     "search": "Resultados de búsqueda",
     "pages": "Cuadrículas de productos en otras páginas (inicio, páginas de destino, entradas)",
-    "placementHint": "El icono solo aparece a los compradores que ya tienen una pared configurada, y solo en los productos a los que SeeOnWall puede dar una medida sin abrir la página de producto. Si Tamaño del póster lee un campo de la página de producto, quedan los productos con una lista de Tamaños de la lámina o con dimensiones de variación: una ficha no tiene campo de tamaño.",
+    "placementHint": "El icono solo aparece a los compradores que ya tienen una pared configurada, y solo en los productos a los que seeonwall.com puede dar una medida sin abrir la página de producto. Si Tamaño del póster lee un campo de la página de producto, quedan los productos con una lista de Tamaños de la lámina o con dimensiones de variación: una ficha no tiene campo de tamaño.",
     "iconPosition": "Posición del icono en la ficha de producto",
     "iconPositionHint": "Elige la esquina que tu tema deja libre. Un corazón de lista de deseos, una insignia de oferta o un botón de compra rápida en la misma esquina taparían el icono.",
     "diagramAlt": "Una ficha de producto con el icono de vista previa rápida en la esquina elegida",
@@ -186,8 +186,8 @@
     "label": "Usar para la vista previa",
     "optionFirstImage": "Usar la primera imagen del producto",
     "optionCustomField": "Solo una imagen elegida por producto",
-    "customFieldHint": "Para la vista previa se usa únicamente una imagen elegida en Datos del producto → SeeOnWall; la galería del producto se ignora por completo. Elígela allí desde la biblioteca de medios, pega la URL de una imagen o rellena la columna CSV «SeeOnWall image». Un producto sin imagen elegida no muestra el botón.",
-    "firstImageHint": "Por defecto, la vista previa en la pared usa la imagen del producto. Cualquier producto puede sustituirla en Datos del producto → SeeOnWall, útil cuando la foto del producto no es una toma limpia y plana de la lámina (p. ej. un mockup enmarcado o una escena de habitación); allí también puedes marcar la obra dentro del mockup.",
+    "customFieldHint": "Para la vista previa se usa únicamente una imagen elegida en Datos del producto → seeonwall.com; la galería del producto se ignora por completo. Elígela allí desde la biblioteca de medios, pega la URL de una imagen o rellena la columna CSV «seeonwall.com image». Un producto sin imagen elegida no muestra el botón.",
+    "firstImageHint": "Por defecto, la vista previa en la pared usa la imagen del producto. Cualquier producto puede sustituirla en Datos del producto → seeonwall.com, útil cuando la foto del producto no es una toma limpia y plana de la lámina (p. ej. un mockup enmarcado o una escena de habitación); allí también puedes marcar la obra dentro del mockup.",
     "fitLabel": "Ajuste al tamaño",
     "fitCover": "Recortar al tamaño",
     "fitStretch": "Estirar al tamaño",
@@ -197,7 +197,7 @@
   "footer": {
     "privacy": "Las imágenes y medidas de los productos se envían a seeonwall.com para generar las vistas previas — nunca datos de clientes. Tu correo de administración se usa solo para avisos de cuenta y facturación. <a>Política de privacidad ↗</a>",
     "disconnect": "Desconectar esta tienda",
-    "disconnectConfirm": "¿Desconectar esta tienda de SeeOnWall? El botón dejará de aparecer en la tienda."
+    "disconnectConfirm": "¿Desconectar esta tienda de seeonwall.com? El botón dejará de aparecer en la tienda."
   },
   "errors": {
     "popupBlocked": "Tu navegador bloqueó la nueva pestaña. Permite las ventanas emergentes para este sitio e inténtalo de nuevo.",
@@ -205,11 +205,11 @@
     "invalidRadius": "El radio de esquina debe ser de 0 píxeles o más.",
     "invalidFrameWidth": "El ancho del marco debe estar entre 0 y 10 cm. Usa 0 para no poner marco.",
     "invalidButtonText": "El campo {{field}} debe tener 120 caracteres o menos.",
-    "connect": "No se ha podido conectar con SeeOnWall.",
+    "connect": "No se ha podido conectar con seeonwall.com.",
     "disconnect": "No se ha podido desconectar.",
     "rebind": "No se ha podido reconectar este dominio.",
     "saveButtonSettings": "No se han podido guardar los ajustes del botón.",
-    "loadAccount": "No se han podido cargar los datos de la cuenta de SeeOnWall.",
+    "loadAccount": "No se han podido cargar los datos de la cuenta de seeonwall.com.",
     "checkout": "No se ha podido iniciar el pago.",
     "portal": "No se ha podido abrir el portal de suscripción.",
     "dashboard": "No se ha podido abrir el panel.",
@@ -235,7 +235,7 @@
       "pending": "Tu cambio se aplicará cuando actualices el producto.",
       "goToUpdate": "Ir al botón Actualizar",
       "reason": {
-        "not_connected": "Tu tienda aún no está conectada a SeeOnWall.",
+        "not_connected": "Tu tienda aún no está conectada a seeonwall.com.",
         "disabled": "El botón está desactivado para este producto.",
         "not_opted_in": "Tu tienda muestra el botón solo en los productos donde está activado, y aquí aún no lo está.",
         "no_image": "No hay imagen para la vista previa.",
@@ -251,7 +251,7 @@
       "fail": "necesita atención",
       "connected": {
         "label": "Tienda conectada",
-        "ok": "Conectada a SeeOnWall.",
+        "ok": "Conectada a seeonwall.com.",
         "fail": "Aún no conectada.",
         "action": "Conectar"
       },
@@ -281,7 +281,7 @@
         "pageIgnoresDimensions": "Sus {{size}} de Envío → Dimensiones no se usan para la vista previa.",
         "noneSimple": "Aún no hay tamaño. Introduce el ancho y el alto de la lámina en Envío → Dimensiones.",
         "noneVariable": "Aún no hay tamaño. Introduce cada tamaño de lámina como ancho y alto de su variación.",
-        "pageHint": "Si tus tamaños están en el campo de un complemento en la página del producto, configura el Tamaño del póster en los ajustes de SeeOnWall para leerlo allí.",
+        "pageHint": "Si tus tamaños están en el campo de un complemento en la página del producto, configura el Tamaño del póster en los ajustes de seeonwall.com para leerlo allí.",
         "goShipping": "Ir a Envío",
         "goVariations": "Ir a Variaciones",
         "declaredOne": "{{size}}, definido en esta pestaña.",
@@ -372,7 +372,7 @@
       "fixed": "Se vende en {{name}}: la vista previa se abre con ese marco.",
       "varies": "Cambia con la variación: {{names}}. La vista previa sigue la elección del comprador.",
       "none": "Ningún marco coincide. Da a un valor de atributo del producto el nombre de uno de tus marcos ({{names}}) y la vista previa se abrirá con él.",
-      "noCatalogue": "Tu tienda aún no tiene marcos. Añádelos en el panel de SeeOnWall y luego da a un valor de atributo del producto el nombre de uno de ellos.",
+      "noCatalogue": "Tu tienda aún no tiene marcos. Añádelos en el panel de seeonwall.com y luego da a un valor de atributo del producto el nombre de uno de ellos.",
       "manage": "Gestionar marcos"
     },
     "offers": {
@@ -565,7 +565,7 @@
         "skipped": "Omitido"
       },
       "source": {
-        "declared": "Lista SeeOnWall guardada",
+        "declared": "Lista seeonwall.com guardada",
         "variations": "Variaciones",
         "dimensions": "Dimensiones WooCommerce",
         "dimensions_fallback": "Dimensiones WooCommerce (alternativa)",
@@ -605,6 +605,22 @@
       "editFrame": "{{frame}} — ver el marco de {{name}}",
       "saveAndNext": "Guardar y siguiente problema",
       "next": "Siguiente problema"
+    },
+    "mockup": {
+      "action": "Aplicar el área de la obra al mismo mockup",
+      "title": "Mismo mockup que {{name}}",
+      "intro": "Busca los productos cuya imagen usa el mismo mockup: el mismo borde y fondo alrededor de la obra, con la obra en el mismo lugar. El área de la obra de este producto se aplica después a los productos que selecciones.",
+      "scanning": "Comprobando imágenes: {{checked}} de {{total}}",
+      "notTemplate": "Esta imagen no tiene un borde liso alrededor de la obra, así que no se pueden emparejar otras imágenes con ella.",
+      "scanFailed": "No se pudieron cargar los productos.",
+      "found": "Productos con el mismo mockup: {{n}}",
+      "alreadySet": "tiene su propia área de la obra",
+      "unreadable": "Imágenes que no se pudieron leer: {{n}}",
+      "apply": "Aplicar a los seleccionados ({{n}})",
+      "changed": "Productos actualizados: {{n}}.",
+      "skipped": "Omitidos porque la imagen cambió: {{n}}.",
+      "failed": "No se pudo guardar. Productos actualizados antes del error: {{n}}.",
+      "notReadable": "El navegador no pudo leer esta imagen. Una imagen de otro sitio web solo se puede leer si ese sitio lo permite (CORS). Sube la imagen a la biblioteca de medios y selecciónala allí."
     }
   }
 }

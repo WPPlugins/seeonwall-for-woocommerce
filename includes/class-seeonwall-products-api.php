@@ -203,6 +203,16 @@ class SeeOnWall_Products_Api {
 
 		register_rest_route(
 			'seeonwall/v1',
+			'/products/inset/bulk',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'handle_bulk_inset' ),
+				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
+			)
+		);
+
+		register_rest_route(
+			'seeonwall/v1',
 			'/products/preview/bulk',
 			array(
 				'methods'             => 'POST',
@@ -637,11 +647,101 @@ class SeeOnWall_Products_Api {
 			'fastPreview'     => SeeOnWall_Catalogue_Preview::is_eligible( $product ),
 			'declaredSizes'   => SeeOnWall_Product_Meta::sizes( $product ),
 			'presetCandidate' => SeeOnWall_Product_Status::preset_candidate( $product ),
+			// The image the preview shows, for the mockup match on the Products page. The match
+			// reads pixels, so it gets a downscaled rendition. 'medium' keeps the aspect ratio;
+			// 'thumbnail' is cropped.
+			'poster'          => array(
+				'id'      => $status['image']['id'],
+				'scanUrl' => self::scan_url( $status['image'] ),
+				'inset'   => $status['insetApplies'] ? SeeOnWall_Button_Settings::sanitize_inset( $status['inset'] ) : '',
+			),
 			'frame'           => array(
 				'source' => $status['frame']['source'],
 				'name'   => $status['frame']['name'],
 				'names'  => $status['frame']['names'],
 			),
+		);
+	}
+
+	/**
+	 * A small rendition of the poster image, or the image URL when there is no attachment.
+	 *
+	 * @param array $image The `image` part of SeeOnWall_Product_Status::resolve().
+	 * @return string
+	 */
+	private static function scan_url( array $image ) {
+		if ( $image['id'] ) {
+			$url = wp_get_attachment_image_url( $image['id'], 'medium' );
+			if ( $url ) {
+				return $url;
+			}
+		}
+		return $image['url'];
+	}
+
+	/**
+	 * POST /products/inset/bulk — set one artwork inset on many products (ADR 267).
+	 *
+	 * The Products page finds the products whose image comes from the same mockup template,
+	 * and sends each id with the image id and the scan URL it measured. A product whose image
+	 * changed after that, or that was deleted, is skipped. An inset is only used when the image is declared on the SeeOnWall tab
+	 * (ADR 092), so a product that shows its gallery image gets that image declared too.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response
+	 */
+	public static function handle_bulk_inset( WP_REST_Request $request ) {
+		$body  = (array) $request->get_json_params();
+		$items = isset( $body['items'] ) && is_array( $body['items'] ) ? $body['items'] : array();
+		$inset = SeeOnWall_Button_Settings::sanitize_inset( isset( $body['inset'] ) ? $body['inset'] : '' );
+
+		if ( ! $items || count( $items ) > self::MAX_BULK_PRODUCTS ) {
+			return new WP_REST_Response( array( 'message' => __( 'Select between 1 and 100 products.', 'seeonwall-for-woocommerce' ) ), 400 );
+		}
+		if ( '' === $inset ) {
+			return new WP_REST_Response( array( 'message' => __( 'The artwork area is not valid.', 'seeonwall-for-woocommerce' ) ), 400 );
+		}
+
+		// One entry per product. The last entry for an id wins.
+		$expected = array();
+		foreach ( $items as $item ) {
+			if ( is_array( $item ) && isset( $item['id'] ) ) {
+				$expected[ absint( $item['id'] ) ] = array(
+					isset( $item['imageId'] ) ? absint( $item['imageId'] ) : 0,
+					isset( $item['scanUrl'] ) && is_string( $item['scanUrl'] ) ? $item['scanUrl'] : '',
+				);
+			}
+		}
+
+		$changed = 0;
+		$skipped = 0;
+		foreach ( $expected as $id => list( $image_id, $scan_url ) ) {
+			// A product deleted after the scan is skipped like a product whose image changed.
+			$product = wc_get_product( $id );
+			if ( ! $product instanceof WC_Product || $product->is_type( 'variation' ) ) {
+				++$skipped;
+				continue;
+			}
+			// The id and the URL together: an image declared by URL has the id 0.
+			$image = SeeOnWall_Product_Status::resolve( $product )['image'];
+			if ( 'none' === $image['source'] || $image['id'] !== $image_id || self::scan_url( $image ) !== $scan_url ) {
+				++$skipped;
+				continue;
+			}
+			if ( 'gallery' === $image['source'] ) {
+				SeeOnWall_Product_Meta::set_image_id( $product, $image['id'] );
+			}
+			SeeOnWall_Product_Meta::set_inset( $product, $inset );
+			$product->save();
+			++$changed;
+		}
+
+		return new WP_REST_Response(
+			array(
+				'changed' => $changed,
+				'skipped' => $skipped,
+			),
+			200
 		);
 	}
 

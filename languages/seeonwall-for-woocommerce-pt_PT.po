@@ -1,17 +1,17 @@
-# European Portuguese translation for SeeOnWall for WooCommerce.
+# European Portuguese translation for seeonwall.com for WooCommerce.
 # Copyright (C) 2026 Mateusz Dziurdziak
 # This file is distributed under the GPL v2 or later.
 #
 # Formal address (você / third person), matching the Portuguese catalogs of the
-# other SeeOnWall front-ends, which address merchants formally throughout.
+# other seeonwall.com front-ends, which address merchants formally throughout.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: SeeOnWall for WooCommerce 1.18.0\n"
+"Project-Id-Version: seeonwall.com for WooCommerce 1.18.0\n"
 "Report-Msgid-Bugs-To: https://seeonwall.com\n"
 "POT-Creation-Date: 2026-09-10 23:50+0200\n"
 "PO-Revision-Date: 2026-09-05 13:45+0200\n"
-"Last-Translator: SeeOnWall <hello@seeonwall.com>\n"
+"Last-Translator: seeonwall.com <hello@seeonwall.com>\n"
 "Language-Team: Portuguese\n"
 "Language: pt_PT\n"
 "MIME-Version: 1.0\n"
@@ -21,18 +21,18 @@ msgstr ""
 "X-Domain: seeonwall-for-woocommerce\n"
 
 #: seeonwall-for-woocommerce.php:99
-msgid "SeeOnWall requires WooCommerce to be installed and active."
-msgstr "O SeeOnWall exige que o WooCommerce esteja instalado e ativo."
+msgid "seeonwall.com requires WooCommerce to be installed and active."
+msgstr "O seeonwall.com exige que o WooCommerce esteja instalado e ativo."
 
 #: includes/class-seeonwall-account-api.php:222
-msgid "Not connected to SeeOnWall."
-msgstr "Não está ligada ao SeeOnWall."
+msgid "Not connected to seeonwall.com."
+msgstr "Não está ligada ao seeonwall.com."
 
 #. translators: %d: HTTP status code
 #: includes/class-seeonwall-api.php:134
 #, php-format
-msgid "SeeOnWall backend request failed (HTTP %d)."
-msgstr "O pedido ao servidor do SeeOnWall falhou (HTTP %d)."
+msgid "seeonwall.com backend request failed (HTTP %d)."
+msgstr "O pedido ao servidor do seeonwall.com falhou (HTTP %d)."
 
 #: includes/class-seeonwall-connect.php:173
 #: includes/class-seeonwall-connect.php:241
@@ -55,18 +55,18 @@ msgstr "Este pedido de ligação expirou. Comece de novo."
 
 #: includes/class-seeonwall-connect.php:358
 msgid ""
-"That SeeOnWall account has reached the number of stores its plan allows. "
+"That seeonwall.com account has reached the number of stores its plan allows. "
 "Connect again and replace one of its stores with this one."
 msgstr ""
-"Essa conta SeeOnWall atingiu o número de lojas que o seu plano permite. "
+"Essa conta seeonwall.com atingiu o número de lojas que o seu plano permite. "
 "Ligue novamente e substitua uma das suas lojas por esta."
 
 #: includes/class-seeonwall-connect.php:359
 msgid ""
-"This store is still connected to another SeeOnWall account. Disconnect it "
+"This store is still connected to another seeonwall.com account. Disconnect it "
 "there first."
 msgstr ""
-"Esta loja ainda está ligada a outra conta SeeOnWall. Desligue-a primeiro "
+"Esta loja ainda está ligada a outra conta seeonwall.com. Desligue-a primeiro "
 "nessa conta."
 
 #: includes/class-seeonwall-connect.php:440
@@ -105,8 +105,8 @@ msgid "Every dimension needs a positive width and height."
 msgstr "Cada dimensão precisa de uma largura e uma altura positivas."
 
 #: includes/class-seeonwall-elementor-widget.php:33
-msgid "SeeOnWall button"
-msgstr "Botão SeeOnWall"
+msgid "seeonwall.com button"
+msgstr "Botão seeonwall.com"
 
 #: includes/class-seeonwall-elementor-widget.php:70
 msgid "Product"
@@ -126,10 +126,10 @@ msgstr ""
 
 #: includes/class-seeonwall-elementor-widget.php:105
 msgid ""
-"SeeOnWall button — shown on the storefront for the product being viewed, "
+"seeonwall.com button — shown on the storefront for the product being viewed, "
 "when it has an image and a size."
 msgstr ""
-"Botão SeeOnWall: mostrado na loja para o produto em visualização, quando tem "
+"Botão seeonwall.com: mostrado na loja para o produto em visualização, quando tem "
 "imagem e tamanho."
 
 #. translators: an attribute the variation leaves open, in its label — "Any, Oak".
@@ -139,7 +139,7 @@ msgstr "Qualquer"
 
 #: includes/class-seeonwall-privacy.php:42
 msgid ""
-"This plugin connects your store to SeeOnWall, a hosted service that draws "
+"This plugin connects your store to seeonwall.com, a hosted service that draws "
 "your posters on a photo of the shopper's own wall. The plugin itself stores "
 "no personal data and sets no cookies, but it loads the viewer from "
 "seeonwall.com on your product pages, and shoppers who use the viewer send "
@@ -147,7 +147,7 @@ msgid ""
 "your site and what the service does with it. Check it against the plan you "
 "are on and edit it to match how you describe other services in your policy."
 msgstr ""
-"Este plugin liga a sua loja ao SeeOnWall, um serviço alojado que desenha os "
+"Este plugin liga a sua loja ao seeonwall.com, um serviço alojado que desenha os "
 "seus posters sobre uma fotografia da parede do comprador. O plugin em si não "
 "guarda dados pessoais nem define cookies, mas carrega o visualizador a "
 "partir de seeonwall.com nas suas páginas de produto, e os compradores que o "
@@ -158,12 +158,12 @@ msgstr ""
 
 #: includes/class-seeonwall-privacy.php:46
 msgid ""
-"SeeOnWall acts as a processor for the wall photos your shoppers upload. "
+"seeonwall.com acts as a processor for the wall photos your shoppers upload. "
 "Depending on where you and your shoppers are, you may need a data processing "
 "agreement with the service and an entry for it in your record of processing "
 "activities."
 msgstr ""
-"O SeeOnWall atua como subcontratante para as fotografias de paredes que os "
+"O seeonwall.com atua como subcontratante para as fotografias de paredes que os "
 "seus compradores carregam. Consoante o local onde você e os seus compradores "
 "se encontram, pode precisar de um contrato de subcontratação com o serviço e "
 "de um registo correspondente no seu registo de atividades de tratamento."
@@ -175,13 +175,13 @@ msgstr "Texto sugerido:"
 #: includes/class-seeonwall-privacy.php:52
 msgid ""
 "Our product pages offer a \"See on your wall\" preview, provided by "
-"SeeOnWall (seeonwall.com). To make the preview work, your browser loads a "
+"seeonwall.com. To make the preview work, your browser loads a "
 "script from seeonwall.com, and the poster image address and physical "
 "dimensions of the product you are looking at are passed to it. This happens "
 "on every product page that offers the preview, whether or not you open it."
 msgstr ""
 "As nossas páginas de produto oferecem uma pré-visualização «Ver na sua "
-"parede», fornecida pelo SeeOnWall (seeonwall.com). Para que a pré-"
+"parede», fornecida pelo seeonwall.com. Para que a pré-"
 "visualização funcione, o seu navegador carrega um script a partir de "
 "seeonwall.com, ao qual são passados o endereço da imagem do poster e as "
 "dimensões físicas do produto que está a ver. Isto acontece em todas as "
@@ -189,19 +189,19 @@ msgstr ""
 
 #: includes/class-seeonwall-privacy.php:56
 msgid ""
-"If you open the preview, you interact with SeeOnWall directly rather than "
+"If you open the preview, you interact with seeonwall.com directly rather than "
 "with this store. You can either pick a stock room scene, which uploads "
 "nothing at all, or upload or take a photo of your own wall. A wall photo you "
-"upload is stored by SeeOnWall in a Cloudflare R2 bucket in the European "
+"upload is stored by seeonwall.com in a Cloudflare R2 bucket in the European "
 "Union and analysed by Google Vertex AI, through Google's EU Data Boundary "
 "endpoint, to find the corners of the wall so the poster can be drawn at the "
 "right size. The photo stays within the EU for its whole lifetime and is "
 "never used to train models."
 msgstr ""
-"Se abrir a pré-visualização, interage diretamente com o SeeOnWall e não com "
+"Se abrir a pré-visualização, interage diretamente com o seeonwall.com e não com "
 "esta loja. Pode escolher um cenário de divisão predefinido, caso em que nada "
 "é carregado, ou carregar ou tirar uma fotografia da sua própria parede. Uma "
-"fotografia de parede que carregue é guardada pelo SeeOnWall num bucket "
+"fotografia de parede que carregue é guardada pelo seeonwall.com num bucket "
 "Cloudflare R2 na União Europeia e analisada pelo Google Vertex AI, através "
 "do ponto de acesso EU Data Boundary da Google, para localizar os cantos da "
 "parede e desenhar o poster no tamanho certo. A fotografia permanece na UE "
@@ -223,23 +223,23 @@ msgstr ""
 #: includes/class-seeonwall-privacy.php:66
 #, php-format
 msgid ""
-"What SeeOnWall collects and how long it keeps it is described in its privacy "
+"What seeonwall.com collects and how long it keeps it is described in its privacy "
 "policy at %1$s, and the companies it relies on to run the service are listed "
 "at %2$s."
 msgstr ""
-"O que o SeeOnWall recolhe e durante quanto tempo o conserva está descrito na "
+"O que o seeonwall.com recolhe e durante quanto tempo o conserva está descrito na "
 "sua política de privacidade em %1$s, e as empresas em que se apoia para "
 "prestar o serviço estão listadas em %2$s."
 
 #: includes/class-seeonwall-privacy.php:73
 msgid ""
-"If you have connected the plugin to SeeOnWall, the email address of the "
+"If you have connected the plugin to seeonwall.com, the email address of the "
 "WordPress administrator who clicked Connect was sent to the service to "
 "create the account, and is used for account notices and billing. That is "
 "your data as the store owner, not your shoppers', so it does not belong in "
 "the text above."
 msgstr ""
-"Se ligou o plugin ao SeeOnWall, o endereço de e-mail do administrador do "
+"Se ligou o plugin ao seeonwall.com, o endereço de e-mail do administrador do "
 "WordPress que clicou em «Ligar» foi enviado ao serviço para criar a conta, e "
 "é usado para avisos de conta e faturação. Esses são os seus dados enquanto "
 "proprietário da loja, não dos seus compradores, pelo que não pertencem ao "
@@ -270,8 +270,8 @@ msgstr "Tamanhos SeeOnWall"
 #: includes/class-seeonwall-settings.php:187
 #: includes/class-seeonwall-settings.php:188
 #: includes/class-seeonwall-settings.php:207
-msgid "SeeOnWall"
-msgstr "SeeOnWall"
+msgid "seeonwall.com"
+msgstr "seeonwall.com"
 
 #: includes/class-seeonwall-product-list.php:162
 #: includes/class-seeonwall-product-list.php:181
@@ -300,11 +300,11 @@ msgstr "Pré-visualização na parede"
 #: includes/class-seeonwall-product-panel.php:120
 msgid ""
 "Whether this product gets the \"See on your wall\" button. The store "
-"setting, under WooCommerce → SeeOnWall, decides what \"Follow the store "
+"setting, under WooCommerce → seeonwall.com, decides what \"Follow the store "
 "setting\" means."
 msgstr ""
 "Se este produto tem o botão «Ver na sua parede». A definição da loja, em "
-"WooCommerce → SeeOnWall, decide o que significa «Seguir a definição da loja»."
+"WooCommerce → seeonwall.com, decide o que significa «Seguir a definição da loja»."
 
 #: includes/class-seeonwall-product-panel.php:131
 msgid "Print sizes"
@@ -420,6 +420,10 @@ msgstr "Sem tamanho"
 msgid "Select between 1 and 100 products."
 msgstr "Selecione entre 1 e 100 produtos."
 
+#: includes/class-seeonwall-products-api.php
+msgid "The artwork area is not valid."
+msgstr "A área da obra não é válida."
+
 #: includes/class-seeonwall-products-api.php:202
 msgid "Choose a valid wall preview state."
 msgstr "Escolha um estado válido para a pré-visualização na parede."
@@ -457,8 +461,8 @@ msgid "Connect"
 msgstr "Ligar"
 
 #: includes/class-seeonwall-settings.php:119
-msgid "SeeOnWall is active."
-msgstr "O SeeOnWall está ativo."
+msgid "seeonwall.com is active."
+msgstr "O seeonwall.com está ativo."
 
 #: includes/class-seeonwall-settings.php:120
 msgid ""
@@ -469,8 +473,8 @@ msgstr ""
 "produto. Basta um clique — não há registo nem chave de API para copiar."
 
 #: includes/class-seeonwall-settings.php:122
-msgid "Connect to SeeOnWall"
-msgstr "Ligar ao SeeOnWall"
+msgid "Connect to seeonwall.com"
+msgstr "Ligar ao seeonwall.com"
 
 #: includes/class-seeonwall-settings.php:124
 msgid "Dismiss"

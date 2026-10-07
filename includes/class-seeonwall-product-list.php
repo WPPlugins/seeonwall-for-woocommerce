@@ -70,12 +70,12 @@ class SeeOnWall_Product_List {
 		$result = array();
 		foreach ( $columns as $key => $label ) {
 			if ( 'date' === $key ) {
-				$result[ self::COLUMN ] = __( 'SeeOnWall', 'seeonwall-for-woocommerce' );
+				$result[ self::COLUMN ] = __( 'seeonwall.com', 'seeonwall-for-woocommerce' );
 			}
 			$result[ $key ] = $label;
 		}
 		if ( ! isset( $result[ self::COLUMN ] ) ) {
-			$result[ self::COLUMN ] = __( 'SeeOnWall', 'seeonwall-for-woocommerce' );
+			$result[ self::COLUMN ] = __( 'seeonwall.com', 'seeonwall-for-woocommerce' );
 		}
 		return $result;
 	}
@@ -156,7 +156,7 @@ class SeeOnWall_Product_List {
 		?>
 		<br class="clear" />
 		<label class="alignleft">
-			<span class="title"><?php esc_html_e( 'SeeOnWall', 'seeonwall-for-woocommerce' ); ?></span>
+			<span class="title"><?php esc_html_e( 'seeonwall.com', 'seeonwall-for-woocommerce' ); ?></span>
 			<span class="input-text-wrap">
 				<select class="seeonwall_preview_enabled" name="<?php echo esc_attr( self::QUICK_FIELD ); ?>">
 					<option value="<?php echo esc_attr( self::QUICK_KEEP ); ?>"><?php esc_html_e( '— No change —', 'seeonwall-for-woocommerce' ); ?></option>
@@ -175,7 +175,7 @@ class SeeOnWall_Product_List {
 	public static function render_bulk_edit() {
 		?>
 		<label>
-			<span class="title"><?php esc_html_e( 'SeeOnWall', 'seeonwall-for-woocommerce' ); ?></span>
+			<span class="title"><?php esc_html_e( 'seeonwall.com', 'seeonwall-for-woocommerce' ); ?></span>
 			<span class="input-text-wrap">
 				<select class="seeonwall_bulk_preview_enabled" name="<?php echo esc_attr( self::BULK_FIELD ); ?>">
 					<option value=""><?php esc_html_e( '— No change —', 'seeonwall-for-woocommerce' ); ?></option>

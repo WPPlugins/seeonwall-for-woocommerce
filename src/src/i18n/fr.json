@@ -13,17 +13,17 @@
   "connect": {
     "heroTitle": "Voyez chaque affiche sur le mur — avant l’achat.",
     "heroSub": "Vos client·es prévisualisent n’importe quelle affiche à l’échelle réelle sur leur propre mur, directement sur vos pages produit. Moins d’hésitation, moins de retours.",
-    "cta": "Se connecter à SeeOnWall",
+    "cta": "Se connecter à seeonwall.com",
     "ctaBusy": "Connexion…",
     "fineprint": "Gratuit pour commencer · sans inscription · aucune clé d’API à copier",
     "step1Title": "Connectez cette boutique",
     "step1Body": "Un clic prouve que le domaine vous appartient et crée un compte gratuit.",
     "step2Title": "Nous vérifions quels produits sont prêts",
-    "step2Body": "SeeOnWall lit la taille et l’image de chaque produit et vous indique ceux sur lesquels le bouton « Voir sur votre mur » peut apparaître.",
+    "step2Body": "seeonwall.com lit la taille et l’image de chaque produit et vous indique ceux sur lesquels le bouton « Voir sur votre mur » peut apparaître.",
     "step3Title": "Vos client·es achètent en confiance",
     "step3Body": "Voir la taille réelle sur son propre mur transforme un simple visiteur en acheteur convaincu.",
     "privacy": "À la connexion, l’URL de votre boutique et l’adresse e-mail de l’administrateur qui se connecte sont transmises pour créer le compte — cet e-mail sert uniquement aux notifications de compte et à la facturation, il n’est jamais montré aux client·es. Les images et les dimensions des produits sont envoyées pour générer les aperçus — jamais de données clients. <a>Politique de confidentialité ↗</a>",
-    "linkExisting": "Vous avez déjà un compte SeeOnWall ? Connectez-y cette boutique",
+    "linkExisting": "Vous avez déjà un compte seeonwall.com ? Connectez-y cette boutique",
     "linkWaitingTitle": "En attente de votre approbation",
     "linkWaitingBody": "Un onglet s'est ouvert sur seeonwall.com. Connectez-vous et approuvez cette boutique : cette page termine la connexion toute seule.",
     "linkReopen": "Rouvrir la page d'approbation",
@@ -40,7 +40,7 @@
   },
   "rebind": {
     "title": "Reconnectez cette boutique",
-    "body": "L’URL de ce site ne correspond plus au domaine auquel SeeOnWall s’est connecté ({{siteUrl}}). Reconnectez-vous pour que le bouton d’aperçu continue de fonctionner.",
+    "body": "L’URL de ce site ne correspond plus au domaine auquel seeonwall.com s’est connecté ({{siteUrl}}). Reconnectez-vous pour que le bouton d’aperçu continue de fonctionner.",
     "cta": "Reconnecter",
     "ctaBusy": "Reconnexion…"
   },
@@ -80,8 +80,8 @@
     "label": "Afficher le bouton sur",
     "optionAllWithSize": "Tous les produits dont la taille peut être trouvée",
     "optionCustomField": "Uniquement les produits où l’aperçu est activé",
-    "customFieldHint": "Le bouton n’apparaît que sur les produits où il est activé : dans l’éditeur de produit, sous Données produit → SeeOnWall, choisissez « Toujours afficher ». La modification rapide, la modification groupée et la colonne CSV « SeeOnWall preview » règlent la même chose pour de nombreux produits à la fois. Activer un produit ne lui donne pas de taille : il lui en faut toujours une depuis Taille du poster, ci-dessous, sinon aucun bouton n’apparaît.",
-    "allWithSizeHint": "Tout produit auquel SeeOnWall peut trouver une taille reçoit le bouton — rien à régler produit par produit. Taille du poster, juste en dessous, décide d’où cette taille est lue ; un produit dont la taille est introuvable n’affiche pas de bouton. Pour retirer le bouton d’un seul produit, ouvrez-le et réglez Données produit → SeeOnWall → Aperçu mural sur « Ne jamais afficher »."
+    "customFieldHint": "Le bouton n’apparaît que sur les produits où il est activé : dans l’éditeur de produit, sous Données produit → seeonwall.com, choisissez « Toujours afficher ». La modification rapide, la modification groupée et la colonne CSV « seeonwall.com preview » règlent la même chose pour de nombreux produits à la fois. Activer un produit ne lui donne pas de taille : il lui en faut toujours une depuis Taille du poster, ci-dessous, sinon aucun bouton n’apparaît.",
+    "allWithSizeHint": "Tout produit auquel seeonwall.com peut trouver une taille reçoit le bouton — rien à régler produit par produit. Taille du poster, juste en dessous, décide d’où cette taille est lue ; un produit dont la taille est introuvable n’affiche pas de bouton. Pour retirer le bouton d’un seul produit, ouvrez-le et réglez Données produit → seeonwall.com → Aperçu mural sur « Ne jamais afficher »."
   },
   "size": {
     "eyebrow": "Taille de l’affiche",
@@ -91,13 +91,13 @@
     "optionPageFieldOnly": "Uniquement le champ de taille de la page produit",
     "orderIntro": "La première de ces sources que le produit possède est la taille que dessine l’aperçu :",
     "orderVariations": "Les dimensions de la variation choisie par l’acheteur.",
-    "orderList": "La liste sous Données produit → SeeOnWall → Tailles d’impression.",
+    "orderList": "La liste sous Données produit → seeonwall.com → Tailles d’impression.",
     "orderPageField": "Le champ de taille sur la page produit.",
     "orderDimensions": "Données produit → Expédition → Dimensions.",
     "orderDimensionsFallback": "Données produit → Expédition → Dimensions — uniquement si aucun champ de taille ne peut être lu.",
     "orderNone": "Un produit qui n’en a aucune n’affiche pas de bouton : l’aperçu a besoin d’une taille réelle pour dessiner le tirage à l’échelle.",
-    "pageFieldHint": "Le menu de tailles de vos pages produit est trouvé tout seul — rien à régler produit par produit. Une option compte comme une taille quand elle se lit comme <code>60x40cm</code>, <code>18x24in</code> ou <code>A4</code> ; un prix après ne change rien. L’aperçu s’ouvre sur la taille sélectionnée, et sur la plus petite tant qu’aucune n’est choisie.",
-    "pageFieldOnlyHint": "Choisissez ceci lorsque vos dimensions d’Expédition mesurent le tube ou l’emballage d’envoi plutôt que le tirage. Les dimensions des variations sont écartées pour la même raison : une liste dans Données produit → SeeOnWall → Tailles du tirage est alors la seule taille que vous pouvez donner à un produit. Un produit dont le champ de taille ne peut pas être lu n’affiche pas de bouton — pas d’aperçu vaut mieux qu’un aperçu à la mauvaise taille.",
+    "pageFieldHint": "Le menu de tailles de vos pages produit est trouvé tout seul — rien à régler produit par produit. Une option compte comme une taille quand elle se lit comme <code>60x40cm</code>, <code>18x24in</code> ou <code>A4</code> ; un prix après ne change rien. L’aperçu s’ouvre sur la taille sélectionnée, et sur celle du milieu tant qu’aucune n’est choisie.",
+    "pageFieldOnlyHint": "Choisissez ceci lorsque vos dimensions d’Expédition mesurent le tube ou l’emballage d’envoi plutôt que le tirage. Les dimensions des variations sont écartées pour la même raison : une liste dans Données produit → seeonwall.com → Tailles du tirage est alors la seule taille que vous pouvez donner à un produit. Un produit dont le champ de taille ne peut pas être lu n’affiche pas de bouton — pas d’aperçu vaut mieux qu’un aperçu à la mauvaise taille.",
     "selectorLabel": "Champ de taille (facultatif)",
     "selectorPlaceholder": "Vide : recherché automatiquement",
     "selectorHint": "Laissez ce champ vide : le champ de taille est trouvé tout seul. Ne le remplissez que si le bouton propose les mauvaises tailles ou aucune, ce qui arrive quand une page a plusieurs menus qui ressemblent à des tailles. Il attend un sélecteur CSS, par exemple <code>select[name=\"size\"]</code> — la personne qui a fait votre thème peut vous donner le bon, et la console du navigateur sur une page produit lui dit ce qui a échoué."
@@ -157,7 +157,7 @@
     "shapeGlyph": "Icône et texte",
     "shapeIcon": "Icône seule",
     "shapeHint": "Plein et Contour affichent le libellé complet. Icône et texte, c’est le libellé avec une petite icône ; Icône seule, c’est l’icône seule, et le texte du bouton reste l’infobulle et l’étiquette pour les lecteurs d’écran. Les réglages de couleur ci-dessous suivent la forme choisie.",
-    "framePresetsHint": "Les cadres que vend votre boutique se configurent dans le tableau de bord SeeOnWall, et l’aperçu les affiche à la place de nos couleurs génériques.",
+    "framePresetsHint": "Les cadres que vend votre boutique se configurent dans le tableau de bord seeonwall.com, et l’aperçu les affiche à la place de nos couleurs génériques.",
     "framePresetsCta": "Gérer les cadres"
   },
   "cataloguePreview": {
@@ -169,7 +169,7 @@
     "archives": "La page boutique et les archives de catégorie, d'étiquette et d'attribut",
     "search": "Les résultats de recherche",
     "pages": "Les grilles de produits des autres pages (accueil, pages de destination, articles)",
-    "placementHint": "L’icône n’apparaît que pour les clients qui ont déjà configuré un mur, et seulement sur les produits auxquels SeeOnWall peut donner une taille sans ouvrir la page produit. Si Taille du poster lit un champ de la page produit, il reste les produits ayant une liste Tailles du tirage ou des dimensions de variation : une fiche n’a pas de champ de taille.",
+    "placementHint": "L’icône n’apparaît que pour les clients qui ont déjà configuré un mur, et seulement sur les produits auxquels seeonwall.com peut donner une taille sans ouvrir la page produit. Si Taille du poster lit un champ de la page produit, il reste les produits ayant une liste Tailles du tirage ou des dimensions de variation : une fiche n’a pas de champ de taille.",
     "iconPosition": "Position de l'icône sur la fiche produit",
     "iconPositionHint": "Choisissez le coin que votre thème laisse libre. Un cœur de liste d'envies, un badge de promotion ou un bouton d'achat rapide dans le même coin masqueraient l'icône.",
     "diagramAlt": "Une fiche produit avec l’icône d’aperçu rapide dans le coin choisi",
@@ -186,8 +186,8 @@
     "label": "Utiliser pour l’aperçu de l’affiche",
     "optionFirstImage": "Utiliser la première image du produit",
     "optionCustomField": "Uniquement une image choisie par produit",
-    "customFieldHint": "Seule une image choisie sous Données produit → SeeOnWall est utilisée pour l’aperçu ; la galerie du produit est entièrement ignorée. Choisissez-la là depuis la médiathèque, collez l’URL d’une image ou remplissez la colonne CSV « SeeOnWall image ». Un produit sans image choisie n’affiche pas de bouton.",
-    "firstImageHint": "Par défaut, l’aperçu sur le mur utilise l’image du produit. Chaque produit peut la remplacer sous Données produit → SeeOnWall, utile lorsque la photo du produit n’est pas une prise de vue nette et à plat du tirage (par ex. un mockup encadré ou une scène de pièce) ; vous pouvez aussi y délimiter l’œuvre à l’intérieur du mockup.",
+    "customFieldHint": "Seule une image choisie sous Données produit → seeonwall.com est utilisée pour l’aperçu ; la galerie du produit est entièrement ignorée. Choisissez-la là depuis la médiathèque, collez l’URL d’une image ou remplissez la colonne CSV « seeonwall.com image ». Un produit sans image choisie n’affiche pas de bouton.",
+    "firstImageHint": "Par défaut, l’aperçu sur le mur utilise l’image du produit. Chaque produit peut la remplacer sous Données produit → seeonwall.com, utile lorsque la photo du produit n’est pas une prise de vue nette et à plat du tirage (par ex. un mockup encadré ou une scène de pièce) ; vous pouvez aussi y délimiter l’œuvre à l’intérieur du mockup.",
     "fitLabel": "Ajustement à la taille",
     "fitCover": "Recadrer à la taille",
     "fitStretch": "Étirer à la taille",
@@ -197,7 +197,7 @@
   "footer": {
     "privacy": "Les images et les dimensions des produits sont envoyées à seeonwall.com pour générer les aperçus — jamais de données clients. Votre e-mail d’administration sert uniquement aux notifications de compte et à la facturation. <a>Politique de confidentialité ↗</a>",
     "disconnect": "Déconnecter cette boutique",
-    "disconnectConfirm": "Déconnecter cette boutique de SeeOnWall ? Le bouton cessera d’apparaître sur la boutique."
+    "disconnectConfirm": "Déconnecter cette boutique de seeonwall.com ? Le bouton cessera d’apparaître sur la boutique."
   },
   "errors": {
     "popupBlocked": "Votre navigateur a bloqué le nouvel onglet. Autorisez les fenêtres pop-up pour ce site, puis réessayez.",
@@ -205,11 +205,11 @@
     "invalidRadius": "Le rayon des angles doit être supérieur ou égal à 0 pixel.",
     "invalidFrameWidth": "La largeur du cadre doit être comprise entre 0 et 10 cm. Utilisez 0 pour aucun cadre.",
     "invalidButtonText": "Le champ {{field}} doit contenir au maximum 120 caractères.",
-    "connect": "Impossible de se connecter à SeeOnWall.",
+    "connect": "Impossible de se connecter à seeonwall.com.",
     "disconnect": "Impossible de se déconnecter.",
     "rebind": "Impossible de reconnecter ce domaine.",
     "saveButtonSettings": "Impossible d’enregistrer les réglages du bouton.",
-    "loadAccount": "Impossible de charger les données du compte SeeOnWall.",
+    "loadAccount": "Impossible de charger les données du compte seeonwall.com.",
     "checkout": "Impossible de démarrer le paiement.",
     "portal": "Impossible d’ouvrir le portail d’abonnement.",
     "dashboard": "Impossible d’ouvrir le tableau de bord.",
@@ -235,7 +235,7 @@
       "pending": "Votre modification prendra effet lorsque vous mettrez le produit à jour.",
       "goToUpdate": "Aller au bouton Mettre à jour",
       "reason": {
-        "not_connected": "Votre boutique n’est pas encore connectée à SeeOnWall.",
+        "not_connected": "Votre boutique n’est pas encore connectée à seeonwall.com.",
         "disabled": "Le bouton est désactivé pour ce produit.",
         "not_opted_in": "Votre boutique n’affiche le bouton que sur les produits où il est activé, et il ne l’est pas encore ici.",
         "no_image": "Il n’y a pas d’image pour l’aperçu.",
@@ -251,7 +251,7 @@
       "fail": "à corriger",
       "connected": {
         "label": "Boutique connectée",
-        "ok": "Connectée à SeeOnWall.",
+        "ok": "Connectée à seeonwall.com.",
         "fail": "Pas encore connectée.",
         "action": "Connecter"
       },
@@ -281,7 +281,7 @@
         "pageIgnoresDimensions": "Ses {{size}} sous Expédition → Dimensions ne servent pas à l’aperçu.",
         "noneSimple": "Pas encore de taille. Saisissez la largeur et la hauteur du tirage sous Expédition → Dimensions.",
         "noneVariable": "Pas encore de taille. Saisissez chaque taille de tirage comme largeur et hauteur de sa variation.",
-        "pageHint": "Si vos tailles se trouvent plutôt dans le champ d’une extension sur la page produit, réglez la Taille de l’affiche dans les réglages SeeOnWall pour la lire là.",
+        "pageHint": "Si vos tailles se trouvent plutôt dans le champ d’une extension sur la page produit, réglez la Taille de l’affiche dans les réglages seeonwall.com pour la lire là.",
         "goShipping": "Aller à Expédition",
         "goVariations": "Aller aux Variations",
         "declaredOne": "{{size}}, défini dans cet onglet.",
@@ -372,7 +372,7 @@
       "fixed": "Vendu en {{name}} : l’aperçu s’ouvre avec ce cadre.",
       "varies": "Change avec la variation : {{names}}. L’aperçu suit le choix de l’acheteur.",
       "none": "Aucun cadre ne correspond. Donnez à une valeur d’attribut du produit le nom de l’un de vos cadres ({{names}}) et l’aperçu s’ouvrira avec.",
-      "noCatalogue": "Votre boutique n’a pas encore de cadres. Ajoutez-les dans le tableau de bord SeeOnWall, puis donnez à une valeur d’attribut du produit le nom de l’un d’eux.",
+      "noCatalogue": "Votre boutique n’a pas encore de cadres. Ajoutez-les dans le tableau de bord seeonwall.com, puis donnez à une valeur d’attribut du produit le nom de l’un d’eux.",
       "manage": "Gérer les cadres"
     },
     "offers": {
@@ -565,7 +565,7 @@
         "skipped": "Ignoré"
       },
       "source": {
-        "declared": "Liste SeeOnWall enregistrée",
+        "declared": "Liste seeonwall.com enregistrée",
         "variations": "Variations",
         "dimensions": "Dimensions WooCommerce",
         "dimensions_fallback": "Dimensions WooCommerce (repli)",
@@ -605,6 +605,22 @@
       "editFrame": "{{frame}} — voir le cadre de {{name}}",
       "saveAndNext": "Enregistrer et problème suivant",
       "next": "Problème suivant"
+    },
+    "mockup": {
+      "action": "Appliquer la zone de l’œuvre au même mockup",
+      "title": "Même mockup que {{name}}",
+      "intro": "Trouve les produits dont l’image utilise le même mockup : même bordure et même fond autour de l’œuvre, avec l’œuvre au même endroit. La zone de l’œuvre de ce produit est ensuite appliquée aux produits que vous sélectionnez.",
+      "scanning": "Vérification des images : {{checked}} sur {{total}}",
+      "notTemplate": "Cette image n’a pas de bordure unie autour de l’œuvre, donc aucune autre image ne peut y être associée.",
+      "scanFailed": "Impossible de charger les produits.",
+      "found": "Produits avec le même mockup : {{n}}",
+      "alreadySet": "a sa propre zone de l’œuvre",
+      "unreadable": "Images illisibles : {{n}}",
+      "apply": "Appliquer à la sélection ({{n}})",
+      "changed": "Produits mis à jour : {{n}}.",
+      "skipped": "Ignorés car l’image a changé : {{n}}.",
+      "failed": "L’enregistrement a échoué. Produits mis à jour avant l’erreur : {{n}}.",
+      "notReadable": "Le navigateur n’a pas pu lire cette image. Une image d’un autre site ne peut être lue que si ce site l’autorise (CORS). Téléversez l’image dans la médiathèque et sélectionnez-la depuis celle-ci."
     }
   }
 }
