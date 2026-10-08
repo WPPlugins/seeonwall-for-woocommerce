@@ -58,6 +58,7 @@ class SeeOnWall_Plugin {
 		SeeOnWall_Product_CSV::init();
 		SeeOnWall_Dimension_Presets::init();
 		SeeOnWall_Products_Api::init();
+		SeeOnWall_Catalogue_Prep_Api::init();
 		SeeOnWall_Block::init();
 		SeeOnWall_Elementor::init();
 		SeeOnWall_Privacy::init();

@@ -4,6 +4,17 @@ The full release history for seeonwall.com for WooCommerce. The current release 
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.32.0 =
+* **New: Auto setup finds the artwork in your product images.** On WooCommerce → seeonwall.com →
+  Products, click "Auto setup" for the whole catalogue, for one product in its row, or as a bulk
+  action for the products you select. The service looks at up to 10 images of each product and
+  finds the one that shows the full artwork straight on — a flat artwork, or an artwork in a
+  mockup with its artwork area marked. Nothing is saved before you approve a result. You can
+  approve, reject or adjust each result, and a product with a result to review is marked in the
+  list. For a product with no usable image, the result tells you why. The analysis continues when
+  you close the window. The number of analyses is limited, and the window shows how many are
+  left.
+
 = 1.31.0 =
 * **Change: "Apply artwork area to the same mockup" works with room scenes.** The plugin now
   compares everything around the artwork area — the wall, the floor, the frame and the shadow —

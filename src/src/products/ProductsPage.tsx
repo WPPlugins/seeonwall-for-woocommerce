@@ -1,14 +1,15 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import type React from 'react'
 import { useTranslation } from 'react-i18next'
-import { setProductPreview } from '../api'
-import type { ProductBlockReason, ProductPreviewState, ProductRow, ProductVerdictKey } from '../types'
+import { getCataloguePrepResults, setProductPreview } from '../api'
+import type { CataloguePrepItem, ProductBlockReason, ProductPreviewState, ProductRow, ProductVerdictKey } from '../types'
 import { displayUnit, formatSize, formatSizeName } from '../product/format'
 import { sizeWarnings } from '../product/shared/insetGeometry'
 import { BulkDimensionsPage } from './BulkDimensionsPage'
 import { TryItDialog } from './TryItDialog'
 import { QuickEditDialog, type QuickEditSection } from './QuickEditDialog'
 import { MockupMatchDialog } from './MockupMatchDialog'
+import { CataloguePrepDialog, type CataloguePrepTarget } from './CataloguePrepDialog'
 import { useProductList, useProductsSummary, VERDICTS } from './useProducts'
 
 /**
@@ -125,6 +126,9 @@ function ProductsOverview({ dimensionUnit }: Props) {
   const [tryIt, setTryIt] = useState<ProductRow | null>(null)
   const [quickEdit, setQuickEdit] = useState<{ row: ProductRow; section: QuickEditSection } | null>(null)
   const [mockup, setMockup] = useState<ProductRow & { poster: NonNullable<ProductRow['poster']> } | null>(null)
+  const [prepare, setPrepare] = useState<CataloguePrepTarget | null>(null)
+  /** Per product id, a clean or croppable result without a decision. */
+  const [openResults, setOpenResults] = useState<Record<number, CataloguePrepItem>>({})
   const [saveError, setSaveError] = useState<string | null>(null)
   /** Kept in this browser only. */
   const [showWarnings, setShowWarnings] = useState(() => {
@@ -158,6 +162,21 @@ function ProductsOverview({ dimensionUnit }: Props) {
       setSavingId(null)
     }
   }, [patchRow, refreshSummary, t])
+
+  // Read again when the dialog closes, because the merchant can decide results in it.
+  useEffect(() => {
+    if (!rows?.length || prepare) return
+    let cancelled = false
+    getCataloguePrepResults(rows.map((r) => r.id))
+      .then(({ items }) => {
+        if (cancelled) return
+        const open = items.filter((item) => item.decision === null && (item.kind === 'clean' || item.kind === 'croppable'))
+        setOpenResults(Object.fromEntries(open.map((item) => [Number(item.productRef), item])))
+      })
+      // A store that is not connected has no results. The rows show no marker then.
+      .catch(() => { if (!cancelled) setOpenResults({}) })
+    return () => { cancelled = true }
+  }, [rows, prepare])
 
   const changeStatus = (next: ProductVerdictKey | '') => {
     setStatus(next)
@@ -193,6 +212,9 @@ function ProductsOverview({ dimensionUnit }: Props) {
     <div className="seeonwall-products">
       <h2>{t('products.heading')}</h2>
       <p className="description">{t('products.intro')}</p>
+      <p>
+        <button type="button" className="button" onClick={() => setPrepare({ all: true })}>{t('products.prepare.action')}</button>
+      </p>
 
       {summaryError && (
         <div className="notice notice-warning inline">
@@ -302,6 +324,8 @@ function ProductsOverview({ dimensionUnit }: Props) {
               onTryIt={() => setTryIt(row)}
               onQuickEdit={(section) => setQuickEdit({ row, section })}
               onMockup={row.poster?.inset ? () => setMockup({ ...row, poster: row.poster! }) : undefined}
+              onReviewResult={openResults[row.id] ? () => setPrepare({ item: openResults[row.id] }) : undefined}
+              onPrepare={row.thumb ? () => setPrepare({ productId: row.id }) : undefined}
             />
           ))}
         </tbody>
@@ -312,6 +336,17 @@ function ProductsOverview({ dimensionUnit }: Props) {
         <MockupMatchDialog
           row={mockup}
           onClose={() => setMockup(null)}
+          onApplied={() => {
+            reload()
+            refreshSummary()
+          }}
+        />
+      )}
+      {prepare && (
+        <CataloguePrepDialog
+          target={prepare}
+          unit={unit}
+          onClose={() => setPrepare(null)}
           onApplied={() => {
             reload()
             refreshSummary()
@@ -389,6 +424,8 @@ function ProductRowView({
   onTryIt,
   onQuickEdit,
   onMockup,
+  onPrepare,
+  onReviewResult,
 }: {
   row: ProductRow
   unit: ReturnType<typeof displayUnit>
@@ -400,6 +437,10 @@ function ProductRowView({
   onQuickEdit: (section: QuickEditSection) => void
   /** Opens the mockup match. Only given for a product whose image has an inset. */
   onMockup?: () => void
+  /** Analyses the images of this product (ADR 271). Only given for a product with an attachment image. */
+  onPrepare?: () => void
+  /** Opens the review of an automatic result that has no decision. */
+  onReviewResult?: () => void
 }) {
   const { t } = useTranslation()
   const selectId = `seeonwall-preview-${row.id}`
@@ -446,6 +487,11 @@ function ProductRowView({
           <a href={row.editUrl}>{row.name}</a>
         </strong>
         {row.postStatus !== 'publish' && <span className="seeonwall-products__post-status"> — {t(`products.postStatus.${row.postStatus}`, { defaultValue: row.postStatus })}</span>}
+        {onReviewResult && (
+          <div>
+            <button type="button" className="button-link seeonwall-prepare__marker" onClick={onReviewResult}>{t('products.prepare.marker')}</button>
+          </div>
+        )}
         <div className="row-actions">
           {fix && <span className="edit"><a href={fixUrl(row.editUrl, fix.target)}>{t(fix.label)}</a> | </span>}
           {/* The switch is in the Button column. A row blocked by it is one click from live,
@@ -474,6 +520,12 @@ function ProductRowView({
             <span className="edit">
               {' | '}
               <button type="button" className="button-link" onClick={onMockup}>{t('products.mockup.action')}</button>
+            </span>
+          )}
+          {onPrepare && (
+            <span className="edit">
+              {' | '}
+              <button type="button" className="button-link" onClick={onPrepare}>{t('products.prepare.action')}</button>
             </span>
           )}
         </div>

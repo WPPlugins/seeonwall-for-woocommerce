@@ -539,3 +539,47 @@
 .seeonwall-mockup__list img {
   object-fit: cover;
 }
+
+.seeonwall-prepare__row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 8px 0;
+}
+
+.seeonwall-prepare__image {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  line-height: 0;
+  overflow: hidden;
+}
+
+.seeonwall-prepare__image img {
+  display: block;
+  max-width: 120px;
+  max-height: 120px;
+}
+
+/* The dimmed outside shows what the crop removes. A border alone can sit on the artwork edge. */
+.seeonwall-prepare__box {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+
+.seeonwall-prepare__row fieldset {
+  margin-top: 4px;
+}
+
+.seeonwall-prepare__marker::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-radius: 50%;
+  background: #2271b1;
+}

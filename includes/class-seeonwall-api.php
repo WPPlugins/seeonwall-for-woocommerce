@@ -40,10 +40,12 @@ class SeeOnWall_Api {
 	 * @param string $path        Backend path beginning with '/api/'.
 	 * @param array  $body        Request body, JSON-encoded before sending.
 	 * @param string $store_token Bearer token issued to this installation.
+	 * @param int    $timeout     Seconds to wait, for a backend call that takes longer than
+	 *                            {@see self::TIMEOUT_SECONDS}.
 	 * @return array|WP_Error Decoded JSON body on 2xx, or a WP_Error otherwise.
 	 */
-	public static function post_authed( $path, $body, $store_token ) {
-		return self::request( 'POST', $path, $body, $store_token );
+	public static function post_authed( $path, $body, $store_token, $timeout = self::TIMEOUT_SECONDS ) {
+		return self::request( 'POST', $path, $body, $store_token, $timeout );
 	}
 
 	/**

@@ -56,7 +56,7 @@ export type DimensionBulkOperation = 'add' | 'replace' | 'remove'
  * the per-product wall-preview switch — distinct ids, because the "follow the store setting"
  * state is the empty string and an option cannot be selected by one.
  */
-export type BulkAction = DimensionBulkOperation | 'preview_on' | 'preview_off' | 'preview_follow'
+export type BulkAction = DimensionBulkOperation | 'preview_on' | 'preview_off' | 'preview_follow' | 'prepare'
 
 export type PreviewBulkState = '' | 'yes' | 'no'
 
@@ -140,6 +140,54 @@ export interface ProductsSummaryResponse {
   scanned: number
   total: number
   counts: Record<ProductVerdictKey, number>
+}
+
+// ── Catalogue preparation (ADR 271) — mirrors SeeOnWall_Catalogue_Prep_Api ──
+
+/** The backend quota, and `unprepared`: products with a featured image and no declared image. */
+export interface CataloguePrepQuota {
+  limit: number
+  used: number
+  remaining: number
+  trial: boolean
+  resetsAt: string
+  /** The next 00:00 UTC, when the daily limit of all shops starts again. */
+  dailyResetsAt: string
+  unprepared: number
+}
+
+export interface CataloguePrepJob {
+  id: string
+  state: 'running' | 'finished' | 'cancelled'
+  total: number
+  analysed: number
+  failed: number
+  cancelled: number
+  pending: number
+  insertedAt: string
+  /** Set while the daily limit of all shops stops the analyses: the time the job continues. */
+  waitsUntil: string | null
+}
+
+export type CataloguePrepKind = 'clean' | 'croppable' | 'none' | 'angled'
+
+/** Why a result is `none` or `angled`. */
+export type CataloguePrepReason = 'angled_only' | 'details_only' | 'several_artworks' | 'other_product' | 'partly_hidden' | 'rectangle_check' | 'image_host' | 'image_format'
+
+/** `productRef` is the product id and `imageRef` the attachment id, as strings. */
+export interface CataloguePrepItem {
+  id: string
+  jobId: string | null
+  productRef: string
+  title: string
+  status: 'pending' | 'running' | 'analysed' | 'failed' | 'cancelled'
+  kind: CataloguePrepKind | null
+  imageRef: string | null
+  imageUrl: string | null
+  inset: string | null
+  reason: CataloguePrepReason | null
+  decision: 'approved' | 'rejected' | null
+  analysedAt: string | null
 }
 
 export interface DimensionPresetsResponse {

@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.31.0
+Stable tag: 1.32.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -65,7 +65,10 @@ connecting admin's email address, in exchange for a store token; the email is us
 account notices and billing, never shown to shoppers or used for marketing. **On product pages**
 of connected stores — the viewer script is loaded from `https://seeonwall.com/seeonwall.js`
 (loaded, not bundled, because the preview is a live service kept current server-side) and passed
-the product's image URL and physical dimensions. The plugin sends **no shopper data**.
+the product's image URL and physical dimensions. **When you run Auto setup** on the
+Products page — the title and the image URLs (at most 10) of each product it analyses; the service
+fetches those images and has Google Vertex AI find the artwork in them. The plugin sends **no
+shopper data**.
 
 What the service does with shopper data, once a shopper opens the preview: a **room-scene
 template** uploads nothing at all. A **photo of the shopper's own wall** is stored in an EU
@@ -260,20 +263,22 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.31.0 =
-* **Change: "Apply artwork area to the same mockup" works with room scenes.** The plugin now
-  compares everything around the artwork area — the wall, the floor, the frame and the shadow —
-  and ignores the print inside it. Before, it found only mockups with a plain, one-colour border,
-  and showed "This image has no plain border around the artwork" for any other image.
-* **Fix: the Products list shows the poster image.** When a product has its own seeonwall.com
-  image, the thumbnail on WooCommerce → seeonwall.com → Products now shows that image, not the
-  product image.
+= 1.32.0 =
+* **New: Auto setup finds the artwork in your product images.** On WooCommerce → seeonwall.com →
+  Products, click "Auto setup" for the whole catalogue, for one product in its row, or as a bulk
+  action for the products you select. The service looks at up to 10 images of each product and
+  finds the one that shows the full artwork straight on — a flat artwork, or an artwork in a
+  mockup with its artwork area marked. Nothing is saved before you approve a result. You can
+  approve, reject or adjust each result, and a product with a result to review is marked in the
+  list. For a product with no usable image, the result tells you why. The analysis continues when
+  you close the window. The number of analyses is limited, and the window shows how many are
+  left.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.31.0 =
-One artwork area can now be applied to products whose mockup is a room scene, not only a plain
-background. The Products list shows each product's poster image.
+= 1.32.0 =
+Auto setup on the Products page finds the artwork in your product images and sets the poster image
+and artwork area for you to approve.

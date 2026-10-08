@@ -577,7 +577,8 @@
       "step3": "3. Controlla",
       "maxHint": "Fino a {{max}} prodotti per modifica.",
       "atCap": "{{max}} prodotti selezionati: il massimo per una modifica. Togline qualcuno per scegliere altri.",
-      "reviewRest": "Nulla da cambiare ({{count}})"
+      "reviewRest": "Nulla da cambiare ({{count}})",
+      "groupArtwork": "Opera"
     },
     "ratio": {
       "sizes": "Le misure hanno proporzioni diverse: alcune anteprime risulteranno deformate.",
@@ -621,6 +622,58 @@
       "failed": "Salvataggio non riuscito. Prodotti aggiornati prima dell’errore: {{n}}.",
       "notTemplate": "Troppo poco di questa immagine è fuori dall’area dell’opera, quindi non è possibile confrontarla con altre immagini. Imposta l’area dell’opera di ogni prodotto separatamente.",
       "notReadable": "Il browser non è riuscito a leggere questa immagine. Un’immagine di un altro sito può essere letta solo se quel sito lo consente (CORS). Carica l’immagine nella libreria media e selezionala da lì."
+    },
+    "prepare": {
+      "action": "Configurazione automatica",
+      "title": "Configurazione automatica",
+      "intro": "Nulla viene salvato prima che tu approvi un risultato. Un risultato approvato imposta l’immagine e l’area dell’opera nella scheda SeeOnWall del prodotto.",
+      "count": "Prodotti da analizzare: {{n}}",
+      "quotaMonth": "Analisi rimaste questo mese: {{remaining}} di {{limit}}",
+      "quotaTrial": "Analisi rimaste nella prova: {{remaining}} di {{limit}}",
+      "overQuota": "Sono selezionati più prodotti delle analisi rimaste. Seleziona meno prodotti.",
+      "nothing": "Nessun prodotto da analizzare. Ogni prodotto con un’immagine prodotto ha già un’immagine nella scheda SeeOnWall.",
+      "quotaExceeded": "Non sono rimaste analisi.",
+      "dailyLimit": "L’analisi automatica ha raggiunto il limite giornaliero. È di nuovo disponibile dal {{time}}.",
+      "dailyLimitWaiting": "L’analisi automatica ha raggiunto il limite giornaliero. L’analisi riprenderà da sola dal {{time}}.",
+      "hourlyLimit": "Hai avviato molte analisi in poco tempo. Attendi fino a un’ora e riprova.",
+      "start": "Avvia",
+      "running": "Prodotti analizzati: {{done}} di {{total}}",
+      "analysing": "Analisi delle immagini…",
+      "runningHint": "Puoi chiudere questa finestra. L’analisi continua. Apri di nuovo «Configurazione automatica» per vedere i risultati.",
+      "cancel": "Interrompi l’analisi",
+      "jobActive": "Un’analisi è già in corso. Attendi che sia terminata.",
+      "loadFailed": "Impossibile caricare l’analisi.",
+      "notAnalysed": "Prodotti non analizzati: {{n}}",
+      "nothingToReview": "Non ci sono risultati da esaminare.",
+      "kind": {
+        "clean": "Opera piatta",
+        "croppable": "Opera in un mockup",
+        "none": "Nessuna immagine mostra l’intera opera frontalmente",
+        "angled": "L’opera non è frontale"
+      },
+      "approve": "Approva",
+      "reject": "Rifiuta",
+      "adjust": "Regola l’area dell’opera",
+      "edit": "Modifica il prodotto",
+      "dismiss": "Nascondi questo risultato",
+      "approveAll": "Approva tutti",
+      "save": "Salva le decisioni ({{n}})",
+      "changed": "Prodotti aggiornati: {{n}}.",
+      "skipped": "Non salvati perché l’immagine non è più nella galleria del prodotto: {{n}}. Questi risultati restano da esaminare:",
+      "saveFailed": "Salvataggio non riuscito. Prodotti aggiornati prima dell’errore: {{n}}.",
+      "reason": {
+        "angled_only": "Ogni immagine mostra l’opera di lato o in prospettiva. Aggiungi alla galleria un’immagine frontale dell’opera, oppure imposta l’immagine tu stesso.",
+        "details_only": "Le immagini mostrano solo primi piani o parti dell’opera. Aggiungi alla galleria un’immagine dell’opera intera, oppure imposta l’immagine tu stesso.",
+        "several_artworks": "Le immagini mostrano diverse opere. L’anteprima mostra una sola opera. Imposta tu stesso l’immagine di un’opera.",
+        "other_product": "Nessuna immagine mostra un’opera. Controlla le immagini del prodotto, oppure imposta l’immagine tu stesso.",
+        "partly_hidden": "In ogni immagine l’opera è coperta o tagliata. Aggiungi alla galleria un’immagine dell’opera intera, oppure imposta l’immagine tu stesso.",
+        "rectangle_check": "Nelle immagini migliori l’opera non è frontale. Aggiungi alla galleria un’immagine frontale dell’opera, oppure imposta l’immagine tu stesso.",
+        "unknown": "Non è stata trovata un’immagine utilizzabile. Imposta l’immagine tu stesso.",
+        "image_host": "Nessuna immagine si trova su un dominio consentito per questo negozio con HTTPS, quindi nessuna immagine è stata analizzata. Aggiungi il dominio delle immagini ai domini consentiti nella dashboard di seeonwall.com, oppure imposta l’immagine tu stesso.",
+        "image_format": "Nessuna immagine è un file JPEG, PNG o WebP. Aggiungi alla galleria un’immagine in uno di questi formati, oppure imposta l’immagine tu stesso."
+      },
+      "marker": "Risultato automatico da esaminare",
+      "subtitle": "Trova l’opera nelle immagini del prodotto e imposta l’area dell’opera da approvare."
     }
   }
 }

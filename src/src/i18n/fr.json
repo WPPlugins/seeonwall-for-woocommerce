@@ -577,7 +577,8 @@
       "step3": "3. Vérifiez",
       "maxHint": "Jusqu’à {{max}} produits par modification.",
       "atCap": "{{max}} produits sélectionnés — le maximum pour une modification. Retirez-en pour en choisir d’autres.",
-      "reviewRest": "Rien à changer ({{count}})"
+      "reviewRest": "Rien à changer ({{count}})",
+      "groupArtwork": "Œuvre"
     },
     "ratio": {
       "sizes": "Les formats n’ont pas les mêmes proportions : certains aperçus seront déformés.",
@@ -621,6 +622,58 @@
       "failed": "L’enregistrement a échoué. Produits mis à jour avant l’erreur : {{n}}.",
       "notTemplate": "Trop peu de cette image se trouve hors de la zone de l’œuvre : les autres images ne peuvent donc pas lui être comparées. Réglez la zone de l’œuvre de chaque produit séparément.",
       "notReadable": "Le navigateur n’a pas pu lire cette image. Une image d’un autre site ne peut être lue que si ce site l’autorise (CORS). Téléversez l’image dans la médiathèque et sélectionnez-la depuis celle-ci."
+    },
+    "prepare": {
+      "action": "Configuration automatique",
+      "title": "Configuration automatique",
+      "intro": "Rien n’est enregistré avant que vous approuviez un résultat. Un résultat approuvé définit l’image et la zone de l’œuvre dans l’onglet SeeOnWall du produit.",
+      "count": "Produits à analyser : {{n}}",
+      "quotaMonth": "Analyses restantes ce mois-ci : {{remaining}} sur {{limit}}",
+      "quotaTrial": "Analyses restantes pendant l’essai : {{remaining}} sur {{limit}}",
+      "overQuota": "Plus de produits sont sélectionnés qu’il ne reste d’analyses. Sélectionnez moins de produits.",
+      "nothing": "Aucun produit à analyser. Chaque produit avec une image produit a déjà une image dans l’onglet SeeOnWall.",
+      "quotaExceeded": "Il ne reste aucune analyse.",
+      "dailyLimit": "L'analyse automatique a atteint sa limite quotidienne. Elle est de nouveau disponible à partir du {{time}}.",
+      "dailyLimitWaiting": "L'analyse automatique a atteint sa limite quotidienne. L'analyse reprendra d'elle-même à partir du {{time}}.",
+      "hourlyLimit": "Vous avez lancé beaucoup d'analyses en peu de temps. Attendez jusqu'à une heure, puis réessayez.",
+      "start": "Démarrer",
+      "running": "Produits analysés : {{done}} sur {{total}}",
+      "analysing": "Analyse des images…",
+      "runningHint": "Vous pouvez fermer cette fenêtre. L’analyse continue. Ouvrez de nouveau « Configuration automatique » pour voir les résultats.",
+      "cancel": "Arrêter l’analyse",
+      "jobActive": "Une analyse est déjà en cours. Attendez qu’elle soit terminée.",
+      "loadFailed": "Impossible de charger l’analyse.",
+      "notAnalysed": "Produits non analysés : {{n}}",
+      "nothingToReview": "Aucun résultat à vérifier.",
+      "kind": {
+        "clean": "Œuvre à plat",
+        "croppable": "Œuvre dans une maquette",
+        "none": "Aucune image ne montre l’œuvre entière de face",
+        "angled": "L’œuvre n’est pas de face"
+      },
+      "approve": "Approuver",
+      "reject": "Refuser",
+      "adjust": "Ajuster la zone de l’œuvre",
+      "edit": "Modifier le produit",
+      "dismiss": "Masquer ce résultat",
+      "approveAll": "Tout approuver",
+      "save": "Enregistrer les décisions ({{n}})",
+      "changed": "Produits mis à jour : {{n}}.",
+      "skipped": "Non enregistrés car l’image n’est plus dans la galerie du produit : {{n}}. Ces résultats restent à vérifier :",
+      "saveFailed": "Échec de l’enregistrement. Produits mis à jour avant l’erreur : {{n}}.",
+      "reason": {
+        "angled_only": "Chaque image montre l’œuvre de côté ou en perspective. Ajoutez à la galerie une image de l’œuvre de face, ou définissez l’image vous-même.",
+        "details_only": "Les images ne montrent que des gros plans ou des parties de l’œuvre. Ajoutez à la galerie une image de l’œuvre entière, ou définissez l’image vous-même.",
+        "several_artworks": "Les images montrent plusieurs œuvres différentes. L’aperçu montre une seule œuvre. Définissez vous-même l’image d’une œuvre.",
+        "other_product": "Aucune image ne montre une œuvre. Vérifiez les images du produit, ou définissez l’image vous-même.",
+        "partly_hidden": "Sur chaque image, l’œuvre est masquée ou coupée. Ajoutez à la galerie une image de l’œuvre entière, ou définissez l’image vous-même.",
+        "rectangle_check": "Sur les meilleures images, l’œuvre n’est pas de face. Ajoutez à la galerie une image de l’œuvre de face, ou définissez l’image vous-même.",
+        "unknown": "Aucune image utilisable n’a été trouvée. Définissez l’image vous-même.",
+        "image_host": "Aucune image n’est sur un domaine autorisé pour cette boutique en HTTPS, donc aucune image n’a été analysée. Ajoutez le domaine des images aux domaines autorisés dans le tableau de bord seeonwall.com, ou définissez l’image vous-même.",
+        "image_format": "Aucune image n’est un fichier JPEG, PNG ou WebP. Ajoutez à la galerie une image dans l’un de ces formats, ou définissez l’image vous-même."
+      },
+      "marker": "Résultat automatique à vérifier",
+      "subtitle": "Trouve l’œuvre dans les images du produit et définit la zone de l’œuvre, que vous approuvez ensuite."
     }
   }
 }

@@ -580,7 +580,8 @@
       "step3": "3. Sprawdź",
       "maxHint": "Do {{max}} produktów w jednej zmianie.",
       "atCap": "Wybrano {{max}} produktów — tyle najwyżej obejmuje jedna zmiana. Odznacz część, aby wybrać inne.",
-      "reviewRest": "Nic do zmiany ({{count}})"
+      "reviewRest": "Nic do zmiany ({{count}})",
+      "groupArtwork": "Grafika"
     },
     "ratio": {
       "sizes": "Rozmiary mają różne proporcje — niektóre podglądy będą rozciągnięte.",
@@ -624,6 +625,58 @@
       "failed": "Zapis nie powiódł się. Produkty zaktualizowane przed błędem: {{n}}.",
       "notTemplate": "Za mała część tego zdjęcia leży poza obszarem grafiki, więc nie da się z nim porównać innych zdjęć. Ustaw obszar grafiki każdego produktu osobno.",
       "notReadable": "Przeglądarka nie mogła odczytać tego zdjęcia. Zdjęcie z innej strony można odczytać tylko wtedy, gdy ta strona na to pozwala (CORS). Prześlij zdjęcie do biblioteki mediów i wybierz je stamtąd."
+    },
+    "prepare": {
+      "action": "Automatyczna konfiguracja",
+      "title": "Automatyczna konfiguracja",
+      "intro": "Nic nie jest zapisywane, zanim nie zatwierdzisz wyniku. Zatwierdzony wynik ustawia zdjęcie i obszar grafiki w zakładce SeeOnWall produktu.",
+      "count": "Produkty do analizy: {{n}}",
+      "quotaMonth": "Pozostałe analizy w tym miesiącu: {{remaining}} z {{limit}}",
+      "quotaTrial": "Pozostałe analizy w okresie próbnym: {{remaining}} z {{limit}}",
+      "overQuota": "Wybrano więcej produktów, niż pozostało analiz. Wybierz mniej produktów.",
+      "nothing": "Brak produktów do analizy. Każdy produkt ze zdjęciem produktu ma już ustawione zdjęcie w zakładce SeeOnWall.",
+      "quotaExceeded": "Nie pozostały żadne analizy.",
+      "dailyLimit": "Automatyczna analiza osiągnęła dzienny limit. Będzie znowu dostępna od {{time}}.",
+      "dailyLimitWaiting": "Automatyczna analiza osiągnęła dzienny limit. Analiza wznowi się sama od {{time}}.",
+      "hourlyLimit": "Uruchomiono wiele analiz w krótkim czasie. Odczekaj do godziny i spróbuj ponownie.",
+      "start": "Rozpocznij",
+      "running": "Przeanalizowane produkty: {{done}} z {{total}}",
+      "analysing": "Analizowanie zdjęć…",
+      "runningHint": "Możesz zamknąć to okno. Analiza będzie kontynuowana. Otwórz ponownie „Automatyczną konfigurację”, aby zobaczyć wyniki.",
+      "cancel": "Zatrzymaj analizę",
+      "jobActive": "Analiza już trwa. Poczekaj, aż się zakończy.",
+      "loadFailed": "Nie udało się wczytać analizy.",
+      "notAnalysed": "Nieprzeanalizowane produkty: {{n}}",
+      "nothingToReview": "Brak wyników do przejrzenia.",
+      "kind": {
+        "clean": "Płaska grafika",
+        "croppable": "Grafika na makiecie",
+        "none": "Żadne zdjęcie nie pokazuje całej grafiki na wprost",
+        "angled": "Grafika nie jest na wprost"
+      },
+      "approve": "Zatwierdź",
+      "reject": "Odrzuć",
+      "adjust": "Dopasuj obszar grafiki",
+      "edit": "Edytuj produkt",
+      "dismiss": "Ukryj ten wynik",
+      "approveAll": "Zatwierdź wszystkie",
+      "save": "Zapisz decyzje ({{n}})",
+      "changed": "Zaktualizowane produkty: {{n}}.",
+      "skipped": "Nie zapisano, ponieważ zdjęcia nie ma już w galerii produktu: {{n}}. Te wyniki pozostają do przejrzenia:",
+      "saveFailed": "Zapis nie powiódł się. Produkty zaktualizowane przed błędem: {{n}}.",
+      "reason": {
+        "angled_only": "Każde zdjęcie pokazuje grafikę z boku lub w perspektywie. Dodaj do galerii zdjęcie grafiki na wprost albo ustaw zdjęcie samodzielnie.",
+        "details_only": "Zdjęcia pokazują tylko zbliżenia lub fragmenty grafiki. Dodaj do galerii zdjęcie całej grafiki albo ustaw zdjęcie samodzielnie.",
+        "several_artworks": "Zdjęcia pokazują kilka różnych grafik. Podgląd pokazuje jedną grafikę. Ustaw samodzielnie zdjęcie jednej grafiki.",
+        "other_product": "Żadne zdjęcie nie pokazuje grafiki. Sprawdź zdjęcia produktu albo ustaw zdjęcie samodzielnie.",
+        "partly_hidden": "Na każdym zdjęciu grafika jest zasłonięta lub ucięta. Dodaj do galerii zdjęcie całej grafiki albo ustaw zdjęcie samodzielnie.",
+        "rectangle_check": "Na najlepszych zdjęciach grafika nie jest na wprost. Dodaj do galerii zdjęcie grafiki na wprost albo ustaw zdjęcie samodzielnie.",
+        "unknown": "Nie znaleziono odpowiedniego zdjęcia. Ustaw zdjęcie samodzielnie.",
+        "image_host": "Żadne zdjęcie nie znajduje się w domenie dozwolonej dla tego sklepu z HTTPS, więc żadne zdjęcie nie zostało przeanalizowane. Dodaj domenę zdjęć do dozwolonych domen w panelu seeonwall.com albo ustaw zdjęcie samodzielnie.",
+        "image_format": "Żadne zdjęcie nie jest plikiem JPEG, PNG ani WebP. Dodaj do galerii zdjęcie w jednym z tych formatów albo ustaw zdjęcie samodzielnie."
+      },
+      "marker": "Wynik automatyczny do przejrzenia",
+      "subtitle": "Znajduje grafikę na zdjęciach produktu i ustawia obszar grafiki do Twojego zatwierdzenia."
     }
   }
 }

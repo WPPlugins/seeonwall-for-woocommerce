@@ -6,6 +6,7 @@ import type { BulkAction, DimensionBulkOperation, DimensionBulkResponse, Dimensi
 import { displayUnit, formatSize, normalizeSizes, splitsTheList, toStoreLength } from '../product/format'
 import { parseSizeEntry } from '../product/sizeParser'
 import { useProductList, useProductsSummary, VERDICTS } from './useProducts'
+import { CataloguePrepDialog } from './CataloguePrepDialog'
 
 const PER_PAGE = 20
 const MAX_SELECTED = 100
@@ -111,6 +112,8 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
   const [success, setSuccess] = useState<string | null>(null)
 
   const selectedPreset = presets.find((preset) => preset.id === selectedPresetId) ?? null
+  const needsPreset = operation === 'add' || operation === 'replace'
+  const [prepareIds, setPrepareIds] = useState<{ productIds: number[] } | null>(null)
   const { rows, total, pages, loading: listLoading, error: listError, reload } = useProductList({
     page,
     perPage: PER_PAGE,
@@ -341,10 +344,13 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
             <option value="preview_off">{t('products.bulk.previewOff')}</option>
             <option value="preview_follow">{t('products.bulk.previewFollow')}</option>
           </optgroup>
+          <optgroup label={t('products.bulk.groupArtwork')}>
+            <option value="prepare">{t('products.prepare.action')}</option>
+          </optgroup>
         </select>
         {/* Only Add and Replace spend a preset, so the group goes for everything else rather
             than sitting there disabled beside an action that never reads it. */}
-        {operation !== 'remove' && !isPreviewAction(operation) && (
+        {needsPreset && (
           <span className="seeonwall-bulk-dimensions__presets">
             <label htmlFor="seeonwall-dimension-preset">{t('products.bulk.preset')}</label>
             <select id="seeonwall-dimension-preset" value={selectedPresetId} onChange={(event) => setSelectedPresetId(event.target.value)} disabled={!presets.length || presetSaving}>{presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select>
@@ -353,14 +359,15 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
             <button type="button" className="button-link" disabled={!selectedPreset || presetSaving} onClick={deletePreset}>{t('products.bulk.deletePreset')}</button>
           </span>
         )}
-        <button type="button" className="button button-primary" disabled={busy || !selected.size || (operation !== 'remove' && !isPreviewAction(operation) && !selectedPreset) || !complete} onClick={makeReview}>{t('products.bulk.review')}</button>
+        <button type="button" className="button button-primary" disabled={busy || !selected.size || (needsPreset && !selectedPreset) || !complete} onClick={operation === 'prepare' ? () => setPrepareIds({ productIds: [...selected] }) : makeReview}>{t('products.bulk.review')}</button>
         {selected.size > 0 && <button type="button" className="button-link" onClick={() => setSelected(new Set())}>{t('products.bulk.clearSelection')}</button>}
         {/* Why the button is dim, rather than leaving the merchant to guess which of the three
             things it wants. */}
-        {operation !== 'remove' && !isPreviewAction(operation) && !presets.length && <span className="description">{t('products.bulk.noPresets')}</span>}
-        {!selected.size && !!(presets.length || operation === 'remove' || isPreviewAction(operation)) && <span className="description">{t('products.bulk.needSelection')}</span>}
-        {selected.size > 0 && operation !== 'remove' && !isPreviewAction(operation) && !!presets.length && !selectedPreset && <span className="description">{t('products.bulk.needPreset')}</span>}
+        {needsPreset && !presets.length && <span className="description">{t('products.bulk.noPresets')}</span>}
+        {!selected.size && !!(presets.length || !needsPreset) && <span className="description">{t('products.bulk.needSelection')}</span>}
+        {selected.size > 0 && needsPreset && !!presets.length && !selectedPreset && <span className="description">{t('products.bulk.needPreset')}</span>}
       </div>
+      {prepareIds && <CataloguePrepDialog target={prepareIds} unit={unit} onClose={() => setPrepareIds(null)} onApplied={() => { refreshSummary(); reload() }} />}
       {success && <div className="notice notice-success inline"><p>{success}</p></div>}
       {bulkError && <div className="notice notice-error inline"><p role="alert">{bulkError}</p></div>}
 

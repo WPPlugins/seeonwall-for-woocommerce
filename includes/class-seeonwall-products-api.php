@@ -756,7 +756,7 @@ class SeeOnWall_Products_Api {
 	 * @param array $status The result of SeeOnWall_Product_Status::resolve().
 	 * @return float|null
 	 */
-	private static function image_aspect( array $status ) {
+	public static function image_aspect( array $status ) {
 		$meta = $status['image']['id'] ? wp_get_attachment_metadata( $status['image']['id'] ) : false;
 		if ( empty( $meta['width'] ) || empty( $meta['height'] ) ) {
 			return null;

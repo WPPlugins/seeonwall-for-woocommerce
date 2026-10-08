@@ -1,6 +1,9 @@
 import type {
   AdminSsoResponse,
   ButtonSettings,
+  CataloguePrepItem,
+  CataloguePrepJob,
+  CataloguePrepQuota,
   CheckoutSessionResponse,
   DimensionBulkOperation,
   DimensionBulkResponse,
@@ -28,7 +31,8 @@ import type { SeeOnWallProductConfig } from './product/types'
 // the named backend routes.
 
 class ApiError extends Error {
-  constructor(public status: number, message: string) {
+  /** `code` is the ADR 197 error code of the backend, or ''. */
+  constructor(public status: number, message: string, public code = '') {
     super(message)
   }
 }
@@ -80,7 +84,7 @@ async function wpFetch<T>(path: string, init?: RequestInit & { params?: Record<s
     // empty body, and a fabricated `Request to … failed (500)` would be shown to them verbatim,
     // in English, in place of the translated wording each caller already has. An empty message
     // is how a caller tells the two apart.
-    throw new ApiError(response.status, typeof body?.message === 'string' ? body.message : '')
+    throw new ApiError(response.status, typeof body?.message === 'string' ? body.message : '', typeof body?.code === 'string' ? body.code : '')
   }
   return body as T
 }
@@ -265,4 +269,57 @@ export function saveProductPanel(id: number, fields: Partial<Record<keyof SeeOnW
     method: 'POST',
     body: JSON.stringify(fields),
   })
+}
+
+// ── Catalogue preparation (ADR 271) — SeeOnWall_Catalogue_Prep_Api ──
+
+export function getCataloguePrepQuota() {
+  return wpFetch<CataloguePrepQuota>('catalogue-prep/quota')
+}
+
+/** `all` takes the products without a declared image, at most the remaining quota. */
+export function createCataloguePrepJob(target: { productIds: number[] } | { all: true }) {
+  return wpFetch<{ jobId: string }>('catalogue-prep/jobs', { method: 'POST', body: JSON.stringify(target) })
+}
+
+/** Null when the shop has no job (204). */
+export function getLatestCataloguePrepJob() {
+  return wpFetch<CataloguePrepJob | null>('catalogue-prep/jobs/latest')
+}
+
+export function getCataloguePrepJob(id: string) {
+  return wpFetch<CataloguePrepJob>(`catalogue-prep/jobs/${id}`)
+}
+
+/** One page of items, from 0, 200 per page. */
+export function getCataloguePrepItems(id: string, page: number) {
+  return wpFetch<{ items: CataloguePrepItem[]; page: number; pages: number }>(`catalogue-prep/jobs/${id}/items`, { params: { page: String(page) } })
+}
+
+export function cancelCataloguePrepJob(id: string) {
+  return wpFetch<null>(`catalogue-prep/jobs/${id}/cancel`, { method: 'POST' })
+}
+
+/** The last result of each product, at most 100 products. */
+export function getCataloguePrepResults(productIds: number[]) {
+  return wpFetch<{ items: CataloguePrepItem[] }>('catalogue-prep/results', { method: 'POST', body: JSON.stringify({ productIds }) })
+}
+
+/** Per product, the last result without a decision, newest first. 200 per page, from 0. */
+export function getOpenCataloguePrepResults(page: number) {
+  return wpFetch<{ items: CataloguePrepItem[]; page: number; pages: number }>('catalogue-prep/results/open', { params: { page: String(page) } })
+}
+
+/** One product, analysed at once. */
+export function analyseProduct(productId: number) {
+  return wpFetch<CataloguePrepItem>('catalogue-prep/analyse', { method: 'POST', body: JSON.stringify({ productId }) })
+}
+
+export function decideCataloguePrepItems(itemIds: string[], decision: 'approved' | 'rejected') {
+  return wpFetch<null>('catalogue-prep/items/decision', { method: 'POST', body: JSON.stringify({ itemIds, decision }) })
+}
+
+/** Declare the image and the inset. `inset` '' removes the inset. A product whose gallery no longer has `imageId` is skipped. */
+export function applyPreparedProducts(items: { id: number; imageId: number; inset: string }[]) {
+  return wpFetch<{ changed: number; skipped: number; skippedIds: number[] }>('products/prepare/apply', { method: 'POST', body: JSON.stringify({ items }) })
 }

@@ -577,7 +577,8 @@
       "step3": "3. Reveja",
       "maxHint": "Até {{max}} produtos por alteração.",
       "atCap": "{{max}} produtos selecionados — o máximo para uma alteração. Retire alguns para escolher outros.",
-      "reviewRest": "Nada a alterar ({{count}})"
+      "reviewRest": "Nada a alterar ({{count}})",
+      "groupArtwork": "Obra"
     },
     "ratio": {
       "sizes": "Os tamanhos têm proporções diferentes: algumas pré-visualizações ficarão esticadas.",
@@ -621,6 +622,58 @@
       "failed": "Falha ao guardar. Produtos atualizados antes do erro: {{n}}.",
       "notTemplate": "Fica muito pouco desta imagem fora da área da obra, por isso não é possível comparar outras imagens com ela. Defina a área da obra de cada produto em separado.",
       "notReadable": "O navegador não conseguiu ler esta imagem. Uma imagem de outro site só pode ser lida se esse site o permitir (CORS). Carregue a imagem na biblioteca multimédia e selecione-a aí."
+    },
+    "prepare": {
+      "action": "Configuração automática",
+      "title": "Configuração automática",
+      "intro": "Nada é guardado antes de aprovar um resultado. Um resultado aprovado define a imagem e a área da obra no separador SeeOnWall do produto.",
+      "count": "Produtos a analisar: {{n}}",
+      "quotaMonth": "Análises restantes este mês: {{remaining}} de {{limit}}",
+      "quotaTrial": "Análises restantes no período experimental: {{remaining}} de {{limit}}",
+      "overQuota": "Estão selecionados mais produtos do que as análises restantes. Selecione menos produtos.",
+      "nothing": "Não há produtos a analisar. Cada produto com imagem de produto já tem uma imagem no separador SeeOnWall.",
+      "quotaExceeded": "Não restam análises.",
+      "dailyLimit": "A análise automática atingiu o limite diário. Volta a estar disponível a partir de {{time}}.",
+      "dailyLimitWaiting": "A análise automática atingiu o limite diário. A análise continua sozinha a partir de {{time}}.",
+      "hourlyLimit": "Iniciou muitas análises em pouco tempo. Aguarde até uma hora e tente novamente.",
+      "start": "Iniciar",
+      "running": "Produtos analisados: {{done}} de {{total}}",
+      "analysing": "A analisar as imagens…",
+      "runningHint": "Pode fechar esta janela. A análise continua. Abra de novo «Configuração automática» para ver os resultados.",
+      "cancel": "Parar a análise",
+      "jobActive": "Já está a decorrer uma análise. Aguarde até terminar.",
+      "loadFailed": "Não foi possível carregar a análise.",
+      "notAnalysed": "Produtos não analisados: {{n}}",
+      "nothingToReview": "Não há resultados para rever.",
+      "kind": {
+        "clean": "Obra plana",
+        "croppable": "Obra num mockup",
+        "none": "Nenhuma imagem mostra a obra inteira de frente",
+        "angled": "A obra não está de frente"
+      },
+      "approve": "Aprovar",
+      "reject": "Rejeitar",
+      "adjust": "Ajustar a área da obra",
+      "edit": "Editar o produto",
+      "dismiss": "Ocultar este resultado",
+      "approveAll": "Aprovar todos",
+      "save": "Guardar decisões ({{n}})",
+      "changed": "Produtos atualizados: {{n}}.",
+      "skipped": "Não guardados porque a imagem já não está na galeria do produto: {{n}}. Estes resultados continuam por rever:",
+      "saveFailed": "Falha ao guardar. Produtos atualizados antes do erro: {{n}}.",
+      "reason": {
+        "angled_only": "Todas as imagens mostram a obra de lado ou em perspetiva. Adicione à galeria uma imagem da obra de frente, ou defina a imagem manualmente.",
+        "details_only": "As imagens mostram apenas grandes planos ou partes da obra. Adicione à galeria uma imagem da obra inteira, ou defina a imagem manualmente.",
+        "several_artworks": "As imagens mostram várias obras diferentes. A pré-visualização mostra uma obra. Defina manualmente a imagem de uma obra.",
+        "other_product": "Nenhuma imagem mostra uma obra. Verifique as imagens do produto, ou defina a imagem manualmente.",
+        "partly_hidden": "Em todas as imagens a obra está tapada ou cortada. Adicione à galeria uma imagem da obra inteira, ou defina a imagem manualmente.",
+        "rectangle_check": "Nas melhores imagens a obra não está de frente. Adicione à galeria uma imagem da obra de frente, ou defina a imagem manualmente.",
+        "unknown": "Não foi encontrada nenhuma imagem utilizável. Defina a imagem manualmente.",
+        "image_host": "Nenhuma imagem está num domínio permitido para esta loja com HTTPS, por isso nenhuma imagem foi analisada. Adicione o domínio das imagens aos domínios permitidos no painel seeonwall.com, ou defina a imagem manualmente.",
+        "image_format": "Nenhuma imagem é um ficheiro JPEG, PNG ou WebP. Adicione à galeria uma imagem num destes formatos, ou defina a imagem manualmente."
+      },
+      "marker": "Resultado automático para rever",
+      "subtitle": "Encontra a obra nas imagens do produto e define a área da obra para aprovar."
     }
   }
 }

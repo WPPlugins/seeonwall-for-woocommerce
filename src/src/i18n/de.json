@@ -576,7 +576,8 @@
       "step3": "3. Prüfen",
       "maxHint": "Bis zu {{max}} Produkte pro Änderung.",
       "atCap": "{{max}} Produkte ausgewählt — mehr kann eine Änderung nicht tragen. Heben Sie eine Auswahl auf, um andere zu wählen.",
-      "reviewRest": "Nichts zu ändern ({{count}})"
+      "reviewRest": "Nichts zu ändern ({{count}})",
+      "groupArtwork": "Motiv"
     },
     "ratio": {
       "sizes": "Die Größen haben unterschiedliche Proportionen – manche Vorschauen werden verzerrt.",
@@ -620,6 +621,58 @@
       "failed": "Speichern fehlgeschlagen. Vor dem Fehler aktualisierte Produkte: {{n}}.",
       "notTemplate": "Zu wenig von diesem Bild liegt außerhalb des Motivbereichs, daher können andere Bilder nicht damit verglichen werden. Legen Sie den Motivbereich jedes Produkts einzeln fest.",
       "notReadable": "Der Browser konnte dieses Bild nicht lesen. Ein Bild auf einer anderen Website kann nur gelesen werden, wenn diese Website es erlaubt (CORS). Laden Sie das Bild in die Mediathek hoch und wählen Sie es dort aus."
+    },
+    "prepare": {
+      "action": "Automatisch einrichten",
+      "title": "Automatisch einrichten",
+      "intro": "Nichts wird gespeichert, bevor Sie ein Ergebnis bestätigen. Ein bestätigtes Ergebnis legt das Bild und den Motivbereich im SeeOnWall-Tab des Produkts fest.",
+      "count": "Zu analysierende Produkte: {{n}}",
+      "quotaMonth": "Verbleibende Analysen in diesem Monat: {{remaining}} von {{limit}}",
+      "quotaTrial": "Verbleibende Analysen im Testzeitraum: {{remaining}} von {{limit}}",
+      "overQuota": "Es sind mehr Produkte ausgewählt, als Analysen verbleiben. Wählen Sie weniger Produkte aus.",
+      "nothing": "Keine Produkte zu analysieren. Jedes Produkt mit Produktbild hat bereits ein Bild im SeeOnWall-Tab.",
+      "quotaExceeded": "Es sind keine Analysen mehr übrig.",
+      "dailyLimit": "Die automatische Analyse hat ihr Tageslimit erreicht. Sie ist ab {{time}} wieder verfügbar.",
+      "dailyLimitWaiting": "Die automatische Analyse hat ihr Tageslimit erreicht. Die Analyse läuft ab {{time}} von selbst weiter.",
+      "hourlyLimit": "Sie haben in kurzer Zeit viele Analysen gestartet. Warten Sie bis zu einer Stunde und versuchen Sie es erneut.",
+      "start": "Starten",
+      "running": "Analysierte Produkte: {{done}} von {{total}}",
+      "analysing": "Bilder werden analysiert…",
+      "runningHint": "Sie können dieses Fenster schließen. Die Analyse läuft weiter. Öffnen Sie „Automatisch einrichten“ erneut, um die Ergebnisse zu sehen.",
+      "cancel": "Analyse stoppen",
+      "jobActive": "Es läuft bereits eine Analyse. Warten Sie, bis sie abgeschlossen ist.",
+      "loadFailed": "Die Analyse konnte nicht geladen werden.",
+      "notAnalysed": "Nicht analysierte Produkte: {{n}}",
+      "nothingToReview": "Es gibt keine Ergebnisse zu prüfen.",
+      "kind": {
+        "clean": "Flaches Motiv",
+        "croppable": "Motiv in einem Mockup",
+        "none": "Kein Bild zeigt das ganze Motiv frontal",
+        "angled": "Das Motiv ist nicht frontal"
+      },
+      "approve": "Bestätigen",
+      "reject": "Ablehnen",
+      "adjust": "Motivbereich anpassen",
+      "edit": "Produkt bearbeiten",
+      "dismiss": "Dieses Ergebnis ausblenden",
+      "approveAll": "Alle bestätigen",
+      "save": "Entscheidungen speichern ({{n}})",
+      "changed": "Aktualisierte Produkte: {{n}}.",
+      "skipped": "Nicht gespeichert, weil das Bild nicht mehr in der Produktgalerie ist: {{n}}. Diese Ergebnisse bleiben zur Prüfung offen:",
+      "saveFailed": "Speichern fehlgeschlagen. Vor dem Fehler aktualisierte Produkte: {{n}}.",
+      "reason": {
+        "angled_only": "Jedes Bild zeigt das Motiv von der Seite oder in Perspektive. Fügen Sie der Galerie ein frontales Bild des Motivs hinzu oder legen Sie das Bild selbst fest.",
+        "details_only": "Die Bilder zeigen nur Nahaufnahmen oder Teile des Motivs. Fügen Sie der Galerie ein Bild des ganzen Motivs hinzu oder legen Sie das Bild selbst fest.",
+        "several_artworks": "Die Bilder zeigen mehrere verschiedene Motive. Die Vorschau zeigt ein Motiv. Legen Sie das Bild eines Motivs selbst fest.",
+        "other_product": "Kein Bild zeigt ein Motiv. Prüfen Sie die Produktbilder oder legen Sie das Bild selbst fest.",
+        "partly_hidden": "Auf jedem Bild ist das Motiv verdeckt oder abgeschnitten. Fügen Sie der Galerie ein Bild des ganzen Motivs hinzu oder legen Sie das Bild selbst fest.",
+        "rectangle_check": "Auf den besten Bildern ist das Motiv nicht frontal. Fügen Sie der Galerie ein frontales Bild des Motivs hinzu oder legen Sie das Bild selbst fest.",
+        "unknown": "Es wurde kein passendes Bild gefunden. Legen Sie das Bild selbst fest.",
+        "image_host": "Kein Bild liegt auf einer Domain, die dieser Shop mit HTTPS erlaubt, daher wurde kein Bild analysiert. Fügen Sie die Domain der Bilder im seeonwall.com-Dashboard zu den erlaubten Domains hinzu oder legen Sie das Bild selbst fest.",
+        "image_format": "Kein Bild ist eine JPEG-, PNG- oder WebP-Datei. Fügen Sie der Galerie ein Bild in einem dieser Formate hinzu oder legen Sie das Bild selbst fest."
+      },
+      "marker": "Automatisches Ergebnis zur Prüfung",
+      "subtitle": "Findet das Motiv in den Produktbildern und legt den Motivbereich fest, den Sie dann bestätigen."
     }
   }
 }

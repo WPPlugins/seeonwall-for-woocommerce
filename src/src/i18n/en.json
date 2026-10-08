@@ -576,7 +576,8 @@
       "step3": "3. Review",
       "maxHint": "Up to {{max}} products in one change.",
       "atCap": "{{max}} products selected — the most one change can carry. Clear some to choose others.",
-      "reviewRest": "Nothing to change ({{count}})"
+      "reviewRest": "Nothing to change ({{count}})",
+      "groupArtwork": "Artwork"
     },
     "ratio": {
       "sizes": "Sizes have different proportions — some previews will be stretched.",
@@ -620,6 +621,58 @@
       "failed": "Saving failed. Products updated before the error: {{n}}.",
       "notTemplate": "Too little of this image is outside the artwork area, so other images cannot be compared with it. Set the artwork area of each product separately.",
       "notReadable": "The browser could not read this image. An image on another website can only be read when that website allows it (CORS). Upload the image to the Media Library and select it there."
+    },
+    "prepare": {
+      "action": "Auto setup",
+      "title": "Auto setup",
+      "intro": "Nothing is saved before you approve a result. An approved result sets the image and the artwork area on the SeeOnWall tab of the product.",
+      "count": "Products to analyse: {{n}}",
+      "quotaMonth": "Analyses left this month: {{remaining}} of {{limit}}",
+      "quotaTrial": "Analyses left in the trial: {{remaining}} of {{limit}}",
+      "overQuota": "More products are selected than analyses are left. Select fewer products.",
+      "nothing": "No products to analyse. Each product with a product image already has an image set on the SeeOnWall tab.",
+      "quotaExceeded": "No analyses are left.",
+      "dailyLimit": "Automatic analysis has reached its daily limit. It is available again from {{time}}.",
+      "dailyLimitWaiting": "Automatic analysis has reached its daily limit. The analysis continues on its own from {{time}}.",
+      "hourlyLimit": "You have started many analyses in a short time. Wait up to an hour and try again.",
+      "start": "Start",
+      "running": "Products analysed: {{done}} of {{total}}",
+      "analysing": "Analysing the images…",
+      "runningHint": "You can close this window. The analysis continues. Open Auto setup again to see the results.",
+      "cancel": "Stop the analysis",
+      "jobActive": "An analysis is already running. Wait until it is finished.",
+      "loadFailed": "Could not load the analysis.",
+      "notAnalysed": "Products not analysed: {{n}}",
+      "nothingToReview": "There are no results to review.",
+      "kind": {
+        "clean": "Flat artwork",
+        "croppable": "Artwork in a mockup",
+        "none": "No image shows the full artwork straight on",
+        "angled": "The artwork is not straight on"
+      },
+      "approve": "Approve",
+      "reject": "Reject",
+      "adjust": "Adjust the artwork area",
+      "edit": "Edit the product",
+      "dismiss": "Hide this result",
+      "approveAll": "Approve all",
+      "save": "Save decisions ({{n}})",
+      "changed": "Products updated: {{n}}.",
+      "skipped": "Not saved because the image is no longer in the product gallery: {{n}}. These results stay open for review:",
+      "saveFailed": "Saving failed. Products updated before the error: {{n}}.",
+      "reason": {
+        "angled_only": "Every image shows the artwork from the side or in perspective. Add a straight-on image of the artwork to the gallery, or set the image yourself.",
+        "details_only": "The images show only close-ups or parts of the artwork. Add an image of the full artwork to the gallery, or set the image yourself.",
+        "several_artworks": "The images show several different artworks. The preview shows one artwork. Set the image of one artwork yourself.",
+        "other_product": "No image shows an artwork. Check the product images, or set the image yourself.",
+        "partly_hidden": "In every image, the artwork is covered or cut off. Add an image of the full artwork to the gallery, or set the image yourself.",
+        "rectangle_check": "In the best images, the artwork is not straight on. Add a straight-on image of the artwork to the gallery, or set the image yourself.",
+        "unknown": "No usable image was found. Set the image yourself.",
+        "image_host": "No image is on a domain that this shop allows with HTTPS, so no image was analysed. Add the image domain to the allowed domains in the seeonwall.com dashboard, or set the image yourself.",
+        "image_format": "No image is a JPEG, PNG or WebP file. Add an image in one of these formats to the gallery, or set the image yourself."
+      },
+      "marker": "Automatic result to review",
+      "subtitle": "Finds the artwork in the product images and sets the artwork area for you to approve."
     }
   }
 }
