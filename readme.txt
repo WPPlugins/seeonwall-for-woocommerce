@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.32.0
+Stable tag: 1.33.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -263,22 +263,24 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.32.0 =
-* **New: Auto setup finds the artwork in your product images.** On WooCommerce → seeonwall.com →
-  Products, click "Auto setup" for the whole catalogue, for one product in its row, or as a bulk
-  action for the products you select. The service looks at up to 10 images of each product and
-  finds the one that shows the full artwork straight on — a flat artwork, or an artwork in a
-  mockup with its artwork area marked. Nothing is saved before you approve a result. You can
-  approve, reject or adjust each result, and a product with a result to review is marked in the
-  list. For a product with no usable image, the result tells you why. The analysis continues when
-  you close the window. The number of analyses is limited, and the window shows how many are
-  left.
+= 1.33.0 =
+* **New: Auto setup sets up products with the same mockup from one analysis.** When a product
+  shows the same mockup as a product that Auto setup analysed in the same run, it gets the artwork
+  area of that product and uses no analysis. In the review, such a result is marked "Same mockup".
+* **Change: Auto setup is no longer limited to the analyses left.** "Auto setup" for the whole
+  catalogue now starts with all products that need it. It analyses products until no analyses are
+  left. The review shows how many products were not analysed, and the next Auto setup selects them
+  again.
+* **Change: Auto setup skips the products where you switched off the button.** Products that the
+  opt-in mode has not turned on are analysed last.
+* **New: the Auto setup review has pages.** Choose 25, 50, 100 or 250 results per page. "Approve
+  all on this page" approves only the results on the page you see.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.32.0 =
-Auto setup on the Products page finds the artwork in your product images and sets the poster image
-and artwork area for you to approve.
+= 1.33.0 =
+Auto setup sets up products with the same mockup from one analysis, and is no longer limited to
+the analyses left. The review has pages.

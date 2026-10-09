@@ -103,7 +103,9 @@ class SeeOnWall_Catalogue_Prep_Api {
 
 	/**
 	 * POST /catalogue-prep/jobs — `{productIds}` for the selected products, or `{all: true}`
-	 * for the products of self::candidates(), at most the remaining quota.
+	 * for the products of self::candidates(), at most one job. The quota does not limit the job:
+	 * the backend analyses until the quota ends, and products with the mockup of an analysed
+	 * product use no quota (ADR 272).
 	 *
 	 * @param WP_REST_Request $request The request.
 	 * @return WP_REST_Response
@@ -127,7 +129,7 @@ class SeeOnWall_Catalogue_Prep_Api {
 				$active = ! is_wp_error( $latest ) && isset( $latest['state'] ) && 'running' === $latest['state'];
 				return new WP_REST_Response( array( 'code' => $active ? 'catalogue_prep_job_active' : 'catalogue_prep_quota_exceeded' ), 409 );
 			}
-			$candidates = self::candidates( $token, min( $remaining, self::MAX_JOB_PRODUCTS ) );
+			$candidates = self::candidates( $token, self::MAX_JOB_PRODUCTS );
 			if ( is_wp_error( $candidates ) ) {
 				return self::error( $candidates );
 			}
@@ -363,14 +365,23 @@ class SeeOnWall_Catalogue_Prep_Api {
 	}
 
 	/**
-	 * The products for `{all: true}`: no declared image and no analysed result, most urgent first.
+	 * The products for `{all: true}`: no declared image, no analysed result and not hidden by
+	 * the merchant, most urgent first.
 	 *
 	 * @param string $token The store token.
 	 * @param int    $limit The most ids to return. 0 returns the count only.
 	 * @return array{ids: int[], total: int}|WP_Error
 	 */
 	private static function candidates( $token, $limit ) {
-		$ids      = self::unprepared_ids( -1 )['ids'];
+		$hidden   = array_flip( self::hidden_ids() );
+		$ids      = array_values(
+			array_filter(
+				self::unprepared_ids( -1 )['ids'],
+				function ( $id ) use ( $hidden ) {
+					return ! isset( $hidden[ $id ] );
+				}
+			)
+		);
 		$analysed = array();
 		foreach ( array_chunk( $ids, self::MAX_JOB_PRODUCTS ) as $chunk ) {
 			$result = SeeOnWall_Api::require_fields(
@@ -395,9 +406,8 @@ class SeeOnWall_Catalogue_Prep_Api {
 			)
 		);
 		$total = count( $ids );
-		if ( $total > $limit ) {
-			$ids = $limit > 0 ? array_slice( self::by_priority( $ids ), 0, $limit ) : array();
-		}
+		// The order also matters below the limit: the backend analyses a job in this order.
+		$ids = $limit > 0 ? array_slice( self::by_priority( $ids ), 0, $limit ) : array();
 		return array(
 			'ids'   => $ids,
 			'total' => $total,
@@ -405,26 +415,29 @@ class SeeOnWall_Catalogue_Prep_Api {
 	}
 
 	/**
-	 * Products in this order: not live with a warning, not live, live with a warning, the rest.
-	 * In each group the order stays newest first.
+	 * Products in this order: not live with a warning, not live, live with a warning, the rest,
+	 * and last the products that the opt-in mode has not turned on: a size does not show their
+	 * button. In each group the order stays newest first.
 	 *
 	 * @param int[] $ids Product ids.
 	 * @return int[]
 	 */
 	private static function by_priority( array $ids ) {
-		// ponytail: resolves each product, only when there are more products than quota. Use the
-		// verdict index of the Products page if large catalogues make this slow.
+		// ponytail: resolves each candidate product. Use the verdict index of the Products page if
+		// large catalogues make this slow.
 		wc_set_time_limit( 120 );
 		_prime_post_caches( $ids );
 		$fit    = SeeOnWall_Button_Settings::get()['posterFit'];
-		$groups = array( array(), array(), array(), array() );
+		$groups = array( array(), array(), array(), array(), array() );
 		foreach ( $ids as $id ) {
 			$product = wc_get_product( $id );
 			if ( ! $product instanceof WC_Product ) {
 				continue;
 			}
 			$status = SeeOnWall_Product_Status::resolve( $product );
-			$group  = ( SeeOnWall_Product_Status::LIVE === $status['verdict'] ? 2 : 0 ) + ( self::has_warning( $status, $fit ) ? 0 : 1 );
+			$group  = SeeOnWall_Product_Status::REASON_NOT_OPTED_IN === $status['reason']
+				? 4
+				: ( SeeOnWall_Product_Status::LIVE === $status['verdict'] ? 2 : 0 ) + ( self::has_warning( $status, $fit ) ? 0 : 1 );
 
 			$groups[ $group ][] = $id;
 		}
@@ -522,6 +535,41 @@ class SeeOnWall_Catalogue_Prep_Api {
 		return array(
 			'ids'   => array_map( 'intval', $query->posts ),
 			'total' => (int) $query->found_posts,
+		);
+	}
+
+	/**
+	 * The ids of the products that the merchant hid. Only products with the enabled meta are
+	 * loaded, thus the meta of the full catalogue does not go into memory.
+	 *
+	 * @return int[]
+	 */
+	private static function hidden_ids() {
+		$query = new WP_Query(
+			array(
+				'post_type'      => 'product',
+				'post_status'    => SeeOnWall_Products_Api::STATUSES,
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+				// phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_meta_query -- One query in place of one per product.
+				'meta_query'     => array(
+					array(
+						'key'     => SeeOnWall_Product_Meta::ENABLED_KEY,
+						'compare' => 'EXISTS',
+					),
+				),
+			)
+		);
+		$ids   = array_map( 'intval', $query->posts );
+		update_meta_cache( 'post', $ids );
+		return array_values(
+			array_filter(
+				$ids,
+				function ( $id ) {
+					return 'no' === SeeOnWall_Product_Meta::enabled( $id );
+				}
+			)
 		);
 	}
 

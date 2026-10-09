@@ -630,9 +630,8 @@
       "count": "Produits à analyser : {{n}}",
       "quotaMonth": "Analyses restantes ce mois-ci : {{remaining}} sur {{limit}}",
       "quotaTrial": "Analyses restantes pendant l’essai : {{remaining}} sur {{limit}}",
-      "overQuota": "Plus de produits sont sélectionnés qu’il ne reste d’analyses. Sélectionnez moins de produits.",
-      "nothing": "Aucun produit à analyser. Chaque produit avec une image produit a déjà une image dans l’onglet SeeOnWall.",
-      "quotaExceeded": "Il ne reste aucune analyse.",
+      "nothing": "Aucun produit à analyser. Chaque produit avec une image produit a déjà une image dans l’onglet SeeOnWall, un résultat d’une analyse précédente ou le bouton désactivé.",
+      "quotaExceeded": "Il ne reste aucune analyse. Relancez la configuration automatique lorsque les analyses sont réinitialisées.",
       "dailyLimit": "L'analyse automatique a atteint sa limite quotidienne. Elle est de nouveau disponible à partir du {{time}}.",
       "dailyLimitWaiting": "L'analyse automatique a atteint sa limite quotidienne. L'analyse reprendra d'elle-même à partir du {{time}}.",
       "hourlyLimit": "Vous avez lancé beaucoup d'analyses en peu de temps. Attendez jusqu'à une heure, puis réessayez.",
@@ -656,7 +655,7 @@
       "adjust": "Ajuster la zone de l’œuvre",
       "edit": "Modifier le produit",
       "dismiss": "Masquer ce résultat",
-      "approveAll": "Tout approuver",
+      "approveAll": "Tout approuver sur cette page",
       "save": "Enregistrer les décisions ({{n}})",
       "changed": "Produits mis à jour : {{n}}.",
       "skipped": "Non enregistrés car l’image n’est plus dans la galerie du produit : {{n}}. Ces résultats restent à vérifier :",
@@ -673,7 +672,11 @@
         "image_format": "Aucune image n’est un fichier JPEG, PNG ou WebP. Ajoutez à la galerie une image dans l’un de ces formats, ou définissez l’image vous-même."
       },
       "marker": "Résultat automatique à vérifier",
-      "subtitle": "Trouve l’œuvre dans les images du produit et définit la zone de l’œuvre, que vous approuvez ensuite."
+      "subtitle": "Trouve l’œuvre dans les images du produit et définit la zone de l’œuvre, que vous approuvez ensuite.",
+      "templateHelp": "L'IA analyse au plus autant de produits qu'il reste d'analyses. Lorsqu'un produit montre la même maquette qu'un produit analysé de la tâche, le plugin le configure à partir de ce résultat. Aucune analyse n'est utilisée.",
+      "quotaSkipped": "Produits non analysés, car il ne restait aucune analyse : {{n}}. La configuration automatique les sélectionnera de nouveau la prochaine fois.",
+      "matched": "Même maquette",
+      "pageSize": "Par page"
     }
   }
 }

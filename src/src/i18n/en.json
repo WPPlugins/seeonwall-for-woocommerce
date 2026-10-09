@@ -629,9 +629,8 @@
       "count": "Products to analyse: {{n}}",
       "quotaMonth": "Analyses left this month: {{remaining}} of {{limit}}",
       "quotaTrial": "Analyses left in the trial: {{remaining}} of {{limit}}",
-      "overQuota": "More products are selected than analyses are left. Select fewer products.",
-      "nothing": "No products to analyse. Each product with a product image already has an image set on the SeeOnWall tab.",
-      "quotaExceeded": "No analyses are left.",
+      "nothing": "No products to analyse. Each product with a product image already has an image set on the SeeOnWall tab, has a result from an earlier analysis, or has the button switched off.",
+      "quotaExceeded": "No analyses are left. Start Auto setup again when the analyses reset.",
       "dailyLimit": "Automatic analysis has reached its daily limit. It is available again from {{time}}.",
       "dailyLimitWaiting": "Automatic analysis has reached its daily limit. The analysis continues on its own from {{time}}.",
       "hourlyLimit": "You have started many analyses in a short time. Wait up to an hour and try again.",
@@ -655,7 +654,7 @@
       "adjust": "Adjust the artwork area",
       "edit": "Edit the product",
       "dismiss": "Hide this result",
-      "approveAll": "Approve all",
+      "approveAll": "Approve all on this page",
       "save": "Save decisions ({{n}})",
       "changed": "Products updated: {{n}}.",
       "skipped": "Not saved because the image is no longer in the product gallery: {{n}}. These results stay open for review:",
@@ -672,7 +671,11 @@
         "image_format": "No image is a JPEG, PNG or WebP file. Add an image in one of these formats to the gallery, or set the image yourself."
       },
       "marker": "Automatic result to review",
-      "subtitle": "Finds the artwork in the product images and sets the artwork area for you to approve."
+      "subtitle": "Finds the artwork in the product images and sets the artwork area for you to approve.",
+      "templateHelp": "The AI analyses at most the number of analyses left. When a product shows the same mockup as an analysed product of the job, the plugin sets it up from that result. It does not use an analysis.",
+      "quotaSkipped": "Products not analysed because no analyses were left: {{n}}. Auto setup selects them again next time.",
+      "matched": "Same mockup",
+      "pageSize": "Per page"
     }
   }
 }

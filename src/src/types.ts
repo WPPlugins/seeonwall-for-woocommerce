@@ -144,7 +144,10 @@ export interface ProductsSummaryResponse {
 
 // ── Catalogue preparation (ADR 271) — mirrors SeeOnWall_Catalogue_Prep_Api ──
 
-/** The backend quota, and `unprepared`: products with a featured image and no declared image. */
+/**
+ * The backend quota, and `unprepared`: products with a featured image, no declared image, no
+ * analysed result and the button not turned off on the product.
+ */
 export interface CataloguePrepQuota {
   limit: number
   used: number
@@ -163,6 +166,8 @@ export interface CataloguePrepJob {
   analysed: number
   failed: number
   cancelled: number
+  /** Products that no analysis was left for (ADR 272). */
+  skipped: number
   pending: number
   insertedAt: string
   /** Set while the daily limit of all shops stops the analyses: the time the job continues. */
@@ -180,7 +185,7 @@ export interface CataloguePrepItem {
   jobId: string | null
   productRef: string
   title: string
-  status: 'pending' | 'running' | 'analysed' | 'failed' | 'cancelled'
+  status: 'pending' | 'running' | 'analysed' | 'failed' | 'cancelled' | 'skipped'
   kind: CataloguePrepKind | null
   imageRef: string | null
   imageUrl: string | null
@@ -188,6 +193,8 @@ export interface CataloguePrepItem {
   reason: CataloguePrepReason | null
   decision: 'approved' | 'rejected' | null
   analysedAt: string | null
+  /** The result came from the same mockup as another product of the job, without an analysis (ADR 272). */
+  matched: boolean
 }
 
 export interface DimensionPresetsResponse {

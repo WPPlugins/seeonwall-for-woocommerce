@@ -630,9 +630,8 @@
       "count": "Produtos a analisar: {{n}}",
       "quotaMonth": "Análises restantes este mês: {{remaining}} de {{limit}}",
       "quotaTrial": "Análises restantes no período experimental: {{remaining}} de {{limit}}",
-      "overQuota": "Estão selecionados mais produtos do que as análises restantes. Selecione menos produtos.",
-      "nothing": "Não há produtos a analisar. Cada produto com imagem de produto já tem uma imagem no separador SeeOnWall.",
-      "quotaExceeded": "Não restam análises.",
+      "nothing": "Não há produtos a analisar. Cada produto com imagem de produto já tem uma imagem no separador SeeOnWall, um resultado de uma análise anterior ou o botão desligado.",
+      "quotaExceeded": "Não restam análises. Inicie novamente a configuração automática quando as análises forem repostas.",
       "dailyLimit": "A análise automática atingiu o limite diário. Volta a estar disponível a partir de {{time}}.",
       "dailyLimitWaiting": "A análise automática atingiu o limite diário. A análise continua sozinha a partir de {{time}}.",
       "hourlyLimit": "Iniciou muitas análises em pouco tempo. Aguarde até uma hora e tente novamente.",
@@ -656,7 +655,7 @@
       "adjust": "Ajustar a área da obra",
       "edit": "Editar o produto",
       "dismiss": "Ocultar este resultado",
-      "approveAll": "Aprovar todos",
+      "approveAll": "Aprovar todos nesta página",
       "save": "Guardar decisões ({{n}})",
       "changed": "Produtos atualizados: {{n}}.",
       "skipped": "Não guardados porque a imagem já não está na galeria do produto: {{n}}. Estes resultados continuam por rever:",
@@ -673,7 +672,11 @@
         "image_format": "Nenhuma imagem é um ficheiro JPEG, PNG ou WebP. Adicione à galeria uma imagem num destes formatos, ou defina a imagem manualmente."
       },
       "marker": "Resultado automático para rever",
-      "subtitle": "Encontra a obra nas imagens do produto e define a área da obra para aprovar."
+      "subtitle": "Encontra a obra nas imagens do produto e define a área da obra para aprovar.",
+      "templateHelp": "A IA analisa no máximo tantos produtos quantas as análises que restam. Quando um produto mostra o mesmo mockup que um produto analisado da tarefa, o plugin configura-o a partir desse resultado. Não usa nenhuma análise.",
+      "quotaSkipped": "Produtos não analisados porque não restavam análises: {{n}}. A configuração automática volta a selecioná-los na próxima vez.",
+      "matched": "Mesmo mockup",
+      "pageSize": "Por página"
     }
   }
 }

@@ -633,9 +633,8 @@
       "count": "Produkty do analizy: {{n}}",
       "quotaMonth": "Pozostałe analizy w tym miesiącu: {{remaining}} z {{limit}}",
       "quotaTrial": "Pozostałe analizy w okresie próbnym: {{remaining}} z {{limit}}",
-      "overQuota": "Wybrano więcej produktów, niż pozostało analiz. Wybierz mniej produktów.",
-      "nothing": "Brak produktów do analizy. Każdy produkt ze zdjęciem produktu ma już ustawione zdjęcie w zakładce SeeOnWall.",
-      "quotaExceeded": "Nie pozostały żadne analizy.",
+      "nothing": "Brak produktów do analizy. Każdy produkt ze zdjęciem produktu ma już ustawione zdjęcie w zakładce SeeOnWall, wynik wcześniejszej analizy albo wyłączony przycisk.",
+      "quotaExceeded": "Nie zostały żadne analizy. Uruchom automatyczną konfigurację ponownie, gdy analizy się odnowią.",
       "dailyLimit": "Automatyczna analiza osiągnęła dzienny limit. Będzie znowu dostępna od {{time}}.",
       "dailyLimitWaiting": "Automatyczna analiza osiągnęła dzienny limit. Analiza wznowi się sama od {{time}}.",
       "hourlyLimit": "Uruchomiono wiele analiz w krótkim czasie. Odczekaj do godziny i spróbuj ponownie.",
@@ -659,7 +658,7 @@
       "adjust": "Dopasuj obszar grafiki",
       "edit": "Edytuj produkt",
       "dismiss": "Ukryj ten wynik",
-      "approveAll": "Zatwierdź wszystkie",
+      "approveAll": "Zatwierdź wszystkie na tej stronie",
       "save": "Zapisz decyzje ({{n}})",
       "changed": "Zaktualizowane produkty: {{n}}.",
       "skipped": "Nie zapisano, ponieważ zdjęcia nie ma już w galerii produktu: {{n}}. Te wyniki pozostają do przejrzenia:",
@@ -676,7 +675,11 @@
         "image_format": "Żadne zdjęcie nie jest plikiem JPEG, PNG ani WebP. Dodaj do galerii zdjęcie w jednym z tych formatów albo ustaw zdjęcie samodzielnie."
       },
       "marker": "Wynik automatyczny do przejrzenia",
-      "subtitle": "Znajduje grafikę na zdjęciach produktu i ustawia obszar grafiki do Twojego zatwierdzenia."
+      "subtitle": "Znajduje grafikę na zdjęciach produktu i ustawia obszar grafiki do Twojego zatwierdzenia.",
+      "templateHelp": "AI analizuje najwyżej tyle produktów, ile zostało analiz. Gdy produkt pokazuje ten sam mockup co przeanalizowany produkt z zadania, wtyczka konfiguruje go na podstawie tego wyniku. Nie zużywa to analizy.",
+      "quotaSkipped": "Produkty nieprzeanalizowane, bo nie zostały żadne analizy: {{n}}. Automatyczna konfiguracja wybierze je ponownie następnym razem.",
+      "matched": "Ten sam mockup",
+      "pageSize": "Na stronie"
     }
   }
 }

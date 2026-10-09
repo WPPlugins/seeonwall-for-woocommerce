@@ -22,6 +22,11 @@ import '../product/product.css'
 /** The largest request the apply route takes. */
 const CHUNK = 100
 const POLL_MS = 3000
+/** The review page sizes the merchant can choose, and the one the review starts with. */
+const PAGE_SIZES = [25, 50, 100, 250]
+const DEFAULT_PAGE_SIZE = PAGE_SIZES[1]
+/** The plugin sends at most this many products in one job (SeeOnWall_Catalogue_Prep_Api::MAX_JOB_PRODUCTS). */
+const MAX_JOB_PRODUCTS = 2500
 const FULL: PosterInset = { left: 0, top: 0, width: 100, height: 100 }
 
 /** `item` opens the review of one result that has no decision. */
@@ -81,6 +86,11 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
   const [job, setJob] = useState<CataloguePrepJob | null>(null)
   const [items, setItems] = useState<CataloguePrepItem[]>([])
   const [notAnalysed, setNotAnalysed] = useState(0)
+  const [quotaSkipped, setQuotaSkipped] = useState(0)
+  const [page, setPage] = useState(1)
+  const [pageSize, setPageSize] = useState(DEFAULT_PAGE_SIZE)
+  /** The top of the review list, so a new page starts at its first row. */
+  const listTop = useRef<HTMLDivElement>(null)
   const [choices, setChoices] = useState<Record<string, Choice>>({})
   const [insets, setInsets] = useState<Record<string, PosterInset>>({})
   const [adjusting, setAdjusting] = useState<string | null>(null)
@@ -113,6 +123,8 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
   const showItems = useCallback((all: CataloguePrepItem[]) => {
     setItems(all.filter(isOpen))
     setNotAnalysed(all.filter((item) => item.status === 'failed' || item.status === 'cancelled').length)
+    setQuotaSkipped(all.filter((item) => item.status === 'skipped').length)
+    setPage(1)
     setPhase('review')
   }, [])
 
@@ -171,8 +183,9 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
     return () => window.clearTimeout(timer)
   }, [phase, job, review, fail])
 
-  const count = 'productIds' in target ? target.productIds.length : quota ? Math.min(quota.unprepared, quota.remaining) : 0
-  const overQuota = quota !== null && count > quota.remaining
+  // The quota does not limit a job (ADR 272). The backend analyses until it ends.
+  const count = 'productIds' in target ? target.productIds.length : quota ? Math.min(quota.unprepared, MAX_JOB_PRODUCTS) : 0
+  const noQuota = quota !== null && quota.remaining <= 0
 
   async function startJob() {
     setPhase('loading')
@@ -245,11 +258,21 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
     else delete next[id]
     return next
   })
+  const pages = Math.max(1, Math.ceil(items.length / pageSize))
+  const shown = items.slice((page - 1) * pageSize, page * pageSize)
+  // The page in view only: the merchant has not seen the results on the other pages.
   const approveAll = () => setChoices((current) => {
     const next = { ...current }
-    for (const item of items) if (usable(item)) next[item.id] = 'approved'
+    for (const item of shown) if (usable(item)) next[item.id] = 'approved'
     return next
   })
+
+  /** An open inset editor closes, because it would be out of sight on another page. */
+  function goToPage(next: number) {
+    setPage(next)
+    setAdjusting(null)
+    listTop.current?.scrollIntoView?.({ block: 'start' })
+  }
   const decided = Object.keys(choices).length
 
   // A review closes only with the Close button, so a stray click or Escape does not lose it.
@@ -280,16 +303,16 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
             <>
               <p>{t('products.prepare.count', { n: count })}</p>
               <p>{t(quota.trial ? 'products.prepare.quotaTrial' : 'products.prepare.quotaMonth', { remaining: quota.remaining, limit: quota.limit })}</p>
-              {overQuota && <div className="notice notice-warning inline"><p>{t('products.prepare.overQuota')}</p></div>}
-              {count === 0 && quota.remaining > 0 && <div className="notice notice-info inline"><p>{t('products.prepare.nothing')}</p></div>}
-              {count === 0 && quota.remaining <= 0 && <div className="notice notice-warning inline"><p>{t('products.prepare.quotaExceeded')}</p></div>}
+              <p className="description">{t('products.prepare.templateHelp')}</p>
+              {count === 0 && !noQuota && <div className="notice notice-info inline"><p>{t('products.prepare.nothing')}</p></div>}
+              {noQuota && <div className="notice notice-warning inline"><p>{t('products.prepare.quotaExceeded')}</p></div>}
             </>
           )}
           {phase === 'running' && (
             <>
               <p role="status">
                 <span className="spinner is-active" aria-hidden="true" />
-                {job ? t('products.prepare.running', { done: job.analysed + job.failed + job.cancelled, total: job.total }) : t('products.prepare.analysing')}
+                {job ? t('products.prepare.running', { done: job.total - job.pending, total: job.total }) : t('products.prepare.analysing')}
               </p>
               {job?.waitsUntil && <p className="notice notice-info inline">{t('products.prepare.dailyLimitWaiting', { time: localTime(new Date(job.waitsUntil)) })}</p>}
               {job && <p className="description">{t('products.prepare.runningHint')}</p>}
@@ -298,10 +321,12 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
           {phase === 'review' && (
             <>
               {notAnalysed > 0 && <p className="description">{t('products.prepare.notAnalysed', { n: notAnalysed })}</p>}
+              {quotaSkipped > 0 && <p className="description">{t('products.prepare.quotaSkipped', { n: quotaSkipped })}</p>}
               {items.length === 0 && <p>{t('products.prepare.nothingToReview')}</p>}
+              <div ref={listTop} />
               {items.length > 0 && (
                 <ul className="seeonwall-prepare__list">
-                  {items.map((item) => (
+                  {shown.map((item) => (
                     <ReviewRow
                       key={item.id}
                       item={item}
@@ -315,6 +340,30 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
                     />
                   ))}
                 </ul>
+              )}
+              {items.length > PAGE_SIZES[0] && (
+                <div className="tablenav bottom">
+                  <div className="tablenav-pages">
+                    <label>
+                      {t('products.prepare.pageSize')}{' '}
+                      <select value={pageSize} onChange={(e) => { setPageSize(Number(e.target.value)); goToPage(1) }}>
+                        {PAGE_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
+                      </select>
+                    </label>{' '}
+                    {pages > 1 && (
+                      <span className="pagination-links">
+                        {/* aria-disabled, not disabled: a disabled button loses focus, and focus would leave the dialog. */}
+                        <button type="button" className={`button${page <= 1 ? ' disabled' : ''}`} aria-disabled={page <= 1} onClick={() => { if (page > 1) goToPage(page - 1) }} aria-label={t('products.prevPage')}>
+                          ‹
+                        </button>
+                        <span className="paging-input"> {t('products.pageOf', { page, pages })} </span>
+                        <button type="button" className={`button${page >= pages ? ' disabled' : ''}`} aria-disabled={page >= pages} onClick={() => { if (page < pages) goToPage(page + 1) }} aria-label={t('products.nextPage')}>
+                          ›
+                        </button>
+                      </span>
+                    )}
+                  </div>
+                </div>
               )}
             </>
           )}
@@ -340,7 +389,7 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
             <button type="button" className="button" onClick={() => setPhase('confirm')}>{t('products.prepare.action')}</button>
           )}
           {phase === 'confirm' && (
-            <button type="button" className="button button-primary" disabled={count === 0 || overQuota} onClick={() => void startJob()}>
+            <button type="button" className="button button-primary" disabled={count === 0 || noQuota} onClick={() => void startJob()}>
               {t('products.prepare.start')}
             </button>
           )}
@@ -385,7 +434,10 @@ function ReviewRow({ item, unit, choice, inset, adjusting, onChoose, onAdjust, o
         )}
         <div>
           <strong>{item.title}</strong>
-          <div className="description">{t(`products.prepare.kind.${item.kind}`)}</div>
+          <div className="description">
+            {t(`products.prepare.kind.${item.kind}`)}
+            {item.matched && <> · {t('products.prepare.matched')}</>}
+          </div>
           {usable(item) ? (
             <fieldset>
               <legend className="screen-reader-text">{item.title}</legend>

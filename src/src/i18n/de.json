@@ -629,9 +629,8 @@
       "count": "Zu analysierende Produkte: {{n}}",
       "quotaMonth": "Verbleibende Analysen in diesem Monat: {{remaining}} von {{limit}}",
       "quotaTrial": "Verbleibende Analysen im Testzeitraum: {{remaining}} von {{limit}}",
-      "overQuota": "Es sind mehr Produkte ausgewählt, als Analysen verbleiben. Wählen Sie weniger Produkte aus.",
-      "nothing": "Keine Produkte zu analysieren. Jedes Produkt mit Produktbild hat bereits ein Bild im SeeOnWall-Tab.",
-      "quotaExceeded": "Es sind keine Analysen mehr übrig.",
+      "nothing": "Keine Produkte zu analysieren. Jedes Produkt mit Produktbild hat bereits ein Bild im SeeOnWall-Tab, ein Ergebnis einer früheren Analyse oder einen deaktivierten Button.",
+      "quotaExceeded": "Es sind keine Analysen mehr übrig. Starten Sie die automatische Einrichtung erneut, wenn die Analysen zurückgesetzt werden.",
       "dailyLimit": "Die automatische Analyse hat ihr Tageslimit erreicht. Sie ist ab {{time}} wieder verfügbar.",
       "dailyLimitWaiting": "Die automatische Analyse hat ihr Tageslimit erreicht. Die Analyse läuft ab {{time}} von selbst weiter.",
       "hourlyLimit": "Sie haben in kurzer Zeit viele Analysen gestartet. Warten Sie bis zu einer Stunde und versuchen Sie es erneut.",
@@ -655,7 +654,7 @@
       "adjust": "Motivbereich anpassen",
       "edit": "Produkt bearbeiten",
       "dismiss": "Dieses Ergebnis ausblenden",
-      "approveAll": "Alle bestätigen",
+      "approveAll": "Alle auf dieser Seite bestätigen",
       "save": "Entscheidungen speichern ({{n}})",
       "changed": "Aktualisierte Produkte: {{n}}.",
       "skipped": "Nicht gespeichert, weil das Bild nicht mehr in der Produktgalerie ist: {{n}}. Diese Ergebnisse bleiben zur Prüfung offen:",
@@ -672,7 +671,11 @@
         "image_format": "Kein Bild ist eine JPEG-, PNG- oder WebP-Datei. Fügen Sie der Galerie ein Bild in einem dieser Formate hinzu oder legen Sie das Bild selbst fest."
       },
       "marker": "Automatisches Ergebnis zur Prüfung",
-      "subtitle": "Findet das Motiv in den Produktbildern und legt den Motivbereich fest, den Sie dann bestätigen."
+      "subtitle": "Findet das Motiv in den Produktbildern und legt den Motivbereich fest, den Sie dann bestätigen.",
+      "templateHelp": "Die KI analysiert höchstens so viele Produkte, wie Analysen übrig sind. Zeigt ein Produkt dasselbe Mockup wie ein analysiertes Produkt des Auftrags, richtet das Plugin es nach diesem Ergebnis ein. Dafür wird keine Analyse verbraucht.",
+      "quotaSkipped": "Nicht analysierte Produkte, weil keine Analysen mehr übrig waren: {{n}}. Die automatische Einrichtung wählt sie beim nächsten Mal erneut aus.",
+      "matched": "Gleiches Mockup",
+      "pageSize": "Pro Seite"
     }
   }
 }
