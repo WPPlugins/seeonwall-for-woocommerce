@@ -18,14 +18,19 @@
 export type SizeUnit = 'cm' | 'in'
 
 /**
- * ISO 216 A-series in portrait orientation, centimetres.
+ * ISO 216 A- and B-series and US Letter and Tabloid, in portrait orientation,
+ * centimetres.
  *
  * Portrait because that is how prints are sold and how the codes are quoted. A
  * shop selling A4 landscape writes `29.7cm` × `21cm` — naming a format is a
  * shorthand, not a way to express rotation.
  *
- * Extending this table is the whole cost of adding a format (B-series, US
- * letter/tabloid); nothing else reads the keys.
+ * A new format must also go into the other tables that name formats:
+ *   - the ISO table in seeonwall-variant-size.js (run `npm run sync-parser` in shopify/)
+ *   - NAMED_SIZES in class-seeonwall-size-parser.php
+ *   - SIZE_NAMED in SessionController.kt
+ *   - one entry vector in shared/sizeParser.vectors.json
+ * Then rebuild the WooCommerce bundles (`make woocommerce-plugin-assets`).
  */
 export const NAMED_SIZES: Record<string, { widthCm: number; heightCm: number; label: string }> = {
   a0: { widthCm: 84.1, heightCm: 118.9, label: 'A0' },
@@ -35,6 +40,15 @@ export const NAMED_SIZES: Record<string, { widthCm: number; heightCm: number; la
   a4: { widthCm: 21, heightCm: 29.7, label: 'A4' },
   a5: { widthCm: 14.8, heightCm: 21, label: 'A5' },
   a6: { widthCm: 10.5, heightCm: 14.8, label: 'A6' },
+  b0: { widthCm: 100, heightCm: 141.4, label: 'B0' },
+  b1: { widthCm: 70.7, heightCm: 100, label: 'B1' },
+  b2: { widthCm: 50, heightCm: 70.7, label: 'B2' },
+  b3: { widthCm: 35.3, heightCm: 50, label: 'B3' },
+  b4: { widthCm: 25, heightCm: 35.3, label: 'B4' },
+  b5: { widthCm: 17.6, heightCm: 25, label: 'B5' },
+  b6: { widthCm: 12.5, heightCm: 17.6, label: 'B6' },
+  letter: { widthCm: 21.59, heightCm: 27.94, label: 'Letter' },
+  tabloid: { widthCm: 27.94, heightCm: 43.18, label: 'Tabloid' },
 }
 
 /** Every unit accepted on a value, and what one of it is in centimetres. */

@@ -27,53 +27,98 @@ if ( ! defined( 'ABSPATH' ) ) {
 class SeeOnWall_Size_Parser {
 
 	/**
-	 * ISO 216 A-series in portrait orientation, centimetres.
+	 * ISO 216 A- and B-series and US Letter and Tabloid, in portrait orientation, centimetres.
 	 *
 	 * Portrait because that is how prints are sold and how the codes are quoted. A shop
 	 * selling A4 landscape writes `29.7cm` x `21cm` — naming a format is a shorthand, not a
 	 * way to express rotation.
 	 *
-	 * @return array<string, array{widthCm: float, heightCm: float, label: string}>
+	 * A constant, so the array is built once and not on each parse.
+	 *
+	 * @var array<string, array{widthCm: float, heightCm: float, label: string}>
 	 */
-	public static function named_sizes() {
-		return array(
-			'a0' => array(
-				'widthCm'  => 84.1,
-				'heightCm' => 118.9,
-				'label'    => 'A0',
-			),
-			'a1' => array(
-				'widthCm'  => 59.4,
-				'heightCm' => 84.1,
-				'label'    => 'A1',
-			),
-			'a2' => array(
-				'widthCm'  => 42.0,
-				'heightCm' => 59.4,
-				'label'    => 'A2',
-			),
-			'a3' => array(
-				'widthCm'  => 29.7,
-				'heightCm' => 42.0,
-				'label'    => 'A3',
-			),
-			'a4' => array(
-				'widthCm'  => 21.0,
-				'heightCm' => 29.7,
-				'label'    => 'A4',
-			),
-			'a5' => array(
-				'widthCm'  => 14.8,
-				'heightCm' => 21.0,
-				'label'    => 'A5',
-			),
-			'a6' => array(
-				'widthCm'  => 10.5,
-				'heightCm' => 14.8,
-				'label'    => 'A6',
-			),
-		);
-	}
+	const NAMED_SIZES = array(
+		'a0'      => array(
+			'widthCm'  => 84.1,
+			'heightCm' => 118.9,
+			'label'    => 'A0',
+		),
+		'a1'      => array(
+			'widthCm'  => 59.4,
+			'heightCm' => 84.1,
+			'label'    => 'A1',
+		),
+		'a2'      => array(
+			'widthCm'  => 42.0,
+			'heightCm' => 59.4,
+			'label'    => 'A2',
+		),
+		'a3'      => array(
+			'widthCm'  => 29.7,
+			'heightCm' => 42.0,
+			'label'    => 'A3',
+		),
+		'a4'      => array(
+			'widthCm'  => 21.0,
+			'heightCm' => 29.7,
+			'label'    => 'A4',
+		),
+		'a5'      => array(
+			'widthCm'  => 14.8,
+			'heightCm' => 21.0,
+			'label'    => 'A5',
+		),
+		'a6'      => array(
+			'widthCm'  => 10.5,
+			'heightCm' => 14.8,
+			'label'    => 'A6',
+		),
+		'b0'      => array(
+			'widthCm'  => 100.0,
+			'heightCm' => 141.4,
+			'label'    => 'B0',
+		),
+		'b1'      => array(
+			'widthCm'  => 70.7,
+			'heightCm' => 100.0,
+			'label'    => 'B1',
+		),
+		'b2'      => array(
+			'widthCm'  => 50.0,
+			'heightCm' => 70.7,
+			'label'    => 'B2',
+		),
+		'b3'      => array(
+			'widthCm'  => 35.3,
+			'heightCm' => 50.0,
+			'label'    => 'B3',
+		),
+		'b4'      => array(
+			'widthCm'  => 25.0,
+			'heightCm' => 35.3,
+			'label'    => 'B4',
+		),
+		'b5'      => array(
+			'widthCm'  => 17.6,
+			'heightCm' => 25.0,
+			'label'    => 'B5',
+		),
+		'b6'      => array(
+			'widthCm'  => 12.5,
+			'heightCm' => 17.6,
+			'label'    => 'B6',
+		),
+		'letter'  => array(
+			'widthCm'  => 21.59,
+			'heightCm' => 27.94,
+			'label'    => 'Letter',
+		),
+		'tabloid' => array(
+			'widthCm'  => 27.94,
+			'heightCm' => 43.18,
+			'label'    => 'Tabloid',
+		),
+	);
 
 	/** Every unit accepted on a value, and what one of it is in centimetres. */
 	const TO_CM = array(
@@ -195,7 +240,7 @@ class SeeOnWall_Size_Parser {
 			return null;
 		}
 
-		$named = self::named_sizes();
+		$named = self::NAMED_SIZES;
 		$key   = strtolower( $text );
 		if ( isset( $named[ $key ] ) ) {
 			return array(
@@ -240,7 +285,7 @@ class SeeOnWall_Size_Parser {
 			return null;
 		}
 
-		$named = self::named_sizes();
+		$named = self::NAMED_SIZES;
 		$key   = strtolower( $text );
 		if ( isset( $named[ $key ] ) ) {
 			return array(
@@ -323,7 +368,7 @@ class SeeOnWall_Size_Parser {
 			return false;
 		}
 		$text = trim( $raw );
-		if ( isset( self::named_sizes()[ strtolower( $text ) ] ) ) {
+		if ( isset( self::NAMED_SIZES[ strtolower( $text ) ] ) ) {
 			return true;
 		}
 		// A unit on either half declares the pair: "30cm x 40" is 30 x 40 cm.

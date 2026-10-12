@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.33.0
+Stable tag: 1.34.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -72,7 +72,7 @@ shopper data**.
 
 What the service does with shopper data, once a shopper opens the preview: a **room-scene
 template** uploads nothing at all. A **photo of the shopper's own wall** is stored in an EU
-Cloudflare R2 bucket and analysed by Google Vertex AI (EU Data Boundary endpoint, europe-west1)
+Cloudflare R2 bucket and analysed by Google Vertex AI (EU Data Boundary endpoint, europe-west1 or europe-west3)
 to detect the wall corners; it stays in the EU for its whole lifetime, is never used to train
 models, and is deleted when the session expires after 7 days. Shoppers never create an account,
 Cloudflare Turnstile guards uploads against bots, and a notice stating all of this is shown in
@@ -263,24 +263,16 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.33.0 =
-* **New: Auto setup sets up products with the same mockup from one analysis.** When a product
-  shows the same mockup as a product that Auto setup analysed in the same run, it gets the artwork
-  area of that product and uses no analysis. In the review, such a result is marked "Same mockup".
-* **Change: Auto setup is no longer limited to the analyses left.** "Auto setup" for the whole
-  catalogue now starts with all products that need it. It analyses products until no analyses are
-  left. The review shows how many products were not analysed, and the next Auto setup selects them
-  again.
-* **Change: Auto setup skips the products where you switched off the button.** Products that the
-  opt-in mode has not turned on are analysed last.
-* **New: the Auto setup review has pages.** Choose 25, 50, 100 or 250 results per page. "Approve
-  all on this page" approves only the results on the page you see.
+= 1.34.0 =
+* **New: B-series, Letter and Tabloid sizes.** A size can be written as B0 to B6, Letter or
+  Tabloid, as A0 to A6 already could — in Print sizes, in a variation attribute and in the size
+  field on the product page. B2 is a 50 × 70.7 cm poster, Letter is 8.5 × 11 in and Tabloid is
+  11 × 17 in. Shoppers see the name on the size button.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.33.0 =
-Auto setup sets up products with the same mockup from one analysis, and is no longer limited to
-the analyses left. The review has pages.
+= 1.34.0 =
+Sizes can be written as B0 to B6, Letter or Tabloid, as A0 to A6 already could.

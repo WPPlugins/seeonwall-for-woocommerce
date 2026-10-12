@@ -4,6 +4,12 @@ The full release history for seeonwall.com for WooCommerce. The current release 
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.34.0 =
+* **New: B-series, Letter and Tabloid sizes.** A size can be written as B0 to B6, Letter or
+  Tabloid, as A0 to A6 already could — in Print sizes, in a variation attribute and in the size
+  field on the product page. B2 is a 50 × 70.7 cm poster, Letter is 8.5 × 11 in and Tabloid is
+  11 × 17 in. Shoppers see the name on the size button.
+
 = 1.33.0 =
 * **New: Auto setup sets up products with the same mockup from one analysis.** When a product
   shows the same mockup as a product that Auto setup analysed in the same run, it gets the artwork
