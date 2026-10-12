@@ -189,8 +189,10 @@
     "customFieldHint": "Para a pré-visualização é usada apenas uma imagem escolhida em Dados do produto → seeonwall.com; a galeria do produto é totalmente ignorada. Escolha-a aí na biblioteca multimédia, cole o URL de uma imagem ou preencha a coluna CSV «seeonwall.com image». Um produto sem imagem escolhida não mostra o botão.",
     "firstImageHint": "Por predefinição, a pré-visualização na parede usa a imagem do produto. Qualquer produto pode substituí-la em Dados do produto → seeonwall.com, útil quando a foto do produto não é uma captura limpa e plana da impressão (por ex. um mockup emoldurado ou uma cena de divisão); aí pode também delimitar a obra dentro do mockup.",
     "fitLabel": "Ajuste ao tamanho",
+    "fitAuto": "Recortar e esticar ligeiramente",
     "fitCover": "Recortar ao tamanho",
     "fitStretch": "Esticar ao tamanho",
+    "fitAutoHint": "Quando a imagem e o tamanho de impressão têm proporções diferentes, a pré-visualização corta uma pequena parte das margens e estica a imagem no máximo 8%. O texto junto às margens fica normalmente visível.",
     "fitCoverHint": "Quando a imagem e o tamanho de impressão têm proporções diferentes, a pré-visualização recorta a imagem ao tamanho. A obra mantém as proporções, mas as margens podem ser cortadas.",
     "fitStretchHint": "Quando a imagem e o tamanho de impressão têm proporções diferentes, a pré-visualização estica a imagem ao tamanho. Nada é cortado, mas a obra fica deformada."
   },

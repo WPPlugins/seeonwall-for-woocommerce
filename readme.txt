@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.34.0
+Stable tag: 1.35.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -168,8 +168,10 @@ By default the product's image. Product data → seeonwall.com lets you pick a d
 library or paste an image URL. If the photo shows the print framed or on a coloured background, mark
 the **artwork area** on the same tab — drag a box around the print, with a one-click starting point —
 so the preview shows the print at its true size rather than treating the whole mockup as the poster.
-When the image and the print size have different proportions, the preview crops the image to the
-size; WooCommerce → seeonwall.com → Button → Poster image → Fit to size can stretch it instead.
+When the image and the print size have different proportions, the preview stretches the image by
+up to 8% and crops only the remainder from the edges, so text near the edges stays visible;
+WooCommerce → seeonwall.com → Button → Poster image → Fit to size can only crop or only stretch
+instead.
 The tab also says whether the product shows the button and, if not, exactly why, and WooCommerce →
 seeonwall.com → Products lists the whole catalogue by status, marks products whose image or sizes
 will not preview correctly, opens a product on a wall, and edits a product's image, artwork area,
@@ -263,16 +265,20 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.34.0 =
-* **New: B-series, Letter and Tabloid sizes.** A size can be written as B0 to B6, Letter or
-  Tabloid, as A0 to A6 already could — in Print sizes, in a variation attribute and in the size
-  field on the product page. B2 is a 50 × 70.7 cm poster, Letter is 8.5 × 11 in and Tabloid is
-  11 × 17 in. Shoppers see the name on the size button.
+= 1.35.0 =
+* **Change: the preview crops less and keeps text near the edges.** When the image and the print
+  size have different proportions, the preview now stretches the image by up to 8% and crops only
+  the remainder from the edges. Before, it cropped all of the difference, and a title near
+  the top or bottom of a poster could be cut. The new fit is "Crop and stretch slightly" in
+  WooCommerce → seeonwall.com → Button → Poster image → Fit to size. "Crop to size" and "Stretch
+  to size" are still available. If you saved the button settings in 1.29.0 or later, your store keeps
+  "Crop to size" until you select the new fit.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.34.0 =
-Sizes can be written as B0 to B6, Letter or Tabloid, as A0 to A6 already could.
+= 1.35.0 =
+The preview crops less when the image and the print size have different proportions, so text near
+the edges stays visible.

@@ -89,12 +89,46 @@ export function posterInsetImageStyle(inset: PosterInset): CSSProperties {
   }
 }
 
-/** How the artwork goes into a size of other proportions (ADR 260). */
-export type PosterFit = 'cover' | 'stretch'
+/**
+ * How the artwork goes into a size of other proportions (ADR 260, ADR 276). `auto` stretches up to
+ * 8% and crops the remainder, `cover` only crops, `stretch` only distorts.
+ */
+export type PosterFit = 'auto' | 'cover' | 'stretch'
 
-/** `stretch` only when the value says so. All other values give the default, `cover`. */
+/** `cover` or `stretch` only when the value says so. All other values give the default, `auto`. */
 export function parsePosterFit(raw: string | null | undefined): PosterFit {
-  return raw === 'stretch' ? 'stretch' : 'cover'
+  return raw === 'cover' || raw === 'stretch' ? raw : 'auto'
+}
+
+/** The largest distortion that `auto` accepts: 8% (ADR 276). */
+const AUTO_MAX_STRETCH = 1.08
+
+/**
+ * The inset that the renderers fill the artwork area with (ADR 260, ADR 276). The renderers
+ * stretch the inset into the area, so a crop that keeps some of the difference in proportions
+ * distorts the artwork by that difference.
+ *
+ * - `stretch`: `inset` as given.
+ * - `cover`: the centre with the proportions of the area. No distortion.
+ * - `auto`: a difference of up to 8% is stretched. The crop removes only the remainder. A second
+ *   call gives the same inset, as for `cover`: bookmarks and history keep the fitted inset, and
+ *   the page fits it again.
+ *
+ * @param imageAspect width / height of the full image, in pixels
+ * @param sizeAspect width / height of the artwork area on the wall
+ */
+export function fitInset(
+  inset: PosterInset | null,
+  imageAspect: number,
+  sizeAspect: number,
+  fit: PosterFit,
+): PosterInset | null {
+  if (fit === 'stretch' || !(imageAspect > 0) || !(sizeAspect > 0)) return inset
+  if (fit === 'cover') return coverInset(inset, imageAspect, sizeAspect)
+  const r = inset ?? { left: 0, top: 0, width: 100, height: 100 }
+  const ratio = (imageAspect * r.width) / r.height / sizeAspect
+  const stretch = Math.min(AUTO_MAX_STRETCH, Math.max(1 / AUTO_MAX_STRETCH, ratio))
+  return coverInset(inset, imageAspect, sizeAspect * stretch)
 }
 
 /**

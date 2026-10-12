@@ -189,8 +189,10 @@
     "customFieldHint": "Para la vista previa se usa únicamente una imagen elegida en Datos del producto → seeonwall.com; la galería del producto se ignora por completo. Elígela allí desde la biblioteca de medios, pega la URL de una imagen o rellena la columna CSV «seeonwall.com image». Un producto sin imagen elegida no muestra el botón.",
     "firstImageHint": "Por defecto, la vista previa en la pared usa la imagen del producto. Cualquier producto puede sustituirla en Datos del producto → seeonwall.com, útil cuando la foto del producto no es una toma limpia y plana de la lámina (p. ej. un mockup enmarcado o una escena de habitación); allí también puedes marcar la obra dentro del mockup.",
     "fitLabel": "Ajuste al tamaño",
+    "fitAuto": "Recortar y estirar ligeramente",
     "fitCover": "Recortar al tamaño",
     "fitStretch": "Estirar al tamaño",
+    "fitAutoHint": "Cuando la imagen y el tamaño de impresión tienen proporciones distintas, la vista previa recorta una pequeña parte de los bordes y estira la imagen como máximo un 8 %. El texto cerca de los bordes suele seguir visible.",
     "fitCoverHint": "Cuando la imagen y el tamaño de impresión tienen proporciones distintas, la vista previa recorta la imagen al tamaño. La obra conserva sus proporciones, pero sus bordes pueden quedar recortados.",
     "fitStretchHint": "Cuando la imagen y el tamaño de impresión tienen proporciones distintas, la vista previa estira la imagen al tamaño. No se recorta nada, pero la obra se deforma."
   },

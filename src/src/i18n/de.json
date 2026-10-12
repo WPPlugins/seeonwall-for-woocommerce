@@ -189,8 +189,10 @@
     "customFieldHint": "Für die Vorschau wird ausschließlich ein unter Produktdaten → seeonwall.com gewähltes Bild verwendet — die Bildergalerie des Produkts wird vollständig ignoriert. Wählen Sie es dort aus der Mediathek, fügen Sie eine Bild-URL ein oder füllen Sie die CSV-Spalte „seeonwall.com image“. Ein Produkt ohne gewähltes Bild zeigt keinen Button.",
     "firstImageHint": "Standardmäßig wird das Produktbild für die Wandvorschau verwendet. Jedes Produkt kann es unter Produktdaten → seeonwall.com überschreiben — nützlich, wenn das Produktfoto keine saubere, flache Aufnahme des Drucks ist (z. B. ein gerahmtes Mockup oder eine Raumszene); dort lässt sich auch das Motiv innerhalb des Mockups markieren.",
     "fitLabel": "An Größe anpassen",
+    "fitAuto": "Zuschneiden und leicht strecken",
     "fitCover": "Auf Größe zuschneiden",
     "fitStretch": "Auf Größe strecken",
+    "fitAutoHint": "Wenn Bild und Druckgröße unterschiedliche Proportionen haben, schneidet die Vorschau einen kleinen Teil der Ränder ab und streckt das Bild um höchstens 8 %. Text nahe den Rändern bleibt meist sichtbar.",
     "fitCoverHint": "Wenn Bild und Druckgröße unterschiedliche Proportionen haben, schneidet die Vorschau das Bild auf die Größe zu. Das Motiv behält seine Proportionen, die Ränder können aber abgeschnitten werden.",
     "fitStretchHint": "Wenn Bild und Druckgröße unterschiedliche Proportionen haben, streckt die Vorschau das Bild auf die Größe. Nichts wird abgeschnitten, aber das Motiv wird verzerrt."
   },

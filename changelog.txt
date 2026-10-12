@@ -4,6 +4,15 @@ The full release history for seeonwall.com for WooCommerce. The current release 
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.35.0 =
+* **Change: the preview crops less and keeps text near the edges.** When the image and the print
+  size have different proportions, the preview now stretches the image by up to 8% and crops only
+  the remainder from the edges. Before, it cropped all of the difference, and a title near
+  the top or bottom of a poster could be cut. The new fit is "Crop and stretch slightly" in
+  WooCommerce → seeonwall.com → Button → Poster image → Fit to size. "Crop to size" and "Stretch
+  to size" are still available. If you saved the button settings in 1.29.0 or later, your store keeps
+  "Crop to size" until you select the new fit.
+
 = 1.34.0 =
 * **New: B-series, Letter and Tabloid sizes.** A size can be written as B0 to B6, Letter or
   Tabloid, as A0 to A6 already could — in Print sizes, in a variation attribute and in the size

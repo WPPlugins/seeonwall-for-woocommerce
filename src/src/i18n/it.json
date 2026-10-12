@@ -189,8 +189,10 @@
     "customFieldHint": "Per l’anteprima viene usata solo un’immagine scelta in Dati prodotto → seeonwall.com; la galleria del prodotto viene ignorata del tutto. Scegliela lì dalla libreria media, incolla l’URL di un’immagine o compila la colonna CSV «seeonwall.com image». Un prodotto senza immagine scelta non mostra il pulsante.",
     "firstImageHint": "Per impostazione predefinita l’anteprima a parete usa l’immagine del prodotto. Ogni prodotto può sostituirla in Dati prodotto → seeonwall.com, utile quando la foto del prodotto non è uno scatto pulito e piatto della stampa (ad es. un mockup incorniciato o una scena d’ambiente); lì puoi anche delimitare l’opera dentro il mockup.",
     "fitLabel": "Adattamento alla misura",
+    "fitAuto": "Ritaglia e allunga leggermente",
     "fitCover": "Ritaglia alla misura",
     "fitStretch": "Allunga alla misura",
+    "fitAutoHint": "Quando l’immagine e il formato di stampa hanno proporzioni diverse, l’anteprima taglia una piccola parte dei bordi e allunga l’immagine al massimo dell’8%. Il testo vicino ai bordi di solito resta visibile.",
     "fitCoverHint": "Quando l’immagine e il formato di stampa hanno proporzioni diverse, l’anteprima ritaglia l’immagine alla misura. L’opera mantiene le sue proporzioni, ma i bordi possono essere tagliati.",
     "fitStretchHint": "Quando l’immagine e il formato di stampa hanno proporzioni diverse, l’anteprima allunga l’immagine alla misura. Non viene tagliato nulla, ma l’opera risulta deformata."
   },

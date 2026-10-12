@@ -189,8 +189,10 @@
     "customFieldHint": "Do podglądu używany jest wyłącznie obraz wybrany w sekcji Dane produktu → seeonwall.com — galeria produktu jest całkowicie pomijana. Wybierz go tam z biblioteki mediów, wklej adres URL obrazu albo wypełnij kolumnę CSV „seeonwall.com image”. Produkt bez wybranego obrazu nie pokazuje przycisku.",
     "firstImageHint": "Domyślnie do podglądu na ścianie używane jest zdjęcie produktu. Każdy produkt może je nadpisać w sekcji Dane produktu → seeonwall.com — przydatne, gdy zdjęcie produktu nie jest czystym, płaskim ujęciem wydruku (np. mockup w ramie albo aranżacja pokoju); tam też można zaznaczyć grafikę wewnątrz mockupu.",
     "fitLabel": "Dopasowanie do rozmiaru",
+    "fitAuto": "Przytnij i lekko rozciągnij",
     "fitCover": "Przytnij do rozmiaru",
     "fitStretch": "Rozciągnij do rozmiaru",
+    "fitAutoHint": "Gdy obraz i rozmiar wydruku mają różne proporcje, podgląd obcina niewielką część krawędzi i rozciąga obraz o najwyżej 8%. Tekst przy krawędziach zwykle pozostaje widoczny.",
     "fitCoverHint": "Gdy obraz i rozmiar wydruku mają różne proporcje, podgląd przycina obraz do rozmiaru. Grafika zachowuje proporcje, ale jej krawędzie mogą zostać obcięte.",
     "fitStretchHint": "Gdy obraz i rozmiar wydruku mają różne proporcje, podgląd rozciąga obraz do rozmiaru. Nic nie zostaje obcięte, ale grafika jest zniekształcona."
   },

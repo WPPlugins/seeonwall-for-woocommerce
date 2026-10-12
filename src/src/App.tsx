@@ -132,6 +132,7 @@ const IMAGE_SOURCE_OPTIONS: { value: ImageSource; labelKey: string }[] = [
 ]
 
 const POSTER_FIT_OPTIONS: { value: PosterFit; labelKey: string }[] = [
+  { value: 'auto', labelKey: 'image.fitAuto' },
   { value: 'cover', labelKey: 'image.fitCover' },
   { value: 'stretch', labelKey: 'image.fitStretch' },
 ]
@@ -852,7 +853,7 @@ function ButtonCustomizer({
               ))}
             </select>
             <p className="description">
-              {t(settings.posterFit === 'stretch' ? 'image.fitStretchHint' : 'image.fitCoverHint')}
+              {t({ auto: 'image.fitAutoHint', cover: 'image.fitCoverHint', stretch: 'image.fitStretchHint' }[settings.posterFit])}
             </p>
           </Row>
         </Section>

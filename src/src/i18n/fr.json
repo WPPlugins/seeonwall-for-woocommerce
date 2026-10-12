@@ -189,8 +189,10 @@
     "customFieldHint": "Seule une image choisie sous Données produit → seeonwall.com est utilisée pour l’aperçu ; la galerie du produit est entièrement ignorée. Choisissez-la là depuis la médiathèque, collez l’URL d’une image ou remplissez la colonne CSV « seeonwall.com image ». Un produit sans image choisie n’affiche pas de bouton.",
     "firstImageHint": "Par défaut, l’aperçu sur le mur utilise l’image du produit. Chaque produit peut la remplacer sous Données produit → seeonwall.com, utile lorsque la photo du produit n’est pas une prise de vue nette et à plat du tirage (par ex. un mockup encadré ou une scène de pièce) ; vous pouvez aussi y délimiter l’œuvre à l’intérieur du mockup.",
     "fitLabel": "Ajustement à la taille",
+    "fitAuto": "Recadrer et étirer légèrement",
     "fitCover": "Recadrer à la taille",
     "fitStretch": "Étirer à la taille",
+    "fitAutoHint": "Lorsque l’image et le format d’impression n’ont pas les mêmes proportions, l’aperçu coupe une petite partie des bords et étire l’image de 8 % au plus. Le texte proche des bords reste en général visible.",
     "fitCoverHint": "Lorsque l’image et le format d’impression n’ont pas les mêmes proportions, l’aperçu recadre l’image au format. L’œuvre garde ses proportions, mais ses bords peuvent être coupés.",
     "fitStretchHint": "Lorsque l’image et le format d’impression n’ont pas les mêmes proportions, l’aperçu étire l’image au format. Rien n’est coupé, mais l’œuvre est déformée."
   },

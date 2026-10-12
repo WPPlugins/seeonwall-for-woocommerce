@@ -189,8 +189,10 @@
     "customFieldHint": "Only an image chosen under Product data → seeonwall.com is used for the preview — the product’s image gallery is ignored entirely. Pick it from the media library there, paste an image URL, or fill the “seeonwall.com image” CSV column. A product with no image chosen shows no button.",
     "firstImageHint": "By default, the product’s image is used for the wall preview. Any product can override it under Product data → seeonwall.com — useful when the product photo isn’t a clean flat shot of the print (e.g. a framed mockup or a room scene), where you can also mark the artwork inside the mockup.",
     "fitLabel": "Fit to size",
+    "fitAuto": "Crop and stretch slightly",
     "fitCover": "Crop to size",
     "fitStretch": "Stretch to size",
+    "fitAutoHint": "When the image and the print size have different proportions, the preview crops a small part of the edges and stretches the image by at most 8%. Text near the edges usually stays visible.",
     "fitCoverHint": "When the image and the print size have different proportions, the preview crops the image to fill the size. The artwork keeps its proportions, but its edges can be cut off.",
     "fitStretchHint": "When the image and the print size have different proportions, the preview stretches the image to fill the size. Nothing is cut off, but the artwork is distorted."
   },

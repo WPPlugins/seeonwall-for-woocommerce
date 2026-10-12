@@ -105,10 +105,11 @@ class SeeOnWall_Button_Settings {
 	const SIZE_SOURCES = array( 'dimensions', 'page_field', 'page_field_only' );
 
 	/**
-	 * How the preview puts the image into a size of other proportions (ADR 260). 'cover' crops
-	 * the image to the size. 'stretch' distorts it, which is what every preview did before.
+	 * How the preview puts the image into a size of other proportions (ADR 260, ADR 276). 'auto'
+	 * distorts the image by up to 8% and crops the remainder. 'cover' crops the image
+	 * to the size. 'stretch' distorts it, which is what every preview did before ADR 260.
 	 */
-	const POSTER_FITS = array( 'cover', 'stretch' );
+	const POSTER_FITS = array( 'auto', 'cover', 'stretch' );
 
 	/**
 	 * The longest CSS selector the size-control setting accepts.
@@ -220,7 +221,7 @@ class SeeOnWall_Button_Settings {
 			// Empty means "search the page". A selector is the answer for a shop where the
 			// search finds nothing, or more than one thing.
 			'sizeSelector'          => '',
-			'posterFit'             => 'cover',
+			'posterFit'             => 'auto',
 			// 'brand' keeps the look every existing install already has (ADR 114).
 			'buttonStyle'           => 'brand',
 			// 'solid' is the shape every existing install already shows (ADR 184).
