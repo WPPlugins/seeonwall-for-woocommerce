@@ -81,7 +81,7 @@
     "optionAllWithSize": "All products where a size can be found",
     "optionCustomField": "Only products with the preview enabled",
     "customFieldHint": "The button appears only on products where it’s switched on — in the product editor, under Product data → seeonwall.com, choose “Always show”. Quick edit, bulk edit and the “seeonwall.com preview” CSV column set the same thing for many products at once. Switching a product on does not give it a size: it still needs one from Poster size below, or it shows no button.",
-    "allWithSizeHint": "Every product seeonwall.com can find a size for gets the button — nothing to set per product. Poster size, just below, decides where that size is read from; a product whose size cannot be found shows no button. To take the button off a single product, open it and set Product data → seeonwall.com → Wall preview to “Never show”."
+    "allWithSizeHint": "Every product seeonwall.com can find a size for gets the button — nothing to set per product. Poster size, just below, decides where that size is read from; a product whose size cannot be found shows no button. To take the button off a single product, open it and set Product data → seeonwall.com → Button on this product to “Never show”."
   },
   "size": {
     "eyebrow": "Poster size",
@@ -145,6 +145,8 @@
     "textNb": "Button text — Norsk bokmål",
     "textDa": "Button text — Dansk",
     "textFi": "Button text — Suomi",
+    "textCs": "Button text — Čeština",
+    "textSk": "Button text — Slovenčina",
     "style": "Button style",
     "styleBrand": "Default button style",
     "styleMatch": "Match my Add to cart button",

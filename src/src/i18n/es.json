@@ -81,7 +81,7 @@
     "optionAllWithSize": "Todos los productos cuya medida se puede encontrar",
     "optionCustomField": "Solo los productos con la vista previa activada",
     "customFieldHint": "El botón aparece solo en los productos donde está activado: en el editor de producto, en Datos del producto → seeonwall.com, elige «Mostrar siempre». La edición rápida, la edición en lote y la columna CSV «seeonwall.com preview» establecen lo mismo para muchos productos a la vez. Activar un producto no le da una medida: sigue necesitando una de Tamaño del póster, más abajo, o no muestra botón.",
-    "allWithSizeHint": "Todo producto al que seeonwall.com pueda encontrarle una medida recibe el botón — no hay nada que configurar por producto. Tamaño del póster, justo debajo, decide de dónde se lee esa medida; un producto cuya medida no se encuentra no muestra botón. Para quitar el botón de un solo producto, ábrelo y pon Datos del producto → seeonwall.com → Vista previa en la pared en “No mostrar nunca”."
+    "allWithSizeHint": "Todo producto al que seeonwall.com pueda encontrarle una medida recibe el botón — no hay nada que configurar por producto. Tamaño del póster, justo debajo, decide de dónde se lee esa medida; un producto cuya medida no se encuentra no muestra botón. Para quitar el botón de un solo producto, ábrelo y pon Datos del producto → seeonwall.com → Botón en este producto en “No mostrar nunca”."
   },
   "size": {
     "eyebrow": "Tamaño del póster",
@@ -145,6 +145,8 @@
     "textNb": "Texto del botón — Norsk bokmål",
     "textDa": "Texto del botón — Dansk",
     "textFi": "Texto del botón — Suomi",
+    "textCs": "Texto del botón — Čeština",
+    "textSk": "Texto del botón — Slovenčina",
     "style": "Estilo del botón",
     "styleBrand": "Estilo de botón predeterminado",
     "styleMatch": "Igualar mi botón «Añadir al carrito»",

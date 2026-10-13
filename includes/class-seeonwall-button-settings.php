@@ -150,13 +150,13 @@ class SeeOnWall_Button_Settings {
 	/**
 	 * The languages a merchant can write their own button label in.
 	 *
-	 * The seven the merchant UI itself speaks, plus the five the shopper-facing surfaces add
-	 * (ADRs 201, 214, 217, 262). This is the plugin's counterpart to BUTTON_TEXT_LANGS in
+	 * The seven the merchant UI itself speaks, plus the seven the shopper-facing surfaces add
+	 * (ADRs 201, 214, 217, 262, 278). This is the plugin's counterpart to BUTTON_TEXT_LANGS in
 	 * integration-snippet/src/i18n.ts, and the one place a new language is added on this side:
 	 * the setting key is `text` + the code capitalised, and the attribute the storefront emits
 	 * is `data-button-text-` + the code.
 	 */
-	const TEXT_LANGS = array( 'en', 'pl', 'de', 'es', 'fr', 'it', 'pt', 'nl', 'sv', 'nb', 'da', 'fi' );
+	const TEXT_LANGS = array( 'en', 'pl', 'de', 'es', 'fr', 'it', 'pt', 'nl', 'sv', 'nb', 'da', 'fi', 'cs', 'sk' );
 
 	/**
 	 * The `textEn`-style settings key for a language code.

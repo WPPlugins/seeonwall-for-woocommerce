@@ -81,7 +81,7 @@
     "optionAllWithSize": "Tous les produits dont la taille peut être trouvée",
     "optionCustomField": "Uniquement les produits où l’aperçu est activé",
     "customFieldHint": "Le bouton n’apparaît que sur les produits où il est activé : dans l’éditeur de produit, sous Données produit → seeonwall.com, choisissez « Toujours afficher ». La modification rapide, la modification groupée et la colonne CSV « seeonwall.com preview » règlent la même chose pour de nombreux produits à la fois. Activer un produit ne lui donne pas de taille : il lui en faut toujours une depuis Taille du poster, ci-dessous, sinon aucun bouton n’apparaît.",
-    "allWithSizeHint": "Tout produit auquel seeonwall.com peut trouver une taille reçoit le bouton — rien à régler produit par produit. Taille du poster, juste en dessous, décide d’où cette taille est lue ; un produit dont la taille est introuvable n’affiche pas de bouton. Pour retirer le bouton d’un seul produit, ouvrez-le et réglez Données produit → seeonwall.com → Aperçu mural sur « Ne jamais afficher »."
+    "allWithSizeHint": "Tout produit auquel seeonwall.com peut trouver une taille reçoit le bouton — rien à régler produit par produit. Taille du poster, juste en dessous, décide d’où cette taille est lue ; un produit dont la taille est introuvable n’affiche pas de bouton. Pour retirer le bouton d’un seul produit, ouvrez-le et réglez Données produit → seeonwall.com → Bouton sur ce produit sur « Ne jamais afficher »."
   },
   "size": {
     "eyebrow": "Taille de l’affiche",
@@ -145,6 +145,8 @@
     "textNb": "Texte du bouton — Norsk bokmål",
     "textDa": "Texte du bouton — Dansk",
     "textFi": "Texte du bouton — Suomi",
+    "textCs": "Texte du bouton — Čeština",
+    "textSk": "Texte du bouton — Slovenčina",
     "style": "Style du bouton",
     "styleBrand": "Style de bouton par défaut",
     "styleMatch": "Harmoniser avec « Ajouter au panier »",

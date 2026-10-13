@@ -372,6 +372,8 @@ export interface ButtonSettings {
   textNb: string
   textDa: string
   textFi: string
+  textCs: string
+  textSk: string
   /**
    * Frame the wall preview opens with, in centimetres (ADR 087). Empty string —
    * the default — previews the bare print, which is what most shops sell.

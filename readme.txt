@@ -7,7 +7,7 @@ Requires PHP: 7.4
 Requires Plugins: woocommerce
 WC requires at least: 8.0
 WC tested up to: 10.9
-Stable tag: 1.35.0
+Stable tag: 1.36.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -29,9 +29,9 @@ on every poster you sell, now and in the future.
   room. Whichever is faster for them.
 * **Every device, every browser.** Desktop, older phones, and in-app browsers like Instagram and
   Facebook. Start on desktop, scan a QR code, finish on the phone — the preview follows.
-* **Their own language — twelve of them.** English, German, Polish, Spanish, French, Italian,
-  Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish and Finnish. The preview follows the
-  language your store page is already in, with nothing to configure.
+* **Their own language — fourteen of them.** English, German, Polish, Spanish, French, Italian,
+  Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Czech and Slovak. The preview
+  follows the language your store page is already in, with nothing to configure.
 * **Frames, mats and sizes.** Frame widths and colours, a passe-partout, and every size you sell.
 * **One wall, the whole catalogue.** Once a shopper has set up their wall, a small icon on every
   other product card — in related products, on category pages, in search results — opens that
@@ -45,7 +45,7 @@ on every poster you sell, now and in the future.
   are picked up automatically. No theme surgery, no shortcode per item.
 * **Placement and styling you control.** Nine positions on the product template, or the
   `[seeonwall_button]` shortcode. Label, colour and shape are settings, with a label field for
-  each of the twelve shopper languages.
+  each of the fourteen shopper languages.
 * **Analytics on every plan, Free included.** Sessions, views, shares and downloads, plus a
   per-poster breakdown: how many shoppers opened each artwork, and how many got it onto a wall.
 * **A storefront that stays fast.** One small deferred script that never blocks your page, no
@@ -197,11 +197,11 @@ the product, not for each variation, and shoppers cannot remove it in the previe
 
 = What language do shoppers see the preview in? =
 
-Whatever language your store page is in, out of twelve: English, German, Polish, Spanish, French,
-Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish and Finnish. The button reads
-the page's `lang` attribute and follows it — including a language switcher that changes it after
-load — so a multilingual store built with WPML, Polylang or TranslatePress needs no per-language
-setup. A shopper on any other language gets English. Button text under WooCommerce → seeonwall.com has a
+Whatever language your store page is in, out of fourteen: English, German, Polish, Spanish, French,
+Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål, Danish, Finnish, Czech and Slovak. The
+button reads the page's `lang` attribute and follows it — including a language switcher that
+changes it after load — so a multilingual store built with WPML, Polylang or TranslatePress needs
+no per-language setup. A shopper on any other language gets English. Button text under WooCommerce → seeonwall.com has a
 field per language if our wording is not yours.
 
 = Which editors, themes and page builders does it work with? =
@@ -252,9 +252,9 @@ build`). React and ReactDOM resolve at runtime to the copies WordPress ships.
 
 == Translations ==
 
-**Shoppers get twelve languages.** The wall preview and the "See on wall" button speak English,
+**Shoppers get fourteen languages.** The wall preview and the "See on wall" button speak English,
 German, Polish, Spanish, French, Italian, Portuguese, Dutch, Swedish, Norwegian Bokmål,
-Danish and Finnish, following the language your store page is in — no setting to change, and no
+Danish, Finnish, Czech and Slovak, following the language your store page is in — no setting to change, and no
 per-language setup on a multilingual store.
 
 **The settings screen ships six translations** beyond English — German, Polish, Spanish, French,
@@ -265,20 +265,15 @@ to English. translate.wordpress.org translations take precedence.
 
 == Changelog ==
 
-= 1.35.0 =
-* **Change: the preview crops less and keeps text near the edges.** When the image and the print
-  size have different proportions, the preview now stretches the image by up to 8% and crops only
-  the remainder from the edges. Before, it cropped all of the difference, and a title near
-  the top or bottom of a poster could be cut. The new fit is "Crop and stretch slightly" in
-  WooCommerce → seeonwall.com → Button → Poster image → Fit to size. "Crop to size" and "Stretch
-  to size" are still available. If you saved the button settings in 1.29.0 or later, your store keeps
-  "Crop to size" until you select the new fit.
+= 1.36.0 =
+* **New: Czech and Slovak.** Shoppers whose store page is in Czech or Slovak get the wall preview
+  and the button in their language, alongside the twelve languages already shipped. Button text
+  has a field for each, so you can word the labels yourself.
 
 Older releases are listed in changelog.txt, shipped alongside this file, and at
 https://seeonwall.com/changelog
 
 == Upgrade Notice ==
 
-= 1.35.0 =
-The preview crops less when the image and the print size have different proportions, so text near
-the edges stays visible.
+= 1.36.0 =
+Shoppers get the preview in Czech and Slovak.

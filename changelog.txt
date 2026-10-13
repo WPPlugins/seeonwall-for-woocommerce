@@ -4,6 +4,15 @@ The full release history for seeonwall.com for WooCommerce. The current release 
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 1.36.0 =
+* **New: Czech and Slovak.** The wall preview and the "See on wall" button speak Czech and Slovak,
+  so a store page in either no longer falls back to English. That makes fourteen shopper
+  languages; the settings screen still follows your WordPress admin language, which neither is
+  one of.
+* **New: Czech and Slovak fields in Button text.** Word the labels yourself, the same way as the
+  other twelve. Left empty, the button reads "Zobrazit na zdi" in Czech and "Zobraziť na stene"
+  in Slovak.
+
 = 1.35.0 =
 * **Change: the preview crops less and keeps text near the edges.** When the image and the print
   size have different proportions, the preview now stretches the image by up to 8% and crops only

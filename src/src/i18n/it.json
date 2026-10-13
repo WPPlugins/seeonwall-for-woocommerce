@@ -81,7 +81,7 @@
     "optionAllWithSize": "Tutti i prodotti di cui si può trovare una misura",
     "optionCustomField": "Solo i prodotti con l’anteprima attivata",
     "customFieldHint": "Il pulsante compare solo sui prodotti in cui è attivato: nell’editor del prodotto, in Dati prodotto → seeonwall.com, scegli «Mostra sempre». La modifica rapida, la modifica in blocco e la colonna CSV «seeonwall.com preview» impostano la stessa cosa per molti prodotti insieme. Attivare un prodotto non gli dà una misura: gliene serve comunque una da Misura del poster, qui sotto, altrimenti non mostra il pulsante.",
-    "allWithSizeHint": "Ogni prodotto a cui seeonwall.com riesce a trovare una misura riceve il pulsante — non c’è nulla da impostare per prodotto. Misura del poster, subito sotto, decide da dove viene letta quella misura; un prodotto la cui misura non si trova non mostra il pulsante. Per togliere il pulsante da un singolo prodotto, aprilo e imposta Dati prodotto → seeonwall.com → Anteprima a parete su “Non mostrare mai”."
+    "allWithSizeHint": "Ogni prodotto a cui seeonwall.com riesce a trovare una misura riceve il pulsante — non c’è nulla da impostare per prodotto. Misura del poster, subito sotto, decide da dove viene letta quella misura; un prodotto la cui misura non si trova non mostra il pulsante. Per togliere il pulsante da un singolo prodotto, aprilo e imposta Dati prodotto → seeonwall.com → Pulsante su questo prodotto su “Non mostrare mai”."
   },
   "size": {
     "eyebrow": "Dimensione del poster",
@@ -145,6 +145,8 @@
     "textNb": "Testo del pulsante — Norsk bokmål",
     "textDa": "Testo del pulsante — Dansk",
     "textFi": "Testo del pulsante — Suomi",
+    "textCs": "Testo del pulsante — Čeština",
+    "textSk": "Testo del pulsante — Slovenčina",
     "style": "Stile del pulsante",
     "styleBrand": "Stile predefinito del pulsante",
     "styleMatch": "Abbina al pulsante «Aggiungi al carrello»",

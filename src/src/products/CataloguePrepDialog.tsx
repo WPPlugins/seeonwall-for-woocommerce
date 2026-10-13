@@ -211,7 +211,8 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
     if (!job) return
     try {
       await cancelCataloguePrepJob(job.id)
-      setJob(await getCataloguePrepJob(job.id))
+      // Items that already run finish on the backend (ADR 271). Their results open later.
+      await review(job.id)
     } catch (error) {
       fail(error)
     }

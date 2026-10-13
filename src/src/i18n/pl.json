@@ -81,7 +81,7 @@
     "optionAllWithSize": "Wszystkie produkty, dla których da się ustalić rozmiar",
     "optionCustomField": "Tylko produktach z włączonym podglądem",
     "customFieldHint": "Przycisk pojawia się tylko na produktach, na których został włączony — w edytorze produktu, w sekcji Dane produktu → seeonwall.com, wybierz „Zawsze pokazuj”. Szybka edycja, edycja zbiorcza i kolumna CSV „seeonwall.com preview” ustawiają to samo dla wielu produktów naraz. Włączenie produktu nie nadaje mu rozmiaru: nadal potrzebuje go z sekcji Rozmiar plakatu poniżej, inaczej nie pokaże przycisku.",
-    "allWithSizeHint": "Każdy produkt, dla którego seeonwall.com znajdzie rozmiar, dostaje przycisk — nic nie trzeba ustawiać przy produkcie. Rozmiar plakatu, tuż niżej, decyduje, skąd ten rozmiar jest odczytywany; produkt, którego rozmiaru nie da się znaleźć, nie pokazuje przycisku. Aby usunąć przycisk z jednego produktu, otwórz go i ustaw Dane produktu → seeonwall.com → Podgląd na ścianie na „Nigdy nie pokazuj”."
+    "allWithSizeHint": "Każdy produkt, dla którego seeonwall.com znajdzie rozmiar, dostaje przycisk — nic nie trzeba ustawiać przy produkcie. Rozmiar plakatu, tuż niżej, decyduje, skąd ten rozmiar jest odczytywany; produkt, którego rozmiaru nie da się znaleźć, nie pokazuje przycisku. Aby usunąć przycisk z jednego produktu, otwórz go i ustaw Dane produktu → seeonwall.com → Przycisk na tym produkcie na „Nigdy nie pokazuj”."
   },
   "size": {
     "eyebrow": "Rozmiar plakatu",
@@ -145,6 +145,8 @@
     "textNb": "Tekst przycisku — Norsk bokmål",
     "textDa": "Tekst przycisku — Dansk",
     "textFi": "Tekst przycisku — Suomi",
+    "textCs": "Tekst przycisku — Čeština",
+    "textSk": "Tekst przycisku — Slovenčina",
     "style": "Styl przycisku",
     "styleBrand": "Domyślny styl przycisku",
     "styleMatch": "Dopasuj do przycisku „Dodaj do koszyka”",

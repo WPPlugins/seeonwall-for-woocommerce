@@ -81,7 +81,7 @@
     "optionAllWithSize": "Alle Produkte, für die eine Größe gefunden wird",
     "optionCustomField": "Nur Produkten mit aktivierter Vorschau",
     "customFieldHint": "Der Button erscheint nur bei Produkten, bei denen er eingeschaltet ist — wählen Sie im Produkteditor unter Produktdaten → seeonwall.com „Immer anzeigen“. Schnellbearbeitung, Mehrfachbearbeitung und die CSV-Spalte „seeonwall.com preview“ setzen dasselbe für viele Produkte auf einmal. Das Einschalten gibt dem Produkt keine Größe: Es braucht weiterhin eine aus Poster-Größe darunter, sonst zeigt es keinen Button.",
-    "allWithSizeHint": "Jedes Produkt, für das seeonwall.com eine Größe findet, bekommt den Button — pro Produkt ist nichts einzustellen. Poster-Größe, direkt darunter, entscheidet, woher diese Größe gelesen wird; ein Produkt, dessen Größe nicht gefunden wird, zeigt keinen Button. Um den Button bei einem einzelnen Produkt zu entfernen, öffnen Sie es und setzen Produktdaten → seeonwall.com → Wandvorschau auf „Nie anzeigen“."
+    "allWithSizeHint": "Jedes Produkt, für das seeonwall.com eine Größe findet, bekommt den Button — pro Produkt ist nichts einzustellen. Poster-Größe, direkt darunter, entscheidet, woher diese Größe gelesen wird; ein Produkt, dessen Größe nicht gefunden wird, zeigt keinen Button. Um den Button bei einem einzelnen Produkt zu entfernen, öffnen Sie es und setzen Produktdaten → seeonwall.com → Button bei diesem Produkt auf „Nie anzeigen“."
   },
   "size": {
     "eyebrow": "Postergröße",
@@ -145,6 +145,8 @@
     "textNb": "Button-Text — Norsk bokmål",
     "textDa": "Button-Text — Dansk",
     "textFi": "Button-Text — Suomi",
+    "textCs": "Button-Text — Čeština",
+    "textSk": "Button-Text — Slovenčina",
     "style": "Button-Stil",
     "styleBrand": "Standard-Button-Stil",
     "styleMatch": "An „In den Warenkorb“ anpassen",

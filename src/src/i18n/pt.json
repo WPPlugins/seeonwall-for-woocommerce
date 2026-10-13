@@ -81,7 +81,7 @@
     "optionAllWithSize": "Todos os produtos cuja medida pode ser encontrada",
     "optionCustomField": "Apenas os produtos com a pré-visualização ativada",
     "customFieldHint": "O botão aparece apenas nos produtos onde está ativado: no editor de produto, em Dados do produto → seeonwall.com, escolha «Mostrar sempre». A edição rápida, a edição em massa e a coluna CSV «seeonwall.com preview» definem o mesmo para muitos produtos de uma vez. Ativar um produto não lhe dá um tamanho: continua a precisar de um a partir de Tamanho do poster, abaixo, ou não mostra botão.",
-    "allWithSizeHint": "Todos os produtos a que o seeonwall.com consiga encontrar uma medida recebem o botão — não há nada a definir por produto. Tamanho do poster, mesmo abaixo, decide de onde essa medida é lida; um produto cuja medida não é encontrada não mostra botão. Para retirar o botão de um único produto, abra-o e defina Dados do produto → seeonwall.com → Pré-visualização na parede para “Nunca mostrar”."
+    "allWithSizeHint": "Todos os produtos a que o seeonwall.com consiga encontrar uma medida recebem o botão — não há nada a definir por produto. Tamanho do poster, mesmo abaixo, decide de onde essa medida é lida; um produto cuja medida não é encontrada não mostra botão. Para retirar o botão de um único produto, abra-o e defina Dados do produto → seeonwall.com → Botão neste produto para “Nunca mostrar”."
   },
   "size": {
     "eyebrow": "Tamanho do poster",
@@ -145,6 +145,8 @@
     "textNb": "Texto do botão — Norsk bokmål",
     "textDa": "Texto do botão — Dansk",
     "textFi": "Texto do botão — Suomi",
+    "textCs": "Texto do botão — Čeština",
+    "textSk": "Texto do botão — Slovenčina",
     "style": "Estilo do botão",
     "styleBrand": "Estilo de botão predefinido",
     "styleMatch": "Combinar com o meu botão Adicionar ao carrinho",
