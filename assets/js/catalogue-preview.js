@@ -274,6 +274,28 @@
 	}
 
 	/**
+	 * The storefront capability that the preview gave this page for the session, or null.
+	 *
+	 * Without one the snippet asks for no ticket (ADR 198), so an icon would only open the
+	 * product page. The page then shows no icons until the shopper opens the preview, which
+	 * mints one. The Shopify adapter reads the same entry.
+	 */
+	function hasCapability() {
+		try {
+			var session = sessionEntry();
+			var entry = JSON.parse( window.localStorage.getItem( 'seeonwall:capability:' + config.shopId ) || '{}' );
+			if ( typeof entry.token !== 'string' || ! session.sessionId || entry.sessionId !== session.sessionId ) {
+				return false;
+			}
+			var expiry = new Date( entry.expiresAt || '' ).getTime();
+			// The same 60-second allowance for clock drift that the snippet uses.
+			return ! isNaN( expiry ) && Date.now() < expiry - 60000;
+		} catch ( _ ) {
+			return false;
+		}
+	}
+
+	/**
 	 * Which size to open a many-sized product on, from the sizes the resolver listed.
 	 *
 	 * The launcher needs one width and one height. The product page opens on the middle
@@ -399,7 +421,7 @@
 	}
 
 	function scan() {
-		if ( ! window.SeeOnWall || ! window.SeeOnWall.isSessionReady() ) {
+		if ( ! window.SeeOnWall || ! window.SeeOnWall.isSessionReady() || ! hasCapability() ) {
 			return;
 		}
 		document.querySelectorAll( MARKER ).forEach( addControl );

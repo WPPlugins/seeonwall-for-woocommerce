@@ -12,6 +12,8 @@ import {
   isDirty,
   isValidDraftSize,
   matProblem,
+  printDepthInvalid,
+  printDepthText,
   serializeDraftSizes,
   type Check,
 } from './status'
@@ -19,11 +21,14 @@ import { displayUnit, formatSize, formatSizeName, splitsTheList } from './format
 import { mediaAvailable, pickImage } from './media'
 import { loadBitmap } from './imagePixels'
 import { detectArtworkInset } from './shared/artworkDetect'
-import { parsePosterInset, serializePosterInset, type PosterInset } from './shared/posterInset'
+import { parsePosterInset, parsePosterPieces, serializePosterInset, type PosterInset } from './shared/posterInset'
 import { defaultInset, sizeWarnings, toStorableInset } from './shared/insetGeometry'
 import { InsetEditor } from './InsetEditor'
-import { getAdminDashboardUrl } from '../api'
-import { navigatePopup, openExternalPopup } from '../navigation.mjs'
+import { FrameOptionsEditor } from './FrameOptionsEditor'
+import { frameLabel } from './frameOptions'
+import { Notice } from '../ui'
+import { PrintEdgeField } from '../PrintEdgeField'
+import { useExternalLink } from '../useExternalLink'
 import { MAT_COLORS, MAX_MAT_LENGTH } from './posterMat'
 import {
   attachMats,
@@ -36,7 +41,6 @@ import {
   NO_MAT,
   setFieldMat,
   splitMat,
-  storeSizeText,
   unshownMatRows,
   type MatEditing,
 } from './productMat'
@@ -58,6 +62,13 @@ const MAT_COLOR_PRESETS: { value: string; labelKey: string }[] = MAT_COLORS.map(
   value,
   labelKey: ['colorWhite', 'colorOffWhite', 'colorCream', 'colorLightGrey', 'colorBlack'].map((k) => `product.mat.${k}`)[i],
 }))
+
+/** What "Follow store setting" means under each store mode. */
+const FOLLOW_DETAILS: Record<SeeOnWallProductConfig['store']['attachmentMode'], string> = {
+  all_with_dimensions: 'product.visibility.followAllDetail',
+  custom_field: 'product.visibility.followOptInDetail',
+  targeted: 'product.visibility.followTargetedDetail',
+}
 
 /** Longest side, in px, the detector reads. Enough for a border trim; cheap on a 4000px file. */
 const DETECT_MAX_SIDE = 512
@@ -107,6 +118,9 @@ export function ProductPanel({ config, testMount, only, onDraft }: ProductPanelP
   const image = derived.image
   const declared = declaredSizeCm(config.status)
   const inset = parsePosterInset(draft.inset)
+  // A set (ADR 297) has no editor yet. The panel keeps it and offers only to clear it.
+  const pieces = inset ? null : parsePosterPieces(draft.inset)
+  const depthInvalid = printDepthInvalid(draft.printDepth, storeUnit)
 
   // Mirror the draft into the form fields WooCommerce submits (ADR 208). The fields are
   // the contract; this component is one way of filling them in.
@@ -118,6 +132,12 @@ export function ProductPanel({ config, testMount, only, onDraft }: ProductPanelP
     setField(config.fields.sizes, serializeDraftSizes(draft.sizes))
     setField(config.fields.mat, draft.mat)
     setField(config.fields.matColor, draft.mat ? draft.matColor : '')
+    setField(config.fields.frameOptions, draft.frameOptions)
+    setField(config.fields.frameFit, draft.frameFit)
+    setField(config.fields.galleryWall, draft.galleryWall)
+    setField(config.fields.ar, draft.ar)
+    setField(config.fields.printDepth, printDepthText(draft.printDepth))
+    setField(config.fields.printEdge, draft.printEdge)
     onDraft?.(draft)
   }, [config.fields, draft, onDraft])
 
@@ -213,7 +233,7 @@ export function ProductPanel({ config, testMount, only, onDraft }: ProductPanelP
   }
   const sizesNow = effectiveSize(config, draft.sizes)
   // Only the sizes that are not rows of the list have a field of their own in matEdit.
-  const fieldSizes = sizesNow.source === 'variations' || sizesNow.source === 'dimensions' ? sizesNow.sizes : []
+  const fieldSizes = sizesNow.source === 'variations' ? sizesNow.sizes : []
   const matIssue = matOn ? matProblem(draft.mat, storeUnit, sizesNow.sizes) : null
   // The PHP save drops a list longer than this whole, so the typed list is measured too.
   const matTooLong = matIssue === 'tooLong' || draft.mat.length > MAX_MAT_LENGTH
@@ -290,7 +310,6 @@ export function ProductPanel({ config, testMount, only, onDraft }: ProductPanelP
             onEnable={() => setEnabled('yes')}
             onAddSize={addSize}
             onChooseImage={mediaAvailable() ? choose : null}
-            onGoToSizes={() => goToTab(config.productType === 'variable' ? '.variations_options a' : '.shipping_options a')}
           />
         ))}
       </ul>
@@ -304,17 +323,13 @@ export function ProductPanel({ config, testMount, only, onDraft }: ProductPanelP
             current={draft.enabled}
             onChange={setEnabled}
             label={t('product.visibility.follow')}
-            detail={t(
-              config.store.attachmentMode === 'custom_field'
-                ? 'product.visibility.followOptInDetail'
-                : 'product.visibility.followAllDetail',
-            )}
+            detail={t(FOLLOW_DETAILS[config.store.attachmentMode])}
           />
           <RadioOption name="sow-visibility" value="yes" current={draft.enabled} onChange={setEnabled} label={t('product.visibility.always')} />
           <RadioOption name="sow-visibility" value="no" current={draft.enabled} onChange={setEnabled} label={t('product.visibility.never')} />
         </div>
         <p className="description">
-          <a href={config.settingsUrl}>{t('product.visibility.storeLink')}</a>
+          <a href={config.rulesUrl ?? config.settingsUrl}>{t('product.visibility.storeLink')}</a>
         </p>
       </section>
       </>}
@@ -383,7 +398,7 @@ export function ProductPanel({ config, testMount, only, onDraft }: ProductPanelP
 
       <section className="sow-section">
         <h4>{t('product.sizes.title')}</h4>
-        <SizesSection config={config} sizes={draft.sizes} unit={unit} onChange={setSizes} mat={matFields} onGoToSizes={only ? null : () => goToTab(config.productType === 'variable' ? '.variations_options a' : '.shipping_options a')} />
+        <SizesSection config={config} sizes={draft.sizes} unit={unit} onChange={setSizes} mat={matFields} onGoToSizes={only || config.productType !== 'variable' ? null : () => goToTab('.variations_options a')} />
       </section>
       </>}
 
@@ -472,7 +487,16 @@ export function ProductPanel({ config, testMount, only, onDraft }: ProductPanelP
 
         {!image?.declared && <p className="sow-muted">{t('product.inset.needsImage')}</p>}
 
-        {image?.declared && !inset && (
+        {image?.declared && pieces && (
+          <p className="sow-actions">
+            <span className="sow-muted">{t('product.inset.set', { count: pieces.length })}</span>
+            <button type="button" className="button-link" onClick={() => { setInset(null); setDetectNote('') }}>
+              {t('product.inset.clear')}
+            </button>
+          </p>
+        )}
+
+        {image?.declared && !inset && !pieces && (
           <p className="sow-actions">
             <span className="sow-muted">{t('product.inset.whole')}</span>
             <button type="button" className="button" onClick={detect} disabled={detectNote === 'detecting'}>
@@ -513,10 +537,78 @@ export function ProductPanel({ config, testMount, only, onDraft }: ProductPanelP
       <section className="sow-section">
         <h4>{t('product.frame.title')}</h4>
         <FrameSummary config={config} />
+        {!only && (
+          <FrameOptionsEditor
+            catalogue={config.status.frame.catalogue}
+            value={draft.frameOptions}
+            fit={draft.frameFit}
+            onChange={(frameOptions, frameFit) => setDraft((d) => ({ ...d, frameOptions, frameFit }))}
+          />
+        )}
       </section>
       )}
 
       {!only && <>
+
+      <section className="sow-section sow-gallery-wall">
+        <h4>{t('product.galleryWall.title')}</h4>
+        <label>
+          <input
+            type="checkbox"
+            checked={draft.galleryWall === 'off'}
+            onChange={(e) => setDraft((d) => ({ ...d, galleryWall: e.target.checked ? 'off' : '' }))}
+          />{' '}
+          {t('product.galleryWall.alone')}
+        </label>
+        <p className="description">{t('product.galleryWall.help')}</p>
+      </section>
+
+      <section className="sow-section sow-ar">
+        <h4>{t('product.ar.title')}</h4>
+        <div className="sow-radios" role="radiogroup" aria-label={t('product.ar.title')}>
+          {(['', 'on', 'off'] as const).map((value) => (
+            <label key={value} className="sow-radio">
+              <input
+                type="radio"
+                name="seeonwall-product-ar"
+                checked={draft.ar === value}
+                onChange={() => setDraft((d) => ({ ...d, ar: value }))}
+              />{' '}
+              {t(`product.ar.${value || 'default'}`)}
+            </label>
+          ))}
+        </div>
+        <p className="description">{t('product.ar.help')}</p>
+        {/* The depth and the sides of the print (ADR 341 section 14). 3D and AR show them. */}
+        <p>
+          <label htmlFor="sow-print-depth">{t('product.print.depth')} ({storeUnit || 'cm'})</label>
+          <br />
+          <input
+            id="sow-print-depth"
+            type="text"
+            inputMode="decimal"
+            className="small-text"
+            value={draft.printDepth}
+            onChange={(e) => setDraft((d) => ({ ...d, printDepth: e.target.value }))}
+            aria-invalid={depthInvalid || undefined}
+            aria-describedby="sow-print-depth-hint"
+          />
+          {depthInvalid && <span className="sow-warn"> {t('product.print.depthInvalid')}</span>}
+        </p>
+        <p className="description" id="sow-print-depth-hint">{t('product.print.depthHelp')}</p>
+        <p>
+          <label htmlFor="sow-print-edge">{t('product.print.edge')}</label>
+          <br />
+          <PrintEdgeField
+            id="sow-print-edge"
+            value={draft.printEdge}
+            shopDefault
+            live
+            onChange={(printEdge) => setDraft((d) => ({ ...d, printEdge }))}
+          />
+        </p>
+        <p className="description">{t('product.print.edgeHelp')}</p>
+      </section>
 
       <section className="sow-section">
         <h4>{t('product.offers.title')}</h4>
@@ -612,7 +704,6 @@ function CheckRow({
   onEnable,
   onAddSize,
   onChooseImage,
-  onGoToSizes,
 }: {
   check: Check
   config: SeeOnWallProductConfig
@@ -622,7 +713,6 @@ function CheckRow({
   onAddSize: () => void
   /** Opens the media picker, or null where wp.media is not on the page to open. */
   onChooseImage: (() => void) | null
-  onGoToSizes: () => void
 }) {
   const { t } = useTranslation()
 
@@ -638,6 +728,7 @@ function CheckRow({
       if (draft.enabled === 'yes') detail = t('product.checks.enabled.always')
       else if (draft.enabled === 'no') detail = t('product.checks.enabled.never')
       else if (config.store.attachmentMode === 'custom_field') detail = t('product.checks.enabled.followOptIn')
+      else if (config.store.attachmentMode === 'targeted') detail = t(config.status.targeted ? 'product.checks.enabled.followTargeted' : 'product.checks.enabled.followNotTargeted')
       else detail = t('product.checks.enabled.followAll')
       if (!check.ok) action = <button type="button" className="button button-small" onClick={onEnable}>{t('product.checks.enabled.action')}</button>
       break
@@ -653,12 +744,9 @@ function CheckRow({
       break
     }
     case 'size': {
-      const server = config.status.size
       const size = effectiveSize(config, draft.sizes)
       const list = size.sizes.map((s) => formatSizeName(s, unit)).join(', ')
-      if (size.source === 'dimensions') {
-        detail = t('product.checks.size.dimensions', { size: list })
-      } else if (size.source === 'variations' && size.sizes.length === 1) {
+      if (size.source === 'variations' && size.sizes.length === 1) {
         detail = t('product.checks.size.variationsOne', { size: list })
       } else if (size.source === 'variations') {
         detail = t('product.checks.size.variations', { count: size.sizes.length, sizes: list })
@@ -666,38 +754,14 @@ function CheckRow({
         detail = t('product.checks.size.declaredOne', { size: list })
       } else if (size.source === 'declared') {
         detail = t('product.checks.size.declared', { count: size.sizes.length, sizes: list })
-      } else if (size.source === 'page') {
-        detail = t('product.checks.size.page')
       } else {
-        detail = (
-          <>
-            {t(config.productType === 'variable' ? 'product.checks.size.noneVariable' : 'product.checks.size.noneSimple')}{' '}
-            {t('product.checks.size.noneListHint')}
-            {config.store.sizeSource === 'dimensions' && <> {t('product.checks.size.pageHint')}</>}
-          </>
-        )
+        // The product states no size, so the button reads the size field on its page (ADR 303).
+        detail = t('product.checks.size.page')
         action = (
-          <>
-            <button type="button" className="button button-small" onClick={onAddSize}>
-              {t('fix.size')}
-            </button>{' '}
-            <button type="button" className="button-link" onClick={onGoToSizes}>
-              {t(config.productType === 'variable' ? 'product.checks.size.goVariations' : 'product.checks.size.goShipping')}
-            </button>
-          </>
+          <button type="button" className="button button-small" onClick={onAddSize}>
+            {t('fix.size')}
+          </button>
         )
-      }
-      // How the store's setting and this product's Dimensions stand to each other (ADR 231). A
-      // merchant whose Dimensions are the postal tube has to be told whether the button may
-      // still fall back to them, or the check reads the same in both modes.
-      //
-      // Both are decided from the store setting and the draft, never from the saved status: the
-      // resolver stops before the setting for a product that states its own sizes, so a product
-      // whose list the merchant is in the middle of clearing reports neither marker.
-      if (size.source === 'page' && config.store.sizeSource === 'page_field_only' && server.dimensions) {
-        detail = <>{detail} {t('product.checks.size.pageIgnoresDimensions', { size: formatSize(server.dimensions.widthCm, server.dimensions.heightCm, unit) })}</>
-      } else if (size.source === 'dimensions' && config.store.sizeSource === 'page_field') {
-        detail = <>{detail} {t('product.checks.size.pageFirst')}</>
       }
       break
     }
@@ -719,9 +783,8 @@ function CheckRow({
 /**
  * The sizes editor (ADR 208): what the product carries now, and a list to declare instead.
  *
- * Reads back exactly what the storefront reads. A variable product's variations carry its
- * sizes and a list here would be ignored, so the editor steps aside and says so; otherwise
- * the product's own Dimensions are shown as what is in force until a list replaces them.
+ * Reads back exactly what the storefront reads: the list here, else the sizes the variations
+ * name, else the size field on the product page (ADR 303).
  */
 function SizesSection({
   config,
@@ -737,19 +800,15 @@ function SizesSection({
   onChange: (sizes: DraftSize[]) => void
   /** The Mat fields beside the sizes, or null when the product is sold without a mat. */
   mat: MatFields | null
-  /** Opens the product's Shipping or Variations tab. Null off the product screen, which has no such tab. */
+  /** Opens the product's Variations tab. Null off the product screen, or for a product with no variations. */
   onGoToSizes: (() => void) | null
 }) {
   const { t } = useTranslation()
   const server = config.status.size
   const storeUnit = config.store.dimensionUnit || 'cm'
   const fromVariations = server.source === 'variations'
-  const dims = server.dimensions
   const effective = effectiveSize(config, sizes)
-  // Dimensions behind the product-page control are not what the shopper sees, so the Products
-  // list does not check them either. The image is checked in the artwork editor.
-  const checked = config.store.sizeSource === 'page_field' && effective.source === 'dimensions' ? [] : effective.sizes
-  const sizeWarningKey = sizeWarnings(checked, null, config.store.posterFit).join(',')
+  const sizeWarningKey = sizeWarnings(effective.sizes, null, config.store.posterFit).join(',')
   // Shown when the typing stops, so a half-typed size does not flash a warning.
   const [shownSizeWarnings, setShownSizeWarnings] = useState(sizeWarningKey)
   useEffect(() => {
@@ -763,12 +822,9 @@ function SizesSection({
   const remove = (index: number) => onChange(sizes.filter((_, i) => i !== index))
   const clear = () => onChange([])
   const add = () => onChange([...sizes, { entry: '' }])
-  // Seed the list from the product's own dimensions, in the store's unit as typed there —
-  // the usual first step for a product sold in its listed size and two more.
-  const startFromDimensions = () => {
-    if (!dims) return
-    onChange([{ entry: storeSizeText({ w: dims.widthCm, h: dims.heightCm }, storeUnit) }])
-  }
+  // The variations give cm and no typed text. The unit in the entry keeps the size exact in a store set to inches.
+  const cmEntry = (n: number) => String(Math.round(n * 100) / 100)
+  const copyVariations = () => onChange(server.variations.map((s) => ({ entry: `${cmEntry(s.w)}x${cmEntry(s.h)}cm` })))
 
   return (
     <>
@@ -784,29 +840,13 @@ function SizesSection({
                 : t('product.checks.size.variations', { count: server.sizes.length, sizes: server.sizes.map((s) => formatSizeName(s, unit)).join(', ') })}
             </>
           )}
-          {/* A product whose list is in force is not "available now" at its Dimensions, so
-              leading with that number states a size no shopper will ever see. Only the
-              reassurance the number was carrying — that shipping is left alone — is kept. */}
-          {!fromVariations && dims && effective.source === 'declared' && t('product.sizes.currentFromList')}
-          {!fromVariations && dims && effective.source !== 'declared' && (
-            <>
-              {t('product.sizes.currentDimensions', { size: formatSize(dims.widthCm, dims.heightCm, unit) })}
-              {effective.source === 'page' && <> {t('product.sizes.currentIgnored')}</>}
-              {effective.source === 'dimensions' && config.store.sizeSource === 'page_field' && <> {t('product.sizes.currentSecondTo')}</>}
-            </>
-          )}
-          {!fromVariations && !dims && server.source === 'page' && t('product.checks.size.page')}
-          {!fromVariations && !dims && server.source !== 'page' && effective.source !== 'declared' && (
-            <span className="sow-muted">{t('product.sizes.currentNone')}</span>
-          )}
-          {!fromVariations && !dims && effective.source === 'declared' && server.source !== 'page' && (
-            <span className="sow-muted">{t('product.sizes.currentNoneListed')}</span>
-          )}
+          {!fromVariations && effective.source === 'declared' && t('product.sizes.currentFromList')}
+          {!fromVariations && effective.source === 'page' && t('product.checks.size.page')}
           {!fromVariations && onGoToSizes && (
             <>
               {' '}
               <button type="button" className="button-link" onClick={onGoToSizes}>
-                {t(config.productType === 'variable' ? 'product.checks.size.goVariations' : 'product.checks.size.goShipping')}
+                {t('product.checks.size.goVariations')}
               </button>
             </>
           )}
@@ -814,7 +854,7 @@ function SizesSection({
       </dl>
 
       <>
-          {mat && (effective.source === 'variations' || effective.source === 'dimensions') && (
+          {mat && effective.source === 'variations' && (
             <ul className="sow-sizes" aria-label={t('product.mat.column')}>
               {effective.sizes.map((size, index) => (
                 <li key={index} className="sow-sizes__row">
@@ -871,14 +911,15 @@ function SizesSection({
             </ol>
           )}
           <p className="sow-actions">
+            {/* Not `fromVariations`: after Clear the list, the variations are in force before the product is saved. */}
+            {sizes.length === 0 && server.variations.length > 0 && (
+              <button type="button" className="button" onClick={copyVariations}>
+                {t('product.sizes.fromVariations')}
+              </button>
+            )}
             <button type="button" className="button" onClick={add}>
               {t(sizes.length === 0 ? 'product.sizes.addFirst' : 'product.sizes.add')}
             </button>
-            {sizes.length === 0 && dims && (
-              <button type="button" className="button-link" onClick={startFromDimensions}>
-                {t('product.sizes.startFromDimensions')}
-              </button>
-            )}
             {sizes.length > 0 && (
               <button type="button" className="button-link" onClick={clear}>
                 {t('product.sizes.clear')}
@@ -892,9 +933,9 @@ function SizesSection({
             </p>
           )}
           {shownSizeWarnings.split(',').filter(Boolean).map((key) => (
-            <div key={key} className="notice notice-warning inline">
+            <Notice key={key} kind="warning">
               <p>{t(`products.ratio.${key}`)}</p>
-            </div>
+            </Notice>
           ))}
       </>
     </>
@@ -945,10 +986,10 @@ function FrameSummary({ config }: { config: SeeOnWallProductConfig }) {
   const { frame } = config.status
 
   const text =
-    frame.source === 'fixed' ? t('product.frame.fixed', { name: frame.name })
-      : frame.source === 'varies' ? t('product.frame.varies', { names: frame.names.join(', ') })
+    frame.source === 'fixed' ? t('product.frame.fixed', { name: frameLabel(frame.catalogue, frame.name) })
+      : frame.source === 'varies' ? t('product.frame.varies', { names: frame.names.map((key) => frameLabel(frame.catalogue, key)).join(', ') })
         : frame.catalogue.length === 0 ? t('product.frame.noCatalogue')
-          : t('product.frame.none', { names: frame.catalogue.join(', ') })
+          : t('product.frame.none', { names: frame.catalogue.map((preset) => preset.name).join(', ') })
   return (
     <p className={frame.source === 'none' ? 'sow-muted' : undefined}>
       {text} <ManageFramesButton />
@@ -959,34 +1000,13 @@ function FrameSummary({ config }: { config: SeeOnWallProductConfig }) {
 /** Opens the frame catalogue in the dashboard, through the single sign-on bridge (ADR 070, ADR 162). */
 function ManageFramesButton() {
   const { t } = useTranslation()
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
-
-  const open = async () => {
-    // Opened in the click, before the await, so the popup blocker allows it.
-    const popup = openExternalPopup()
-    if (!popup) {
-      setError(t('errors.popupBlocked'))
-      return
-    }
-    setBusy(true)
-    setError(null)
-    try {
-      navigatePopup(popup, await getAdminDashboardUrl('/frames'))
-    } catch {
-      popup.close()
-      setError(t('errors.dashboard'))
-    } finally {
-      setBusy(false)
-    }
-  }
-
+  const link = useExternalLink()
   return (
     <>
-      <button type="button" className="button-link" onClick={open} disabled={busy}>
-        {busy ? t('common.opening') : t('product.frame.manage')}
+      <button type="button" className="button-link" onClick={() => link.openDashboard('/frames')} disabled={link.opening !== null}>
+        {link.opening ? t('common.opening') : t('product.frame.manage')}
       </button>
-      {error && <span className="sow-warn" role="alert"> {error}</span>}
+      {link.error && <span className="sow-warn" role="alert"> {link.error}</span>}
     </>
   )
 }

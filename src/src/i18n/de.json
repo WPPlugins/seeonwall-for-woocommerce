@@ -8,7 +8,9 @@
     "reset": "Zurücksetzen",
     "opening": "Wird geöffnet…",
     "cancel": "Abbrechen",
-    "close": "Schließen"
+    "close": "Schließen",
+    "more": "Mehr",
+    "less": "Weniger"
   },
   "connect": {
     "heroTitle": "Jedes Poster an der Wand sehen — vor dem Kauf.",
@@ -34,9 +36,10 @@
   },
   "readiness": {
     "eyebrow": "Produkte bereit",
+    "headline_one": "Der Button ist bei {{live}} von {{count}} Produkt sichtbar",
+    "headline_other": "Der Button ist bei {{live}} von {{count}} Produkten sichtbar",
     "none": "Noch keine Produkte.",
-    "pending": "Ihre Produkte wurden noch nicht geprüft. Öffnen Sie den Tab „Produkte“, um die Prüfung zu starten.",
-    "manage": "Produkte einzeln prüfen →"
+    "review": "Produkte prüfen"
   },
   "rebind": {
     "title": "Diesen Shop erneut verbinden",
@@ -68,12 +71,12 @@
     "eyebrow": "Aktuelle Nutzung",
     "sessions": "Vorschau-Sitzungen",
     "photos": "Foto-Uploads",
+    "photosMonthly": "Foto-Uploads diesen Monat",
     "views": "Poster-Aufrufe",
     "viewsMonthly": "Poster-Aufrufe diesen Monat",
     "downloads": "Downloads & Freigaben",
     "unlimited": "Unbegrenzt",
-    "upgradeHint": "Brauchen Sie höhere Limits? Ein Upgrade Ihres Plans schafft mehr Spielraum.",
-    "windowNote": "Die Zähler werden stündlich zurückgesetzt — außer den Poster-Aufrufen dieses Monats."
+    "windowNote": "Die Zähler werden stündlich zurückgesetzt — außer den Foto-Uploads und Poster-Aufrufen dieses Monats."
   },
   "visibility": {
     "eyebrow": "Produkt-Sichtbarkeit",
@@ -81,26 +84,24 @@
     "optionAllWithSize": "Alle Produkte, für die eine Größe gefunden wird",
     "optionCustomField": "Nur Produkten mit aktivierter Vorschau",
     "customFieldHint": "Der Button erscheint nur bei Produkten, bei denen er eingeschaltet ist — wählen Sie im Produkteditor unter Produktdaten → seeonwall.com „Immer anzeigen“. Schnellbearbeitung, Mehrfachbearbeitung und die CSV-Spalte „seeonwall.com preview“ setzen dasselbe für viele Produkte auf einmal. Das Einschalten gibt dem Produkt keine Größe: Es braucht weiterhin eine aus Poster-Größe darunter, sonst zeigt es keinen Button.",
-    "allWithSizeHint": "Jedes Produkt, für das seeonwall.com eine Größe findet, bekommt den Button — pro Produkt ist nichts einzustellen. Poster-Größe, direkt darunter, entscheidet, woher diese Größe gelesen wird; ein Produkt, dessen Größe nicht gefunden wird, zeigt keinen Button. Um den Button bei einem einzelnen Produkt zu entfernen, öffnen Sie es und setzen Produktdaten → seeonwall.com → Button bei diesem Produkt auf „Nie anzeigen“."
+    "allWithSizeHint": "Jedes Produkt, für das seeonwall.com eine Größe findet, bekommt den Button — pro Produkt ist nichts einzustellen. Poster-Größe, direkt darunter, zeigt, woher diese Größe gelesen wird; ein Produkt, dessen Größe nicht gefunden wird, zeigt keinen Button. Um den Button bei einem einzelnen Produkt zu entfernen, öffnen Sie es und setzen Produktdaten → seeonwall.com → Button bei diesem Produkt auf „Nie anzeigen“.",
+    "autoSetup": "Neue Produkte jeden Tag automatisch einrichten",
+    "autoSetupHint": "Einmal am Tag prüft „Automatisch einrichten“ neue Produkte ohne Posterbild. Ergebnisse mit flachem Motiv oder Motiv in einem Mockup werden ohne Prüfung gespeichert. Andere Ergebnisse warten unter Produkte → Automatisch einrichten auf Ihre Prüfung. Jedes Produkt verbraucht eine Einrichtung aus dem Monatskontingent. Sie läuft nicht, solange „Bild für die Vorschau“ ein anderes Bild als das erste verwendet.",
+    "optionTargeted": "Nur Produkten in gewählten Kategorien oder Schlagwörtern",
+    "targetedHint": "Der Button erscheint bei Produkten in den unten angehakten Kategorien oder deren Unterkategorien und bei Produkten mit einem der angehakten Schlagwörter. Produkte, die Sie ihnen später hinzufügen, bekommen ihn auch. Ein Produkt braucht trotzdem eine Größe, sonst zeigt es keinen Button. Um ein einzelnes Produkt zu ändern, öffnen Sie es und setzen Sie Produktdaten → seeonwall.com → Button bei diesem Produkt auf „Immer anzeigen“ oder „Nie anzeigen“."
   },
   "size": {
     "eyebrow": "Postergröße",
-    "label": "Druckgröße übernehmen aus",
-    "optionDimensions": "Den Maßen des Produkts",
-    "optionPageField": "Dem Größenfeld auf der Produktseite",
-    "optionPageFieldOnly": "Nur das Größenfeld auf der Produktseite",
     "orderIntro": "Die erste dieser Angaben, die ein Produkt hat, ist die Größe, die die Vorschau zeichnet:",
-    "orderVariations": "Die Maße der Variante, die der Käufer gewählt hat.",
+    "orderVariations": "Die Größe, die die vom Käufer gewählte Variante nennt, etwa 30x40 cm oder A4.",
     "orderList": "Die Liste unter Produktdaten → seeonwall.com → Druckgrößen.",
     "orderPageField": "Das Größenfeld auf der Produktseite.",
-    "orderDimensions": "Produktdaten → Versand → Maße.",
-    "orderDimensionsFallback": "Produktdaten → Versand → Maße — nur wenn kein Größenfeld gelesen werden kann.",
-    "orderNone": "Ein Produkt ohne eine dieser Angaben zeigt keinen Button: Die Vorschau braucht eine echte Größe, um den Druck maßstabsgetreu zu zeichnen.",
+    "orderNone": "Ein Produkt, dessen Größenfeld sich nicht lesen lässt, zeigt keinen Button: Die Vorschau braucht eine echte Größe, um den Druck maßstabsgetreu zu zeichnen.",
     "pageFieldHint": "Das Größenfeld auf Ihren Produktseiten wird von selbst gefunden — pro Produkt ist nichts einzustellen. Eine Option gilt als Größe, wenn sie wie <code>60x40cm</code>, <code>18x24in</code> oder <code>A4</code> aussieht; ein Preis dahinter macht keinen Unterschied. Die Vorschau öffnet in der gewählten Größe, bis zur Wahl in der mittleren.",
-    "pageFieldOnlyHint": "Wählen Sie dies, wenn Ihre Maße unter Versand die Rolle oder den Versandkarton messen und nicht den Druck selbst. Maße von Varianten bleiben aus demselben Grund unberücksichtigt, sodass eine Liste unter Produktdaten → seeonwall.com → Druckgrößen die einzige Größe ist, die Sie einem Produkt hier geben können. Ein Produkt, dessen Größenfeld nicht gelesen werden kann, zeigt keinen Button — keine Vorschau ist besser als eine in der falschen Größe.",
     "selectorLabel": "Größenfeld (optional)",
     "selectorPlaceholder": "Leer: wird automatisch gefunden",
-    "selectorHint": "Lassen Sie dies leer — das Größenfeld wird von selbst gefunden. Füllen Sie es nur aus, wenn der Button die falschen Größen oder gar keine anbietet; das passiert, wenn eine Seite mehr als ein Feld hat, das nach Größen aussieht. Es nimmt einen CSS-Selektor, zum Beispiel <code>select[name=\"size\"]</code> — wer Ihr Theme gebaut hat, nennt Ihnen den richtigen, und die Browser-Konsole auf einer Produktseite sagt ihm, woran es lag."
+    "selectorHint": "Lassen Sie dies leer — das Größenfeld wird von selbst gefunden. Füllen Sie es nur aus, wenn der Button die falschen Größen oder gar keine anbietet; das passiert, wenn eine Seite mehr als ein Feld hat, das nach Größen aussieht. Es nimmt einen CSS-Selektor, zum Beispiel <code>select[name=\"size\"]</code> — wer Ihr Theme gebaut hat, nennt Ihnen den richtigen, und die Browser-Konsole auf einer Produktseite sagt ihm, woran es lag.",
+    "orderLabel": "Woher die Größe kommt"
   },
   "button": {
     "eyebrow": "Storefront-Button",
@@ -121,10 +122,13 @@
     "textColor": "Textfarbe",
     "borderColor": "Rahmenfarbe",
     "borderRadius": "Eckenradius (px)",
-    "previewLabel": "Live-Vorschau",
+    "previewOnPage": "Auf einer Produktseite",
+    "previewButtonOnly": "Nur der Button",
+    "previewSwitch": "Vorschau",
+    "previewButtonOnlyHelp": "Der Button allein, im unten eingestellten Aussehen. Seinen Platz auf der Seite zeigt Auf einer Produktseite.",
+    "previewButtonOnlyMatchHelp": "Der Button allein, in unserem Standard-Aussehen. Die Kopie Ihres In-den-Warenkorb-Buttons und seinen Platz auf der Seite zeigt Auf einer Produktseite.",
+    "previewOnPageHelp": "{{name}}, eine Produktseite Ihres Shops, mit dem Button in der unten eingestellten Position und im eingestellten Aussehen. Eine neue Position lädt die Seite neu.",
     "previewPoster": "Ihr Poster",
-    "previewNote": "So sehen Ihre Kundinnen und Kunden den Button. Wo er auf der Produktseite sitzt, stellen Sie unten ein und können es nur in Ihrem Shop prüfen.",
-    "previewMatchNote": "Die Vorschau behält unser Standardaussehen — im Shop übernimmt der Button Schrift, Größe und Ecken Ihres „In den Warenkorb“-Buttons. Auch seinen Platz auf der Seite können Sie nur dort prüfen.",
     "defaultsHint": "Lassen Sie ein Feld leer, um das Standard-Aussehen zu behalten.",
     "framingHeading": "Rahmung",
     "framingHint": "Vorschauen zeigen den blanken Druck. Legen Sie nur dann eine Breite fest, wenn ein Rahmen im Preis enthalten ist — Käufer können ihn ohnehin selbst hinzufügen oder entfernen.",
@@ -147,31 +151,41 @@
     "textFi": "Button-Text — Suomi",
     "textCs": "Button-Text — Čeština",
     "textSk": "Button-Text — Slovenčina",
+    "textUk": "Button-Text — Українська",
+    "textRu": "Button-Text — Русский",
     "style": "Button-Stil",
     "styleBrand": "Standard-Button-Stil",
     "styleMatch": "An „In den Warenkorb“ anpassen",
     "styleHint": "Beim Anpassen werden Schriftart, Größe, Ecken und Abstände Ihres Theme-Buttons übernommen, sodass der Button zu Ihrem Shop passt, ohne dass Sie einen einzigen Wert nachschlagen müssen.",
     "matchColors": "Auch die Farben übernehmen",
     "matchColorsHint": "Standardmäßig aus, damit Kunden die beiden Buttons weiterhin unterscheiden können. Beim Einschalten werden die Farben unten geleert; setzen Sie eine erneut, um die übernommene Farbe zu überschreiben.",
+    "previewCartHeading": "„In den Warenkorb“ in der Vorschau",
+    "previewCart": "„In den Warenkorb“ in der Vorschau anzeigen",
+    "previewCartHint": "Wenn dies aus ist, zeigt die Vorschau stattdessen „Produkt ansehen“. Das öffnet die Produktseite mit der Größe an der Wand, und der Kunde legt sie dort in den Warenkorb.",
+    "cartNote": "Hinweis vor „In den Warenkorb“",
+    "cartNoteHint": "Wenn Kunden in der Vorschau auf „In den Warenkorb“ klicken, sehen sie zuerst diesen Hinweis. Dann legen sie das Poster in den Warenkorb oder brechen ab. Zum Beispiel: „Rahmen werden separat verkauft. Wählen Sie einen Rahmen auf der Produktseite.“ Leer lassen, damit sofort hinzugefügt wird. Wird für den Shop bei SeeOnWall gespeichert, mit einer eigenen Schaltfläche.",
+    "cartNoteSave": "Hinweis speichern",
     "shape": "Button-Form",
     "shapeSolid": "Gefüllt",
     "shapeOutline": "Umrandet",
     "shapeGlyph": "Symbol mit Text",
     "shapeIcon": "Nur Symbol",
     "shapeHint": "Gefüllt und Umrandet zeigen die vollständige Beschriftung. Symbol mit Text ist die Beschriftung mit einem kleinen Symbol; Nur Symbol ist allein das Symbol, und der Button-Text bleibt als Tooltip und für Screenreader erhalten. Die Farbeinstellungen darunter richten sich nach der gewählten Form.",
-    "framePresetsHint": "Die Rahmen, die Ihr Shop verkauft, richten Sie im seeonwall.com-Dashboard ein. Die Vorschau zeigt sie dann statt unserer allgemeinen Farben.",
+    "fullWidth": "Button auf die volle Breite seines Containers strecken",
+    "fullWidthHint": "Praktisch, wenn er direkt unter einem „In den Warenkorb“-Button über die volle Breite sitzt.",
+    "framePresetsHint": "Die Rahmen, die Ihr Shop verkauft, richten Sie im seeonwall.com-Dashboard ein. Die Vorschau zeigt sie dann statt unserer Beispielrahmen.",
     "framePresetsCta": "Rahmen verwalten"
   },
   "cataloguePreview": {
     "heading": "Schnelle Wandvorschau",
     "help": "Sobald ein Kunde seine Wand auf einer Produktseite eingerichtet hat, öffnet ein kleines Symbol auf jeder anderen geeigneten Produktkarte dieses Produkt mit einem Tipp auf derselben Wand — ohne zweites Foto. Wählen Sie die Listen, die das Symbol erhalten. Ein bezahlter Tarif ist erforderlich.",
-    "planRequired": "Die schnelle Wandvorschau ist in den Tarifen Basic, Premium und Ultra enthalten. Im Free-Tarif wird das Symbol in Ihrem Shop nicht angezeigt, daher bleiben diese Platzierungen aus. Ein Upgrade gibt es im Tab Einstellungen.",
+    "planRequired": "Die schnelle Wandvorschau ist in den Tarifen Basic, Premium und Ultra enthalten. Im Free-Tarif wird das Symbol in Ihrem Shop nicht angezeigt, daher bleiben diese Platzierungen aus. Ein Upgrade gibt es im Tab Plan & Nutzung.",
     "placement": "Symbol anzeigen auf",
     "recommendations": "Ähnliche und Upsell-Produkte auf Produktseiten",
     "archives": "Der Shop-Seite und den Kategorie-, Schlagwort- und Attributarchiven",
     "search": "Suchergebnissen",
     "pages": "Produktrastern auf anderen Seiten (Startseite, Landingpages, Beiträge)",
-    "placementHint": "Das Symbol erscheint nur für Kunden, die bereits eine Wand eingerichtet haben, und nur bei Produkten, deren Größe seeonwall.com ohne die Produktseite bestimmen kann. Wenn Poster-Größe ein Feld auf der Produktseite liest, bleiben dafür die Produkte mit einer Liste unter Druckgrößen oder mit eigenen Variantenmaßen — eine Karte hat kein Größenfeld.",
+    "placementHint": "Das Symbol erscheint nur für Kunden, die bereits eine Wand eingerichtet haben, und nur bei Produkten, deren Größe seeonwall.com ohne die Produktseite bestimmen kann: Produkte mit einer Liste unter Druckgrößen oder mit Varianten, die ihre Größe nennen. Eine Karte hat kein Größenfeld.",
     "iconPosition": "Position des Symbols auf der Produktkarte",
     "iconPositionHint": "Wählen Sie die Ecke, die Ihr Theme frei lässt. Ein Wunschlisten-Herz, ein Sale-Badge oder ein Schnellkauf-Button in derselben Ecke würde das Symbol verdecken.",
     "diagramAlt": "Eine Produktkarte mit dem Symbol für die schnelle Wandvorschau in der gewählten Ecke",
@@ -181,15 +195,25 @@
     "positionBottomLeft": "Unten links",
     "positionTopCenter": "Oben mittig",
     "positionBottomCenter": "Unten mittig",
-    "quotaShared": "Jedes Poster, das ein Kunde aus einer Liste heraus ansieht, zählt als Posteransicht — aus demselben Kontingent wie Vorschauen, die über den Button geöffnet werden, siehe Aktuelle Nutzung im Tab Einstellungen. Diese Funktion erweitert, wo Vorschauen erscheinen; sie erhöht das Kontingent nicht."
+    "quotaShared": "Jedes Poster, das ein Kunde aus einer Liste heraus ansieht, zählt als Posteransicht — aus demselben Kontingent wie Vorschauen, die über den Button geöffnet werden, siehe Aktuelle Nutzung im Tab Plan & Nutzung. Diese Funktion erweitert, wo Vorschauen erscheinen; sie erhöht das Kontingent nicht."
   },
   "image": {
     "eyebrow": "Posterbild",
     "label": "Für die Postervorschau verwenden",
-    "optionFirstImage": "Erstes Produktbild verwenden",
+    "optionFirstImage": "Bilder des Produkts verwenden",
     "optionCustomField": "Nur ein pro Produkt gewähltes Bild",
     "customFieldHint": "Für die Vorschau wird ausschließlich ein unter Produktdaten → seeonwall.com gewähltes Bild verwendet — die Bildergalerie des Produkts wird vollständig ignoriert. Wählen Sie es dort aus der Mediathek, fügen Sie eine Bild-URL ein oder füllen Sie die CSV-Spalte „seeonwall.com image“. Ein Produkt ohne gewähltes Bild zeigt keinen Button.",
     "firstImageHint": "Standardmäßig wird das Produktbild für die Wandvorschau verwendet. Jedes Produkt kann es unter Produktdaten → seeonwall.com überschreiben — nützlich, wenn das Produktfoto keine saubere, flache Aufnahme des Drucks ist (z. B. ein gerahmtes Mockup oder eine Raumszene); dort lässt sich auch das Motiv innerhalb des Mockups markieren.",
+    "galleryLabel": "Bild für die Vorschau",
+    "galleryFirst": "Produktbild",
+    "galleryNth": "Bild an einer festen Position",
+    "galleryLast": "Letztes Bild",
+    "galleryAspect": "Erstes Bild im Seitenverhältnis des Posters",
+    "galleryHelp": "Wird verwendet, wenn unter Produktdaten → seeonwall.com kein Bild gewählt ist. Gilt für den ganzen Shop.",
+    "galleryAspectHelp": "Verwendet wird das erste Bild, dessen Seitenverhältnis zur Postergröße passt. Passt keines, wird das Produktbild verwendet.",
+    "galleryPositionLabel": "Bildposition",
+    "galleryPositionHelp": "1 ist das Produktbild, 2 das erste Galeriebild. Hat das Produkt weniger Bilder, wird das letzte verwendet.",
+    "galleryAtPosition": "Bild {{position}}",
     "fitLabel": "An Größe anpassen",
     "fitAuto": "Zuschneiden und leicht strecken",
     "fitCover": "Auf Größe zuschneiden",
@@ -198,19 +222,164 @@
     "fitCoverHint": "Wenn Bild und Druckgröße unterschiedliche Proportionen haben, schneidet die Vorschau das Bild auf die Größe zu. Das Motiv behält seine Proportionen, die Ränder können aber abgeschnitten werden.",
     "fitStretchHint": "Wenn Bild und Druckgröße unterschiedliche Proportionen haben, streckt die Vorschau das Bild auf die Größe. Nichts wird abgeschnitten, aber das Motiv wird verzerrt."
   },
+  "orders": {
+    "title": "Bestellanalyse",
+    "help": "Zählt, wie oft Kunden ein Poster in den Warenkorb legen, bestellen und erstattet bekommen, gruppiert danach, wie weit sie in der Vorschau gekommen sind. Kunden ohne Vorschau sind die Vergleichsgruppe.",
+    "toggle": "Warenkorb, Bestellungen und Erstattungen zählen",
+    "data": "Das Plugin meldet jede Position eines Posters, das den Button zeigt: die Adresse des Posterbilds, die Menge und den Vorschauschritt. Keinen Namen, keine E-Mail-Adresse, keine Postanschrift und keinen Preis. Damit jede Bestellung nur einmal zählt, speichert seeonwall.com 30 Tage lang einen Einweg-Code der Bestellnummer. Mit Zustimmung speichert dieser Shop den Vorschauschritt jedes Posters im Warenkorb in einem Sitzungs-Cookie, das gelöscht wird, wenn der Kunde die Zustimmung widerruft oder den Browser schließt.",
+    "consent": "Ein Kunde wird erst gezählt, wenn er in Ihrem Cookie-Banner der Statistik zustimmt. Das Plugin liest diese Wahl über die WP Consent API, daher muss Ihr Cookie-Banner sie unterstützen. Ohne sie wird nichts gezählt.",
+    "offNote": "Wenn Sie dies ausschalten, endet die Zählung. Die bisherigen Zahlen bleiben.",
+    "countsWhere": "Die Zahlen stehen auf der Analyseseite des seeonwall.com-Dashboards. Sie öffnet sich in einem neuen Tab, angemeldet.",
+    "openAnalytics": "Zahlen ansehen ↗",
+    "saveError": "Speichern fehlgeschlagen. Bitte erneut versuchen."
+  },
+  "gallery": {
+    "title": "Bilderwände",
+    "toggle": "Kunden mehrere Kunstwerke an eine Wand hängen lassen",
+    "help_one": "Bis zu {{count}} Kunstwerk pro Wand in Ihrem Tarif.",
+    "help_other": "Bis zu {{count}} Kunstwerke pro Wand in Ihrem Tarif.",
+    "offNote": "Wenn Sie dies ausschalten, können Kunden kein zweites Kunstwerk an eine Wand hängen. Wände, die schon mehrere Kunstwerke haben, bleiben erhalten.",
+    "catalogueTitle": "Weitere Kunstwerke",
+    "catalogueToggle": "Weitere Kunstwerke aus Ihrem Shop in der Vorschau zeigen",
+    "catalogueHelp": "Kunden sehen Ihre Produkte im Tab Weitere Kunstwerke der Vorschau. Wenn Bilderwände aus sind, ersetzt ein dort gewähltes Kunstwerk das Kunstwerk an der Wand.",
+    "catalogueSearchTitle": "Die Suche liest auch",
+    "catalogueSearchHelp": "Die Suche unter Weitere Kunstwerke liest immer den Produktnamen. Fügen Sie ein Feld hinzu, wenn Kunden nach etwas anderem suchen, etwa nach dem Künstler. Eigenschaften sind nur die unter Produkte → Eigenschaften.",
+    "catalogueSearchField": {
+      "categories": "Kategorienamen",
+      "tags": "Schlagwortnamen",
+      "attributes": "Eigenschaftswerte"
+    },
+    "askCatalogue": "Auch weitere Kunstwerke aus Ihrem Shop zeigen?",
+    "askCatalogueBody": "Kunden wählen dann die anderen Kunstwerke ihrer Bilderwand aus Ihren Produkten, im Tab Weitere Kunstwerke der Vorschau.",
+    "askCatalogueYes": "Einschalten",
+    "askCatalogueNo": "Nicht jetzt",
+    "delay": "Es kann bis zu 2 Minuten dauern, bis eine Änderung bei Ihren Kunden ankommt.",
+    "catalogueTest": "Katalog testen",
+    "catalogueTestHelp": "Wenn Weitere Kunstwerke eingeschaltet ist, können Kunden in der Vorschau weitere Kunstwerke aus Ihrem Shop wählen. Dieser Test liest die erste Seite Ihrer Produkte so, wie seeonwall.com sie liest, und zeigt, warum ein Produkt fehlt.",
+    "catalogueTestOk": "Ihr Shop hat in {{ms}} ms geantwortet. Produkte: {{count}}. Produkte, die Kunden hinzufügen können: {{usable}}.",
+    "catalogueTestDropped": "Produkt {{position}} ({{url}}): {{cause}}",
+    "catalogueTestHttp": "Kunden sehen keine weiteren Kunstwerke aus Ihrem Shop, weil Ihr Shop kein https verwendet.",
+    "catalogueTestTooMany": "Zu viele Tests in der letzten Stunde. Versuchen Sie es später erneut.",
+    "catalogueTestError": "Der Test konnte nicht ausgeführt werden. Versuchen Sie es erneut.",
+    "offersTest": "Produkt testen",
+    "offersProductId": "Produkt-ID",
+    "offersTestHelp": "Kunden können ein Kunstwerk, das sie unter Weitere Kunstwerke wählen, aus der Vorschau kaufen, in den Größen und Rahmen, die sein Produkt verkauft. Dieser Test liest die verkauften Größen eines Produkts so, wie seeonwall.com sie liest. Die Produkt-ID sehen Sie, wenn Sie unter Produkte → Alle Produkte auf das Produkt zeigen.",
+    "offersTestOk": "Ihr Shop hat in {{ms}} ms geantwortet. Verkaufte Größen: {{count}}. Größen, die die Vorschau nutzen kann: {{usable}}.",
+    "offersTestNone": "Ihr Shop hat für dieses Produkt keine verkauften Größen gemeldet, oder das Produkt ist nicht unter Weitere Kunstwerke. Kunden, die es dort wählen, kaufen es auf seiner Produktseite.",
+    "offersTestDropped": "Größe {{position}}: {{cause}}",
+    "offersDrop": {
+      "PRODUCT_MISMATCH": "Die Antwort gilt für ein anderes Produkt, daher wird keine Größe verwendet.",
+      "TOO_MANY_OFFERS": "Das Produkt hat mehr als 250 verkaufte Größen, daher wird keine verwendet.",
+      "INVALID_OFFER": "Sie hat keine gültige Größe oder keinen gültigen Rahmen.",
+      "URL_NOT_ALLOWED": "Ihr Produkt- oder Warenkorb-Link liegt nicht auf Ihren erlaubten Domains."
+    },
+    "catalogueDrop": {
+      "GALLERY_WALL_OFF": "Bilderwände sind für dieses Produkt deaktiviert.",
+      "PRODUCT_PAGE_URL": "Der Produktlink liegt nicht auf Ihren erlaubten Domains.",
+      "POSTER_URL": "Das Bild des Kunstwerks liegt nicht auf Ihren erlaubten Domains.",
+      "POSTER_TITLE": "Das Produkt hat keinen Namen, oder der Name ist länger als 255 Zeichen.",
+      "SIZE_UNIT": "Die Größeneinheit ist nicht cm oder in.",
+      "POSTER_SIZE": "Das Produkt hat keine gültige Größe.",
+      "DUPLICATE": "Ein Produkt davor hat denselben Link."
+    },
+    "catalogueFailure": {
+      "NOT_REACHED": "seeonwall.com konnte Ihren Shop nicht erreichen: Die Verbindung oder das Zertifikat ist fehlgeschlagen, oder die Antwort kam nicht rechtzeitig.",
+      "HTTP_STATUS": "Ihr Shop hat mit dem Status {{status}} geantwortet. Ein Sicherheits-Plugin oder eine Firewall kann den Aufruf von seeonwall.com blockieren.",
+      "NOT_JSON": "Ihr Shop hat eine ungültige Antwort gesendet. Ein Plugin oder ein Cache kann die Antwort Ihres Shops verändern.",
+      "INVALID_ANSWER": "Ihr Shop hat eine ungültige Antwort gesendet. Ein Plugin oder ein Cache kann die Antwort Ihres Shops verändern.",
+      "TOO_LARGE": "Die Antwort Ihres Shops ist größer als 1 MiB.",
+      "NOT_CALLED": "Ihr Shop wurde nicht aufgerufen, weil er in der letzten Minute zu viele Aufrufe erhalten hat. Versuchen Sie es in einer Minute erneut."
+    }
+  },
+  "ar": {
+    "title": "3D und AR",
+    "help": "Kunden können das Poster mit Rahmen in 3D drehen und es in AR auf dem Smartphone an ihrer eigenen Wand sehen. Die Größe in AR ist ungefähr. Die genaue Größe zeigt ein Foto der eigenen Wand. Eine Änderung sehen Kunden nach wenigen Minuten.",
+    "trialOffer": "AR 14 Tage kostenlos testen. Der Test beginnt, wenn Sie 3D und AR einschalten.",
+    "trialEnds": "Der AR-Test endet am {{date}}.",
+    "paidOnly": "AR ist Teil jedes bezahlten Tarifs.",
+    "upgrade": "Upgraden, um AR zu zeigen",
+    "mode": {
+      "2d": "Aus",
+      "auto": "An",
+      "ar": "Nur 3D und AR",
+      "chosen": "An für ausgewählte Produkte"
+    },
+    "modeHelp": {
+      "2d": "Kunden sehen das Poster auf einem Foto ihrer Wand oder in einem Raum.",
+      "auto": "Kunden wählen 3D und AR, ein Foto ihrer Wand oder einen Raum.",
+      "ar": "Der Button öffnet direkt 3D und AR. Ein Smartphone, das kein AR zeigen kann, zeigt eine Meldung oder keinen Button.",
+      "chosen": "Nur Produkte, bei denen Sie 3D und AR einschalten, zeigen es. Die anderen Produkte sehen Kunden auf einem Foto ihrer Wand oder in einem Raum."
+    }
+  },
+  "rooms3d": {
+    "title": "3D-Räume",
+    "help": "Kunden können einen 3D-Raum wählen. Darin können sie die Ansicht etwas drehen und die Farbe der Wand ändern. Ein Produkt ohne Größe bekommt keinen 3D-Raum. Eine Änderung erreicht Ihre Kunden innerhalb weniger Minuten.",
+    "toggle": "3D-Räume in der Raumauswahl zeigen",
+    "trialOffer": "3D-Räume 14 Tage kostenlos testen. Der Test beginnt, wenn Sie 3D-Räume einschalten.",
+    "trialEnds": "Der Test der 3D-Räume endet am {{date}}.",
+    "premiumOnly": "3D-Räume sind Teil des Premium- und des Ultra-Tarifs.",
+    "upgrade": "Upgraden, um 3D-Räume zu zeigen"
+  },
+  "startInRoom": {
+    "title": "Erster Bildschirm der Vorschau",
+    "help": "Wählen Sie, was ein Kunde nach dem ersten Klick auf den Button sieht. Ein Kunde, der schon eine Wand hat, kommt zu dieser Wand.",
+    "option": {
+      "choice": "Auswahl der Wand",
+      "room": "Beispielraum"
+    },
+    "optionHelp": {
+      "choice": "Der Kunde wählt ein Foto seiner eigenen Wand oder einen Beispielraum. Ein Poster-Aufruf zählt, wenn das Kunstwerk an einer Wand zu sehen ist.",
+      "room": "Die Vorschau öffnet sich mit dem Kunstwerk in einem Beispielraum, der zu seiner Größe passt. Von dort kann der Kunde seine eigene Wand hinzufügen. Jedes Öffnen zählt als Poster-Aufruf."
+    },
+    "roomPick": "Raum",
+    "pickHelp": "Passt ein Kunstwerk nicht in den gewählten Raum, öffnet sich die Vorschau im besten Raum dafür.",
+    "auto": "Bester Raum für jedes Kunstwerk",
+    "wallColour": "Wandfarbe",
+    "roomGone": "Der gewählte Raum ist nicht mehr verfügbar. Die Vorschau öffnet sich im besten Raum für jedes Kunstwerk.",
+    "roomsLoadError": "Die Räume konnten nicht geladen werden.",
+    "moreRooms": "Mehr Räume anzeigen",
+    "type": {
+      "living_room": "Wohnzimmer",
+      "bedroom": "Schlafzimmer",
+      "office": "Büro",
+      "hallway": "Flur",
+      "dining_room": "Esszimmer",
+      "kids_room": "Kinderzimmer",
+      "other": "Sonstiges"
+    }
+  },
+  "printEdge": {
+    "title": "Seiten einer Leinwand",
+    "help": "Für Produkte mit einer Tiefe des Drucks, ohne Rahmen oder in einem Schattenfugenrahmen, sofern das Produkt keine eigenen Seiten festlegt.",
+    "shopDefault": "Standard des Shops",
+    "white": "Weiß",
+    "wrap": "Motiv umgeschlagen",
+    "mirror": "Motiv gespiegelt",
+    "colour": "Farbe"
+  },
+  "dashboardLinks": {
+    "title": "seeonwall.com-Dashboard",
+    "help": "Einstellungen Ihres Shops und Ihres Kontos, die nicht im Plugin sind. Jede öffnet sich in einem neuen Tab, angemeldet.",
+    "shop": "Shop-Einstellungen ↗",
+    "account": "Kontoeinstellungen ↗",
+    "support": "Support ↗"
+  },
   "footer": {
-    "privacy": "Produktbilder und -größen werden zum Rendern der Vorschauen an seeonwall.com gesendet — niemals Kundendaten. Ihre Admin-E-Mail-Adresse wird nur für Kontobenachrichtigungen und die Abrechnung verwendet. <a>Datenschutzerklärung ↗</a>",
+    "privacy": "Produktbilder und -größen werden zum Rendern der Vorschauen an seeonwall.com gesendet — niemals Namen, Adressen oder Preise von Kunden. Mit eingeschalteter Bestellanalyse wird jede Position eines Posters mit Button als Poster, Menge und Vorschauschritt gemeldet, für Kunden, die der Statistik zustimmen. Ihre Admin-E-Mail-Adresse wird nur für Kontobenachrichtigungen und die Abrechnung verwendet. <a>Datenschutzerklärung ↗</a>",
     "disconnect": "Verbindung dieses Shops trennen",
     "disconnectConfirm": "Die Verbindung dieses Shops zu seeonwall.com trennen? Der Storefront-Button wird dann nicht mehr angezeigt."
   },
   "errors": {
     "popupBlocked": "Ihr Browser hat den neuen Tab blockiert. Erlauben Sie Pop-ups für diese Website und versuchen Sie es erneut.",
     "loadButtonSettings": "Die Schaltflächeneinstellungen konnten nicht geladen werden.",
+    "loadOrderAnalytics": "Die Bestellanalyse konnte nicht geladen werden.",
+    "loadCartNote": "Der Hinweis vor „In den Warenkorb“ konnte nicht geladen werden.",
     "invalidRadius": "Der Eckenradius muss mindestens 0 Pixel betragen.",
     "invalidFrameWidth": "Die Rahmenbreite muss zwischen 0 und 10 cm liegen. 0 bedeutet kein Rahmen.",
     "invalidButtonText": "Das Feld {{field}} darf höchstens 120 Zeichen enthalten.",
     "connect": "Verbindung zu seeonwall.com nicht möglich.",
     "disconnect": "Trennen nicht möglich.",
+    "disconnectWhilePublishing": "Die Einrichtung veröffentlicht gerade Ihre Produkte. Trennen Sie die Verbindung, wenn sie fertig ist.",
     "rebind": "Diese Domain konnte nicht erneut verbunden werden.",
     "saveButtonSettings": "Button-Einstellungen konnten nicht gespeichert werden.",
     "loadAccount": "seeonwall.com-Kontodaten konnten nicht geladen werden.",
@@ -218,7 +387,13 @@
     "portal": "Das Abonnement-Portal konnte nicht geöffnet werden.",
     "dashboard": "Das Dashboard konnte nicht geöffnet werden.",
     "link": "Die Verbindung mit Ihrem bestehenden Konto konnte nicht gestartet werden.",
-    "linkExpired": "Die Verbindungsanfrage ist abgelaufen. Bitte erneut versuchen."
+    "linkExpired": "Die Verbindungsanfrage ist abgelaufen. Bitte erneut versuchen.",
+    "linkPending": "Eine Anfrage zur Verknüpfung Ihres bestehenden Kontos wartet. Bestätigen Sie sie oder brechen Sie sie zuerst ab.",
+    "loadGalleryWalls": "Die Einstellung für Bilderwände konnte nicht geladen werden.",
+    "loadArMode": "Die Einstellung für 3D und AR konnte nicht geladen werden.",
+    "loadRooms3d": "Die Einstellung für 3D-Räume konnte nicht geladen werden.",
+    "loadStartInRoom": "Die Einstellung für den ersten Bildschirm konnte nicht geladen werden.",
+    "invalidGalleryPosition": "Geben Sie für die Bildposition eine ganze Zahl von 1 bis 999 ein."
   },
   "product": {
     "status": {
@@ -243,7 +418,7 @@
         "disabled": "Der Button ist für dieses Produkt ausgeschaltet.",
         "not_opted_in": "Ihr Shop zeigt den Button nur bei Produkten, bei denen er eingeschaltet ist, und hier ist er es noch nicht.",
         "no_image": "Es gibt kein Bild für die Vorschau.",
-        "no_size": "Es gibt keine Größe, in der der Druck gezeigt werden könnte."
+        "not_targeted": "Ihr Shop zeigt den Button nur bei Produkten in den gewählten Kategorien oder Schlagwörtern, und dieses Produkt gehört zu keinem davon."
       }
     },
     "test": {
@@ -265,7 +440,9 @@
         "never": "Für dieses Produkt ausgeschaltet.",
         "followAll": "Folgt der Shop-Einstellung — bei jedem Produkt mit Größe angezeigt.",
         "followOptIn": "Folgt der Shop-Einstellung — nur bei eingeschalteten Produkten angezeigt, also nicht bei diesem.",
-        "action": "Einschalten"
+        "action": "Einschalten",
+        "followTargeted": "Folgt der Shop-Einstellung — bei Produkten in den gewählten Kategorien oder Schlagwörtern angezeigt, und dieses gehört dazu.",
+        "followNotTargeted": "Folgt der Shop-Einstellung — nur bei Produkten in den gewählten Kategorien oder Schlagwörtern angezeigt, also nicht bei diesem."
       },
       "image": {
         "label": "Posterbild",
@@ -277,20 +454,12 @@
       },
       "size": {
         "label": "Druckgröße",
-        "dimensions": "{{size}}, aus Versand → Maße.",
         "variationsOne": "{{size}}, aus den Varianten.",
         "variations": "{{count}} Größen aus den Varianten: {{sizes}}.",
-        "page": "Wird aus dem Größenfeld auf der Produktseite gelesen, wie in den Shop-Einstellungen festgelegt.",
-        "pageFirst": "Das Größenfeld auf der Produktseite wird zuerst gelesen; hierauf greift der Button zurück.",
-        "pageIgnoresDimensions": "Die {{size}} unter Versand → Maße werden für die Vorschau nicht verwendet.",
-        "noneSimple": "Noch keine Größe. Tragen Sie Breite und Höhe des Drucks unter Versand → Maße ein.",
-        "noneVariable": "Noch keine Größe. Tragen Sie jede Druckgröße als Breite und Höhe ihrer Variante ein.",
-        "pageHint": "Liegen Ihre Größen stattdessen im Feld eines Add-ons auf der Produktseite, stellen Sie in den seeonwall.com-Einstellungen die Postergröße so ein, dass sie dort gelesen wird.",
-        "goShipping": "Zu Versand",
+        "page": "Wird aus dem Größenfeld auf der Produktseite gelesen. Hat die Seite keines, bleibt der Button verborgen — tragen Sie die Größen auf diesem Tab ein.",
         "goVariations": "Zu Varianten",
         "declaredOne": "{{size}}, in diesem Reiter festgelegt.",
-        "declared": "{{count}} Größen in diesem Reiter festgelegt: {{sizes}}.",
-        "noneListHint": "Oder tragen Sie die Verkaufsgrößen unten unter Druckgrößen ein."
+        "declared": "{{count}} Größen in diesem Reiter festgelegt: {{sizes}}."
       }
     },
     "visibility": {
@@ -300,7 +469,8 @@
       "followOptInDetail": "— derzeit nur hier eingeschaltete Produkte",
       "always": "Immer anzeigen",
       "never": "Nie anzeigen",
-      "storeLink": "Shop-Einstellung ändern"
+      "storeLink": "Shop-Einstellung ändern",
+      "followTargetedDetail": "— derzeit Produkte in den gewählten Kategorien oder Schlagwörtern"
     },
     "image": {
       "title": "Posterbild",
@@ -330,6 +500,7 @@
       "intro": "Nur bei einem Mockup nötig. Markieren Sie das Rechteck, das der Druck selbst einnimmt, damit die Wandvorschau den Druck in seiner wahren Größe zeigt statt des ganzen Fotos.",
       "needsImage": "Um den Druck zu markieren, wählen oder heften Sie oben zuerst ein Posterbild an. Das Produktbild kann sich mit Ihrem Theme ändern, deshalb lässt sich darauf kein Rechteck messen.",
       "whole": "Das ganze Bild wird verwendet.",
+      "set": "Dieses Bild ist als Set aus {{count}} Drucken markiert.",
       "mark": "Motiv markieren",
       "detecting": "Motiv wird gesucht…",
       "detected": "Der Hintergrund wurde als Ausgangspunkt beschnitten. Bei einem gerahmten Mockup findet das meist die Außenkante des Rahmens, nicht den Druck darin — ziehen Sie den Kasten oder seine Griffe zurecht.",
@@ -377,7 +548,32 @@
       "varies": "Ändert sich mit der Variante: {{names}}. Die Vorschau folgt der Wahl des Käufers.",
       "none": "Kein Rahmen zugeordnet. Benennen Sie einen Attributwert des Produkts nach einem Ihrer Rahmen — {{names}} — und die Vorschau öffnet sich darin.",
       "noCatalogue": "Ihr Shop hat noch keine Rahmen. Legen Sie sie im seeonwall.com-Dashboard an und benennen Sie dann einen Attributwert des Produkts nach einem davon.",
-      "manage": "Rahmen verwalten"
+      "manage": "Rahmen verwalten",
+      "optionsTitle": "Rahmen, die Kunden wählen können",
+      "optionsNone": "Kein Rahmen",
+      "optionsUnknown": "{{name}} (nicht in Ihrem Rahmenkatalog)",
+      "optionsHelp": "Kreuzen Sie nichts an, um die Rahmeneinstellung Ihres Shops zu verwenden. Kreuzen Sie einen an, um immer diesen Rahmen zu zeigen und die Rahmen-Steuerung auszublenden. Kreuzen Sie mehrere an, um nur diese Rahmen anzubieten.",
+      "sizeIncluded": "Die Größe enthält den Rahmen",
+      "sizeIncludedHelp": "Die Vorschau zeichnet den Druck um zwei Rahmenbreiten kleiner, sodass Druck und Rahmen zusammen die Größe des Produkts haben."
+    },
+    "galleryWall": {
+      "title": "Bilderwand",
+      "alone": "Dieses Poster nur einzeln zeigen",
+      "help": "Die Vorschau zeigt dieses Poster allein an der Wand. Kunden können keine weiteren Kunstwerke daneben hängen. Das gilt nur, wenn Bilderwände in den Shop-Einstellungen eingeschaltet sind."
+    },
+    "ar": {
+      "title": "3D und AR",
+      "default": "Shop-Einstellung verwenden",
+      "on": "3D und AR für dieses Poster zeigen",
+      "off": "Kein 3D und kein AR für dieses Poster",
+      "help": "„3D und AR für dieses Poster zeigen“ ist nötig, wenn die Shop-Einstellung „An für ausgewählte Produkte“ ist. „Kein 3D und kein AR für dieses Poster“ gilt vor jeder Shop-Einstellung, auch wenn Kunden das Poster aus ihrem Verlauf oder ihren Lesezeichen wieder öffnen."
+    },
+    "print": {
+      "depth": "Tiefe des Drucks",
+      "depthHelp": "Bei einer Leinwand die Tiefe des Keilrahmens, zum Beispiel 2 oder 4 cm. Für einen Papierdruck leer lassen.",
+      "depthInvalid": "Die Tiefe muss größer als 0 und höchstens 10 cm sein.",
+      "edge": "Seiten des Drucks",
+      "edgeHelp": "Nur bei einem Druck ohne Rahmen oder in einem Schattenfugenrahmen sichtbar."
     },
     "offers": {
       "title": "Aus der Vorschau in den Warenkorb",
@@ -406,14 +602,9 @@
       "title": "Druckgrößen",
       "intro": "Die Größe oder Größen, in denen Käufer den Druck sehen. Bei mehreren bietet die Vorschau eine Größenauswahl.",
       "currentLabel": "Derzeit vorhanden",
-      "currentDimensions": "{{size}}, aus Versand → Maße.",
-      "currentFromList": "Die Liste unten. Versand → Maße werden nicht geändert.",
-      "currentIgnored": "Nicht für die Vorschau verwendet; der Shop liest die Größe ausschließlich von der Produktseite. Der Versand bleibt unberührt.",
-      "currentSecondTo": "Wird nur verwendet, wenn das Größenfeld auf der Produktseite nicht lesbar ist.",
-      "currentNone": "Noch nichts — das Produkt hat keine Breite und Höhe.",
-      "currentNoneListed": "Keine Maße am Produkt; die Vorschau verwendet die Liste unten.",
-      "variationsRule": "Die Varianten dieses Produkts haben eigene Maße. Eine Liste hier ersetzt sie für die Vorschau — lassen Sie sie leer, um weiter die Variantenmaße zu verwenden.",
-      "listIntro": "Tragen Sie die Größen hier ein, wenn das Produkt keine Varianten hat, die sie tragen — ein Druck, der über ein Add-on in drei Größen verkauft wird, oder einer, dessen Versandmaße den Karton beschreiben statt den Druck.",
+      "currentFromList": "Die Liste unten.",
+      "variationsRule": "Die Varianten dieses Produkts nennen eigene Größen. Eine Liste hier ersetzt sie für die Vorschau — lassen Sie sie leer, um weiter die Größen der Varianten zu verwenden.",
+      "listIntro": "Tragen Sie die Größen hier ein, wenn das Produkt keine Varianten hat, die sie nennen — etwa ein Druck, der über ein Add-on in drei Größen verkauft wird.",
       "listLabel": "Druckgrößen",
       "entryLabel": "Größe {{n}}",
       "entryPlaceholder": "30x40",
@@ -423,7 +614,7 @@
       "remove": "Entfernen",
       "add": "Weitere Größe hinzufügen",
       "addFirst": "Größe hinzufügen",
-      "startFromDimensions": "Mit den Produktmaßen beginnen",
+      "fromVariations": "Mit den Größen der Varianten beginnen",
       "clear": "Liste leeren",
       "previewList": "Käufer wählen zwischen: {{sizes}}."
     }
@@ -446,15 +637,15 @@
       "disabled": "Ausgeblendet",
       "not_opted_in": "Nicht aktiviert",
       "no_image": "Kein Bild",
-      "no_size": "Keine Größe",
-      "not_connected": "Nicht verbunden"
+      "not_connected": "Nicht verbunden",
+      "not_targeted": "Nicht in Kategorien oder Schlagwörtern"
     },
     "reason": {
       "disabled": "Bei diesem Produkt ausgeschaltet.",
       "not_opted_in": "Der Shop zeigt den Button nur dort, wo er eingeschaltet ist.",
       "no_image": "Kein Bild für die Vorschau.",
-      "no_size": "Keine Breite und Höhe am Produkt oder seinen Varianten.",
-      "not_connected": "Der Shop ist nicht verbunden."
+      "not_connected": "Der Shop ist nicht verbunden.",
+      "not_targeted": "Der Shop zeigt den Button nur bei Produkten in den gewählten Kategorien oder Schlagwörtern."
     },
     "indexingFilter": "Die Produkte werden noch geprüft — dieser Filter funktioniert, sobald die Prüfung abgeschlossen ist.",
     "loadFailed": "Die Produkte konnten nicht geladen werden.",
@@ -483,13 +674,12 @@
     "nextPage": "Nächste Seite",
     "sizes": "{{count}} Größen, ab {{first}}",
     "sizeFromPage": "Von der Produktseite",
-    "sizeFromPageIgnored": "Von der Produktseite (Maße unbenutzt)",
-    "sizeFromPageFallback": "Von der Produktseite (sonst {{size}})",
     "image": {
       "gallery": "Produktbild",
       "library": "Gewähltes Bild",
       "url": "Bild-URL",
-      "none": "—"
+      "none": "—",
+      "insetSet": "Motivbereich markiert"
     },
     "preview": {
       "follow": "Der Shop-Einstellung folgen",
@@ -504,7 +694,6 @@
     "rowEdit": "Bearbeiten",
     "rowView": "Ansehen",
     "createPreset": "Größen-Set aus diesem Produkt erstellen",
-    "overview": "Übersicht",
     "bulkActions": "Sammelaktionen",
     "viewLabel": "Produktansichten",
     "bulk": {
@@ -518,6 +707,14 @@
       "sizeHelp": "Eine Größe pro Zeile. Ein reines Zahlenpaar gilt in {{unit}} — 30x40. Eine Größe kann auch ihre eigene Einheit angeben oder ein Format nennen: 12x16in, 430x510mm, a4.",
       "sizeUnreadable": "Keine Größe",
       "presetSizeUnreadable": "Jedes Maß braucht eine positive Breite und Höhe.",
+      "presetSizeDuplicate": "Zwei Zeilen haben dieselbe Größe, auch wenn sie anders geschrieben ist (a4 und 21x29.7). Behalten Sie eine davon.",
+      "matEntry": "Passepartout für Größe {{n}}",
+      "matHelp": "Passepartout: Eine Breite wie 3 gibt jeder Seite dasselbe Passepartout. Eine größere Größe legt das Passepartout um den Druck, eine kleinere Größe legt den Ausschnitt fest. Leer lassen, um das Passepartout zu behalten, das ein Produkt für diese Größe hat. Das Entfernen von Maßen ändert keine Passepartouts.",
+      "matInvalid": "Ein Passepartout ist zu breit für seine Größe oder ist keine Breite und keine Größe.",
+      "matChange": "Passepartout: {{from}} → {{to}}",
+      "matTooLong": "die Passepartouts wurden nicht gespeichert, weil die Passepartout-Liste des Produkts zu lang würde",
+      "matUnusable": "die Passepartouts wurden nicht gespeichert, weil die Vorschau die Passepartout-Liste des Produkts nicht verwendet: Sie hat zwei Breiten ohne Größe. Korrigieren Sie das Passepartout im seeonwall.com-Tab des Produkts",
+      "matInvalidList": "die Passepartouts wurden nicht gespeichert, weil die Passepartout-Liste des Produkts ein Zeichen enthält, das in einer Passepartout-Liste nicht stehen darf. Korrigieren Sie das Passepartout im seeonwall.com-Tab des Produkts",
       "applyFilter": "Filter anwenden",
       "resetFilters": "Filter zurücksetzen",
       "preset": "Druckgrößen-Set",
@@ -570,10 +767,7 @@
       "source": {
         "declared": "Gespeicherte seeonwall.com-Liste",
         "variations": "Produktvarianten",
-        "dimensions": "WooCommerce-Maße",
-        "dimensions_fallback": "WooCommerce-Maße (Fallback)",
-        "page": "Produktseiten-Steuerung",
-        "none": "Keine Größe"
+        "page": "Produktseiten-Steuerung"
       },
       "step1": "1. Produkte auswählen",
       "step2": "2. Änderung wählen",
@@ -581,7 +775,15 @@
       "maxHint": "Bis zu {{max}} Produkte pro Änderung.",
       "atCap": "{{max}} Produkte ausgewählt — mehr kann eine Änderung nicht tragen. Heben Sie eine Auswahl auf, um andere zu wählen.",
       "reviewRest": "Nichts zu ändern ({{count}})",
-      "groupArtwork": "Motiv"
+      "groupArtwork": "Motiv",
+      "groupFrames": "Rahmen",
+      "frames": "Rahmenoptionen festlegen",
+      "print": "Tiefe und Seiten des Drucks festlegen",
+      "paperPrint": "Papierdruck",
+      "framesLoading": "Rahmenliste wird geladen …",
+      "framesEmpty": "Die Rahmenliste ist leer. Nur „Kein Rahmen“ kann ausgewählt werden.",
+      "framesFollow": "Shop-Einstellung",
+      "framesUnread": "Die Rahmenliste ist noch nicht gelesen. Wählen Sie die Aktion gleich noch einmal."
     },
     "ratio": {
       "sizes": "Die Größen haben unterschiedliche Proportionen – manche Vorschauen werden verzerrt.",
@@ -677,9 +879,293 @@
       "marker": "Automatisches Ergebnis zur Prüfung",
       "subtitle": "Findet das Motiv in den Produktbildern und legt den Motivbereich fest, den Sie dann bestätigen.",
       "templateHelp": "Die KI analysiert höchstens so viele Produkte, wie Analysen übrig sind. Zeigt ein Produkt dasselbe Mockup wie ein analysiertes Produkt des Auftrags, richtet das Plugin es nach diesem Ergebnis ein. Dafür wird keine Analyse verbraucht.",
+      "keepMat": "Passepartout im Motivbereich behalten",
+      "keepMatHelp": "Aktivieren Sie dies, wenn das Passepartout auf das Poster gedruckt ist und die Postergröße es einschließt. Der Motivbereich enthält dann den Rand um das Motiv und lässt nur einen Rahmen weg. Die automatische Einrichtung eines einzelnen Produkts verwendet dieselbe Einstellung. Aktivieren Sie es nicht, wenn Sie das Passepartout mit „Mit Passepartout verkauft“ hinzufügen.",
+      "keptMat": "Passepartout behalten",
+      "turnOnApproved": "Button für freigegebene Produkte einschalten",
+      "turnOnApprovedHelp": "Ihr Shop zeigt den Button nur bei Produkten mit aktivierter Vorschau. Wählen Sie dies, um ihn für jedes Produkt einzuschalten, das Sie hier freigeben. Produkte, die Sie selbst ausgeschaltet haben, bleiben aus.",
+      "turnOnApprovedTargetedHelp": "Ihr Shop zeigt den Button nur bei Produkten in den gewählten Kategorien oder Schlagwörtern. Wählen Sie dies, um ihn für jedes Produkt außerhalb davon einzuschalten, das Sie hier freigeben. Produkte, die Sie selbst ausgeschaltet haben, bleiben aus.",
+      "turnOnFailed": "Die Bilder wurden gespeichert, aber der Button konnte nicht eingeschaltet werden. Schalten Sie ihn in der Produktliste ein.",
       "quotaSkipped": "Nicht analysierte Produkte, weil keine Analysen mehr übrig waren: {{n}}. Die automatische Einrichtung wählt sie beim nächsten Mal erneut aus.",
       "matched": "Gleiches Mockup",
       "pageSize": "Pro Seite"
+    },
+    "readSizes": {
+      "action": "Größen aus dem Produkttext lesen",
+      "title": "Größen aus dem Produkttext lesen",
+      "subtitle": "Für Produkte ohne Größe: die Größen aus Titel, Beschreibung und Eigenschaften, oder aus den Versandmaßen, wenn diese keine nennen.",
+      "subtitleWithVariations": "Für Produkte ohne Größe und Produkte mit der Größe ihrer Varianten: die Größen aus Titel, Beschreibung und Eigenschaften, oder aus den Versandmaßen, wenn diese keine nennen.",
+      "nothing": "Jedes Produkt hat eine Größe.",
+      "nothingGiven": "Jedes dieser Produkte hat eine Größe.",
+      "withVariations": "Auch Produkte lesen, deren Größe aus den Varianten kommt",
+      "withVariationsHelp": "Die Größen, die Sie hinzufügen, ersetzen in der Vorschau die Größen der Varianten.",
+      "countWithVariations_one": "{{count}} Produkt hat keine Größe oder hat die Größe seiner Varianten.",
+      "countWithVariations_other": "{{count}} Produkte haben keine Größe oder haben die Größe ihrer Varianten.",
+      "count_one": "{{count}} Produkt hat keine Größe.",
+      "count_other": "{{count}} Produkte haben keine Größe.",
+      "failed_one": "{{count}} Produkt konnte nicht gelesen werden.",
+      "failed_other": "{{count}} Produkte konnten nicht gelesen werden.",
+      "apply_one": "{{count}} Größe hinzufügen",
+      "apply_other": "{{count}} Größen hinzufügen",
+      "done_one": "Größen zu {{count}} Produkt hinzugefügt.",
+      "done_other": "Größen zu {{count}} Produkten hinzugefügt.",
+      "start": "Größen aus dem Produkttext lesen",
+      "reading": "Größen werden gelesen… {{done}} von {{total}} Produkten",
+      "summary": "Größen für {{found}} von {{total}} Produkten gefunden. Prüfen Sie jedes Zitat, bevor Sie übernehmen.",
+      "unitNotStated": "Einheit nicht angegeben",
+      "unitLabel": "Einheit",
+      "suspicious": "Sieht falsch aus",
+      "evidence": "Text: „{{evidence}}“",
+      "dailyLimit": "Sie haben heute die Größen der maximalen Anzahl an Produkten gelesen. Versuchen Sie es morgen erneut.",
+      "unavailable": "Das Lesen von Größen aus dem Produkttext ist gerade nicht verfügbar. Versuchen Sie es später erneut.",
+      "loadFailed": "Die Produkte ohne Größe konnten nicht geladen werden. Bitte versuchen Sie es erneut.",
+      "applyFailed": "Diese Größen konnten nicht gespeichert werden. Bitte versuchen Sie es erneut."
     }
+  },
+  "setup": {
+    "newBadge": "Noch nicht live",
+    "liveBadge": "Sie bearbeiten Ihre Live-Einrichtung",
+    "savesNew": "Produktkorrekturen werden sofort gespeichert. Live geht erst etwas, wenn Sie veröffentlichen.",
+    "savesLive": "Produktkorrekturen werden sofort gespeichert und können Live-Produkte betreffen. Produktauswahl, Position und Stil ändern sich, wenn Sie übernehmen.",
+    "steps": {
+      "products": "Produkte wählen",
+      "photos": "Produktfotos",
+      "look": "Anpassen",
+      "features": "Ihre Ziele",
+      "publish": "Prüfen und veröffentlichen"
+    },
+    "loadFailed": "Die Einrichtung konnte nicht geladen werden. Laden Sie die Seite neu, um es erneut zu versuchen.",
+    "checkingProducts": "Produkte werden geprüft… {{scanned}} von {{total}}",
+    "back": "Zurück",
+    "continue": "Weiter",
+    "finishLater": "Später abschließen",
+    "previous": "Zurück",
+    "nextPage": "Weiter",
+    "pageOf": "Seite {{page}} von {{pages}}",
+    "manageProducts": "Produkte verwalten",
+    "runAgain": "Einrichtung erneut starten",
+    "continueSetup": "Einrichtung fortsetzen",
+    "size": {
+      "label": "Größe hinzufügen",
+      "placeholder": "30x40",
+      "hint": "Breite x Höhe in der Einheit Ihres Shops oder ein Format wie A3. Sie wird zu Druckgrößen hinzugefügt.",
+      "save_one": "Speichern",
+      "save_other": "Für {{count}} Produkte speichern",
+      "invalid": "Geben Sie eine Größe ein, z. B. 30x40.",
+      "failed": "Die Größe konnte nicht gespeichert werden. Versuchen Sie es erneut."
+    },
+    "products": {
+      "title": "Produkte wählen",
+      "scope": "Wo soll der Button erscheinen?",
+      "choose": "Nur Produkte, die ich wähle",
+      "chooseHint": "Sie wählen die Produkte. Ein Produkt, das Sie später anlegen, zeigt keinen Button, bis Sie ihn einschalten – auf dem Reiter Produkte oder im Produkteditor.",
+      "automatic": "Automatisch zeigen, wenn eine Größe gefunden wird",
+      "automaticHint": "Jedes Produkt mit Bild erhält den Button, sobald eine Größe dafür gefunden wird: in seinen Druckgrößen, in einer Variante, die eine Größe nennt, oder im Größenfeld auf seiner Seite. Später angelegte Produkte erhalten ihn ebenfalls. Bei einem einzelnen Produkt können Sie ihn trotzdem ausschalten.",
+      "changeLater": "Sie können das später unter Produkte › Regeln, bei Produkt-Sichtbarkeit, ändern.",
+      "ready_one": "{{count}} bereit",
+      "ready_other": "{{count}} bereit",
+      "attention_one": "{{count}} braucht Aufmerksamkeit",
+      "attention_other": "{{count}} brauchen Aufmerksamkeit",
+      "chosen_one": "{{count}} Produkt gewählt.",
+      "chosen_other": "{{count}} Produkte gewählt.",
+      "allChosen_one": "Das {{count}} bereite Produkt ist gewählt.",
+      "allChosen_other": "Alle {{count}} bereiten Produkte gewählt.",
+      "selectAll_one": "Das {{count}} bereite Produkt wählen",
+      "selectAll_other": "Alle {{count}} bereiten Produkte wählen",
+      "chooseMyself": "Produkte selbst wählen",
+      "search": "Produkte suchen",
+      "attentionTitle_one": "{{count}} Produkt braucht Aufmerksamkeit",
+      "attentionTitle_other": "{{count}} Produkte brauchen Aufmerksamkeit",
+      "attentionOptional": "Für die Veröffentlichung nicht nötig. Ein Produkt, das Sie hier korrigieren, kommt zu den bereiten Produkten.",
+      "showAttention": "Zeigen, was fehlt",
+      "hideAttention": "Ausblenden",
+      "reviewLater": "Später prüfen",
+      "reviewLaterNote": "Sie können sie später auf dem Reiter Produkte korrigieren.",
+      "fixesLive": "Ihr Shop ist live: Eine Korrektur an einem Produkt mit Button sehen Kunden sofort.",
+      "checkPages_one": "{{count}} Produktseite prüfen",
+      "checkPages_other": "Die übrigen {{count}} Seiten prüfen",
+      "checkPagesAction": "Jetzt prüfen",
+      "checkingPages": "Produktseiten werden geprüft…",
+      "checkPagesHint": "Für diese Produkte ist keine Größe gespeichert. Der Button liest sie aus dem Größenfeld auf der Produktseite, daher wird jede Seite einmal geöffnet, um sie zu finden. Sie können währenddessen weitermachen.",
+      "checkProgress": "{{done}} von {{total}} geprüft",
+      "checkLimit": "Prüfen Sie die übrigen Seiten im Tab „Produkte“.",
+      "addSizes_one": "Größe zu {{count}} Produkt hinzufügen",
+      "addSizes_other": "Größen zu {{count}} Produkten hinzufügen",
+      "findInText": "Im Produkttext finden",
+      "findInTextHint": "Sie prüfen jede Größe, bevor sie gespeichert wird.",
+      "addImages_one": "Bild zu {{count}} Produkt hinzufügen",
+      "addImages_other": "Bilder zu {{count}} Produkten hinzufügen",
+      "addImagesHint": "Öffnen Sie ein Produkt, um sein Bild zu wählen. Ein Produkt ohne Bild zeigt keinen Button.",
+      "howChecked": "So wurde geprüft",
+      "howCheckedBody": "{{known}} aus am Produkt gespeicherten Größen · {{pages}} auf geprüften Produktseiten gefunden · {{unchecked}} Produktseiten noch nicht geprüft",
+      "excluded_one": "Ausgeschlossene Produkte ({{count}})",
+      "excluded_other": "Ausgeschlossene Produkte ({{count}})",
+      "excludedBody": "Bei diesen Produkten ist der Button ausgeschaltet. Ändern Sie das im Tab „Produkte“.",
+      "andMore_one": "und {{count}} weiteres",
+      "andMore_other": "und {{count}} weitere",
+      "next_one": "Mit {{count}} Produkt weiter",
+      "next_other": "Mit {{count}} Produkten weiter",
+      "targeted": "Nur Produkte in Kategorien oder Schlagwörtern, die ich wähle",
+      "targetedHint": "Sie haken Kategorien und Schlagwörter an. Produkte darin bekommen den Button, auch Produkte, die Sie ihnen später hinzufügen. Bei einem einzelnen Produkt können Sie ihn trotzdem ausschalten."
+    },
+    "photos": {
+      "title": "Welches Foto zeigt den Druck?",
+      "intro": "Die Vorschau zeigt das Bild in der echten Größe des Posters an der Wand. Ist das Bild ein Mockup — der Druck auf einem Hintergrund oder in einem Rahmen —, wirkt das Poster kleiner, als es ist.",
+      "chooseOnly": "Die Vorschau verwendet nur das Bild, das bei jedem Produkt gewählt ist. Diese Wahl wirkt deshalb erst, wenn Sie „Für die Postervorschau verwenden“ unter Produkte › Regeln ändern.",
+      "clean": "Das Produktbild ist der Druck",
+      "cleanHint": "Das Bild ist der Druck selbst, randlos, ohne alles drumherum.",
+      "gallery": "Ein anderes Foto zeigt den Druck",
+      "galleryHint": "Das Produktbild ist ein Mockup, aber die Galerie zeigt den Druck auch allein.",
+      "mockup": "Die Fotos sind Mockups",
+      "mockupHint": "Der Druck wird auf einem Hintergrund oder in einem Rahmen gezeigt. Die automatische Einrichtung findet das Motiv in jedem Mockup, und Sie bestätigen jedes Ergebnis.",
+      "mockupLater": "Sie können sie auch später im Tab Produkte starten.",
+      "positionFirst": "Position 1 ist das Produktbild. Geben Sie 2 oder mehr ein, oder wählen Sie „Das Produktbild ist der Druck“."
+    },
+    "look": {
+      "title": "Den Button an Ihren Shop anpassen",
+      "positionRecommended": "Nach dem „In den Warenkorb“-Button — Empfohlen",
+      "more": "Weitere Stiloptionen",
+      "moreOnButtonTab": "Farben, Button-Text in jeder Sprache und weitere Positionen finden Sie im Tab „Button“.",
+      "updating": "Vorschau wird aktualisiert…",
+      "notInSpot": "Der Button erscheint in Ihrem Theme nicht an dieser Stelle.",
+      "blockTheme": "Ihr Theme platziert den Button mit einem Block: Fügen Sie den seeonwall.com-Block zum Template „Einzelnes Produkt“ hinzu.",
+      "openSiteEditor": "Website-Editor öffnen",
+      "tryAnother": "Andere Position ausprobieren.",
+      "noProduct": "Noch kein veröffentlichtes Produkt hat ein Bild. Fügen Sie einem Produkt ein Bild hinzu und kommen Sie dann zurück.",
+      "frameTitle": "Vorschau der Produktseite: {{name}}",
+      "openInTab": "Vorschau in neuem Tab öffnen"
+    },
+    "features": {
+      "title": "Was möchten Sie mit seeonwall.com erreichen?",
+      "intro": "Diese Funktionen sind standardmäßig aus, außer Weitere Kunstwerke aus Ihrem Shop in der Vorschau zeigen. Schalten Sie die ein, die Sie brauchen. Sie können sie später ändern: Bilderwände, 3D und AR sowie 3D-Räume auf dem Tab Einstellungen, die Bestellanalyse auf dem Tab Analytik.",
+      "galleryBody": "Kunden fügen in der Vorschau weitere Ihrer Poster zu ihrer Wand hinzu und ordnen sie nebeneinander an."
+    },
+    "publish": {
+      "title": "Prüfen und veröffentlichen",
+      "willShow_one": "{{count}} Produkt wird den Button zeigen.",
+      "willShow_other": "{{count}} Produkte werden den Button zeigen.",
+      "verified_one": "Auf {{count}} Produkt bestätigt.",
+      "verified_other": "Auf {{count}} Produkten bestätigt.",
+      "unchecked_one": "{{count}} Produktseite wurde nicht geprüft und zeigt den Button nur, wenn dort eine Größe gefunden wird.",
+      "unchecked_other": "{{count}} Produktseiten wurden nicht geprüft und zeigen den Button nur, wenn dort eine Größe gefunden wird.",
+      "noSize_one": "{{count}} Produktseite hat keine Größe, die der Button lesen kann, und zeigt daher keinen Button.",
+      "noSize_other": "{{count}} Produktseiten haben keine Größe, die der Button lesen kann, und zeigen daher keinen Button.",
+      "gain_one": "{{count}} Produkt erhält den Button",
+      "gain_other": "{{count}} Produkte erhalten den Button",
+      "lose_one": "{{count}} verliert ihn",
+      "lose_other": "{{count}} verlieren ihn",
+      "loseSample": "Verlieren ihn: {{names}}",
+      "noChange": "Kein Produkt erhält oder verliert den Button.",
+      "position": "Button erscheint: {{position}}",
+      "positionKept": "Button bleibt, wo er jetzt ist",
+      "styleMatch": "Nutzt den Button-Stil Ihres Shops",
+      "styleBrand": "Nutzt den Standard-Button-Stil",
+      "photo": "Wandvorschauen verwenden: {{rule}}",
+      "publish": "Veröffentlichen",
+      "publishCount_one": "Auf {{count}} Produkt veröffentlichen",
+      "publishCount_other": "Auf {{count}} Produkten veröffentlichen",
+      "publishAutomatic": "Automatische Sichtbarkeit veröffentlichen",
+      "apply": "Produktänderungen übernehmen",
+      "confirmLose_one": "{{count}} Produkt zeigt den Button nicht mehr. Trotzdem übernehmen?",
+      "confirmLose_other": "{{count}} Produkte zeigen den Button nicht mehr. Trotzdem übernehmen?",
+      "publishing": "Wird veröffentlicht…",
+      "dryRunFailed": "Es ließ sich nicht prüfen, was sich ändert. Gehen Sie zurück und versuchen Sie es erneut.",
+      "failed": "Die Veröffentlichung wurde unterbrochen. Nichts ist verloren — klicken Sie erneut, um sie abzuschließen.",
+      "doneChosen_one": "Ihr Button ist auf {{count}} Produkt live.",
+      "doneChosen_other": "Ihr Button ist auf {{count}} Produkten live.",
+      "doneAutomatic": "Ihr Button ist live.",
+      "view": "Im Shop ansehen"
+    }
+  },
+  "nav": {
+    "allProducts": "Alle Produkte",
+    "rules": "Regeln",
+    "productPage": "Produktseite",
+    "listings": "Produktlisten",
+    "buttonViews": "Button-Ansichten"
+  },
+  "overview": {
+    "planLink": "Plan und Nutzung ansehen",
+    "review": {
+      "prompt": "Kundinnen und Kunden haben Ihre Poster mindestens {{views}} Mal an ihrer Wand angesehen. Wie funktioniert seeonwall.com für Sie? Teilen Sie es anderen Shops in einer Bewertung auf WordPress.org mit.",
+      "write": "Bewertung schreiben",
+      "dismiss": "Ausblenden"
+    },
+    "support": {
+      "title": "Support",
+      "request": "Fragen Sie unser Team in einer Support-Anfrage. Sie öffnet sich im seeonwall.com-Dashboard, angemeldet.",
+      "open": "Support-Anfrage öffnen ↗",
+      "plan": "Support-Anfragen sind Teil der Tarife Premium und Ultra.",
+      "email": "Sie können uns auch an <a>{{email}}</a> schreiben."
+    },
+    "attention": {
+      "title": "Braucht Aufmerksamkeit",
+      "show": "Diese Produkte zeigen"
+    },
+    "features": {
+      "title": "Funktionen",
+      "gallery": {
+        "on": "An",
+        "off": "Aus"
+      },
+      "rooms3d": {
+        "on": "An",
+        "off": "Aus"
+      }
+    }
+  },
+  "previewFixes": {
+    "title": "Vorschau-Korrekturen",
+    "intro": "Die Vorschauen dieser Produkte zeigen mehr als das Motiv, zum Beispiel den Hintergrund eines Mockups. Kunden sehen den Druck dann kleiner, als er ist.",
+    "empty": "Kein Produkt muss korrigiert werden.",
+    "error": "Die Liste konnte nicht geladen werden. Versuchen Sie es später erneut.",
+    "needsInset": "Das Bild zeigt mehr als das Kunstwerk, zum Beispiel einen Hintergrund, einen Rahmen oder einen Papierrand. Ohne Kunstwerkbereich zeigt die Vorschau das als Teil des Drucks, sodass der Druck zu klein wirkt.",
+    "ignore": "Ignorieren",
+    "notArtwork": {
+      "angled_only": "Das Bild zeigt das Motiv schräg. Ein Motivbereich kann das nicht korrigieren. Verwenden Sie ein Bild, das das Motiv gerade zeigt.",
+      "rectangle_check": "Wir konnten nicht bestätigen, dass das Kunstwerk auf diesem Bild gerade ist. Prüfen Sie die Vorschau. Sieht der Druck falsch aus, verwenden Sie ein Bild, das ihn von vorn zeigt. Sieht er richtig aus, ignorieren Sie diesen Hinweis.",
+      "details_only": "Das Bild zeigt nur einen Ausschnitt des Motivs. Verwenden Sie ein Bild, das das ganze Motiv zeigt.",
+      "several_artworks": "Das Bild zeigt mehr als ein Motiv. Verwenden Sie ein Bild, das nur dieses Motiv zeigt.",
+      "other_product": "Das Bild zeigt das Motiv nicht. Verwenden Sie ein Bild, das das Motiv zeigt.",
+      "partly_hidden": "Ein Teil des Motivs ist im Bild verdeckt. Verwenden Sie ein Bild, das das ganze Motiv zeigt.",
+      "other": "Das Bild zeigt das Motiv nicht gerade. Verwenden Sie ein Bild, das nur das Motiv zeigt."
+    },
+    "openProduct": "Produkt öffnen",
+    "ignoreFailed": "Das Produkt konnte nicht ignoriert werden. Versuchen Sie es erneut.",
+    "applied": "Motivbereich übernommen",
+    "applyFailed": "Der Motivbereich konnte nicht übernommen werden. Versuchen Sie es erneut, oder öffnen Sie das Produkt.",
+    "apply": "Vorgeschlagenen Bereich übernehmen",
+    "applying": "Wird übernommen…",
+    "applyBlocked": {
+      "not_found": "Das Produkt dieser Vorschau wurde in Ihrem Shop nicht gefunden. Legen Sie den Motivbereich im Tab seeonwall.com des Produkts fest.",
+      "image_changed": "Das Produkt zeigt das geprüfte Bild nicht mehr. Öffnen Sie das Produkt, um es zu prüfen."
+    },
+    "beforeAfter": {
+      "before": "Vorher",
+      "after": "Nachher"
+    },
+    "applyAll": "Alle anwenden",
+    "ignoreAll": "Alle ignorieren",
+    "applyAllConfirm": "Den vorgeschlagenen Kunstwerkbereich bei jedem Produkt übernehmen, das einen hat? Produkte ohne vorgeschlagenen Bereich bleiben in dieser Liste.",
+    "ignoreAllConfirm": "Alle Produkte ignorieren? Sie verschwinden dauerhaft aus dieser Liste, auch wenn ihre Vorschau falsch bleibt.",
+    "bulkApplied": "Korrigierte Produkte: {{count}}",
+    "bulkIgnored": "Ignorierte Produkte: {{count}}",
+    "bulkFailed": "Nicht geänderte Produkte: {{count}}. Sie bleiben in dieser Liste. Versuche es mit den Schaltflächen des jeweiligen Produkts erneut.",
+    "ignoring": "Wird ignoriert…"
+  },
+  "targeting": {
+    "categories": "Kategorien",
+    "categoriesHelp": "Ein Produkt in einer angehakten Kategorie oder in einer ihrer Unterkategorien zeigt den Button.",
+    "tags": "Schlagwörter",
+    "tagsHelp": "Ein Produkt mit einem der angehakten Schlagwörter zeigt den Button, egal in welchen Kategorien es ist.",
+    "noCategories": "Dieser Shop hat noch keine Produktkategorien. Verwenden Sie stattdessen ein Schlagwort.",
+    "noTags": "Dieser Shop hat noch keine Produkt-Schlagwörter.",
+    "searchCategories": "Kategorien suchen",
+    "searchTags": "Schlagwörter suchen",
+    "selected_one": "{{count}} angehakt",
+    "selected_other": "{{count}} angehakt",
+    "required": "Haken Sie mindestens eine Kategorie oder ein Schlagwort an, sonst zeigt kein Produkt den Button.",
+    "tooMany": "Haken Sie höchstens 100 Kategorien und höchstens 100 Schlagwörter an.",
+    "loadFailed": "Ihre Kategorien und Schlagwörter konnten nicht geladen werden."
   }
 }

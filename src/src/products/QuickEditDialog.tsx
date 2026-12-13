@@ -6,6 +6,7 @@ import type { ProductRow } from '../types'
 import type { Draft, SeeOnWallProductConfig } from '../product/types'
 import { initialDraft, isDirty, serializeDraftSizes } from '../product/status'
 import { ProductPanel } from '../product/ProductPanel'
+import { ErrorNotice, Loading, LoadFailed, Notice } from '../ui'
 import '../product/product.css'
 
 export type QuickEditSection = 'image' | 'sizes' | 'frame'
@@ -127,18 +128,13 @@ export function QuickEditDialog({ row, section, issues = [], onClose, onNext, on
         </div>
         <div className="seeonwall-quick-edit__body">
           {issues.length > 0 && section !== 'frame' && (
-            <div className="notice notice-warning inline">
+            <Notice kind="warning">
               <ul>{issues.map((text) => <li key={text}>{text}</li>)}</ul>
-            </div>
+            </Notice>
           )}
-          {!config && !loadFailed && <p role="status"><span className="spinner is-active" aria-hidden="true" />{t('common.loading')}</p>}
+          {!config && !loadFailed && <Loading />}
           {loadFailed && (
-            <div className="notice notice-error inline">
-              <p role="alert">
-                {t('products.quickEdit.loadFailed')}{' '}
-                <button type="button" className="button-link" onClick={retry}>{t('common.retry')}</button>
-              </p>
-            </div>
+            <LoadFailed message={t('products.quickEdit.loadFailed')} onRetry={retry} />
           )}
           {config && section !== 'frame' && (
             <nav className="nav-tab-wrapper seeonwall-quick-edit__tabs" role="tablist" aria-label={row.name} onKeyDown={moveTab}>
@@ -173,11 +169,7 @@ export function QuickEditDialog({ row, section, issues = [], onClose, onNext, on
             </div>
           )}
         </div>
-        {saveFailed && (
-          <div className="notice notice-error inline">
-            <p role="alert">{t('products.saveFailed', { name: row.name })}</p>
-          </div>
-        )}
+        {saveFailed && <ErrorNotice>{t('products.saveFailed', { name: row.name })}</ErrorNotice>}
         <div className="seeonwall-quick-edit__footer">
           {section === 'frame' ? (
             <button type="button" className="button button-primary" onClick={onClose}>{t('common.close')}</button>

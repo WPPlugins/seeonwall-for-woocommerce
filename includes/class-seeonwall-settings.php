@@ -27,6 +27,9 @@ class SeeOnWall_Settings {
 	 */
 	const DISMISS_META = 'seeonwall_setup_notice_dismissed';
 
+	/** User meta that hides the "Continue setup" notice of the setup wizard (ADR 320). */
+	const CONTINUE_DISMISS_META = 'seeonwall_setup_continue_dismissed';
+
 	/**
 	 * Query argument and nonce action for the dismiss link.
 	 */
@@ -49,12 +52,16 @@ class SeeOnWall_Settings {
 	/**
 	 * The admin URL of this plugin's settings page, or of one of its tabs.
 	 *
-	 * @param string $tab A tab slug from {@see self::tabs()}; the settings tab needs none.
+	 * @param string $tab  A tab slug from {@see self::tabs()}; the overview needs none.
+	 * @param string $view A view inside the tab, such as `rules` on the Products tab, or ''.
 	 * @return string
 	 */
-	public static function page_url( $tab = '' ) {
+	public static function page_url( $tab = '', $view = '' ) {
 		$url = admin_url( 'admin.php?page=' . self::PAGE_SLUG );
-		return '' !== $tab && 'settings' !== $tab ? add_query_arg( 'tab', $tab, $url ) : $url;
+		if ( '' !== $tab && 'overview' !== $tab ) {
+			$url = add_query_arg( 'tab', $tab, $url );
+		}
+		return '' !== $view ? add_query_arg( 'view', $view, $url ) : $url;
 	}
 
 	/**
@@ -97,11 +104,16 @@ class SeeOnWall_Settings {
 		}
 
 		$screen = get_current_screen();
-		if ( ! $screen || ! in_array( $screen->id, array( 'plugins', 'dashboard' ), true ) ) {
+		if ( ! $screen || ! in_array( $screen->id, array( 'plugins', 'dashboard', 'woocommerce_page_' . self::PAGE_SLUG ), true ) ) {
+			return;
+		}
+		// The plugin's own page says this already before the connection.
+		if ( 'woocommerce_page_' . self::PAGE_SLUG === $screen->id && ! SeeOnWall_Connect::is_connected() ) {
 			return;
 		}
 
 		if ( SeeOnWall_Connect::is_connected() ) {
+			self::render_continue_notice();
 			return;
 		}
 
@@ -134,6 +146,69 @@ class SeeOnWall_Settings {
 	}
 
 	/**
+	 * Tell a merchant who connected and left the setup wizard where to continue (ADR 320).
+	 *
+	 * Not on the wizard itself, and not on the Overview tab, which has its own "Continue setup"
+	 * link. Dismissing hides it for this user and leaves the setup state as it is: that link
+	 * still opens the wizard.
+	 */
+	private static function render_continue_notice() {
+		if ( SeeOnWall_Setup::is_done() || ( in_array( self::current_tab(), array( 'setup', 'overview' ), true ) && self::on_own_page() ) ) {
+			return;
+		}
+		if ( get_user_meta( get_current_user_id(), self::CONTINUE_DISMISS_META, true ) ) {
+			return;
+		}
+
+		$steps = array(
+			1 => __( 'Choose products', 'seeonwall-for-woocommerce' ),
+			2 => __( 'Product photos', 'seeonwall-for-woocommerce' ),
+			3 => __( 'Make it fit', 'seeonwall-for-woocommerce' ),
+			4 => __( 'Your goals', 'seeonwall-for-woocommerce' ),
+			5 => __( 'Review and publish', 'seeonwall-for-woocommerce' ),
+		);
+		$step  = SeeOnWall_Setup::get()['step'];
+
+		$dismiss_url = wp_nonce_url(
+			add_query_arg( self::DISMISS_ACTION, 'continue', self::current_admin_url() ),
+			self::DISMISS_ACTION
+		);
+
+		$message = sprintf(
+			'<p>%s</p><p><a class="button button-primary" href="%s">%s</a> <a href="%s">%s</a></p>',
+			esc_html(
+				sprintf(
+					/* translators: %s: name of a setup step, such as "Choose products". */
+					__( 'Setup isn’t finished. Continue with %s.', 'seeonwall-for-woocommerce' ),
+					$steps[ $step ] ?? $steps[1]
+				)
+			),
+			esc_url( self::page_url( 'setup' ) ),
+			esc_html__( 'Continue setup', 'seeonwall-for-woocommerce' ),
+			esc_url( $dismiss_url ),
+			esc_html__( 'Dismiss', 'seeonwall-for-woocommerce' )
+		);
+
+		wp_admin_notice(
+			$message,
+			array(
+				'type'           => 'info',
+				'paragraph_wrap' => false,
+			)
+		);
+	}
+
+	/**
+	 * Whether the current screen is the plugin's own page.
+	 *
+	 * @return bool
+	 */
+	private static function on_own_page() {
+		$screen = get_current_screen();
+		return $screen && 'woocommerce_page_' . self::PAGE_SLUG === $screen->id;
+	}
+
+	/**
 	 * Record a dismissal, then reload the screen without the dismiss arguments in the URL.
 	 */
 	public static function maybe_dismiss_setup_notice() {
@@ -148,7 +223,9 @@ class SeeOnWall_Settings {
 
 		check_admin_referer( self::DISMISS_ACTION );
 
-		update_user_meta( get_current_user_id(), self::DISMISS_META, 1 );
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- check_admin_referer() ran above.
+		$meta = 'continue' === sanitize_key( wp_unslash( $_GET[ self::DISMISS_ACTION ] ) ) ? self::CONTINUE_DISMISS_META : self::DISMISS_META;
+		update_user_meta( get_current_user_id(), $meta, 1 );
 
 		wp_safe_redirect(
 			remove_query_arg( array( self::DISMISS_ACTION, '_wpnonce' ), self::current_admin_url() )
@@ -206,13 +283,12 @@ class SeeOnWall_Settings {
 		// WordPress' own chrome and admin notices land where merchants expect them.
 		echo '<div class="wrap"><h1>' . esc_html__( 'seeonwall.com', 'seeonwall-for-woocommerce' ) . '</h1>';
 
-		// The tabs of a connected store (ADR 208): the settings, the button, and every product
-		// with its storefront verdict. wp-admin's own tab strip, the one WooCommerce → Settings
-		// uses. Printed for every store and hidden for one that is not connected, because the
+		// The tabs of a connected store (ADR 208, ADR 323): one task each. wp-admin's own tab
+		// strip, the one WooCommerce → Settings uses. Printed for every store and hidden for one that is not connected, because the
 		// store connects — and disconnects — inside this page without a reload, and the SPA
 		// shows or hides the strip as that happens (#seeonwall-tabs).
 		$connected = SeeOnWall_Connect::is_connected();
-		$current   = $connected ? self::current_tab() : 'settings';
+		$current   = $connected ? self::current_tab() : 'overview';
 		echo '<nav id="seeonwall-tabs" class="nav-tab-wrapper woo-nav-tab-wrapper"' . ( $connected ? '' : ' hidden' ) . '>';
 		foreach ( self::tabs() as $slug => $label ) {
 			printf(
@@ -235,9 +311,12 @@ class SeeOnWall_Settings {
 	 */
 	public static function tabs() {
 		return array(
-			'settings' => __( 'Settings', 'seeonwall-for-woocommerce' ),
-			'button'   => __( 'Button', 'seeonwall-for-woocommerce' ),
-			'products' => __( 'Products', 'seeonwall-for-woocommerce' ),
+			'overview'  => __( 'Overview', 'seeonwall-for-woocommerce' ),
+			'products'  => __( 'Products', 'seeonwall-for-woocommerce' ),
+			'button'    => __( 'Button', 'seeonwall-for-woocommerce' ),
+			'plan'      => __( 'Plan & usage', 'seeonwall-for-woocommerce' ),
+			'analytics' => __( 'Analytics', 'seeonwall-for-woocommerce' ),
+			'settings'  => __( 'Settings', 'seeonwall-for-woocommerce' ),
 		);
 	}
 
@@ -249,7 +328,18 @@ class SeeOnWall_Settings {
 	public static function current_tab() {
 		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which tab to show changes nothing.
 		$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
-		return array_key_exists( $tab, self::tabs() ) ? $tab : 'settings';
+		// The setup wizard (ADR 320) is a page of its own and not a tab in the strip.
+		return array_key_exists( $tab, self::tabs() ) || 'setup' === $tab ? $tab : 'overview';
+	}
+
+	/**
+	 * The view inside the current tab, or '' for the first one.
+	 *
+	 * @return string
+	 */
+	public static function current_view() {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- reading which view to show changes nothing.
+		return isset( $_GET['view'] ) ? sanitize_key( wp_unslash( $_GET['view'] ) ) : '';
 	}
 
 	/**
@@ -296,10 +386,25 @@ class SeeOnWall_Settings {
 				'shopId'            => SeeOnWall_Connect::get_shop_id(),
 				'siteUrl'           => untrailingslashit( home_url() ),
 				'preferredLanguage' => substr( get_locale(), 0, 2 ),
-				'tab'               => SeeOnWall_Connect::is_connected() ? self::current_tab() : 'settings',
+				'tab'               => SeeOnWall_Connect::is_connected() ? self::current_tab() : 'overview',
+				// The view inside a tab, such as the rules on the Products tab.
+				'view'              => self::current_view(),
 				'productsUrl'       => self::page_url( 'products' ),
 				'dimensionUnit'     => (string) get_option( 'woocommerce_dimension_unit', 'cm' ),
 				'posterFit'         => SeeOnWall_Button_Settings::get()['posterFit'],
+				'attachmentMode'    => SeeOnWall_Button_Settings::get()['attachmentMode'],
+				// The setup wizard adds this to a product URL for the admin preview (ADR 320).
+				'previewNonce'      => wp_create_nonce( SeeOnWall_Preview::NONCE_ACTION ),
+				'overviewUrl'       => self::page_url(),
+				'rulesUrl'          => self::page_url( 'products', 'rules' ),
+				'buttonUrl'         => self::page_url( 'button' ),
+				'planUrl'           => self::page_url( 'plan' ),
+				'settingsUrl'       => self::page_url( 'settings' ),
+				'setupUrl'          => self::page_url( 'setup' ),
+				'setupDone'         => SeeOnWall_Setup::is_done(),
+				// A block theme places the button with a block, not with a hook (ADR 209).
+				'blockTheme'        => wp_is_block_theme(),
+				'siteEditorUrl'     => admin_url( 'site-editor.php' ),
 			)
 		);
 

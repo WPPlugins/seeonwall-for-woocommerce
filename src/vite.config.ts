@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite'
-import { wpAdminBundle } from './vite.shared'
+import { wpAdminBundle } from './vite.shared.ts'
 
 // Built as a single IIFE bundle (`settings.js` + `settings.css`) — wp-admin cannot rely on
 // native ESM. CI copies dist/ into woocommerce-plugin/seeonwall-for-woocommerce/assets/{js,css}/

@@ -33,6 +33,42 @@ class SeeOnWall_Storefront {
 	/** The shortcode that puts the button where the merchant writes it (ADR 199). */
 	const SHORTCODE = 'seeonwall_button';
 
+	/** The option of the first screen of the preview (ADR 397): '1' opens it in a sample room. */
+	const START_IN_ROOM_OPTION = 'seeonwall_start_in_room';
+
+	/**
+	 * True when each button opens the preview in a sample room (ADR 397). False by default.
+	 *
+	 * @return bool
+	 */
+	public static function start_in_room() {
+		return '1' === (string) get_option( self::START_IN_ROOM_OPTION, '0' );
+	}
+
+	/** The option of the room that the preview opens in (ADR 422): a room id, or '' for the best room. */
+	const START_ROOM_OPTION = 'seeonwall_start_room';
+
+	/**
+	 * The id of the room that the merchant chose (ADR 422), or '' for the best room for each
+	 * artwork. A value that is not a room id reads as ''.
+	 *
+	 * @return string
+	 */
+	public static function start_room() {
+		$room = (string) get_option( self::START_ROOM_OPTION, '' );
+		return self::is_room_id( $room ) ? $room : '';
+	}
+
+	/**
+	 * True for a room id of the backend: a slug or a UUID. As `parseStart` of the snippet.
+	 *
+	 * @param string $value The value.
+	 * @return bool
+	 */
+	public static function is_room_id( $value ) {
+		return 'room' !== strtolower( $value ) && 1 === preg_match( '/^[a-z0-9][a-z0-9_-]{0,127}$/i', $value );
+	}
+
 	/** Handle of the cart adapter (ADR 235). */
 	const COMMERCE_HANDLE = 'seeonwall-commerce';
 
@@ -46,6 +82,7 @@ class SeeOnWall_Storefront {
 	 */
 	public static function init() {
 		add_action( 'wp_enqueue_scripts', array( __CLASS__, 'enqueue_snippet' ) );
+		add_action( 'wp_footer', array( __CLASS__, 'print_link_loader' ), 1 );
 		add_filter( 'script_loader_tag', array( __CLASS__, 'add_snippet_attributes' ), 10, 2 );
 		add_shortcode( self::SHORTCODE, array( __CLASS__, 'render_shortcode' ) );
 		add_action( 'wp_loaded', array( __CLASS__, 'register_placement' ) );
@@ -126,12 +163,15 @@ class SeeOnWall_Storefront {
 		}
 
 		$status = SeeOnWall_Product_Status::resolve( $product );
-		if ( SeeOnWall_Product_Status::LIVE !== $status['verdict'] ) {
+		if ( ! self::shows( $status, $product ) ) {
 			return;
 		}
 
 		self::enqueue_snippet_script();
-		self::enqueue_spacing_rule();
+		// Only a product sized from its page waits for the control, and only that mount needs it.
+		if ( '' !== $status['size']['sizesFrom'] ) {
+			self::enqueue_spacing_rule();
+		}
 		self::enqueue_variations_script( $product );
 	}
 
@@ -186,10 +226,6 @@ class SeeOnWall_Storefront {
 	 * stylesheet.
 	 */
 	private static function enqueue_spacing_rule() {
-		if ( ! self::sizes_from() ) {
-			return;
-		}
-
 		// One rule per page, however many mounts ask for it: a product page with the
 		// shortcode beside the automatic mount would otherwise print the style twice.
 		if ( wp_style_is( self::SPACING_HANDLE, 'enqueued' ) ) {
@@ -224,12 +260,10 @@ class SeeOnWall_Storefront {
 		// The script writes a width and a height onto the mount as the shopper picks, so for
 		// any other product it would overwrite the answer mount_html() already wrote with the
 		// one thing that lost: the list on the SeeOnWall tab, which outranks the variations
-		// (ADR 208), or the control on the page under the strict mode, which reads no variation
-		// size at all (ADR 239). Asking the resolver is what keeps the two in step; counting the
+		// (ADR 208). Asking the resolver is what keeps the two in step; counting the
 		// variations here answers a different question than the one the mount was built from.
 		//
-		// One distinct size is not a choice, and its map would carry the parent's measurement
-		// for every variation that states none of its own — so the count still decides too.
+		// One distinct size is not a choice, so the count still decides too.
 		$sizes_vary  = 'variations' === SeeOnWall_Product_Status::resolve( $product )['size']['source']
 			&& count( $variations['sizes'] ) > 1;
 		$frames_vary = SeeOnWall_Frame_Presets::varies( $frames );
@@ -261,6 +295,38 @@ class SeeOnWall_Storefront {
 	}
 
 	/**
+	 * Add all on a phone (ADR 295 section 5). The phone opens the cart URL with the lines of the
+	 * wall in the fragment. The fragment does not go to the server, and the cart URL can redirect
+	 * (to checkout, or to the shop page for an empty cart), so every page of a connected store
+	 * gets this loader. It loads the cart adapter only when the fragment is there. A page that
+	 * already has the adapter needs no loader.
+	 */
+	public static function print_link_loader() {
+		if ( is_admin() || wp_script_is( self::COMMERCE_HANDLE, 'enqueued' ) || ! SeeOnWall_Connect::is_connected() ) {
+			return;
+		}
+		wp_print_inline_script_tag(
+			sprintf(
+				"if(location.hash.indexOf('#seeonwall-add=')===0){window.seeonwallCommerce=%s;var s=document.createElement('script');s.src=%s;document.body.appendChild(s);}",
+				wp_json_encode( self::commerce_data() ),
+				wp_json_encode( add_query_arg( 'ver', SEEONWALL_VERSION, SEEONWALL_PLUGIN_URL . 'assets/js/commerce.js' ) )
+			)
+		);
+	}
+
+	/**
+	 * The data of the cart adapter: the add-to-cart endpoint and the cart page.
+	 *
+	 * @return array{endpoint: string, cartUrl: string}
+	 */
+	private static function commerce_data() {
+		return array(
+			'endpoint' => WC_AJAX::get_endpoint( 'add_to_cart' ),
+			'cartUrl'  => wc_get_cart_url(),
+		);
+	}
+
+	/**
 	 * Enqueue the cart adapter (ADR 235), which is the Ajax enhancement over the purchase URL.
 	 *
 	 * Dependency-free, and its own asset: variations.js is not loaded for a simple product or
@@ -281,14 +347,7 @@ class SeeOnWall_Storefront {
 			array( 'in_footer' => true )
 		);
 
-		wp_localize_script(
-			self::COMMERCE_HANDLE,
-			'seeonwallCommerce',
-			array(
-				'endpoint' => WC_AJAX::get_endpoint( 'add_to_cart' ),
-				'cartUrl'  => wc_get_cart_url(),
-			)
-		);
+		wp_localize_script( self::COMMERCE_HANDLE, 'seeonwallCommerce', self::commerce_data() );
 	}
 
 	/**
@@ -296,6 +355,11 @@ class SeeOnWall_Storefront {
 	 *
 	 * The `wp_enqueue_script()` API has no first-class support for arbitrary data-* attributes,
 	 * so the shop-id / embed-url the snippet needs are injected via this `script_loader_tag` filter.
+	 *
+	 * `nowprocket` tells WP Rocket not to delay the snippet until the first interaction of the
+	 * shopper. A delayed snippet shows no button when the page loads, and the button then
+	 * moves the page when it comes. The other scripts of the plugin stay delayed: they put
+	 * nothing into the flow of the page.
 	 *
 	 * @param string $tag    The full `<script>` HTML tag.
 	 * @param string $handle The registered script handle.
@@ -311,7 +375,7 @@ class SeeOnWall_Storefront {
 
 		return str_replace(
 			' src=',
-			sprintf( ' data-shop-id="%s" data-embed-url="%s" src=', $shop_id, $embed_url ),
+			sprintf( ' nowprocket data-shop-id="%s" data-embed-url="%s" src=', $shop_id, $embed_url ),
 			$tag
 		);
 	}
@@ -396,6 +460,40 @@ class SeeOnWall_Storefront {
 	}
 
 	/**
+	 * The id of the variation that the default attributes of a variable product select, or 0.
+	 *
+	 * @param WC_Product $product The product of the mount.
+	 * @return int
+	 */
+	private static function preselected_variation_id( WC_Product $product ) {
+		if ( ! $product instanceof WC_Product_Variable ) {
+			return 0;
+		}
+		// The form selects a variation only when each attribute has a default. A partial match
+		// would name a variation that the form does not show as selected.
+		$defaults = array_filter(
+			$product->get_default_attributes(),
+			function ( $value ) {
+				return '' !== (string) $value;
+			}
+		);
+		if ( empty( $defaults ) || count( $defaults ) < count( $product->get_variation_attributes() ) ) {
+			return 0;
+		}
+		$attributes = array();
+		foreach ( $defaults as $name => $value ) {
+			$attributes[ 'attribute_' . sanitize_title( $name ) ] = $value;
+		}
+		/**
+		 * The data store passes the call on to this class.
+		 *
+		 * @var WC_Product_Data_Store_CPT $store
+		 */
+		$store = WC_Data_Store::load( 'product' );
+		return (int) $store->find_matching_product_variation( $product, $attributes );
+	}
+
+	/**
 	 * Build the mount markup for one product, or '' when the product gets no button.
 	 *
 	 * Public because it is the way to place a button from code. Print the return value on any
@@ -415,7 +513,7 @@ class SeeOnWall_Storefront {
 
 		// One verdict for every surface (ADR 208): the product tab shows the reason this
 		// returns nothing, and it can only do that because it asked the same question.
-		if ( SeeOnWall_Product_Status::LIVE !== $status['verdict'] ) {
+		if ( ! self::shows( $status, $product ) ) {
 			return '';
 		}
 
@@ -455,6 +553,30 @@ class SeeOnWall_Storefront {
 		}
 		$offers = $with_offers ? SeeOnWall_Offers::to_attribute( $product ) : '';
 
+		// The variation that the default attributes of the product preselect. variations.js
+		// writes its size and frame after `found_variation`, but WP Rocket can delay that script
+		// to the first interaction, and the snippet is not delayed (`nowprocket`). When that
+		// interaction is a click on the button, the snippet reads the mount before the script
+		// runs. So the mount carries the values of the preselected variation from the start.
+		// The shopper sees the same variation selected in the form, so this preselects no pill
+		// that the shopper did not see. Only on a single-product mount, as the offers.
+		$preselected = $with_offers ? self::preselected_variation_id( $product ) : 0;
+		if ( $preselected ) {
+			if ( $sizes_csv && 'variations' === $size['source'] ) {
+				$size_map = SeeOnWall_Variations::for_product( $product )['map'];
+				if ( isset( $size_map[ $preselected ] ) ) {
+					$width_cm  = $size_map[ $preselected ]['w'];
+					$height_cm = $size_map[ $preselected ]['h'];
+				}
+			}
+			if ( '' === $frame_preset ) {
+				$frame_map = SeeOnWall_Frame_Presets::for_product( $product )['map'];
+				if ( isset( $frame_map[ $preselected ] ) ) {
+					$frame_preset = $frame_map[ $preselected ];
+				}
+			}
+		}
+
 		// Read once: the colour goes out only with a list, and the list is parsed to find out.
 		$mat = SeeOnWall_Product_Meta::snippet_mat( $product );
 
@@ -469,7 +591,14 @@ class SeeOnWall_Storefront {
 			$size['sizesFrom'],
 			$offers,
 			$mat,
-			'' === $mat ? '' : SeeOnWall_Product_Meta::mat_color( $product )
+			'' === $mat ? '' : SeeOnWall_Product_Meta::mat_color( $product ),
+			$product->get_id(),
+			SeeOnWall_Product_Meta::frame_options( $product ),
+			SeeOnWall_Product_Meta::frame_size_included( $product ),
+			SeeOnWall_Product_Meta::gallery_wall_off( $product ),
+			SeeOnWall_Product_Meta::ar( $product ),
+			SeeOnWall_Product_Meta::print_depth_cm( $product ),
+			SeeOnWall_Product_Meta::print_edge( $product )
 		);
 
 		// A mount is only a button once the snippet is on the page, so every mount brings the
@@ -477,6 +606,8 @@ class SeeOnWall_Storefront {
 		// in the head, and this is a no-op; a mount printed anywhere else — the shortcode, a
 		// theme, a page that is not a product page — gets it printed in the footer.
 		self::enqueue_snippet_script();
+		// And the order analytics script, which a mount printed late would otherwise miss (ADR 274).
+		SeeOnWall_Order_Analytics::enqueue_script();
 		// And the cart adapter with the offers: the URL in each offer works without it, and it
 		// turns the same press into an Ajax add that lands on the cart page.
 		if ( '' !== $offers ) {
@@ -499,40 +630,36 @@ class SeeOnWall_Storefront {
 	}
 
 	/**
-	 * What the button tells the snippet to read the sizes from (ADR 185), or '' when the
-	 * sizes come from the product record as they always have.
+	 * Whether the product gets a mount on this request.
 	 *
-	 * An empty selector means "search the page": the snippet looks at the controls of the
-	 * add-to-cart form and takes the one whose options are sizes. A selector names the
-	 * control instead, which is the answer for a shop where the search finds nothing, or
-	 * finds more than one control that offers sizes.
+	 * A preview (ADR 320) also shows the product of the page when it is switched off or has no
+	 * image. The snippet then reports the missing image to the setup wizard. Other products on
+	 * the page keep their verdict, so the preview shows what a shopper would see of them.
 	 *
-	 * @return string 'auto', a CSS selector, or ''.
+	 * @param array      $status  The verdict from {@see SeeOnWall_Product_Status::resolve()}.
+	 * @param WC_Product $product The product of the mount.
+	 * @return bool
 	 */
-	public static function sizes_from() {
-		$settings = SeeOnWall_Button_Settings::get();
-
-		if ( ! in_array( $settings['sizeSource'], array( 'page_field', 'page_field_only' ), true ) ) {
-			return '';
-		}
-
-		$selector = trim( (string) $settings['sizeSelector'] );
-		return '' !== $selector ? $selector : 'auto';
+	private static function shows( array $status, WC_Product $product ) {
+		return SeeOnWall_Product_Status::LIVE === $status['verdict']
+			|| ( SeeOnWall_Preview::active() && SeeOnWall_Product_Status::REASON_NOT_CONNECTED !== $status['reason']
+				&& $product->get_id() === get_queried_object_id() );
 	}
 
 	/**
-	 * Whether the control is the only size the store allows (ADR 231).
+	 * What the button tells the snippet to read the sizes from (ADR 185).
 	 *
-	 * True for the store that has said its Dimensions measure what the print is posted in. Such
-	 * a product shows no button until the control answers, because a preview drawn at the size
-	 * of the tube is worse than no preview. WooCommerce keeps the same field on a variation, so
-	 * this refuses a variation size too (ADR 239), and the list on the SeeOnWall tab is the only
-	 * size such a store can state on the server.
+	 * Always set. A product without a SeeOnWall list or sized variations takes its size from
+	 * the page (ADR 303). An empty selector means "search the page": the snippet looks at the
+	 * controls of the add-to-cart form and takes the one whose options are sizes. A selector
+	 * names the control instead, which is the answer for a shop where the search finds
+	 * nothing, or finds more than one control that offers sizes.
 	 *
-	 * @return bool
+	 * @return string 'auto' or a CSS selector.
 	 */
-	public static function page_size_only() {
-		return 'page_field_only' === SeeOnWall_Button_Settings::get()['sizeSource'];
+	public static function sizes_from() {
+		$selector = trim( (string) SeeOnWall_Button_Settings::get()['sizeSelector'] );
+		return '' !== $selector ? $selector : 'auto';
 	}
 
 	/**
@@ -542,20 +669,27 @@ class SeeOnWall_Storefront {
 	 * (shopify/extensions/seeonwall-theme-extension/blocks/seeonwall-button.liquid) so both
 	 * integrations behave identically for the same snippet code.
 	 *
-	 * @param string     $poster_url Poster image URL.
-	 * @param string     $title      Product title.
-	 * @param float|null $width_cm   Poster width in cm, or null when only a size list is known.
-	 * @param float|null $height_cm  Poster height in cm, or null when only a size list is known.
-	 * @param string     $inset      Artwork inset for this product's image, or '' (ADR 092).
-	 * @param string     $sizes_csv  Every size this product is sold in, or '' (ADR 102).
-	 * @param string     $frame      Name of the frame this product is sold in, or '' (ADR 164).
-	 * @param string     $sizes_from Where the snippet reads the sizes, or '' (ADR 185).
-	 * @param string     $offers     What the store sells of the poster, as JSON, or '' (ADR 235).
-	 * @param string     $mat        The mat of the product in centimetres, or '' (ADR 250).
-	 * @param string     $mat_color  The colour of that mat, or ''.
+	 * @param string     $poster_url          Poster image URL.
+	 * @param string     $title               Product title.
+	 * @param float|null $width_cm            Poster width in cm, or null when only a size list is known.
+	 * @param float|null $height_cm           Poster height in cm, or null when only a size list is known.
+	 * @param string     $inset               Artwork inset for this product's image, or '' (ADR 092).
+	 * @param string     $sizes_csv           Every size this product is sold in, or '' (ADR 102).
+	 * @param string     $frame               Name of the frame this product is sold in, or '' (ADR 164).
+	 * @param string     $sizes_from          Where the snippet reads the sizes, or '' (ADR 185).
+	 * @param string     $offers              What the store sells of the poster, as JSON, or '' (ADR 235).
+	 * @param string     $mat                 The mat of the product in centimetres, or '' (ADR 250).
+	 * @param string     $mat_color           The colour of that mat, or ''.
+	 * @param int        $product_id          The product of the mount, for order analytics (ADR 274), or 0.
+	 * @param string     $frame_options       The frames that the shopper can pick, as JSON, or '' (ADR 282).
+	 * @param bool       $frame_size_included Whether the size includes the frame (ADR 282).
+	 * @param bool       $gallery_wall_off    Whether the product always hangs alone (ADR 294).
+	 * @param string     $ar                  The AR flag: 'on', 'off' or '' (ADR 341 sections 7 and 15).
+	 * @param float|null $print_depth_cm      The depth of the print in cm, or null (ADR 341 section 14).
+	 * @param string     $print_edge          The sides of the print: 'wrap', 'mirror', '#rrggbb' or ''.
 	 * @return string
 	 */
-	private static function button_html( $poster_url, $title, $width_cm, $height_cm, $inset = '', $sizes_csv = '', $frame = '', $sizes_from = '', $offers = '', $mat = '', $mat_color = '' ) {
+	private static function button_html( $poster_url, $title, $width_cm, $height_cm, $inset = '', $sizes_csv = '', $frame = '', $sizes_from = '', $offers = '', $mat = '', $mat_color = '', $product_id = 0, $frame_options = '', $frame_size_included = false, $gallery_wall_off = false, $ar = '', $print_depth_cm = null, $print_edge = '' ) {
 		$style = SeeOnWall_Button_Settings::get();
 
 		// Values carry their own unit (ADR 094). convert_to_cm() has already turned
@@ -566,6 +700,15 @@ class SeeOnWall_Storefront {
 			'data-poster-url'   => $poster_url,
 			'data-poster-title' => $title,
 		);
+
+		// The product page keys the poster view (ADR 316). Without it, a product whose
+		// variations carry their own images counts one view per size.
+		if ( $product_id ) {
+			$permalink = get_permalink( $product_id );
+			if ( $permalink ) {
+				$attributes['data-product-page-url'] = $permalink;
+			}
+		}
 
 		// Absent together when the product is sold in several sizes and none is selected
 		// yet; variations.js writes them once the shopper picks one (ADR 102).
@@ -635,6 +778,11 @@ class SeeOnWall_Storefront {
 		if ( 'solid' !== $style['buttonVariant'] ) {
 			$attributes['data-button-variant'] = $style['buttonVariant'];
 		}
+		// The full width of the column. Only under the default style: a matched button takes the
+		// width of the theme's button (ADR 216). Not for 'icon', which the snippet keeps square.
+		if ( 'full' === $style['buttonWidth'] && 'brand' === $style['buttonStyle'] && 'icon' !== $style['buttonVariant'] ) {
+			$attributes['data-button-width'] = 'full';
+		}
 		// Previews are unframed unless the merchant opted in (ADR 087). The colour is
 		// meaningless without a width, so it only rides along with one.
 		if ( $style['frameDefaultCm'] ) {
@@ -650,6 +798,35 @@ class SeeOnWall_Storefront {
 		// nothing is ignored, which leaves those two as they are.
 		if ( $frame ) {
 			$attributes['data-frame-preset'] = $frame;
+		}
+		// The frames that the shopper can pick (ADR 282). JSON, escaped below like the offers.
+		if ( $frame_options ) {
+			$attributes['data-frame-options'] = $frame_options;
+			if ( $frame_size_included ) {
+				$attributes['data-frame-size-included'] = 'true';
+			}
+		}
+		// The product always hangs alone on a wall (ADR 294).
+		if ( $gallery_wall_off ) {
+			$attributes['data-gallery-wall'] = 'off';
+		}
+		// The preview opens in a sample room (ADR 397): the room that the merchant chose (ADR 422),
+		// or the best room.
+		if ( self::start_in_room() ) {
+			$room                     = self::start_room();
+			$attributes['data-start'] = '' === $room ? 'room' : $room;
+		}
+		// The AR flag of the product (ADR 341 sections 7 and 15).
+		if ( '' !== $ar ) {
+			$attributes['data-ar'] = $ar;
+		}
+		// The depth and the sides of the print (ADR 341 section 14). The depth is in centimetres
+		// with its unit, as the size is, so data-size-unit does not change it.
+		if ( $print_depth_cm ) {
+			$attributes['data-print-depth'] = SeeOnWall_Size_Parser::format_number( $print_depth_cm ) . 'cm';
+		}
+		if ( '' !== $print_edge ) {
+			$attributes['data-print-edge'] = $print_edge;
 		}
 		// Artwork inset (ADR 092) — per product, because it describes one rectangle inside
 		// one image. Omitted entirely when unset, so the whole image is used as before.
@@ -674,6 +851,11 @@ class SeeOnWall_Storefront {
 		if ( $offers ) {
 			$attributes['data-poster-offers']    = $offers;
 			$attributes['data-seeonwall-source'] = 'woocommerce';
+		}
+		// The product the mount is for. The order analytics script labels only the cart form of
+		// this product (ADR 274 stage 2): a grouped product or an upsell form names another one.
+		if ( $product_id ) {
+			$attributes['data-seeonwall-product'] = (string) $product_id;
 		}
 		// One label per language the merchant can write (ADR 201 and friends). Driven off the
 		// same list the settings store, so a new language reaches the storefront by being added
@@ -708,31 +890,6 @@ class SeeOnWall_Storefront {
 		}
 
 		return '<div class="seeonwall-button-spacing" style="margin: 14px 0;">' . $html . '</div>';
-	}
-
-	/**
-	 * Resolves the poster width in cm. Defaults to WooCommerce's own product Dimensions;
-	 * store owners whose physical print size differs from shipping dimensions can override
-	 * per-product via the `seeonwall_poster_width_cm` filter (e.g. a custom field/attribute).
-	 *
-	 * @param WC_Product $product The product being rendered.
-	 * @return float|null Width in centimetres, or null when unavailable.
-	 */
-	public static function poster_width_cm( WC_Product $product ) {
-		$cm = self::convert_to_cm( $product->get_width() );
-		return apply_filters( 'seeonwall_poster_width_cm', $cm, $product );
-	}
-
-	/**
-	 * Resolves the poster height in cm. Mirrors {@see self::poster_width_cm()}; overridable
-	 * per-product via the `seeonwall_poster_height_cm` filter.
-	 *
-	 * @param WC_Product $product The product being rendered.
-	 * @return float|null Height in centimetres, or null when unavailable.
-	 */
-	public static function poster_height_cm( WC_Product $product ) {
-		$cm = self::convert_to_cm( $product->get_height() );
-		return apply_filters( 'seeonwall_poster_height_cm', $cm, $product );
 	}
 
 	/**

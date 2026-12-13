@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { createTryItSession, getProductTryIt } from '../api'
 import type { ProductRow } from '../types'
+import { Loading, LoadFailed } from '../ui'
 
 type Session = Awaited<ReturnType<typeof createTryItSession>>
 
@@ -84,14 +85,9 @@ export function TryItDialog({ row, onClose }: { row: ProductRow; onClose: () => 
         </button>
       </div>
       {url && <iframe src={url} title={t('products.tryIt')} allow="camera" className="seeonwall-try-it__frame" />}
-      {!url && !failed && <p role="status"><span className="spinner is-active" aria-hidden="true" />{t('common.loading')}</p>}
+      {!url && !failed && <Loading />}
       {failed && (
-        <div className="notice notice-error inline">
-          <p role="alert">
-            {t('products.tryItFailed')}{' '}
-            <button type="button" className="button-link" onClick={() => { setFailed(false); void load() }}>{t('common.retry')}</button>
-          </p>
-        </div>
+        <LoadFailed message={t('products.tryItFailed')} onRetry={() => { setFailed(false); void load() }} />
       )}
     </dialog>
   )

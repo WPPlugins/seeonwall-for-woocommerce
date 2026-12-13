@@ -38,6 +38,13 @@
 	color: #646970;
 }
 
+/* WooCommerce takes the margin off a checkbox in its product data box, and the label then
+   touches it. The quick edit dialog of the Products tab is not in that box and keeps the
+   margin of wp-admin. */
+#seeonwall_product_data.woocommerce_options_panel .sow-panel label > input[type='checkbox'] {
+	margin-right: 6px;
+}
+
 #seeonwall_product_data .sow-muted {
 	color: #646970;
 }
@@ -350,6 +357,23 @@
 	touch-action: none;
 }
 
+#seeonwall_product_data .sow-inset__loupe {
+	position: absolute;
+	border-radius: 50%;
+	/* The border goes outside the 120px, so the centre of the circle is the centre of the image. */
+	box-sizing: content-box;
+	border: 2px solid #fff;
+	box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+	background-color: #f0f0f1;
+	background-repeat: no-repeat;
+	overflow: hidden;
+	pointer-events: none;
+}
+
+#seeonwall_product_data .sow-inset__loupe svg {
+	display: block;
+}
+
 #seeonwall_product_data .sow-inset__readout {
 	margin-bottom: 4px;
 }
@@ -404,8 +428,12 @@
 	margin-left: 12px;
 }
 
-#seeonwall_product_data .sow-sizes__row input.small-text {
+/* WooCommerce makes every text input of an options panel half the panel wide. */
+#seeonwall_product_data input.small-text {
 	width: 72px;
+}
+
+#seeonwall_product_data .sow-sizes__row input.small-text {
 	margin: 0;
 }
 
@@ -448,10 +476,25 @@
 /* WooCommerce moves each label and legend in an options panel 150px to the left. Put them back. */
 #seeonwall_product_data .sow-mat label,
 #seeonwall_product_data .sow-mat legend,
+#seeonwall_product_data .sow-ar p label,
 #seeonwall_product_data .sow-sizes__mat-label {
 	float: none;
 	width: auto;
 	margin: 0;
+}
+
+/* The depth and the sides of the print (ADR 341 section 14). WooCommerce floats each text
+   input and select of an options panel, so the text beside a field touches it. */
+#seeonwall_product_data .sow-ar p input,
+#seeonwall_product_data .sow-ar p select {
+	float: none;
+	vertical-align: middle;
+}
+
+/* wp-admin draws the arrow 8px to 24px from the right and pads only 24px, so the longest
+   option touches the arrow. */
+#seeonwall_product_data select {
+	padding-right: 32px;
 }
 
 #seeonwall_product_data input[aria-invalid='true'] {
@@ -482,4 +525,18 @@
 #seeonwall_product_data .sow-mat-swatch[aria-pressed="true"] {
 	outline: 2px solid #2271b1;
 	outline-offset: 2px;
+}
+
+#seeonwall_product_data .sow-frame-options {
+	margin: 12px 0 0;
+}
+
+/* The same reset as the mat: WooCommerce moves each label and legend 150px to the left. */
+#seeonwall_product_data .sow-frame-options label,
+#seeonwall_product_data .sow-frame-options legend,
+#seeonwall_product_data .sow-gallery-wall label {
+	display: block;
+	float: none;
+	width: auto;
+	margin: 0 0 4px;
 }

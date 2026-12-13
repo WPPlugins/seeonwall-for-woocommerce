@@ -45,6 +45,12 @@ msgstr "Impossible de démarrer la connexion."
 msgid "Could not verify domain ownership. Please try again."
 msgstr "Impossible de vérifier la propriété du domaine. Veuillez réessayer."
 
+#. translators: %s: the URL of this site's verification endpoint.
+#: includes/class-seeonwall-connect.php:559
+#, php-format
+msgid "Could not verify domain ownership: seeonwall.com could not read %s. If a firewall or bot protection (for example Cloudflare) protects this site, allow requests to that address and try again."
+msgstr "Impossible de vérifier la propriété du domaine : seeonwall.com n’a pas pu lire %s. Si un pare-feu ou une protection anti-bots (par exemple Cloudflare) protège ce site, autorisez les requêtes vers cette adresse et réessayez."
+
 #: includes/class-seeonwall-connect.php:301
 msgid "Could not check the connection request."
 msgstr "Impossible de vérifier la demande de connexion."
@@ -104,6 +110,11 @@ msgstr ""
 #: includes/class-seeonwall-dimension-presets.php:112
 msgid "Every dimension needs a positive width and height."
 msgstr "Chaque dimension a besoin d’une largeur et d’une hauteur positives."
+
+#: includes/class-seeonwall-dimension-presets.php
+#: includes/class-seeonwall-products-api.php
+msgid "A mat is too wide for its size, or is not a width or a size."
+msgstr "Un passe-partout est trop large pour sa taille, ou n’est ni une largeur ni une taille."
 
 #: includes/class-seeonwall-elementor-widget.php:33
 msgid "seeonwall.com button"
@@ -191,36 +202,33 @@ msgstr ""
 
 #: includes/class-seeonwall-privacy.php:56
 msgid ""
-"If you open the preview, you interact with seeonwall.com directly rather than "
-"with this store. You can either pick a stock room scene, which uploads "
-"nothing at all, or upload or take a photo of your own wall. A wall photo you "
-"upload is stored by seeonwall.com in a Cloudflare R2 bucket in the European "
-"Union and analysed by Google Vertex AI, through Google's EU Data Boundary "
-"endpoint, to find the corners of the wall so the poster can be drawn at the "
-"right size. The photo stays within the EU for its whole lifetime and is "
-"never used to train models."
+"If you open the preview, you interact with seeonwall.com directly rather "
+"than with this store. You can either pick a stock room scene, which uploads "
+"nothing at all, or upload or take a photo of your own wall. A wall photo "
+"you upload is stored by seeonwall.com in the European Union and analysed by "
+"an AI model in the EU to find the corners of the wall so the poster can be "
+"drawn at the right size. The photo stays within the EU for its whole "
+"lifetime and is never used to train models."
 msgstr ""
-"Si vous ouvrez l’aperçu, vous interagissez directement avec seeonwall.com et non "
-"avec cette boutique. Vous pouvez soit choisir une scène de pièce prédéfinie, "
-"auquel cas rien n’est téléversé, soit téléverser ou prendre une photo de "
-"votre propre mur. Une photo de mur que vous téléversez est stockée par "
-"seeonwall.com dans un bucket Cloudflare R2 situé dans l’Union européenne et "
-"analysée par Google Vertex AI, via le point d’accès EU Data Boundary de "
-"Google, afin de repérer les angles du mur et de dessiner l’affiche à la "
+"Si vous ouvrez l’aperçu, vous interagissez directement avec seeonwall.com "
+"et non avec cette boutique. Vous pouvez soit choisir une scène de pièce "
+"prédéfinie, auquel cas rien n’est téléversé, soit téléverser ou prendre une "
+"photo de votre propre mur. Une photo de mur que vous téléversez est stockée "
+"par seeonwall.com dans l’Union européenne et analysée par un modèle d’IA "
+"dans l’UE afin de repérer les angles du mur et de dessiner l’affiche à la "
 "bonne taille. La photo reste dans l’UE pendant toute sa durée de vie et "
 "n’est jamais utilisée pour entraîner des modèles."
 
 #: includes/class-seeonwall-privacy.php:60
 msgid ""
 "You do not need an account to use the preview. A preview session, including "
-"the wall photo, is deleted automatically seven days after it is created. "
-"Cloudflare Turnstile is used to check that uploads come from a person rather "
-"than a bot."
+"the wall photo, is deleted automatically seven days after it is created. A "
+"bot check makes sure that uploads come from a person rather than a bot."
 msgstr ""
 "Aucun compte n’est nécessaire pour utiliser l’aperçu. Une session d’aperçu, "
 "photo de mur comprise, est supprimée automatiquement sept jours après sa "
-"création. Cloudflare Turnstile est utilisé pour vérifier que les "
-"téléversements proviennent d’une personne et non d’un robot."
+"création. Une vérification anti-robot s’assure que les téléversements "
+"proviennent d’une personne et non d’un robot."
 
 #. translators: 1: privacy policy URL, 2: sub-processor list URL.
 #: includes/class-seeonwall-privacy.php:66
@@ -323,15 +331,15 @@ msgid ""
 "Optional. The sizes this print is sold in, separated by commas — for a "
 "product that has no variations to carry them. A plain width x height is in "
 "%s; a size may also state its own unit or name a format, such as 12x16in or "
-"a4. A variable product uses its variations' dimensions instead. Leave blank "
-"to use Shipping → Dimensions."
+"a4. A variable product uses the sizes its variations name instead. Leave "
+"blank to read the size field on the product page."
 msgstr ""
 "Facultatif. Les tailles dans lesquelles ce tirage est vendu, séparées par "
 "des virgules — pour un produit sans variations pour les porter. Une largeur "
 "x hauteur simple est en %s ; une taille peut aussi indiquer son unité ou "
-"nommer un format, comme 12x16in ou a4. Un produit variable utilise les "
-"dimensions de ses variations. Laissez vide pour utiliser Expédition → "
-"Dimensions."
+"nommer un format, comme 12x16in ou a4. Un produit variable utilise plutôt "
+"les tailles que nomment ses variations. Laissez vide pour lire le champ de "
+"taille de la page produit."
 
 #: includes/class-seeonwall-product-panel.php:143
 msgid "Poster image URL"
@@ -394,6 +402,30 @@ msgstr "Couleur du passe-partout"
 msgid "The colour of the mat, as #RRGGBB. White when blank."
 msgstr "La couleur du passe-partout, au format #RRGGBB. Blanc si vide."
 
+#: includes/class-seeonwall-product-panel.php
+msgid "Frames the shopper can pick"
+msgstr "Cadres que le client peut choisir"
+
+#: includes/class-seeonwall-product-panel.php
+msgid "Optional. A JSON list of frame names from your frame catalogue, and null for no frame. The preview offers only these frames. With one entry, the preview always shows that frame and hides the frame controls. Leave blank to use the frame setting of your shop in the seeonwall.com dashboard."
+msgstr "Facultatif. Une liste JSON de noms de cadres de votre catalogue de cadres, et null pour sans cadre. L’aperçu ne propose que ces cadres. Avec une seule entrée, l’aperçu affiche toujours ce cadre et masque les commandes de cadre. Laissez vide pour utiliser le réglage des cadres de votre boutique dans le tableau de bord seeonwall.com."
+
+#: includes/class-seeonwall-product-panel.php
+msgid "Size of the print"
+msgstr "Taille de l’impression"
+
+#: includes/class-seeonwall-product-panel.php
+msgid "The size is the print without the frame"
+msgstr "La taille est l’impression sans le cadre"
+
+#: includes/class-seeonwall-product-panel.php
+msgid "The size includes the frame"
+msgstr "La taille inclut le cadre"
+
+#: includes/class-seeonwall-product-panel.php
+msgid "Only applies when the frames above name at least one frame. With \"The size includes the frame\", the preview draws the print smaller by two frame widths, so the print and its frame together have the size of the product."
+msgstr "S’applique seulement quand les cadres ci-dessus nomment au moins un cadre. Avec \"La taille inclut le cadre\", l’aperçu dessine l’impression plus petite de deux largeurs de cadre, pour que l’impression et son cadre aient ensemble la taille du produit."
+
 #: includes/class-seeonwall-product-panel.php:199
 msgid "Test this product"
 msgstr "Tester ce produit"
@@ -413,6 +445,10 @@ msgstr "Masqué"
 #: includes/class-seeonwall-product-status.php:443
 msgid "Not enabled"
 msgstr "Non activé"
+
+#: includes/class-seeonwall-product-status.php:557
+msgid "Not in categories or tags"
+msgstr "Hors catégories ou étiquettes"
 
 #: includes/class-seeonwall-product-status.php:445
 msgid "No image"
@@ -434,6 +470,10 @@ msgstr "La zone de l’œuvre n’est pas valide."
 #: includes/class-seeonwall-products-api.php:202
 msgid "Choose a valid wall preview state."
 msgstr "Choisissez un état valide pour l’aperçu au mur."
+
+#: includes/class-seeonwall-products-api.php
+msgid "Choose a valid list of frames."
+msgstr "Choisissez une liste de cadres valide."
 
 #: includes/class-seeonwall-products-api.php:209
 #: includes/class-seeonwall-products-api.php:597
@@ -519,3 +559,114 @@ msgid ""
 msgstr ""
 "Laissez 0 sur une page produit ou dans un modèle de produit ; le produit "
 "affiché est utilisé."
+
+#: includes/class-seeonwall-privacy.php
+msgid "You turned on order analytics. The paragraph below covers it. The plugin reads the analytics choice of the shopper through the WP Consent API, so your consent banner must support that API. Without it, nothing is reported."
+msgstr "Vous avez activé l’analyse des commandes. Le paragraphe ci-dessous la couvre. Le plugin lit le choix d’analyse du client via la WP Consent API : votre bandeau de consentement doit donc prendre en charge cette API. Sans elle, rien n’est signalé."
+
+#: includes/class-seeonwall-privacy.php
+msgid "If you agree to statistics in our consent banner, we also tell seeonwall.com when you add a poster that offers the preview to your cart, when you order it, and when it is refunded. Each report holds the poster image address, the quantity, and how far you got in the preview, for example whether you saw that poster on your wall. It holds no name, email address, postal address or price. The order number is kept by seeonwall.com only as a one-way code, for 30 days, to count each order once. Your browser keeps the addresses of the posters that you saw on your wall for as long as the preview session lasts, and this store keeps the preview step of each poster in your cart in a cookie that is deleted when you close your browser. seeonwall.com uses this only to give us combined statistics."
+msgstr "Si vous acceptez les statistiques dans notre bandeau de consentement, nous signalons aussi à seeonwall.com quand vous ajoutez au panier une affiche qui propose l’aperçu, quand vous la commandez et quand elle est remboursée. Chaque signalement contient l’adresse de l’image de l’affiche, la quantité et l’étape atteinte dans l’aperçu, par exemple si vous avez vu cette affiche sur votre mur. Il ne contient aucun nom, aucune adresse e-mail, aucune adresse postale et aucun prix. seeonwall.com conserve le numéro de commande uniquement sous forme de code à sens unique, pendant 30 jours, pour compter chaque commande une seule fois. Votre navigateur garde les adresses des affiches que vous avez vues sur votre mur pendant toute la durée de la session d’aperçu, et cette boutique garde l’étape de l’aperçu de chaque affiche de votre panier dans un cookie supprimé à la fermeture du navigateur. seeonwall.com s’en sert uniquement pour nous fournir des statistiques globales."
+
+
+#: includes/class-seeonwall-settings.php
+msgid "Choose products"
+msgstr "Choisir les produits"
+
+#: includes/class-seeonwall-settings.php
+msgid "Product photos"
+msgstr "Photos produit"
+
+#: includes/class-seeonwall-settings.php
+msgid "Make it fit"
+msgstr "L’adapter"
+
+#: includes/class-seeonwall-settings.php
+msgid "Your goals"
+msgstr "Vos objectifs"
+
+#: includes/class-seeonwall-settings.php
+msgid "Review and publish"
+msgstr "Vérifier et publier"
+
+#. translators: %s: name of a setup step, such as "Choose products".
+#: includes/class-seeonwall-settings.php
+#, php-format
+msgid "Setup isn’t finished. Continue with %s."
+msgstr "La configuration n’est pas terminée. Continuez avec %s."
+
+#: includes/class-seeonwall-settings.php
+msgid "Continue setup"
+msgstr "Continuer la configuration"
+
+#: includes/class-seeonwall-settings.php
+msgid "Overview"
+msgstr "Accueil"
+
+#: includes/class-seeonwall-settings.php
+msgid "Plan & usage"
+msgstr "Forfait et utilisation"
+
+#: includes/class-seeonwall-settings.php
+msgid "Analytics"
+msgstr "Statistiques"
+
+#: includes/class-seeonwall-product-panel.php
+msgid "Gallery wall"
+msgstr "Mur de galerie"
+
+#: includes/class-seeonwall-product-panel.php
+msgid "Can share a wall with other artworks"
+msgstr "Peut partager un mur avec d’autres œuvres"
+
+#: includes/class-seeonwall-product-panel.php
+msgid "Show this poster on its own only"
+msgstr "Afficher cette affiche uniquement seule"
+
+#: includes/class-seeonwall-product-panel.php
+msgid "The preview shows this poster alone on the wall. Shoppers cannot add other artworks beside it. This applies only when gallery walls are on in the shop settings."
+msgstr "L’aperçu montre cette affiche seule sur le mur. Les clients ne peuvent pas accrocher d’autres œuvres à côté. Cela ne s’applique que si les murs de galerie sont activés dans les réglages de la boutique."
+
+#: includes/class-seeonwall-product-panel.php
+msgid "3D and AR"
+msgstr "3D et RA"
+
+#: includes/class-seeonwall-product-panel.php
+msgid "Follow the shop setting"
+msgstr "Suivre le réglage de la boutique"
+
+#: includes/class-seeonwall-product-panel.php
+msgid "Show 3D and AR for this poster"
+msgstr "Afficher la 3D et la RA pour cette affiche"
+
+#: includes/class-seeonwall-product-panel.php
+msgid "No 3D or AR for this poster"
+msgstr "Pas de 3D ni de RA pour cette affiche"
+
+#: includes/class-seeonwall-product-panel.php
+msgid "Show 3D and AR for this poster is needed when the shop setting is On for chosen products. No 3D or AR for this poster wins over every shop setting, also when shoppers open the poster again from their history or bookmarks."
+msgstr "« Afficher la 3D et la RA pour cette affiche » est nécessaire quand le réglage de la boutique est « Activé pour les produits choisis ». « Pas de 3D ni de RA pour cette affiche » l’emporte sur tout réglage de la boutique, même quand les clients rouvrent l’affiche depuis leur historique ou leurs favoris."
+
+#: includes/class-seeonwall-product-panel.php
+msgid "Depth of the print"
+msgstr "Profondeur de l’impression"
+
+#: includes/class-seeonwall-product-panel.php
+msgid "For a canvas, the depth of the stretcher, for example 2 or 4 cm. Leave empty for a paper print."
+msgstr "Pour une toile, la profondeur du châssis, par exemple 2 ou 4 cm. Laissez vide pour une impression sur papier."
+
+#: includes/class-seeonwall-product-panel.php
+msgid "Sides of the print"
+msgstr "Côtés de l’impression"
+
+#: includes/class-seeonwall-product-panel.php
+msgid "Shows only on a print with no frame or in a float frame."
+msgstr "Visible uniquement sur une impression sans cadre ou dans une caisse américaine."
+
+#: includes/class-seeonwall-products-api.php
+msgid "The depth must be more than 0 and at most 10 cm."
+msgstr "La profondeur doit être supérieure à 0 et de 10 cm au maximum."
+
+#: includes/class-seeonwall-products-api.php
+msgid "Choose valid sides of the print."
+msgstr "Choisissez des côtés valides pour l’impression."

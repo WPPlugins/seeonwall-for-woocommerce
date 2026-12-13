@@ -1,5 +1,5 @@
 import { sameSize } from './posterMat'
-import { draftSizeCm, isValidDraftSize, matProblem, matSizeCm, sizeKey, toCm } from './status'
+import { draftSizeCm, isValidDraftSize, matProblem, matSizeCm, sizeOnlyKey, toCm } from './status'
 import type { DraftSize, ProductSize } from './types'
 
 /**
@@ -94,7 +94,7 @@ export function attachMats(sizes: DraftSize[], editing: MatEditing, unit: string
 export function listMatRows(sizes: DraftSize[]): MatRow[] {
   return sizes
     .filter((row) => isValidDraftSize(row) && (row.mat ?? '').trim() !== '')
-    .map((row) => ({ size: sizeKey(row.entry), value: row.mat! }))
+    .map((row) => ({ size: sizeOnlyKey(row.entry), value: row.mat! }))
 }
 
 /**

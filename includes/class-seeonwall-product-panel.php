@@ -43,6 +43,12 @@ class SeeOnWall_Product_Panel {
 	const FIELD_SIZES     = 'seeonwall_poster_sizes';
 	const FIELD_MAT       = 'seeonwall_poster_mat';
 	const FIELD_MAT_COLOR = 'seeonwall_poster_mat_color';
+	const FIELD_FRAMES    = 'seeonwall_frame_options';
+	const FIELD_FRAME_FIT = 'seeonwall_frame_size_included';
+	const FIELD_GALLERY   = 'seeonwall_gallery_wall';
+	const FIELD_AR        = 'seeonwall_ar';
+	const FIELD_DEPTH     = 'seeonwall_print_depth';
+	const FIELD_EDGE      = 'seeonwall_print_edge';
 
 	/** The element the test button is printed into, which the bundle moves into its own layout. */
 	const TEST_MOUNT_ID = 'seeonwall-product-test';
@@ -132,7 +138,7 @@ class SeeOnWall_Product_Panel {
 				'placeholder' => '30x40, 50x70',
 				'desc_tip'    => true,
 				/* translators: %s: the store's dimension unit, e.g. "cm" */
-				'description' => sprintf( __( 'Optional. The sizes this print is sold in, separated by commas — for a product that has no variations to carry them. A plain width x height is in %s; a size may also state its own unit or name a format, such as 12x16in or a4. A variable product uses its variations\' dimensions instead. Leave blank to use Shipping → Dimensions.', 'seeonwall-for-woocommerce' ), get_option( 'woocommerce_dimension_unit', 'cm' ) ),
+				'description' => sprintf( __( 'Optional. The sizes this print is sold in, separated by commas — for a product that has no variations to carry them. A plain width x height is in %s; a size may also state its own unit or name a format, such as 12x16in or a4. A variable product uses the sizes its variations name instead. Leave blank to read the size field on the product page.', 'seeonwall-for-woocommerce' ), get_option( 'woocommerce_dimension_unit', 'cm' ) ),
 			)
 		);
 
@@ -181,6 +187,82 @@ class SeeOnWall_Product_Panel {
 			)
 		);
 
+		woocommerce_wp_text_input(
+			array(
+				'id'          => self::FIELD_FRAMES,
+				'value'       => SeeOnWall_Product_Meta::frame_options( $product ),
+				'label'       => __( 'Frames the shopper can pick', 'seeonwall-for-woocommerce' ),
+				'placeholder' => '["Black", "Oak", null]',
+				'desc_tip'    => true,
+				'description' => __( 'Optional. A JSON list of frame names from your frame catalogue, and null for no frame. The preview offers only these frames. With one entry, the preview always shows that frame and hides the frame controls. Leave blank to use the frame setting of your shop in the seeonwall.com dashboard.', 'seeonwall-for-woocommerce' ),
+			)
+		);
+
+		woocommerce_wp_select(
+			array(
+				'id'          => self::FIELD_FRAME_FIT,
+				'value'       => SeeOnWall_Product_Meta::frame_size_included( $product ) ? 'yes' : '',
+				'label'       => __( 'Size of the print', 'seeonwall-for-woocommerce' ),
+				'options'     => array(
+					''    => __( 'The size is the print without the frame', 'seeonwall-for-woocommerce' ),
+					'yes' => __( 'The size includes the frame', 'seeonwall-for-woocommerce' ),
+				),
+				'desc_tip'    => true,
+				'description' => __( 'Only applies when the frames above name at least one frame. With "The size includes the frame", the preview draws the print smaller by two frame widths, so the print and its frame together have the size of the product.', 'seeonwall-for-woocommerce' ),
+			)
+		);
+
+		woocommerce_wp_select(
+			array(
+				'id'          => self::FIELD_GALLERY,
+				'value'       => SeeOnWall_Product_Meta::gallery_wall_off( $product ) ? 'off' : '',
+				'label'       => __( 'Gallery wall', 'seeonwall-for-woocommerce' ),
+				'options'     => array(
+					''    => __( 'Can share a wall with other artworks', 'seeonwall-for-woocommerce' ),
+					'off' => __( 'Show this poster on its own only', 'seeonwall-for-woocommerce' ),
+				),
+				'desc_tip'    => true,
+				'description' => __( 'The preview shows this poster alone on the wall. Shoppers cannot add other artworks beside it. This applies only when gallery walls are on in the shop settings.', 'seeonwall-for-woocommerce' ),
+			)
+		);
+
+		woocommerce_wp_select(
+			array(
+				'id'          => self::FIELD_AR,
+				'value'       => SeeOnWall_Product_Meta::ar( $product ),
+				'label'       => __( '3D and AR', 'seeonwall-for-woocommerce' ),
+				'options'     => array(
+					''    => __( 'Follow the shop setting', 'seeonwall-for-woocommerce' ),
+					'on'  => __( 'Show 3D and AR for this poster', 'seeonwall-for-woocommerce' ),
+					'off' => __( 'No 3D or AR for this poster', 'seeonwall-for-woocommerce' ),
+				),
+				'desc_tip'    => true,
+				'description' => __( 'Show 3D and AR for this poster is needed when the shop setting is On for chosen products. No 3D or AR for this poster wins over every shop setting, also when shoppers open the poster again from their history or bookmarks.', 'seeonwall-for-woocommerce' ),
+			)
+		);
+
+		// The depth and the sides of the print (ADR 341 section 14). 3D and AR show them.
+		woocommerce_wp_text_input(
+			array(
+				'id'          => self::FIELD_DEPTH,
+				'value'       => SeeOnWall_Product_Meta::print_depth( $product ),
+				'label'       => __( 'Depth of the print', 'seeonwall-for-woocommerce' ) . ' (' . get_option( 'woocommerce_dimension_unit', 'cm' ) . ')',
+				'desc_tip'    => true,
+				'description' => __( 'For a canvas, the depth of the stretcher, for example 2 or 4 cm. Leave empty for a paper print.', 'seeonwall-for-woocommerce' ),
+			)
+		);
+
+		woocommerce_wp_text_input(
+			array(
+				'id'          => self::FIELD_EDGE,
+				'value'       => SeeOnWall_Product_Meta::print_edge( $product ),
+				'label'       => __( 'Sides of the print', 'seeonwall-for-woocommerce' ),
+				'placeholder' => 'wrap, mirror, #rrggbb',
+				'desc_tip'    => true,
+				'description' => __( 'Shows only on a print with no frame or in a float frame.', 'seeonwall-for-woocommerce' ),
+			)
+		);
+
 		echo '</div>';
 		echo '</div>';
 
@@ -225,16 +307,27 @@ class SeeOnWall_Product_Panel {
 
 		$fields = array();
 		foreach ( array(
-			'enabled'  => self::FIELD_ENABLED,
-			'imageId'  => self::FIELD_IMAGE_ID,
-			'imageUrl' => self::FIELD_IMAGE_URL,
-			'inset'    => self::FIELD_INSET,
-			'sizes'    => self::FIELD_SIZES,
-			'mat'      => self::FIELD_MAT,
-			'matColor' => self::FIELD_MAT_COLOR,
+			'enabled'    => self::FIELD_ENABLED,
+			'imageId'    => self::FIELD_IMAGE_ID,
+			'imageUrl'   => self::FIELD_IMAGE_URL,
+			'inset'      => self::FIELD_INSET,
+			'sizes'      => self::FIELD_SIZES,
+			'mat'        => self::FIELD_MAT,
+			'matColor'   => self::FIELD_MAT_COLOR,
+			'printDepth' => self::FIELD_DEPTH,
+			'printEdge'  => self::FIELD_EDGE,
 		) as $key => $field ) {
 			$fields[ $key ] = isset( $_POST[ $field ] ) ? sanitize_text_field( wp_unslash( $_POST[ $field ] ) ) : '';
 		}
+		// JSON, which sanitize_text_field() can change. The meta class checks it instead.
+		$fields['frameOptions'] = isset( $_POST[ self::FIELD_FRAMES ] ) && is_string( $_POST[ self::FIELD_FRAMES ] )
+			? SeeOnWall_Product_Meta::sanitize_frame_options( wp_unslash( $_POST[ self::FIELD_FRAMES ] ) ) // phpcs:ignore WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- sanitize_frame_options() accepts only a JSON list of short strings and nulls.
+			: '';
+
+		$fields['frameSizeIncluded'] = isset( $_POST[ self::FIELD_FRAME_FIT ] ) && 'yes' === $_POST[ self::FIELD_FRAME_FIT ] ? 'yes' : '';
+		$fields['galleryWall']       = isset( $_POST[ self::FIELD_GALLERY ] ) && 'off' === $_POST[ self::FIELD_GALLERY ] ? 'off' : '';
+		$ar_field                    = isset( $_POST[ self::FIELD_AR ] ) ? sanitize_key( wp_unslash( $_POST[ self::FIELD_AR ] ) ) : '';
+		$fields['ar']                = in_array( $ar_field, array( 'on', 'off' ), true ) ? $ar_field : '';
 		// phpcs:enable WordPress.Security.NonceVerification.Missing
 
 		self::apply( $product, $fields );
@@ -245,8 +338,8 @@ class SeeOnWall_Product_Panel {
 	 *
 	 * The product form sends all the fields. The quick edit on the Products tab sends only
 	 * the fields of its section. A field that is not in $fields is not changed: the image
-	 * (`imageId`, `imageUrl`, `inset`), the sizes, the mat (`mat`, `matColor`) and `enabled`
-	 * are changed as groups.
+	 * (`imageId`, `imageUrl`, `inset`), the sizes, the mat (`mat`, `matColor`), the print
+	 * (`printDepth`, `printEdge`) and `enabled` are changed as groups.
 	 *
 	 * @param WC_Product $product Product to change.
 	 * @param array      $fields  Sanitized field values, by the keys of script_data()['fields'].
@@ -266,6 +359,22 @@ class SeeOnWall_Product_Panel {
 
 		if ( isset( $fields['enabled'] ) ) {
 			SeeOnWall_Product_Meta::set_enabled( $product, $fields['enabled'] );
+		}
+
+		if ( isset( $fields['frameOptions'] ) ) {
+			SeeOnWall_Product_Meta::set_frame_options( $product, $fields['frameOptions'] );
+		}
+		if ( isset( $fields['frameSizeIncluded'] ) ) {
+			SeeOnWall_Product_Meta::set_frame_size_included( $product, $fields['frameSizeIncluded'] );
+		}
+		if ( isset( $fields['galleryWall'] ) ) {
+			SeeOnWall_Product_Meta::set_gallery_wall( $product, $fields['galleryWall'] );
+		}
+		if ( isset( $fields['ar'] ) ) {
+			SeeOnWall_Product_Meta::set_ar( $product, $fields['ar'] );
+		}
+		if ( isset( $fields['printDepth'] ) || isset( $fields['printEdge'] ) ) {
+			SeeOnWall_Product_Meta::set_print( $product, $fields['printDepth'] ?? '', $fields['printEdge'] ?? '' );
 		}
 
 		if ( ! isset( $fields['imageId'] ) && ! isset( $fields['imageUrl'] ) && ! isset( $fields['inset'] ) ) {
@@ -359,7 +468,7 @@ class SeeOnWall_Product_Panel {
 		$status   = SeeOnWall_Product_Status::resolve( $product );
 		$settings = SeeOnWall_Button_Settings::get();
 
-		$gallery_id = (int) $product->get_image_id();
+		$gallery_id = SeeOnWall_Product_Status::gallery_image_id( $product );
 		$library_id = SeeOnWall_Product_Meta::image_id( $product );
 
 		return array(
@@ -379,28 +488,42 @@ class SeeOnWall_Product_Panel {
 				'sizes'        => SeeOnWall_Product_Meta::sizes( $product ),
 				'mat'          => SeeOnWall_Product_Meta::mat( $product ),
 				'matColor'     => SeeOnWall_Product_Meta::mat_color( $product ),
+				'frameOptions' => SeeOnWall_Product_Meta::frame_options( $product ),
+				'frameFit'     => SeeOnWall_Product_Meta::frame_size_included( $product ) ? 'yes' : '',
+				'galleryWall'  => SeeOnWall_Product_Meta::gallery_wall_off( $product ) ? 'off' : '',
+				'ar'           => SeeOnWall_Product_Meta::ar( $product ),
+				// In the store's unit, as the merchant typed it.
+				'printDepth'   => SeeOnWall_Product_Meta::print_depth( $product ),
+				'printEdge'    => SeeOnWall_Product_Meta::print_edge( $product ),
 			),
 			'library'           => $library_id ? self::attachment_summary( $library_id ) : null,
 			'gallery'           => $gallery_id ? self::attachment_summary( $gallery_id ) : null,
 			'store'             => array(
 				'attachmentMode' => $settings['attachmentMode'],
 				'imageSource'    => $settings['imageSource'],
-				'sizeSource'     => $settings['sizeSource'],
 				'posterFit'      => $settings['posterFit'],
 				'dimensionUnit'  => (string) get_option( 'woocommerce_dimension_unit', 'cm' ),
 			),
 			'fields'            => array(
-				'present'  => self::PRESENT_FIELD,
-				'enabled'  => self::FIELD_ENABLED,
-				'imageId'  => self::FIELD_IMAGE_ID,
-				'imageUrl' => self::FIELD_IMAGE_URL,
-				'inset'    => self::FIELD_INSET,
-				'sizes'    => self::FIELD_SIZES,
-				'mat'      => self::FIELD_MAT,
-				'matColor' => self::FIELD_MAT_COLOR,
+				'present'      => self::PRESENT_FIELD,
+				'enabled'      => self::FIELD_ENABLED,
+				'imageId'      => self::FIELD_IMAGE_ID,
+				'imageUrl'     => self::FIELD_IMAGE_URL,
+				'inset'        => self::FIELD_INSET,
+				'sizes'        => self::FIELD_SIZES,
+				'mat'          => self::FIELD_MAT,
+				'matColor'     => self::FIELD_MAT_COLOR,
+				'frameOptions' => self::FIELD_FRAMES,
+				'frameFit'     => self::FIELD_FRAME_FIT,
+				'galleryWall'  => self::FIELD_GALLERY,
+				'ar'           => self::FIELD_AR,
+				'printDepth'   => self::FIELD_DEPTH,
+				'printEdge'    => self::FIELD_EDGE,
 			),
 			'testMountId'       => self::TEST_MOUNT_ID,
 			'settingsUrl'       => SeeOnWall_Settings::page_url(),
+			// "Show the button on" is one of the rules on the Products tab.
+			'rulesUrl'          => SeeOnWall_Settings::page_url( 'products', 'rules' ),
 			// For "Manage frames", which asks account/admin-sso for a dashboard link (ADR 070).
 			'restUrl'           => esc_url_raw( rest_url( 'seeonwall/v1/' ) ),
 			'nonce'             => wp_create_nonce( 'wp_rest' ),

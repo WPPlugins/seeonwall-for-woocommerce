@@ -34,7 +34,8 @@ class SeeOnWall_Product_Meta {
 	 * to the store's product-visibility setting; 'yes' shows the button whatever that
 	 * setting says; 'no' hides it whatever that setting says. The store setting decides what
 	 * '' means: under "all products where a size can be found" it shows, under "only products
-	 * with the preview enabled" it does not.
+	 * with the preview enabled" it does not, and under "only products in chosen categories or
+	 * tags" it shows when the product is in one of them (ADR 361).
 	 */
 	const ENABLED_KEY = 'seeonwall_preview_enabled';
 
@@ -50,10 +51,9 @@ class SeeOnWall_Product_Meta {
 	/**
 	 * The sizes a product is sold in, as "WxH,WxH" in the store's dimension unit (ADR 208).
 	 *
-	 * For a product that has no variations to carry its sizes: a simple product sold in three
-	 * sizes through an add-on, or one whose Shipping dimensions describe the box and not the
-	 * print. In the store's unit and not in centimetres, so it reads like the Dimensions fields
-	 * beside it and moves with them if the store changes its unit. The resolver converts.
+	 * For a product that has no variations to carry its sizes, such as a simple product sold
+	 * in three sizes through an add-on. In the store's unit and not in centimetres, so it moves
+	 * with the unit if the store changes it. The resolver converts.
 	 */
 	const SIZES_KEY = '_seeonwall_poster_sizes';
 
@@ -74,6 +74,50 @@ class SeeOnWall_Product_Meta {
 
 	/** The longest list the backend keeps (`PosterMat.MAX_SPEC_LENGTH`). */
 	const MAX_MAT_LENGTH = 1024;
+
+	/**
+	 * The frames that the shopper can pick (ADR 282), as the JSON text of `data-frame-options`:
+	 * names of frame presets, and `null` for no frame.
+	 */
+	const FRAME_OPTIONS_KEY = '_seeonwall_frame_options';
+
+	/** The most entries of the list: 35 presets and `null` (ADR 282 section 1). */
+	const MAX_FRAME_OPTIONS = 36;
+
+	/** The longest preset name. The width of the `frame_preset.name` column. */
+	const MAX_FRAME_OPTION_LENGTH = 50;
+
+	/**
+	 * 'yes' when the declared size is the outer size of the print and its frame (ADR 282). The
+	 * preview then draws the print smaller by two frame widths. Kept only with a list that
+	 * names a preset, because a frame of no width changes nothing.
+	 */
+	const FRAME_SIZE_INCLUDED_KEY = '_seeonwall_frame_size_included';
+
+	/** 'off' when the product always hangs alone on a wall (ADR 294). Unset: it can share a wall. */
+	const GALLERY_WALL_KEY = '_seeonwall_gallery_wall';
+
+	/**
+	 * 'off': the preview shows no 3D and no AR for the product (ADR 341 section 7). 'on': it shows
+	 * them also when the shop shows them on chosen products only (section 15). Unset: the shop
+	 * setting applies.
+	 */
+	const AR_KEY = '_seeonwall_ar';
+
+	/**
+	 * The depth of the print (ADR 341 section 14): a number in the dimension unit of the store.
+	 * For a canvas, it is the depth of the stretcher. Unset: a paper print.
+	 */
+	const PRINT_DEPTH_KEY = '_seeonwall_print_depth';
+
+	/** The largest depth, in centimetres. The frame engine has the same limit. */
+	const MAX_PRINT_DEPTH_CM = 10;
+
+	/**
+	 * The sides of the print (ADR 341 section 14): 'wrap', 'mirror' or a colour '#rrggbb'. Unset:
+	 * the default of the shop applies.
+	 */
+	const PRINT_EDGE_KEY = '_seeonwall_print_edge';
 
 	/** The three values {@see self::ENABLED_KEY} can hold. */
 	const ENABLED_STATES = array( '', 'yes', 'no' );
@@ -344,6 +388,240 @@ class SeeOnWall_Product_Meta {
 	}
 
 	/**
+	 * The stored list of frames, as JSON text, or '' when unset.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return string
+	 */
+	public static function frame_options( $product ) {
+		$value = self::read( $product, self::FRAME_OPTIONS_KEY );
+		return is_string( $value ) ? self::sanitize_frame_options( $value ) : '';
+	}
+
+	/**
+	 * Store the list of frames. A value that the snippet would ignore clears the meta.
+	 *
+	 * @param WC_Product $product The product. The caller saves it.
+	 * @param mixed      $value   Raw JSON text.
+	 */
+	public static function set_frame_options( WC_Product $product, $value ) {
+		$clean = self::sanitize_frame_options( $value );
+		if ( '' === $clean ) {
+			$product->delete_meta_data( self::FRAME_OPTIONS_KEY );
+		} else {
+			$product->update_meta_data( self::FRAME_OPTIONS_KEY, $clean );
+		}
+		if ( ! self::names_a_preset( $clean ) ) {
+			$product->delete_meta_data( self::FRAME_SIZE_INCLUDED_KEY );
+		}
+	}
+
+	/**
+	 * Whether the declared size includes the frame. True only while the list names a preset.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return bool
+	 */
+	public static function frame_size_included( $product ) {
+		return 'yes' === self::read( $product, self::FRAME_SIZE_INCLUDED_KEY )
+			&& self::names_a_preset( self::frame_options( $product ) );
+	}
+
+	/**
+	 * Whether the product always hangs alone on a wall (ADR 294).
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return bool
+	 */
+	public static function gallery_wall_off( $product ) {
+		return 'off' === self::read( $product, self::GALLERY_WALL_KEY );
+	}
+
+	/**
+	 * The AR flag of the product (ADR 341 sections 7 and 15).
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return string 'on', 'off', or '' when the shop setting applies.
+	 */
+	public static function ar( $product ) {
+		$value = self::read( $product, self::AR_KEY );
+		return in_array( $value, array( 'on', 'off' ), true ) ? $value : '';
+	}
+
+	/**
+	 * Store the AR flag (ADR 341 sections 7 and 15).
+	 *
+	 * @param WC_Product $product The product. The caller saves it.
+	 * @param mixed      $value   'on' or 'off'. Anything else clears the flag.
+	 */
+	public static function set_ar( WC_Product $product, $value ) {
+		if ( 'on' === $value || 'off' === $value ) {
+			$product->update_meta_data( self::AR_KEY, $value );
+		} else {
+			$product->delete_meta_data( self::AR_KEY );
+		}
+	}
+
+	/**
+	 * A depth of the print as typed, with a decimal point, or '' when it is not a depth
+	 * (ADR 341 section 14): a number that is more than 0 and at most 10 cm in the unit of the
+	 * store. The button writes hundredths of a centimetre, so the check uses them too.
+	 *
+	 * @param mixed $value Raw depth, in the dimension unit of the store.
+	 * @return string
+	 */
+	public static function sanitize_print_depth( $value ) {
+		$value = is_scalar( $value ) ? str_replace( ',', '.', trim( (string) $value ) ) : '';
+		if ( ! preg_match( '/^\d+(?:\.\d+)?$/', $value ) ) {
+			return '';
+		}
+		$cm = round( (float) SeeOnWall_Storefront::convert_to_cm( $value ), 2 );
+		return $cm > 0 && $cm <= self::MAX_PRINT_DEPTH_CM ? $value : '';
+	}
+
+	/**
+	 * The depth of the print in the dimension unit of the store, or '' when unset. A stored depth
+	 * that is not valid in the unit of the store now reads as unset.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return string
+	 */
+	public static function print_depth( $product ) {
+		return self::sanitize_print_depth( self::read( $product, self::PRINT_DEPTH_KEY ) );
+	}
+
+	/**
+	 * The depth of the print in centimetres, or null when unset.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return float|null
+	 */
+	public static function print_depth_cm( $product ) {
+		$depth = self::print_depth( $product );
+		return '' === $depth ? null : round( (float) SeeOnWall_Storefront::convert_to_cm( $depth ), 2 );
+	}
+
+	/**
+	 * The sides of a print in lower case, or '' when the value is not 'wrap', 'mirror' or '#rrggbb'.
+	 *
+	 * @param mixed $value Raw sides.
+	 * @return string
+	 */
+	public static function sanitize_print_edge( $value ) {
+		$value = is_scalar( $value ) ? strtolower( trim( (string) $value ) ) : '';
+		return preg_match( '/^(?:wrap|mirror|#[0-9a-f]{6})$/', $value ) ? $value : '';
+	}
+
+	/**
+	 * The sides of the print, or '' when the default of the shop applies.
+	 *
+	 * @param WC_Product|int $product Product or product ID.
+	 * @return string
+	 */
+	public static function print_edge( $product ) {
+		return self::sanitize_print_edge( self::read( $product, self::PRINT_EDGE_KEY ) );
+	}
+
+	/**
+	 * Store the depth and the sides of the print (ADR 341 section 14). A value that is not valid
+	 * is not stored.
+	 *
+	 * @param WC_Product $product The product. The caller saves it.
+	 * @param mixed      $depth   Raw depth, in the dimension unit of the store.
+	 * @param mixed      $edge    Raw sides.
+	 */
+	public static function set_print( WC_Product $product, $depth, $edge ) {
+		foreach ( array(
+			self::PRINT_DEPTH_KEY => self::sanitize_print_depth( $depth ),
+			self::PRINT_EDGE_KEY  => self::sanitize_print_edge( $edge ),
+		) as $key => $value ) {
+			if ( '' === $value ) {
+				$product->delete_meta_data( $key );
+			} else {
+				$product->update_meta_data( $key, $value );
+			}
+		}
+	}
+
+	/**
+	 * Store the gallery wall flag (ADR 294).
+	 *
+	 * @param WC_Product $product The product. The caller saves it.
+	 * @param mixed      $value   'off' to keep the product alone. Anything else clears the flag.
+	 */
+	public static function set_gallery_wall( WC_Product $product, $value ) {
+		if ( 'off' === $value ) {
+			$product->update_meta_data( self::GALLERY_WALL_KEY, 'off' );
+		} else {
+			$product->delete_meta_data( self::GALLERY_WALL_KEY );
+		}
+	}
+
+	/**
+	 * Store the flag. Call it after {@see self::set_frame_options()}, because the flag needs the
+	 * new list.
+	 *
+	 * @param WC_Product $product The product. The caller saves it.
+	 * @param mixed      $value   'yes' to set the flag. Anything else clears it.
+	 */
+	public static function set_frame_size_included( WC_Product $product, $value ) {
+		$list = $product->get_meta( self::FRAME_OPTIONS_KEY, true );
+		if ( 'yes' === $value && is_string( $list ) && self::names_a_preset( $list ) ) {
+			$product->update_meta_data( self::FRAME_SIZE_INCLUDED_KEY, 'yes' );
+		} else {
+			$product->delete_meta_data( self::FRAME_SIZE_INCLUDED_KEY );
+		}
+	}
+
+	/**
+	 * Whether a stored list has an entry that is not `null`.
+	 *
+	 * @param string $json The list, as {@see self::sanitize_frame_options()} returns it.
+	 * @return bool
+	 */
+	private static function names_a_preset( $json ) {
+		$list = '' === $json ? null : json_decode( $json, true );
+		return is_array( $list ) && count( array_filter( $list, 'is_string' ) ) > 0;
+	}
+
+	/**
+	 * The list as compact JSON, or '' when it is not a JSON array that the snippet accepts.
+	 *
+	 * The rules are the rules of the snippet (ADR 282 section 1): 1 to 21 entries, and each entry
+	 * is `null` or a name of 1 to 50 characters. A name is trimmed. The snippet ignores a list that
+	 * breaks a rule, so the plugin does not store one.
+	 *
+	 * @param mixed $value Raw JSON text.
+	 * @return string
+	 */
+	public static function sanitize_frame_options( $value ) {
+		if ( ! is_string( $value ) ) {
+			return '';
+		}
+		$list = json_decode( trim( $value ), true );
+		if ( ! is_array( $list ) || array_values( $list ) !== $list ) {
+			return '';
+		}
+		if ( count( $list ) < 1 || count( $list ) > self::MAX_FRAME_OPTIONS ) {
+			return '';
+		}
+		foreach ( $list as $i => $entry ) {
+			if ( null === $entry ) {
+				continue;
+			}
+			if ( ! is_string( $entry ) ) {
+				return '';
+			}
+			$entry = trim( $entry );
+			if ( '' === $entry || mb_strlen( $entry ) > self::MAX_FRAME_OPTION_LENGTH ) {
+				return '';
+			}
+			$list[ $i ] = $entry;
+		}
+		return (string) wp_json_encode( $list, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+	}
+
+	/**
 	 * The mat list, trimmed, or '' when it is empty or holds anything outside the size grammar.
 	 * The same bound and characters as `PosterMat.sanitizeSpec` on the backend, so a list this
 	 * stores is one the backend keeps. The visualizer reads the entries.
@@ -360,6 +638,249 @@ class SeeOnWall_Product_Meta {
 	}
 
 	/**
+	 * One mat value of a bulk size, trimmed, or ''. A decimal comma becomes a point, as the
+	 * product tab writes it, so `2,5` is one width and not two entries. A colon would start a
+	 * new key, so a value with one is refused.
+	 *
+	 * @param mixed $value Raw mat value: a width, or a size.
+	 * @return string
+	 */
+	public static function sanitize_mat_value( $value ) {
+		$value = is_scalar( $value ) ? str_replace( ',', '.', trim( (string) $value ) ) : '';
+		if ( '' === $value || false !== strpos( $value, ':' ) ) {
+			return '';
+		}
+		return self::sanitize_mat( $value );
+	}
+
+	/**
+	 * The mat of each REST size object that has one (ADR 310), keyed on the size
+	 * ({@see SeeOnWall_Size_Parser::size_key()} of its centimetres). Two spellings of one size
+	 * are one size, and the first mat given for it is kept, so a mat on a duplicate row is not
+	 * lost. A row whose size does not read has no mat to keep.
+	 *
+	 * The browser checks the same rule, but a REST call need not come from the browser.
+	 *
+	 * @param mixed $sizes   REST size objects: `written` or `w` and `h`, and an optional `mat`.
+	 * @param bool  $lenient Drop a mat that does not read or fit, in place of a refusal. For a
+	 *                       stored size set: a change of the store's unit can make a mat too wide.
+	 * @return array<string, string>|null The mats, or null when a mat does not read or leaves
+	 *                                    its size no opening.
+	 */
+	public static function size_mats( $sizes, $lenient = false ) {
+		$mats = array();
+		foreach ( is_array( $sizes ) ? $sizes : array() as $size ) {
+			if ( ! is_array( $size ) || ! isset( $size['mat'] ) || ! is_scalar( $size['mat'] ) || '' === trim( (string) $size['mat'] ) ) {
+				continue;
+			}
+			$parsed = self::parse_sizes( self::size_object_entry( $size ) );
+			if ( 1 !== count( $parsed ) ) {
+				continue;
+			}
+			$mat = self::sanitize_mat_value( $size['mat'] );
+			if ( '' === $mat || ! self::mat_fits( $parsed[0], $mat ) ) {
+				if ( $lenient ) {
+					continue;
+				}
+				return null;
+			}
+			$key = SeeOnWall_Size_Parser::size_key( $parsed[0]['cmW'], $parsed[0]['cmH'] );
+			if ( ! isset( $mats[ $key ] ) ) {
+				$mats[ $key ] = $mat;
+			}
+		}
+		return $mats;
+	}
+
+	/**
+	 * One REST size object as a sizes list entry: the merchant's spelling, else the pair.
+	 *
+	 * @param mixed $size REST size object.
+	 * @return string
+	 */
+	public static function size_object_entry( $size ) {
+		if ( ! is_array( $size ) ) {
+			return '';
+		}
+		if ( isset( $size['written'] ) && is_scalar( $size['written'] ) && '' !== trim( (string) $size['written'] ) ) {
+			return trim( (string) $size['written'] );
+		}
+		if ( isset( $size['w'], $size['h'] ) && is_scalar( $size['w'] ) && is_scalar( $size['h'] ) ) {
+			return trim( (string) $size['w'] ) . 'x' . trim( (string) $size['h'] );
+		}
+		return '';
+	}
+
+	/**
+	 * Whether a mat value leaves its size an opening, with the rules of `resolvePosterMat` in
+	 * the visualizer: a width on each side, a smaller size for the window, or a larger size for
+	 * a mat around the print, at most 500 cm.
+	 *
+	 * @param array{cmW: float, cmH: float} $size The size, in centimetres.
+	 * @param string                        $mat  The mat value, in the store's unit.
+	 * @return bool
+	 */
+	private static function mat_fits( array $size, $mat ) {
+		$value = self::read_mat_size( $mat );
+		if ( $value ) {
+			$outside = $value['cmW'] * $value['cmH'] > $size['cmW'] * $size['cmH'];
+			if ( $outside ? $value['cmW'] < $size['cmW'] || $value['cmH'] < $size['cmH'] : $value['cmW'] > $size['cmW'] || $value['cmH'] > $size['cmH'] ) {
+				return false;
+			}
+			if ( $outside && ( $value['cmW'] > 500 || $value['cmH'] > 500 ) ) {
+				return false;
+			}
+			return abs( $value['cmW'] - $size['cmW'] ) + abs( $value['cmH'] - $size['cmH'] ) > 0;
+		}
+		$width = self::mat_length_cm( $mat );
+		return null !== $width && $width > 0 && 2 * $width < $size['cmW'] && 2 * $width < $size['cmH'];
+	}
+
+	/**
+	 * The mat list with the mat of each given size set (ADR 310). The entry of the size is
+	 * replaced, else the entry of the size turned (ADR 213), the same order as the preview reads
+	 * them. The entry of the size turned is not replaced when the product sells that size too:
+	 * it is the mat of that size. A size with no entry gets one at the end. A size that has the
+	 * mat already, from its entry, the entry of the size turned or the default width, does not
+	 * change, and a list in which nothing changes is returned as stored.
+	 *
+	 * @param string                                                              $raw     Stored mat list.
+	 * @param array<int, array{key: string, cmW: float, cmH: float, mat: string}> $mats    Sizes and their mats.
+	 * @param array<int, array{cmW: float, cmH: float}>                           $offered The sizes of the product.
+	 * @return array{mat: string, reason: string} The new list, or the stored list and why it
+	 *                                            stays: `mat_unusable` when the preview does not
+	 *                                            use the stored list, `mat_too_long` when the new
+	 *                                            list is longer than the backend keeps,
+	 *                                            `mat_invalid` when the stored list has a
+	 *                                            character that a mat list cannot have.
+	 */
+	public static function merge_mat( $raw, array $mats, array $offered = array() ) {
+		$raw = (string) $raw;
+		if ( ! $mats ) {
+			return array(
+				'mat'    => $raw,
+				'reason' => '',
+			);
+		}
+		// A character that a mat list cannot have: the stored list came from an import or a
+		// direct edit of the meta. The typed mats and the size keys use the mat grammar only.
+		if ( '' !== $raw && mb_strlen( $raw ) <= self::MAX_MAT_LENGTH && self::sanitize_mat( $raw ) !== trim( $raw ) ) {
+			return array(
+				'mat'    => $raw,
+				'reason' => 'mat_invalid',
+			);
+		}
+		$entries  = array();
+		$defaults = 0;
+		$default  = null;
+		foreach ( explode( ',', $raw ) as $entry ) {
+			if ( '' !== trim( $entry ) ) {
+				$entries[] = trim( $entry );
+				if ( false === strpos( $entry, ':' ) ) {
+					++$defaults;
+					$default = trim( $entry );
+				}
+			}
+		}
+		// Two widths without a size: a decimal comma. The preview does not use the list.
+		if ( $defaults > 1 ) {
+			return array(
+				'mat'    => $raw,
+				'reason' => 'mat_unusable',
+			);
+		}
+		$changed = false;
+		foreach ( $mats as $mat ) {
+			$found = null;
+			foreach ( array( false, true ) as $turned ) {
+				foreach ( $entries as $i => $entry ) {
+					$colon = strrpos( $entry, ':' );
+					$size  = false === $colon ? null : self::read_mat_size( trim( substr( $entry, 0, $colon ) ) );
+					if ( ! $size || ! self::same_mat_size( $size, $mat, $turned ) ) {
+						continue;
+					}
+					$owned = $turned && array_filter(
+						$offered,
+						function ( $other ) use ( $size ) {
+							return self::same_mat_size( $size, $other, false );
+						}
+					);
+					if ( ! $owned ) {
+						$found = array( $i, $turned );
+						break 2;
+					}
+				}
+			}
+			// The mat that the preview uses for the size now: its entry, or the default width. The
+			// same mat is no change.
+			$now = null === $found ? $default : substr( $entries[ $found[0] ], strrpos( $entries[ $found[0] ], ':' ) + 1 );
+			if ( null !== $now && self::same_mat_value( trim( $now ), $mat['mat'], null !== $found && $found[1] ) ) {
+				continue;
+			}
+			$line    = $mat['key'] . ':' . $mat['mat'];
+			$changed = true;
+			if ( null === $found ) {
+				$entries[] = $line;
+			} else {
+				$entries[ $found[0] ] = $line;
+			}
+		}
+		if ( ! $changed ) {
+			return array(
+				'mat'    => $raw,
+				'reason' => '',
+			);
+		}
+		// The backend keeps a list of MAX_MAT_LENGTH in the centimetre form that the snippet
+		// sends, which is longer than the list as typed.
+		$list = implode( ', ', $entries );
+		if ( mb_strlen( $list ) > self::MAX_MAT_LENGTH || mb_strlen( self::cm_mat( $list ) ) > self::MAX_MAT_LENGTH ) {
+			return array(
+				'mat'    => $raw,
+				'reason' => 'mat_too_long',
+			);
+		}
+		return array(
+			'mat'    => $list,
+			'reason' => '',
+		);
+	}
+
+	/**
+	 * Whether two mat values give the same mat: two sizes, the second turned with $turned, or two
+	 * widths, in centimetres within 0.05 cm.
+	 *
+	 * @param string $a      A mat value, as stored.
+	 * @param string $b      A mat value, as typed for the size.
+	 * @param bool   $turned The stored value is the entry of the size turned.
+	 * @return bool
+	 */
+	private static function same_mat_value( $a, $b, $turned ) {
+		$size_a = self::read_mat_size( $a );
+		$size_b = self::read_mat_size( $b );
+		if ( $size_a || $size_b ) {
+			return $size_a && $size_b && self::same_mat_size( $size_a, $size_b, $turned );
+		}
+		$width_a = self::mat_length_cm( $a );
+		$width_b = self::mat_length_cm( $b );
+		return null !== $width_a && null !== $width_b && abs( $width_a - $width_b ) <= 0.05;
+	}
+
+	/**
+	 * Whether two sizes in centimetres are the same, within the 0.05 cm of `sameSize`.
+	 *
+	 * @param array{cmW: float, cmH: float} $a      A size.
+	 * @param array{cmW: float, cmH: float} $b      A size.
+	 * @param bool                          $turned Compare $b lying the other way.
+	 * @return bool
+	 */
+	private static function same_mat_size( array $a, array $b, $turned ) {
+		$w = $turned ? $b['cmH'] : $b['cmW'];
+		$h = $turned ? $b['cmW'] : $b['cmH'];
+		return abs( $a['cmW'] - $w ) <= 0.05 && abs( $a['cmH'] - $h ) <= 0.05;
+	}
+
+	/**
 	 * The mat list as the snippet takes it: every size and width in centimetres, with the unit
 	 * written out (`3cm,21cmx30cm:30cmx40cm`), or '' for no mat.
 	 *
@@ -372,7 +893,16 @@ class SeeOnWall_Product_Meta {
 	 * @return string
 	 */
 	public static function snippet_mat( $product ) {
-		$raw = self::mat( $product );
+		return self::cm_mat( self::mat( $product ) );
+	}
+
+	/**
+	 * A mat list as typed, in the form of {@see self::snippet_mat()}.
+	 *
+	 * @param string $raw Mat list in the store's unit.
+	 * @return string
+	 */
+	private static function cm_mat( $raw ) {
 		if ( '' === $raw ) {
 			return '';
 		}
@@ -501,7 +1031,7 @@ class SeeOnWall_Product_Meta {
 		if ( ! is_scalar( $value ) ) {
 			return array();
 		}
-		$value = str_replace( array( '×', 'X' ), array( 'x', 'x' ), (string) $value );
+		$value = (string) $value;
 
 		// A decimal comma splits the list into halves that cannot be put back together, and the
 		// half left behind looks like a valid size. Refuse the list rather than store a wrong one.
@@ -543,6 +1073,9 @@ class SeeOnWall_Product_Meta {
 	 * @return array|null With `cmW` and `cmH`.
 	 */
 	private static function read_mat_size( $entry ) {
+		if ( false !== strpos( $entry, '=' ) ) {
+			return null;
+		}
 		$parsed = '' === $entry ? null : SeeOnWall_Size_Parser::parse_entry( $entry, 'cm' );
 		if ( $parsed && '' !== $parsed['label'] ) {
 			return array(
@@ -565,7 +1098,11 @@ class SeeOnWall_Product_Meta {
 	 * @return array{w: float, h: float, cmW: float, cmH: float, written: string, label: string}|null
 	 */
 	private static function read_entry( $entry ) {
-		if ( '' === $entry ) {
+		// A label of the merchant (ADR 284) is kept as written. The rules below apply to the size.
+		list( $label, $entry ) = SeeOnWall_Size_Parser::split_label( $entry );
+		$entry                 = str_replace( array( '×', 'X' ), array( 'x', 'x' ), $entry );
+		// Only the first `=` ends the label. A second one is no size, as every other parser reads it.
+		if ( '' === $entry || false !== strpos( $entry, '=' ) ) {
 			return null;
 		}
 		$parsed = SeeOnWall_Size_Parser::parse_entry( $entry, 'cm' );
@@ -605,8 +1142,8 @@ class SeeOnWall_Product_Meta {
 			'h'       => (float) $h,
 			'cmW'     => (float) $cm_w,
 			'cmH'     => (float) $cm_h,
-			'written' => self::written_form( $entry, $w, $h ),
-			'label'   => $parsed['label'],
+			'written' => ( '' === $label ? '' : $label . '=' ) . self::written_form( $entry, $w, $h ),
+			'label'   => '' === $label ? $parsed['label'] : $label,
 		);
 	}
 

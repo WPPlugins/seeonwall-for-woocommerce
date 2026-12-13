@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite'
-import { wpAdminBundle } from './vite.shared'
+import { wpAdminBundle } from './vite.shared.ts'
 
 // The SeeOnWall tab on the WooCommerce product edit screen (ADR 208): `product-panel.js` +
 // `product-panel.css`, enqueued by class-seeonwall-product-panel.php. Its own IIFE because

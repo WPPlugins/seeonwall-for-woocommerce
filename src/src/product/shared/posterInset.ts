@@ -2,8 +2,6 @@
 // Copied from frontend-visualizer/src/utils/posterInset.ts
 // by shopify/scripts/sync-poster-inset.mjs. Edit the source and re-run
 // `npm run sync-inset` in shopify/.
-import type { CSSProperties } from 'react'
-
 /**
  * The sub-rectangle of a product image that holds the actual artwork, declared by the
  * merchant (ADR 092).
@@ -61,6 +59,98 @@ export function serializePosterInset(inset: PosterInset): string {
     .join(',')
 }
 
+/** The most pieces of a set: the most posters on one wall (ADR 292, ADR 297). */
+export const MAX_PIECES = 8
+
+/**
+ * The pieces of an inset (ADR 297): one rectangle for a single poster, or 2 to 8 rectangles
+ * joined by `;` for a set. The result is in reading order. Null when the value is absent or
+ * malformed, or when two rectangles overlap.
+ *
+ * [parsePosterInset] gives null for a set. Thus a reader that does not know sets shows the full
+ * image, as before sets. The backend has a copy (`PosterPieces.kt`). The tests of both copies
+ * and of the plugin read `shared/posterPieces.vectors.json`.
+ */
+export function parsePosterPieces(raw: string | null | undefined): PosterInset[] | null {
+  if (!raw) return null
+  const parts = raw.split(';')
+  if (parts.length > MAX_PIECES) return null
+  const pieces: PosterInset[] = []
+  for (const part of parts) {
+    const piece = parsePosterInset(part)
+    if (!piece) return null
+    pieces.push(piece)
+  }
+  for (let i = 0; i < pieces.length; i++) {
+    for (let j = i + 1; j < pieces.length; j++) {
+      if (overlaps(pieces[i], pieces[j])) return null
+    }
+  }
+  return readingOrder(pieces)
+}
+
+/** The canonical form of [pieces], in reading order. One piece gives [serializePosterInset]. */
+export function serializePosterPieces(pieces: PosterInset[]): string {
+  return readingOrder(pieces).map(serializePosterInset).join(';')
+}
+
+/** Touching edges are not an overlap. The margin absorbs the rounding to 4 decimals. */
+function overlaps(a: PosterInset, b: PosterInset): boolean {
+  const x = Math.min(a.left + a.width, b.left + b.width) - Math.max(a.left, b.left)
+  const y = Math.min(a.top + a.height, b.top + b.height) - Math.max(a.top, b.top)
+  return x > 0.0001 && y > 0.0001
+}
+
+/**
+ * The rows of [pieces], top to bottom, each left to right. A piece starts a new row when its
+ * centre is more than half the mean piece height below the centre of the first piece of the row.
+ */
+export function pieceRows(pieces: PosterInset[]): PosterInset[][] {
+  const meanHeight = pieces.reduce((sum, p) => sum + p.height, 0) / pieces.length
+  const centre = (p: PosterInset) => p.top + p.height / 2
+  const rows: PosterInset[][] = []
+  for (const piece of [...pieces].sort((a, b) => centre(a) - centre(b))) {
+    const row = rows[rows.length - 1]
+    if (row && centre(piece) - centre(row[0]) <= meanHeight / 2) row.push(piece)
+    else rows.push([piece])
+  }
+  return rows.map((row) => row.sort((a, b) => a.left - b.left))
+}
+
+function readingOrder(pieces: PosterInset[]): PosterInset[] {
+  return ([] as PosterInset[]).concat(...pieceRows(pieces))
+}
+
+/** How the pieces of a set hang (ADR 297 section 3). The rectangles give it; it is not stored. */
+export interface PiecesLayout {
+  kind: 'row' | 'col' | 'grid'
+  cols: number
+}
+
+/** One row is `row`, one piece in each row is `col`, else `grid` with the columns of the longest row. */
+export function piecesLayout(pieces: PosterInset[]): PiecesLayout {
+  if (pieces.length === 0) throw new Error('piecesLayout needs one or more pieces')
+  const rows = pieceRows(pieces)
+  if (rows.length === 1) return { kind: 'row', cols: pieces.length }
+  if (rows.every((row) => row.length === 1)) return { kind: 'col', cols: 1 }
+  return { kind: 'grid', cols: Math.max(...rows.map((row) => row.length)) }
+}
+
+/**
+ * The styles of [posterInsetImageStyle]. A React style prop takes them. They are written out
+ * here, not typed as React `CSSProperties`, because the snippet has no React and gets a copy of
+ * this file (ADR 354 decision 14).
+ */
+export interface PosterInsetImageStyle {
+  position: 'absolute'
+  width: string
+  height: string
+  left: string
+  top: string
+  right: 'auto'
+  bottom: 'auto'
+}
+
 /**
  * Inline styles that make the inset region fill its container.
  *
@@ -77,7 +167,7 @@ export function serializePosterInset(inset: PosterInset): string {
  * corner. `right`/`bottom` are cleared for the opposite reason: a stylesheet that does
  * set `inset: 0` would otherwise over-constrain the box.
  */
-export function posterInsetImageStyle(inset: PosterInset): CSSProperties {
+export function posterInsetImageStyle(inset: PosterInset): PosterInsetImageStyle {
   return {
     position: 'absolute',
     width: `${(10000 / inset.width).toFixed(4)}%`,
@@ -101,7 +191,7 @@ export function parsePosterFit(raw: string | null | undefined): PosterFit {
 }
 
 /** The largest distortion that `auto` accepts: 8% (ADR 276). */
-const AUTO_MAX_STRETCH = 1.08
+export const AUTO_MAX_STRETCH = 1.08
 
 /**
  * The inset that the renderers fill the artwork area with (ADR 260, ADR 276). The renderers
@@ -113,6 +203,9 @@ const AUTO_MAX_STRETCH = 1.08
  * - `auto`: a difference of up to 8% is stretched. The crop removes only the remainder. A second
  *   call gives the same inset, as for `cover`: bookmarks and history keep the fitted inset, and
  *   the page fits it again.
+ *
+ * The backend has a copy for the other posters of a downloaded preview (`PosterFit.kt`). The tests
+ * of both copies read `shared/posterFit.vectors.json`.
  *
  * @param imageAspect width / height of the full image, in pixels
  * @param sizeAspect width / height of the artwork area on the wall

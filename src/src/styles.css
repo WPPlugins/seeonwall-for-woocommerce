@@ -13,7 +13,17 @@
 
 #seeonwall-settings-root .seeonwall-usage progress {
   width: 160px;
+  max-width: 100%;
   vertical-align: middle;
+}
+
+/* "0 / 150" on a narrow screen went to two lines. */
+#seeonwall-settings-root .seeonwall-usage td:nth-child(2) {
+  white-space: nowrap;
+}
+
+#seeonwall-settings-root .seeonwall-usage + .description {
+  margin-top: 8px;
 }
 
 /* A counter at 80% of its limit or above. #d63638 is wp-admin's own warning red. */
@@ -56,13 +66,43 @@
   border-top: 1px solid #c3c4c7;
 }
 
-/* The disclosure summary stands in for a section heading, so it carries wp-admin's `.wrap h2`
-   metrics. Only the marker and the pointer are ours. */
-#seeonwall-settings-root details > summary {
+#seeonwall-settings-root summary {
   cursor: pointer;
+}
+
+/* The disclosure summary stands in for a section heading, so it carries wp-admin's `.wrap h2`
+   metrics. Only this disclosure: a warning in the product table and a fold of the wizard are
+   not headings. */
+#seeonwall-settings-root .seeonwall-fold > summary {
   margin: 1.5em 0 0;
   font-size: 1.3em;
   font-weight: 600;
+}
+
+/* A section after the disclosure gets the gap that the last row of a form table gives. */
+#seeonwall-settings-root .seeonwall-fold + h2 {
+  margin-top: 2em;
+}
+
+/* A section with no row label has no label column. Its content starts at the edge of the page,
+   as the sections around it do. A browser without :has() keeps the empty column. */
+#seeonwall-settings-root .form-table:not(:has(th:not(:empty))) th {
+  display: none;
+}
+
+#seeonwall-settings-root .form-table:not(:has(th:not(:empty))) td {
+  padding-left: 0;
+}
+
+/* wp-admin draws the arrow 8px to 24px from the right and pads only 24px, so the longest
+   option touches the arrow. */
+#seeonwall-settings-root select {
+  padding-right: 32px;
+}
+
+/* The placeholder says "No frame". WordPress's small-text is 50px and cuts it off. */
+#seeonwall-settings-root #seeonwall-frame-cm {
+  width: 10em;
 }
 
 /*
@@ -81,15 +121,11 @@
   margin: 0;
 }
 
-#seeonwall-settings-root .seeonwall-products__views {
-  margin: 12px 0 18px;
-  font-size: 16px;
-}
-
-#seeonwall-settings-root .seeonwall-products__views .current {
-  font-weight: 600;
-  color: #1d2327;
-  text-decoration: none;
+/* wp-admin floats .spinner to the far side of the line, away from its text. */
+#seeonwall-settings-root .seeonwall-loading .spinner {
+  float: none;
+  margin: 0 8px 0 0;
+  vertical-align: middle;
 }
 
 #seeonwall-settings-root .seeonwall-bulk-dimensions__filters,
@@ -113,7 +149,6 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 16px;
 }
 
 #seeonwall-settings-root .seeonwall-bulk-dimensions__filters input,
@@ -264,6 +299,18 @@
 #seeonwall-settings-root .seeonwall-products__table--fast .seeonwall-products__col-fast { width: 10%; }
 #seeonwall-settings-root .seeonwall-products__table--fast .seeonwall-products__col-button { width: 20%; }
 
+/* A value that only repeats the store default. It is grey, so the products set apart from the
+   store stand out. A quick-edit link turns blue again under the pointer and on focus. */
+#seeonwall-settings-root .seeonwall-products__default,
+#seeonwall-settings-root .seeonwall-products__table select.seeonwall-products__default {
+  color: #646970;
+}
+
+#seeonwall-settings-root .seeonwall-products__default.button-link:hover,
+#seeonwall-settings-root .seeonwall-products__default.button-link:focus {
+  color: #135e96;
+}
+
 #seeonwall-settings-root .seeonwall-products__table td {
   vertical-align: middle;
 }
@@ -285,23 +332,48 @@
 }
 
 #seeonwall-settings-root .seeonwall-products__thumb {
-  float: left;
   width: 40px;
   height: 40px;
-  margin-right: 10px;
-  border: 1px solid #dcdcde;
-  background: #fff;
+  border: 0;
+  background: none;
   display: flex;
   align-items: center;
   justify-content: center;
   overflow: hidden;
   padding: 0;
+}
+
+#seeonwall-settings-root button.seeonwall-products__thumb {
   cursor: pointer;
 }
 
-#seeonwall-settings-root .seeonwall-products__thumb img {
-  max-width: 100%;
-  max-height: 100%;
+/* The poster image as the preview cuts it, with no border (PosterThumb). */
+#seeonwall-settings-root .seeonwall-products__thumb-wrap {
+  position: relative;
+  float: left;
+  margin-right: 10px;
+}
+
+/* The larger copy beside the thumbnail. It shows after 200 ms, as a Polaris tooltip does. */
+#seeonwall-settings-root .seeonwall-products__thumb-preview {
+  position: absolute;
+  z-index: 100;
+  top: -8px;
+  left: 48px;
+  border: 1px solid #c3c4c7;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 100ms, visibility 0s 100ms;
+}
+
+#seeonwall-settings-root .seeonwall-products__thumb-wrap:hover .seeonwall-products__thumb-preview,
+#seeonwall-settings-root .seeonwall-products__thumb-wrap:focus-within .seeonwall-products__thumb-preview {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 100ms 200ms, visibility 0s 200ms;
 }
 
 #seeonwall-settings-root .seeonwall-products__thumb-empty {
@@ -339,8 +411,7 @@
   background: #00a32a;
 }
 
-#seeonwall-settings-root .seeonwall-status--no_image::before,
-#seeonwall-settings-root .seeonwall-status--no_size::before {
+#seeonwall-settings-root .seeonwall-status--no_image::before {
   background: #dba617;
 }
 
@@ -353,7 +424,14 @@
 }
 
 #seeonwall-settings-root .tablenav.bottom {
+  display: flow-root;
   height: auto;
+}
+
+/* On a phone wp-admin hides the separators of the row actions with `span { font-size: 0 }`.
+   The rule also reaches the icon inside a row action. */
+#seeonwall-settings-root .row-actions .dashicons {
+  font-size: 20px;
 }
 
 #seeonwall-settings-root .tablenav-pages .button {
@@ -565,9 +643,19 @@
 .seeonwall-prepare__box {
   position: absolute;
   box-sizing: border-box;
-  border: 2px solid #fff;
-  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.45);
+  border: 2px solid #2271b1;
+  outline: 1px solid #fff;
+  box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.6);
   pointer-events: none;
+}
+
+.seeonwall-prepare__result {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  color: #646970;
+  font-size: 18px;
 }
 
 .seeonwall-prepare__row fieldset {
@@ -582,4 +670,739 @@
   margin-right: 4px;
   border-radius: 50%;
   background: #2271b1;
+}
+
+/* The frame editor of the product tab, on the bulk page (ADR 282). One box on each line. */
+#seeonwall-settings-root .seeonwall-bulk-dimensions__frames .sow-frame-options {
+  margin: 12px 0;
+}
+
+#seeonwall-settings-root .seeonwall-bulk-dimensions__frames .sow-frame-options label {
+  display: block;
+  margin: 0 0 4px;
+}
+
+/* Setup wizard (ADR 320). The product page preview is the visual anchor; the rest is wp-admin. */
+.seeonwall-setup__badge {
+  display: inline-block;
+  margin: 8px 0 0;
+  padding: 2px 8px;
+  border: 1px solid #c3c4c7;
+  border-radius: 2px;
+  background: #fff;
+  font-weight: 600;
+}
+
+.seeonwall-setup .button + .button-link {
+  margin-left: 8px;
+}
+
+.seeonwall-setup__steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 24px;
+  margin: 16px 0 4px;
+  padding: 0;
+  list-style-position: inside;
+  color: #646970;
+}
+
+.seeonwall-setup__steps .is-current {
+  color: #1d2327;
+  font-weight: 600;
+}
+
+.seeonwall-setup h2:focus {
+  outline: none;
+}
+
+.seeonwall-setup__frame {
+  display: block;
+  width: 100%;
+  height: 70vh;
+  min-height: 420px;
+  border: 1px solid #c3c4c7;
+  background: #fff;
+}
+
+.seeonwall-setup__frame--offscreen {
+  position: absolute;
+  left: -10000px;
+  top: 0;
+  width: 1024px;
+  height: 768px;
+}
+
+.seeonwall-setup__look {
+  display: grid;
+  gap: 16px;
+}
+
+/* The controls sit in a row above the preview, so the product page in the frame keeps the
+   width of a desktop layout. */
+.seeonwall-setup__controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 40px;
+  align-items: flex-start;
+}
+
+/* wp-admin pads p.submit below too. Here "Finish later" comes next and belongs with the buttons. */
+.seeonwall-setup__footer {
+  padding-bottom: 0;
+  margin-bottom: 0;
+}
+
+.seeonwall-setup__look .seeonwall-setup__footer {
+  grid-column: 1 / -1;
+}
+
+.seeonwall-setup__controls fieldset {
+  margin: 0 0 16px;
+}
+
+.seeonwall-setup__controls legend {
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+
+.seeonwall-setup__position {
+  max-width: 420px;
+}
+
+.seeonwall-setup__position select {
+  display: block;
+  margin: 6px 0 4px;
+}
+
+.seeonwall-setup__preview {
+  position: relative;
+}
+
+.seeonwall-setup__updating {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.seeonwall-setup__updating-label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 20px;
+  background: #fff;
+  border: 1px solid #c3c4c7;
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+  font-size: 16px;
+  font-weight: 600;
+  color: #1d2327;
+}
+
+.seeonwall-setup__updating .spinner {
+  float: none;
+  margin: 0;
+}
+
+.seeonwall-setup__scope legend {
+  font-weight: 600;
+  margin-bottom: 6px;
+}
+
+.seeonwall-setup__scope .description {
+  margin: 0 0 10px 24px;
+}
+
+.seeonwall-setup__counts {
+  font-size: 14px;
+}
+
+.seeonwall-setup__attention {
+  margin: 16px 0;
+  padding: 4px 16px 8px;
+  border: 1px solid #c3c4c7;
+  border-left: 4px solid #dba617;
+  background: #fff;
+}
+
+.seeonwall-setup__attention h3 {
+  margin: 12px 0 4px;
+}
+
+.seeonwall-setup__groups li {
+  margin-bottom: 12px;
+}
+
+.seeonwall-setup__picker ul,
+.seeonwall-setup__search ul {
+  max-height: 320px;
+  overflow: auto;
+}
+
+/* The categories and tags of the targeted mode (ADR 361): the settings page and step 1 of setup. */
+.seeonwall-targeting {
+  margin: 8px 0 12px;
+}
+
+.seeonwall-targeting__list {
+  margin-bottom: 12px;
+}
+
+.seeonwall-targeting__list legend {
+  font-weight: 600;
+}
+
+.seeonwall-targeting__list ul {
+  max-height: 240px;
+  overflow: auto;
+  margin: 6px 0;
+  padding: 4px 8px;
+  border: 1px solid #c3c4c7;
+  background: #fff;
+}
+
+.seeonwall-targeting__count {
+  color: #646970;
+}
+
+.seeonwall-targeting__error {
+  color: #d63638;
+}
+
+.seeonwall-setup__picker img {
+  vertical-align: middle;
+  object-fit: cover;
+}
+
+/* One card for each feature: step 4 of setup and the Settings tab. A card with the feature on
+   gets the wp-admin accent. */
+.seeonwall-features {
+  display: grid;
+  /* Not more than 3 columns. A 4th column stays empty, and the wide card goes into it. */
+  grid-template-columns: repeat(auto-fill, minmax(max(320px, calc((100% - 32px) / 3)), 1fr));
+  gap: 16px;
+  margin: 16px 0;
+}
+
+.seeonwall-feature {
+  padding: 4px 20px 8px;
+  border: 1px solid #c3c4c7;
+  border-top: 4px solid #c3c4c7;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 1px 1px rgba(0, 0, 0, 0.04);
+}
+
+.seeonwall-feature.is-on {
+  border-top-color: #2271b1;
+}
+
+.seeonwall-feature--wide {
+  grid-column: 1 / -1;
+}
+
+/* The room of the first screen (ADR 422): a grid of tiles, each a radio button. */
+.seeonwall-rooms {
+  margin: 0 0 12px;
+}
+
+.seeonwall-rooms__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.seeonwall-rooms__tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid #c3c4c7;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.seeonwall-rooms__tile.is-selected {
+  border-color: #2271b1;
+  box-shadow: 0 0 0 1px #2271b1;
+}
+
+.seeonwall-rooms__tile:has(input:focus-visible) {
+  outline: 2px solid #2271b1;
+  outline-offset: 2px;
+}
+
+/* The radio stays in the tab order and the accessibility tree. The tile shows the choice. */
+.seeonwall-rooms__tile input[type='radio'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.seeonwall-rooms__thumb,
+.seeonwall-rooms__auto {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 2px;
+  object-fit: cover;
+  background: #f0f0f1;
+}
+
+.seeonwall-rooms__auto {
+  display: grid;
+  place-items: center;
+  font-size: 24px;
+  color: #8c8f94;
+}
+
+.seeonwall-rooms__auto::before {
+  content: '★';
+}
+
+.seeonwall-rooms__media {
+  position: relative;
+  display: block;
+}
+
+/* A room where the shopper can change the wall colour (ADR 413). */
+.seeonwall-rooms__swatch {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 14px;
+  height: 14px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.15);
+  background: conic-gradient(#e0b8a0, #c9d6b8, #a9c3d9, #d6c3e0, #e0b8a0);
+}
+
+.seeonwall-feature h2,
+.seeonwall-feature h3 {
+  margin: 12px 0 8px;
+}
+
+/* A second setting in the same card. */
+.seeonwall-feature__field {
+  margin-top: 16px;
+  border-top: 1px solid #f0f0f1;
+}
+
+/* The help text of each AR mode goes under its label, not under the radio. */
+.seeonwall-feature fieldset .description {
+  display: block;
+  margin-left: 24px;
+}
+
+.seeonwall-setup summary {
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.seeonwall-setup__error {
+  color: #d63638;
+}
+
+
+
+/* The views of a tab (ADR 323). wp-admin floats `.subsubsub`, so the nav holds its own height. */
+.seeonwall-subnav {
+  overflow: hidden;
+  margin: 4px 0 12px;
+}
+
+.seeonwall-subnav .subsubsub {
+  float: none;
+  margin: 0;
+}
+
+/* The Button tab's product page preview, above the button settings. */
+.seeonwall-button-page-preview__switch {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 16px 0 0;
+}
+
+.seeonwall-button-page-preview__switch > span:first-child {
+  font-weight: 600;
+}
+
+.seeonwall-button-page-preview {
+  margin: 8px 0;
+}
+
+/* Holds the place of the product page while it is looked up, so the form below moves once. */
+.seeonwall-button-page-preview__loading {
+  display: flex;
+  align-items: center;
+  min-height: 480px;
+  margin: 8px 0;
+}
+
+.seeonwall-button-page-preview .seeonwall-setup__frame:not(.seeonwall-setup__frame--offscreen) {
+  height: 480px;
+  min-height: 0;
+}
+
+.seeonwall-dashboard-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Preview fixes (ADR 333): the image with the suggested artwork area drawn on it. */
+#seeonwall-settings-root .seeonwall-fixes__col-image {
+  width: 112px;
+}
+
+#seeonwall-settings-root .seeonwall-fixes__thumb {
+  position: relative;
+  width: 96px;
+  line-height: 0;
+  overflow: hidden;
+}
+
+#seeonwall-settings-root .seeonwall-fixes__thumb img {
+  width: 100%;
+  height: auto;
+}
+
+#seeonwall-settings-root .seeonwall-fixes__area {
+  position: absolute;
+  border: 2px solid #00a32a;
+  box-shadow: 0 0 0 999px rgba(0, 0, 0, 0.35);
+}
+
+#seeonwall-settings-root .seeonwall-fixes__thumb-wrap {
+  position: relative;
+  width: 96px;
+}
+
+/* The image before and after the cut, below the thumbnail. It shows as the hover of the product tables does. */
+#seeonwall-settings-root .seeonwall-fixes__compare {
+  position: absolute;
+  z-index: 100;
+  top: calc(100% + 8px);
+  left: 0;
+  display: flex;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid #c3c4c7;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 100ms, visibility 0s 100ms;
+}
+
+#seeonwall-settings-root .seeonwall-fixes__thumb-wrap:hover .seeonwall-fixes__compare {
+  visibility: visible;
+  opacity: 1;
+  transition: opacity 100ms 200ms, visibility 0s 200ms;
+}
+
+#seeonwall-settings-root .seeonwall-fixes__compare strong {
+  display: block;
+  margin-bottom: 6px;
+  line-height: 1.4;
+}
+
+#seeonwall-settings-root .seeonwall-fixes__compare > div > img {
+  display: block;
+  width: 240px;
+  height: auto;
+}
+
+#seeonwall-settings-root .seeonwall-fixes__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+/* The Overview tab: a column of white cards in wp-admin's own palette. */
+#seeonwall-settings-root .seeonwall-overview {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+#seeonwall-settings-root .seeonwall-overview .notice {
+  margin: 0;
+}
+
+#seeonwall-settings-root .seeonwall-overview__card {
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 16px 20px;
+  border: 1px solid #c3c4c7;
+  border-radius: 4px;
+  background: #fff;
+  color: #3c434a;
+}
+
+#seeonwall-settings-root .seeonwall-overview__card h2 {
+  margin: 0 0 10px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1d2327;
+}
+
+#seeonwall-settings-root .seeonwall-overview__card p,
+#seeonwall-settings-root .seeonwall-overview__card ul {
+  margin: 0;
+}
+
+#seeonwall-settings-root .seeonwall-overview__card ul {
+  padding: 0;
+  list-style: none;
+}
+
+#seeonwall-settings-root .seeonwall-overview__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+#seeonwall-settings-root .seeonwall-overview__status {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 24px;
+}
+
+#seeonwall-settings-root .seeonwall-overview__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#seeonwall-settings-root .seeonwall-overview__eyebrow {
+  margin-bottom: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #646970;
+}
+
+#seeonwall-settings-root .seeonwall-overview__status h2 {
+  margin: 0;
+  font-size: 22px;
+  line-height: 1.3;
+}
+
+#seeonwall-settings-root .seeonwall-overview__bar {
+  display: flex;
+  gap: 2px;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 6px;
+}
+
+#seeonwall-settings-root .seeonwall-overview__bar > span {
+  flex: 0 1 0;
+  min-width: 4px;
+}
+
+#seeonwall-settings-root .seeonwall-overview__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 28px;
+}
+
+#seeonwall-settings-root .seeonwall-overview__legend a {
+  text-decoration: none;
+}
+
+#seeonwall-settings-root .seeonwall-overview__legend a span:last-child {
+  text-decoration: underline;
+}
+
+#seeonwall-settings-root .seeonwall-overview__legend strong {
+  margin-left: 7px;
+  color: #1d2327;
+}
+
+#seeonwall-settings-root .seeonwall-dot {
+  display: inline-block;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+#seeonwall-settings-root .seeonwall-dot--live { background: #00a32a; }
+#seeonwall-settings-root .seeonwall-dot--disabled { background: #8c8f94; }
+#seeonwall-settings-root .seeonwall-dot--not_opted_in,
+#seeonwall-settings-root .seeonwall-dot--not_targeted { background: #c3c4c7; }
+#seeonwall-settings-root .seeonwall-dot--no_image { background: #dba617; }
+#seeonwall-settings-root .seeonwall-dot--not_connected { background: #d63638; }
+
+/* At most three columns. A tile alone keeps the width of one column. */
+#seeonwall-settings-root .seeonwall-overview__tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(max(240px, calc((100% - 32px) / 3)), 1fr));
+  gap: 16px;
+}
+
+#seeonwall-settings-root .seeonwall-overview__tile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+#seeonwall-settings-root .seeonwall-overview__tile h2 {
+  margin: 0;
+  font-size: 13px;
+  color: #646970;
+}
+
+#seeonwall-settings-root .seeonwall-overview__tile p {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 6px;
+}
+
+#seeonwall-settings-root .seeonwall-overview__big {
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.2;
+  color: #1d2327;
+}
+
+#seeonwall-settings-root .seeonwall-overview__big.seeonwall-near {
+  color: #d63638;
+}
+
+#seeonwall-settings-root .seeonwall-overview__tile progress {
+  width: 100%;
+  height: 6px;
+  border: 0;
+  border-radius: 3px;
+  background: #dcdcde;
+  color: #2271b1;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#seeonwall-settings-root .seeonwall-overview__tile progress::-webkit-progress-bar {
+  border-radius: 3px;
+  background: #dcdcde;
+}
+
+#seeonwall-settings-root .seeonwall-overview__tile progress::-webkit-progress-value {
+  border-radius: 3px;
+  background: #2271b1;
+}
+
+#seeonwall-settings-root .seeonwall-overview__tile progress::-moz-progress-bar {
+  border-radius: 3px;
+  background: #2271b1;
+}
+
+#seeonwall-settings-root .seeonwall-overview__tile progress.seeonwall-near::-webkit-progress-value {
+  background: #d63638;
+}
+
+#seeonwall-settings-root .seeonwall-overview__tile progress.seeonwall-near::-moz-progress-bar {
+  background: #d63638;
+}
+
+#seeonwall-settings-root .seeonwall-overview__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+
+#seeonwall-settings-root .seeonwall-overview__attention {
+  flex: 2 1 420px;
+  padding-bottom: 6px;
+}
+
+#seeonwall-settings-root .seeonwall-overview__side {
+  flex: 1 1 260px;
+}
+
+#seeonwall-settings-root .seeonwall-overview__attention li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 0;
+  border-top: 1px solid #f0f0f1;
+}
+
+#seeonwall-settings-root .seeonwall-overview__attention li > div {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+#seeonwall-settings-root .seeonwall-overview__attention strong {
+  color: #1d2327;
+}
+
+#seeonwall-settings-root .seeonwall-overview__features li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding: 8px 0;
+  border-top: 1px solid #f0f0f1;
+}
+
+#seeonwall-settings-root .seeonwall-overview__features .description {
+  margin-left: auto;
+}
+
+/* No feature loaded, so the list has no row: the card is hidden. A browser without :has() keeps the heading. */
+#seeonwall-settings-root .seeonwall-overview__side:has(> .seeonwall-overview__features:empty) {
+  display: none;
+}
+
+/* A small lamp with a ring, so a light reads as a light and not as a bullet. */
+#seeonwall-settings-root .seeonwall-light {
+  flex: none;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #dcdcde;
+}
+
+#seeonwall-settings-root .seeonwall-light--green { background: #00a32a; box-shadow: 0 0 0 3px rgba(0, 163, 42, 0.18); }
+#seeonwall-settings-root .seeonwall-light--yellow { background: #dba617; box-shadow: 0 0 0 3px rgba(219, 166, 23, 0.22); }
+#seeonwall-settings-root .seeonwall-light--red { background: #d63638; box-shadow: 0 0 0 3px rgba(214, 54, 56, 0.18); }
+
+#seeonwall-settings-root .seeonwall-overview__side > p + p {
+  margin-top: 10px;
+}
+
+#seeonwall-settings-root .seeonwall-overview__review {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 20px;
+}
+
+#seeonwall-settings-root .seeonwall-overview__review > p {
+  flex: 1 1 320px;
 }

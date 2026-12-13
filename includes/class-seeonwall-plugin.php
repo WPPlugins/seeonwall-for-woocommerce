@@ -49,18 +49,24 @@ class SeeOnWall_Plugin {
 		SeeOnWall_Settings::init();
 		SeeOnWall_Account_Api::init();
 		SeeOnWall_Button_Settings::init();
+		SeeOnWall_Preview::init();
 		SeeOnWall_Frame_Presets::init();
 		SeeOnWall_Product_Status::init();
 		SeeOnWall_Storefront::init();
 		SeeOnWall_Catalogue_Preview::init();
+		SeeOnWall_Catalogue_Api::init();
 		SeeOnWall_Product_Panel::init();
 		SeeOnWall_Product_List::init();
 		SeeOnWall_Product_CSV::init();
 		SeeOnWall_Dimension_Presets::init();
 		SeeOnWall_Products_Api::init();
+		SeeOnWall_Setup::init();
 		SeeOnWall_Catalogue_Prep_Api::init();
+		SeeOnWall_Inset_Checks_Api::init();
+		SeeOnWall_Size_Reading_Api::init();
 		SeeOnWall_Block::init();
 		SeeOnWall_Elementor::init();
 		SeeOnWall_Privacy::init();
+		SeeOnWall_Order_Analytics::init();
 	}
 }

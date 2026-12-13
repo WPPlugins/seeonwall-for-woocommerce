@@ -18,6 +18,9 @@ class SeeOnWall_Button_Settings {
 
 	const OPTION_KEY = 'seeonwall_button_settings';
 
+	/** Set once the attachment default of an install is decided (ADR 304). */
+	const ATTACHMENT_DEFAULT_KEY = 'seeonwall_attachment_default_decided';
+
 	/**
 	 * Where the storefront button goes, as a WooCommerce action and a priority (ADR 199).
 	 *
@@ -52,11 +55,16 @@ class SeeOnWall_Button_Settings {
 
 	/**
 	 * Which products get the storefront button — see SeeOnWall_Storefront::is_eligible().
-	 * `all_with_dimensions`: every product with WooCommerce width/height set (previous, only
-	 * behaviour). `custom_field`: only products where the `seeonwall_preview_enabled` custom
-	 * field/meta is truthy.
+	 * `all_with_dimensions`: every product. The name is kept for stored settings; the plugin no
+	 * longer reads the WooCommerce width and height (ADR 303). `custom_field`: only products
+	 * where the `seeonwall_preview_enabled` custom field/meta is truthy. The default for a new
+	 * install (ADR 304). `targeted`: only products in `targetCategories` or their subcategories,
+	 * or with a tag in `targetTags` (ADR 361).
 	 */
-	const ATTACHMENT_MODES = array( 'all_with_dimensions', 'custom_field' );
+	const ATTACHMENT_MODES = array( 'all_with_dimensions', 'custom_field', 'targeted' );
+
+	/** The most categories, and the most tags, of the `targeted` mode. The same limit as on Shopify (ADR 259). */
+	const MAX_TARGET_TERMS = 100;
 
 	/**
 	 * Which image the button uses for the wall preview — see
@@ -66,6 +74,13 @@ class SeeOnWall_Button_Settings {
 	 * meta is used; the button doesn't render when it's missing.
 	 */
 	const IMAGE_SOURCES = array( 'first_image', 'custom_field' );
+
+	/**
+	 * Which product image the preview uses under `first_image` when the product has no image of
+	 * its own (ADR 335). `first`, `last`, `aspect`, or a 1-based position. The same values as
+	 * the Shopify rule (GalleryImageRule.kt, ADR 257). See SeeOnWall_Product_Status::pick_gallery_image().
+	 */
+	const GALLERY_IMAGE_PATTERN = '/^(first|last|aspect|[1-9][0-9]{0,2})$/';
 
 	/**
 	 * How the storefront button is styled (ADR 114). 'match' copies the shape and
@@ -83,26 +98,8 @@ class SeeOnWall_Button_Settings {
 	 */
 	const BUTTON_VARIANTS = array( 'solid', 'outline', 'glyph', 'icon' );
 
-	/**
-	 * Where the button gets the size of the print (ADR 185).
-	 *
-	 * `dimensions`: the width and the height of the product, or of its variations. This is
-	 * the only source the plugin had before, and it stays the default.
-	 * `page_field`: the size control that the shopper uses on the product page. A shop that
-	 * sells one artwork in several sizes through an add-on plugin keeps the sizes there and
-	 * not in the product record, so the product has no dimensions to read.
-	 *
-	 * The snippet does the reading, because the control is HTML and not product data. This
-	 * setting decides what the button tells it to read.
-	 */
-	/**
-	 * Where the button takes the print size from.
-	 *
-	 * 'page_field' reads the control and keeps the product's Dimensions for when it cannot be
-	 * read; 'page_field_only' does not (ADR 231). The difference matters to a shop whose
-	 * Dimensions measure what the print is posted in, where the fallback draws the tube.
-	 */
-	const SIZE_SOURCES = array( 'dimensions', 'page_field', 'page_field_only' );
+	/** The width of the button under the default style: the width of its label, or of its column. */
+	const BUTTON_WIDTHS = array( 'auto', 'full' );
 
 	/**
 	 * How the preview puts the image into a size of other proportions (ADR 260, ADR 276). 'auto'
@@ -151,12 +148,12 @@ class SeeOnWall_Button_Settings {
 	 * The languages a merchant can write their own button label in.
 	 *
 	 * The seven the merchant UI itself speaks, plus the seven the shopper-facing surfaces add
-	 * (ADRs 201, 214, 217, 262, 278). This is the plugin's counterpart to BUTTON_TEXT_LANGS in
+	 * (ADRs 201, 214, 217, 262, 278, 332). This is the plugin's counterpart to BUTTON_TEXT_LANGS in
 	 * integration-snippet/src/i18n.ts, and the one place a new language is added on this side:
 	 * the setting key is `text` + the code capitalised, and the attribute the storefront emits
 	 * is `data-button-text-` + the code.
 	 */
-	const TEXT_LANGS = array( 'en', 'pl', 'de', 'es', 'fr', 'it', 'pt', 'nl', 'sv', 'nb', 'da', 'fi', 'cs', 'sk' );
+	const TEXT_LANGS = array( 'en', 'pl', 'de', 'es', 'fr', 'it', 'pt', 'nl', 'sv', 'nb', 'da', 'fi', 'cs', 'sk', 'uk', 'ru' );
 
 	/**
 	 * The `textEn`-style settings key for a language code.
@@ -173,6 +170,56 @@ class SeeOnWall_Button_Settings {
 	 */
 	public static function init() {
 		add_action( 'rest_api_init', array( __CLASS__, 'register_routes' ) );
+		add_action( 'delete_term', array( __CLASS__, 'forget_term' ), 10, 3 );
+		self::keep_the_old_attachment_default();
+	}
+
+	/**
+	 * Remove a deleted category or tag from the chosen terms of the settings and of the setup
+	 * draft. Else it stays chosen with no check box, and matches no product (ADR 361).
+	 *
+	 * @param int    $term_id  The term.
+	 * @param int    $tt_id    The term taxonomy ID.
+	 * @param string $taxonomy The taxonomy.
+	 */
+	public static function forget_term( $term_id, $tt_id, $taxonomy ) {
+		$key = array(
+			'product_cat' => 'targetCategories',
+			'product_tag' => 'targetTags',
+		)[ $taxonomy ] ?? '';
+		if ( '' === $key ) {
+			return;
+		}
+		foreach ( array( self::OPTION_KEY, SeeOnWall_Setup::OPTION_KEY ) as $option ) {
+			$stored = get_option( $option );
+			if ( is_array( $stored ) && is_array( $stored[ $key ] ?? null ) && in_array( (int) $term_id, $stored[ $key ], true ) ) {
+				$stored[ $key ] = array_values( array_diff( $stored[ $key ], array( (int) $term_id ) ) );
+				update_option( $option, $stored, false );
+			}
+		}
+	}
+
+	/**
+	 * Keep "every product" for an install that used it before it stopped being the default.
+	 *
+	 * Runs one time. An install that is connected and has no stored attachment mode shows
+	 * buttons on every product now, and must not lose them on update. A new install is not connected
+	 * on its first request, so it gets the new default.
+	 *
+	 * The product index of the previous version can hold the `no_size` verdict that ADR 303
+	 * removed, so it is built again.
+	 */
+	private static function keep_the_old_attachment_default() {
+		if ( get_option( self::ATTACHMENT_DEFAULT_KEY ) ) {
+			return;
+		}
+		$stored = get_option( self::OPTION_KEY );
+		if ( ! isset( $stored['attachmentMode'] ) && SeeOnWall_Connect::is_connected() ) {
+			$stored = is_array( $stored ) ? $stored : array();
+			update_option( self::OPTION_KEY, array( 'attachmentMode' => 'all_with_dimensions' ) + $stored, false );
+		}
+		delete_transient( SeeOnWall_Products_Api::INDEX_TRANSIENT );
+		add_option( self::ATTACHMENT_DEFAULT_KEY, '1' );
 	}
 
 	/**
@@ -198,6 +245,50 @@ class SeeOnWall_Button_Settings {
 				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
 			)
 		);
+
+		register_rest_route(
+			'seeonwall/v1',
+			'/product-terms',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( __CLASS__, 'handle_terms' ),
+				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
+			)
+		);
+	}
+
+	/**
+	 * REST callback: GET the product categories and tags, for the `targeted` mode (ADR 361).
+	 *
+	 * @return WP_REST_Response
+	 */
+	public static function handle_terms() {
+		$list = function ( $taxonomy ) {
+			$terms = get_terms(
+				array(
+					'taxonomy'   => $taxonomy,
+					'hide_empty' => false,
+					'orderby'    => 'name',
+				)
+			);
+			$out   = array();
+			foreach ( is_array( $terms ) ? $terms : array() as $term ) {
+				$out[] = array(
+					'id'     => (int) $term->term_id,
+					'name'   => html_entity_decode( $term->name, ENT_QUOTES, 'UTF-8' ),
+					'parent' => (int) $term->parent,
+					'count'  => (int) $term->count,
+				);
+			}
+			return $out;
+		};
+		return new WP_REST_Response(
+			array(
+				'categories' => $list( 'product_cat' ),
+				'tags'       => $list( 'product_tag' ),
+			),
+			200
+		);
 	}
 
 	/**
@@ -214,10 +305,14 @@ class SeeOnWall_Button_Settings {
 
 		return $labels + array(
 			'position'              => 'after_add_to_cart',
-			'attachmentMode'        => 'all_with_dimensions',
+			// Only products the merchant switched on, so a new store chooses where the button
+			// shows (ADR 304).
+			'attachmentMode'        => 'custom_field',
+			// Term IDs, so that a renamed category or tag stays selected (ADR 361).
+			'targetCategories'      => array(),
+			'targetTags'            => array(),
 			'imageSource'           => 'first_image',
-			// The product record is where every existing install keeps its sizes (ADR 185).
-			'sizeSource'            => 'dimensions',
+			'galleryImage'          => 'first',
 			// Empty means "search the page". A selector is the answer for a shop where the
 			// search finds nothing, or more than one thing.
 			'sizeSelector'          => '',
@@ -226,6 +321,8 @@ class SeeOnWall_Button_Settings {
 			'buttonStyle'           => 'brand',
 			// 'solid' is the shape every existing install already shows (ADR 184).
 			'buttonVariant'         => 'solid',
+			// 'auto' is the width every existing install already shows.
+			'buttonWidth'           => 'auto',
 			'matchColors'           => false,
 			'bgColor'               => '',
 			'textColor'             => '',
@@ -237,6 +334,10 @@ class SeeOnWall_Button_Settings {
 			'cataloguePlacements'   => array(),
 			// The corner every Shopify shop had before it became a setting (ADR 186).
 			'catalogueIconPosition' => 'top_right',
+			// Off: the offers go out without a purchase URL, so the preview shows View product (ADR 326).
+			'previewCart'           => true,
+			// On: a daily Auto setup of new products, applied without review (ADR 352).
+			'autoSetup'             => false,
 		);
 	}
 
@@ -246,6 +347,16 @@ class SeeOnWall_Button_Settings {
 	 * @return array
 	 */
 	public static function get() {
+		return SeeOnWall_Preview::apply( self::saved() );
+	}
+
+	/**
+	 * The saved settings, without the look of a preview. For work that must not follow a draft,
+	 * such as the schedule of Auto setup.
+	 *
+	 * @return array
+	 */
+	public static function saved() {
 		$stored = get_option( self::OPTION_KEY, array() );
 		return wp_parse_args( is_array( $stored ) ? $stored : array(), self::defaults() );
 	}
@@ -278,7 +389,7 @@ class SeeOnWall_Button_Settings {
 	 * @param array $input Raw decoded JSON body.
 	 * @return array
 	 */
-	private static function sanitize( array $input ) {
+	public static function sanitize( array $input ) {
 		$defaults = self::defaults();
 
 		// `is_string` first: the REST route accepts any JSON body, and `array_key_exists`
@@ -294,10 +405,10 @@ class SeeOnWall_Button_Settings {
 		$choices = array(
 			'attachmentMode'        => self::ATTACHMENT_MODES,
 			'imageSource'           => self::IMAGE_SOURCES,
-			'sizeSource'            => self::SIZE_SOURCES,
 			'posterFit'             => self::POSTER_FITS,
 			'buttonStyle'           => self::BUTTON_STYLES,
 			'buttonVariant'         => self::BUTTON_VARIANTS,
+			'buttonWidth'           => self::BUTTON_WIDTHS,
 			'catalogueIconPosition' => self::CATALOGUE_ICON_POSITIONS,
 		);
 
@@ -317,12 +428,15 @@ class SeeOnWall_Button_Settings {
 		return $labels + array(
 			'position'              => $position,
 			'attachmentMode'        => $chosen['attachmentMode'],
+			'targetCategories'      => self::sanitize_terms( $input['targetCategories'] ?? array(), 'product_cat' ),
+			'targetTags'            => self::sanitize_terms( $input['targetTags'] ?? array(), 'product_tag' ),
 			'imageSource'           => $chosen['imageSource'],
-			'sizeSource'            => $chosen['sizeSource'],
+			'galleryImage'          => self::sanitize_gallery_image( $input['galleryImage'] ?? '' ),
 			'sizeSelector'          => self::sanitize_size_selector( $input['sizeSelector'] ?? '' ),
 			'posterFit'             => $chosen['posterFit'],
 			'buttonStyle'           => $chosen['buttonStyle'],
 			'buttonVariant'         => $chosen['buttonVariant'],
+			'buttonWidth'           => $chosen['buttonWidth'],
 			// Cast rather than trust: the SPA sends a real boolean, but the REST route
 			// accepts any JSON body and the storefront branches on this value.
 			'matchColors'           => ! empty( $input['matchColors'] ),
@@ -334,7 +448,53 @@ class SeeOnWall_Button_Settings {
 			'frameDefaultColor'     => self::sanitize_color( $input['frameDefaultColor'] ?? '' ),
 			'cataloguePlacements'   => self::sanitize_placements( $input['cataloguePlacements'] ?? array() ),
 			'catalogueIconPosition' => $chosen['catalogueIconPosition'],
+			// A save without the key keeps the default, so only an explicit false turns the cart off.
+			'previewCart'           => ! isset( $input['previewCart'] ) || ! empty( $input['previewCart'] ),
+			'autoSetup'             => ! empty( $input['autoSetup'] ),
 		);
+	}
+
+	/**
+	 * The IDs of existing terms of the taxonomy, each once, at most MAX_TARGET_TERMS. The settings
+	 * page refuses a longer list, so the cut only applies to a request that does not come from it.
+	 * A page that was open when the merchant deleted a term still sends its ID, which must not
+	 * come back as a choice that matches nothing (ADR 361).
+	 *
+	 * @param mixed  $value    Raw list.
+	 * @param string $taxonomy `product_cat` or `product_tag`.
+	 * @return int[]
+	 */
+	public static function sanitize_terms( $value, $taxonomy ) {
+		$ids = array_slice( self::ids( $value ), 0, self::MAX_TARGET_TERMS );
+		// term_exists() reads the table, with no language filter of Polylang or WPML.
+		return array_values(
+			array_filter(
+				$ids,
+				function ( $id ) use ( $taxonomy ) {
+					return (bool) term_exists( $id, $taxonomy );
+				}
+			)
+		);
+	}
+
+	/**
+	 * Positive IDs, each once. A value that is not a positive integer is removed, also a negative
+	 * one, which `absint` would make a different ID.
+	 *
+	 * @param mixed $value Raw list.
+	 * @return int[]
+	 */
+	public static function ids( $value ) {
+		if ( ! is_array( $value ) ) {
+			return array();
+		}
+		$ids = array_filter(
+			array_map( 'intval', array_filter( $value, 'is_scalar' ) ),
+			function ( $id ) {
+				return $id > 0;
+			}
+		);
+		return array_values( array_unique( $ids ) );
 	}
 
 	/**
@@ -359,6 +519,17 @@ class SeeOnWall_Button_Settings {
 			}
 		}
 		return $placements;
+	}
+
+	/**
+	 * A gallery rule, or `first` for a value that is not one. Position 1 is `first`.
+	 *
+	 * @param mixed $value Raw rule.
+	 * @return string
+	 */
+	private static function sanitize_gallery_image( $value ) {
+		$value = is_scalar( $value ) ? strtolower( trim( (string) $value ) ) : '';
+		return preg_match( self::GALLERY_IMAGE_PATTERN, $value ) && '1' !== $value ? $value : 'first';
 	}
 
 	/**
@@ -448,12 +619,13 @@ class SeeOnWall_Button_Settings {
 	}
 
 	/**
-	 * Validate an artwork inset as four "left,top,width,height" percentages (ADR 092).
+	 * Validate an artwork inset (ADR 092): four "left,top,width,height" percentages, or for a set
+	 * 2 to 8 of them joined by ";" that do not overlap (ADR 297).
 	 *
-	 * Mirrors PosterInset.parse on the backend and parsePosterInset in the visualizer, so
+	 * Mirrors PosterPieces.parse on the backend and parsePosterPieces in the visualizer, so
 	 * a value this accepts is a value they will honour. Anything else resolves to "unset"
 	 * rather than an error: a typo here must degrade to the uncropped rendering, not break
-	 * the merchant's product page.
+	 * the merchant's product page. The order of the pieces is kept; the readers sort them.
 	 *
 	 * Public because the per-product field in {@see SeeOnWall_Product_Meta::set_inset()} stores the
 	 * same shape and must accept exactly the same values.
@@ -466,9 +638,47 @@ class SeeOnWall_Button_Settings {
 		if ( '' === $value ) {
 			return '';
 		}
+		$parts = explode( ';', $value );
+		if ( count( $parts ) > 8 ) {
+			return '';
+		}
+		$rects = array();
+		foreach ( $parts as $part ) {
+			$rect = self::inset_rect( $part );
+			if ( null === $rect ) {
+				return '';
+			}
+			foreach ( $rects as $other ) {
+				// Touching edges are not an overlap. The margin absorbs the rounding to 4 decimals.
+				$x = min( $rect[0] + $rect[2], $other[0] + $other[2] ) - max( $rect[0], $other[0] );
+				$y = min( $rect[1] + $rect[3], $other[1] + $other[3] ) - max( $rect[1], $other[1] );
+				if ( $x > 0.0001 && $y > 0.0001 ) {
+					return '';
+				}
+			}
+			$rects[] = $rect;
+		}
+		return implode(
+			';',
+			array_map(
+				function ( $rect ) {
+					return implode( ',', $rect );
+				},
+				$rects
+			)
+		);
+	}
+
+	/**
+	 * One "left,top,width,height" rectangle of an inset, or null when it is malformed.
+	 *
+	 * @param string $value One rectangle.
+	 * @return float[]|null
+	 */
+	private static function inset_rect( $value ) {
 		$parts = explode( ',', $value );
 		if ( count( $parts ) !== 4 ) {
-			return '';
+			return null;
 		}
 		$nums = array();
 		foreach ( $parts as $part ) {
@@ -477,19 +687,19 @@ class SeeOnWall_Button_Settings {
 			// parsePosterInset in the visualizer. `is_numeric` would also accept "1e2",
 			// which those two reject — and a value this stores is one they must honour.
 			if ( ! preg_match( '/^-?(?:\d+(?:\.\d+)?|\.\d+)$/', $part ) ) {
-				return '';
+				return null;
 			}
 			$nums[] = (float) $part;
 		}
 		list( $left, $top, $width, $height ) = $nums;
 		if ( $left < 0 || $top < 0 || $width <= 0 || $height <= 0 ) {
-			return '';
+			return null;
 		}
 		// Tolerance absorbs a merchant rounding 33.333333 to 33.3333 four times over.
 		if ( $left + $width > 100.0001 || $top + $height > 100.0001 ) {
-			return '';
+			return null;
 		}
-		return implode( ',', $nums );
+		return $nums;
 	}
 
 	/**

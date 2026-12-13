@@ -4,6 +4,7 @@ import {
   ApiError,
   analyseProduct,
   applyPreparedProducts,
+  bulkProductPreview,
   cancelCataloguePrepJob,
   createCataloguePrepJob,
   decideCataloguePrepItems,
@@ -17,9 +18,11 @@ import type { CataloguePrepItem, CataloguePrepJob, CataloguePrepQuota } from '..
 import { parsePosterInset, serializePosterInset, type PosterInset } from '../product/shared/posterInset'
 import type { DisplayUnit } from '../product/format'
 import { InsetEditor } from '../product/InsetEditor'
+import { ErrorNotice, Loading, Notice, PaginationLinks } from '../ui'
 import '../product/product.css'
+import { CroppedImage } from './CroppedImage'
 
-/** The largest request the apply route takes. */
+/** The largest request the apply route and the bulk preview route take. */
 const CHUNK = 100
 const POLL_MS = 3000
 /** The review page sizes the merchant can choose, and the one the review starts with. */
@@ -83,6 +86,13 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
   const [phase, setPhase] = useState<Phase>('loading')
   const [message, setMessage] = useState('')
   const [quota, setQuota] = useState<CataloguePrepQuota | null>(null)
+  // Starts from the choice of the latest job of the shop. A single analysis uses that choice on the backend.
+  const [keepMat, setKeepMat] = useState(false)
+  // Opt-in and targeted modes show no button on some products, so the review can turn on what it
+  // approves. The server skips a product that has the button from its categories or tags.
+  const mode = window.seeonwallSettings?.attachmentMode
+  const optIn = mode === 'custom_field' || mode === 'targeted'
+  const [turnOnApproved, setTurnOnApproved] = useState(false)
   const [job, setJob] = useState<CataloguePrepJob | null>(null)
   const [items, setItems] = useState<CataloguePrepItem[]>([])
   const [notAnalysed, setNotAnalysed] = useState(0)
@@ -94,7 +104,7 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
   const [choices, setChoices] = useState<Record<string, Choice>>({})
   const [insets, setInsets] = useState<Record<string, PosterInset>>({})
   const [adjusting, setAdjusting] = useState<string | null>(null)
-  const [result, setResult] = useState<{ changed: number; stale: CataloguePrepItem[] }>({ changed: 0, stale: [] })
+  const [result, setResult] = useState<{ changed: number; switched: number; stale: CataloguePrepItem[]; turnOnFailed: boolean }>({ changed: 0, switched: 0, stale: [], turnOnFailed: false })
   const dialogRef = useRef<HTMLDivElement>(null)
   const closed = useRef(false)
 
@@ -154,6 +164,7 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
       const [nextQuota, nextLatest] = await Promise.all([getCataloguePrepQuota(), getLatestCataloguePrepJob()])
       if (cancelled) return
       setQuota(nextQuota)
+      setKeepMat(nextQuota.keepMat)
       if (nextLatest?.state === 'running') {
         setJob(nextLatest)
         setPhase('running')
@@ -190,7 +201,7 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
   async function startJob() {
     setPhase('loading')
     try {
-      const { jobId } = await createCataloguePrepJob('productIds' in target ? { productIds: target.productIds } : { all: true })
+      const { jobId } = await createCataloguePrepJob('productIds' in target ? { productIds: target.productIds } : { all: true }, keepMat)
       setJob(await getCataloguePrepJob(jobId))
       setPhase('running')
     } catch (error) {
@@ -227,7 +238,7 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
       imageId: Number(item.imageRef),
       inset: insets[item.id] ? serializePosterInset(insets[item.id]) : item.kind === 'croppable' && item.inset ? item.inset : '',
     }))
-    const sum = { changed: 0, stale: [] as CataloguePrepItem[] }
+    const sum = { changed: 0, switched: 0, stale: [] as CataloguePrepItem[], turnOnFailed: false }
     const skippedIds = new Set<string>()
     try {
       for (let i = 0; i < writes.length; i += CHUNK) {
@@ -243,6 +254,18 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
           await decideCataloguePrepItems(list.slice(i, i + CHUNK).map((item) => item.id), decision)
         }
       }
+      // After the decisions, so a failure here does not open the results again. Only products
+      // that follow the store setting: a product the merchant switched off stays off (ADR 311).
+      if (optIn && turnOnApproved) {
+        try {
+          const ids = written.map((item) => Number(item.productRef))
+          for (let i = 0; i < ids.length; i += CHUNK) {
+            sum.switched += (await bulkProductPreview(ids.slice(i, i + CHUNK), 'yes', { onlyUnset: true })).changed
+          }
+        } catch {
+          sum.turnOnFailed = true
+        }
+      }
       setResult(sum)
       setPhase('done')
     } catch {
@@ -250,7 +273,8 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
       setMessage(t('products.prepare.saveFailed', { n: sum.changed }))
       setPhase('error')
     }
-    if (sum.changed > 0) onApplied()
+    // A product switched on changes the list too, also when its image was set before.
+    if (sum.changed > 0 || sum.switched > 0) onApplied()
   }
 
   const choose = (id: string, choice: Choice | undefined) => setChoices((current) => {
@@ -299,14 +323,25 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
         </div>
         <div className="seeonwall-quick-edit__body">
           <p>{t('products.prepare.intro')}</p>
-          {phase === 'loading' && <p role="status"><span className="spinner is-active" aria-hidden="true" />{t('common.loading')}</p>}
+          {phase === 'loading' && <Loading />}
           {phase === 'confirm' && quota && (
             <>
               <p>{t('products.prepare.count', { n: count })}</p>
               <p>{t(quota.trial ? 'products.prepare.quotaTrial' : 'products.prepare.quotaMonth', { remaining: quota.remaining, limit: quota.limit })}</p>
               <p className="description">{t('products.prepare.templateHelp')}</p>
-              {count === 0 && !noQuota && <div className="notice notice-info inline"><p>{t('products.prepare.nothing')}</p></div>}
-              {noQuota && <div className="notice notice-warning inline"><p>{t('products.prepare.quotaExceeded')}</p></div>}
+              <p>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={keepMat}
+                    onChange={(e) => setKeepMat(e.target.checked)}
+                  />{' '}
+                  {t('products.prepare.keepMat')}
+                </label>
+              </p>
+              <p className="description">{t('products.prepare.keepMatHelp')}</p>
+              {count === 0 && !noQuota && <Notice kind="info"><p>{t('products.prepare.nothing')}</p></Notice>}
+              {noQuota && <Notice kind="warning"><p>{t('products.prepare.quotaExceeded')}</p></Notice>}
             </>
           )}
           {phase === 'running' && (
@@ -315,7 +350,7 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
                 <span className="spinner is-active" aria-hidden="true" />
                 {job ? t('products.prepare.running', { done: job.total - job.pending, total: job.total }) : t('products.prepare.analysing')}
               </p>
-              {job?.waitsUntil && <p className="notice notice-info inline">{t('products.prepare.dailyLimitWaiting', { time: localTime(new Date(job.waitsUntil)) })}</p>}
+              {job?.waitsUntil && <Notice kind="info"><p>{t('products.prepare.dailyLimitWaiting', { time: localTime(new Date(job.waitsUntil)) })}</p></Notice>}
               {job && <p className="description">{t('products.prepare.runningHint')}</p>}
             </>
           )}
@@ -324,6 +359,21 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
               {notAnalysed > 0 && <p className="description">{t('products.prepare.notAnalysed', { n: notAnalysed })}</p>}
               {quotaSkipped > 0 && <p className="description">{t('products.prepare.quotaSkipped', { n: quotaSkipped })}</p>}
               {items.length === 0 && <p>{t('products.prepare.nothingToReview')}</p>}
+              {optIn && items.some(usable) && (
+                <>
+                  <p>
+                    <label>
+                      <input
+                        type="checkbox"
+                        checked={turnOnApproved}
+                        onChange={(e) => setTurnOnApproved(e.target.checked)}
+                      />{' '}
+                      {t('products.prepare.turnOnApproved')}
+                    </label>
+                  </p>
+                  <p className="description">{t(mode === 'targeted' ? 'products.prepare.turnOnApprovedTargetedHelp' : 'products.prepare.turnOnApprovedHelp')}</p>
+                </>
+              )}
               <div ref={listTop} />
               {items.length > 0 && (
                 <ul className="seeonwall-prepare__list">
@@ -351,18 +401,7 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
                         {PAGE_SIZES.map((size) => <option key={size} value={size}>{size}</option>)}
                       </select>
                     </label>{' '}
-                    {pages > 1 && (
-                      <span className="pagination-links">
-                        {/* aria-disabled, not disabled: a disabled button loses focus, and focus would leave the dialog. */}
-                        <button type="button" className={`button${page <= 1 ? ' disabled' : ''}`} aria-disabled={page <= 1} onClick={() => { if (page > 1) goToPage(page - 1) }} aria-label={t('products.prevPage')}>
-                          ‹
-                        </button>
-                        <span className="paging-input"> {t('products.pageOf', { page, pages })} </span>
-                        <button type="button" className={`button${page >= pages ? ' disabled' : ''}`} aria-disabled={page >= pages} onClick={() => { if (page < pages) goToPage(page + 1) }} aria-label={t('products.nextPage')}>
-                          ›
-                        </button>
-                      </span>
-                    )}
+                    <PaginationLinks page={page} pages={pages} onPage={goToPage} />
                   </div>
                 </div>
               )}
@@ -370,7 +409,7 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
           )}
           {phase === 'applying' && <p role="status"><span className="spinner is-active" aria-hidden="true" />{t('common.saving')}</p>}
           {phase === 'done' && (
-            <div className="notice notice-success inline">
+            <Notice kind="success">
               <p role="status">
                 {t('products.prepare.changed', { n: result.changed })}
                 {result.stale.length > 0 && <> {t('products.prepare.skipped', { n: result.stale.length })}</>}
@@ -380,9 +419,10 @@ export function CataloguePrepDialog({ target, unit, onClose, onApplied }: {
                   {result.stale.map((item) => <li key={item.id}>{item.title}</li>)}
                 </ul>
               )}
-            </div>
+              {result.turnOnFailed && <p role="alert">{t('products.prepare.turnOnFailed')}</p>}
+            </Notice>
           )}
-          {phase === 'error' && <div className="notice notice-error inline"><p role="alert">{message}</p></div>}
+          {phase === 'error' && <ErrorNotice>{message}</ErrorNotice>}
         </div>
         <div className="seeonwall-quick-edit__footer">
           <button type="button" className="button" disabled={phase === 'applying'} onClick={onClose}>{t('common.close')}</button>
@@ -424,6 +464,7 @@ function ReviewRow({ item, unit, choice, inset, adjusting, onChoose, onAdjust, o
   const { t } = useTranslation()
   const box = inset ?? parsePosterInset(item.inset)
   const name = `seeonwall-prepare-${item.id}`
+  const [resultBroken, setResultBroken] = useState(false)
   return (
     <li>
       <div className="seeonwall-prepare__row">
@@ -433,11 +474,19 @@ function ReviewRow({ item, unit, choice, inset, adjusting, onChoose, onAdjust, o
             {box && <span className="seeonwall-prepare__box" style={{ left: `${box.left}%`, top: `${box.top}%`, width: `${box.width}%`, height: `${box.height}%` }} />}
           </span>
         )}
+        {/* The artwork as the preview cuts it, so the merchant does not have to read the box. */}
+        {item.imageUrl && box && !resultBroken && (
+          <span className="seeonwall-prepare__result">
+            <span aria-hidden="true">→</span>
+            <CroppedImage src={item.imageUrl} inset={box} maxPx={120} onError={() => setResultBroken(true)} />
+          </span>
+        )}
         <div>
           <strong>{item.title}</strong>
           <div className="description">
             {t(`products.prepare.kind.${item.kind}`)}
             {item.matched && <> · {t('products.prepare.matched')}</>}
+            {item.keepMat && usable(item) && <> · {t('products.prepare.keptMat')}</>}
           </div>
           {usable(item) ? (
             <fieldset>

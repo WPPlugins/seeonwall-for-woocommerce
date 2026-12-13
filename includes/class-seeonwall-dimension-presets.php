@@ -60,7 +60,7 @@ class SeeOnWall_Dimension_Presets {
 	public static function handle_update( WP_REST_Request $request ) {
 		$body  = (array) $request->get_json_params();
 		$raw   = isset( $body['presets'] ) ? $body['presets'] : $body;
-		$valid = self::validate_collection( $raw );
+		$valid = self::validate_collection( $raw, true );
 		if ( is_wp_error( $valid ) ) {
 			return new WP_REST_Response( array( 'message' => $valid->get_error_message() ), 400 );
 		}
@@ -72,17 +72,18 @@ class SeeOnWall_Dimension_Presets {
 	/** Return the option, rebuilding malformed legacy data as an empty collection. */
 	public static function all() {
 		$stored = get_option( self::OPTION_KEY, array() );
-		$valid  = self::validate_collection( $stored );
+		$valid  = self::validate_collection( $stored, false );
 		return is_wp_error( $valid ) ? array() : $valid;
 	}
 
 	/**
 	 * Validate and canonicalise a complete collection without writing anything.
 	 *
-	 * @param mixed $raw Collection from REST or the option.
+	 * @param mixed $raw    Collection from REST or the option.
+	 * @param bool  $strict Refuse a mat that does not fit, for a save. A read drops it instead.
 	 * @return array|WP_Error
 	 */
-	private static function validate_collection( $raw ) {
+	private static function validate_collection( $raw, $strict ) {
 		if ( ! is_array( $raw ) || count( $raw ) > self::MAX_PRESETS ) {
 			return new WP_Error( 'invalid_presets', __( 'Use no more than 50 dimension presets.', 'seeonwall-for-woocommerce' ) );
 		}
@@ -111,16 +112,27 @@ class SeeOnWall_Dimension_Presets {
 			if ( ! $parsed ) {
 				return new WP_Error( 'invalid_preset_size', __( 'Every dimension needs a positive width and height.', 'seeonwall-for-woocommerce' ) );
 			}
-			// Only the three the option holds. `written` is what makes a preset that says A4
-			// apply A4; the centimetres are derived and would go stale if the store's
+			// Only the three the option holds, and a mat. `written` is what makes a preset that
+			// says A4 apply A4; the centimetres are derived and would go stale if the store's
 			// dimension unit ever changed under them.
+			// A stored mat that no longer fits, after a change of the store's unit, is dropped:
+			// it must not hide the size sets.
+			$mats = SeeOnWall_Product_Meta::size_mats( isset( $preset['sizes'] ) ? $preset['sizes'] : array(), ! $strict );
+			if ( null === $mats ) {
+				return new WP_Error( 'invalid_preset_mat', __( 'A mat is too wide for its size, or is not a width or a size.', 'seeonwall-for-woocommerce' ) );
+			}
 			$sizes = array();
 			foreach ( $parsed as $size ) {
-				$sizes[] = array(
+				$entry = array(
 					'w'       => $size['w'],
 					'h'       => $size['h'],
 					'written' => $size['written'],
 				);
+				$key   = SeeOnWall_Size_Parser::size_key( $size['cmW'], $size['cmH'] );
+				if ( isset( $mats[ $key ] ) ) {
+					$entry['mat'] = $mats[ $key ];
+				}
+				$sizes[] = $entry;
 			}
 			$ids[]   = $id;
 			$names[] = strtolower( $name );
@@ -147,17 +159,7 @@ class SeeOnWall_Dimension_Presets {
 		if ( ! is_array( $raw ) ) {
 			return '';
 		}
-		$parts = array();
-		foreach ( $raw as $size ) {
-			if ( ! is_array( $size ) ) {
-				continue;
-			}
-			if ( isset( $size['written'] ) && is_scalar( $size['written'] ) && '' !== trim( (string) $size['written'] ) ) {
-				$parts[] = trim( (string) $size['written'] );
-			} elseif ( isset( $size['w'], $size['h'] ) && is_scalar( $size['w'] ) && is_scalar( $size['h'] ) ) {
-				$parts[] = trim( (string) $size['w'] ) . 'x' . trim( (string) $size['h'] );
-			}
-		}
+		$parts = array_map( array( 'SeeOnWall_Product_Meta', 'size_object_entry' ), $raw );
 		return implode( ',', $parts );
 	}
 }

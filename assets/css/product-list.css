@@ -26,8 +26,7 @@
 	background: #00a32a;
 }
 
-.seeonwall-status--no_image::before,
-.seeonwall-status--no_size::before {
+.seeonwall-status--no_image::before {
 	background: #dba617;
 }
 

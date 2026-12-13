@@ -27,6 +27,12 @@ if ( ! defined( 'ABSPATH' ) ) {
 class SeeOnWall_Size_Parser {
 
 	/**
+	 * A longer label of the merchant is cut to this length, so that it fits on a size pill
+	 * (ADR 284). The same as MAX_SIZE_LABEL_LENGTH in the snippet parser.
+	 */
+	const MAX_LABEL_LENGTH = 32;
+
+	/**
 	 * ISO 216 A- and B-series and US Letter and Tabloid, in portrait orientation, centimetres.
 	 *
 	 * Portrait because that is how prints are sold and how the codes are quoted. A shop
@@ -147,8 +153,9 @@ class SeeOnWall_Size_Parser {
 	 * Trailing unit token. Anchored to the end so it cannot match inside a number, and quote
 	 * marks are included because catalogues write 11" and 11" for inches. The single marks '
 	 * and ′ are feet, as in 2'x3'.
+	 * Two single marks are inches, as in 16x20''.
 	 */
-	const UNIT_SUFFIX = '/^(.*?)\s*(millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|["”″\'′])\s*$/iu';
+	const UNIT_SUFFIX = '/^(.*?)\s*(millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|\'\'|["”″\'′])\s*$/iu';
 
 	/** The separator between the two halves of a pair: "x" or "×", with or without spaces. */
 	const PAIR_SEPARATOR = '/\s*[x×]\s*/iu';
@@ -163,7 +170,7 @@ class SeeOnWall_Size_Parser {
 	 * A fragment that is a lone number, with or without a unit — never a valid entry on its
 	 * own, since an entry is a WxH pair or a format name.
 	 */
-	const BARE_NUMBER = '/^\s*\d+(?:[.,]\d+)?\s*(?:millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|["”″\'′])?\s*$/iu';
+	const BARE_NUMBER = '/^\s*\d+(?:[.,]\d+)?\s*(?:millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|\'\'|["”″\'′])?\s*$/iu';
 
 	/**
 	 * Canonical unit key for whatever the suffix regex matched.
@@ -272,15 +279,54 @@ class SeeOnWall_Size_Parser {
 	 * measurements in one unit. Where an entry is a whole size, a named format means that
 	 * whole size, so `"a4"` here is 21 x 29.7 cm.
 	 *
+	 * The text before the first `=` is a label of the merchant: `"Large (3P)=192.9x91.4cm"`
+	 * (ADR 284). It goes in `name`, and `label` keeps the name of a format. An empty label is no
+	 * label.
+	 *
 	 * @param string|null $raw          Raw entry.
 	 * @param string      $default_unit Unit an entry with none of its own is read in.
-	 * @return array{widthCm: float, heightCm: float, unit: string, label: string}|null
+	 * @return array{widthCm: float, heightCm: float, unit: string, label: string, name?: string}|null
 	 */
 	public static function parse_entry( $raw, $default_unit = 'cm' ) {
 		if ( ! is_string( $raw ) ) {
 			return null;
 		}
+		list( $label, $text ) = self::split_label( $raw );
+		$size                 = self::parse_unlabelled_entry( $text, $default_unit );
+		if ( null !== $size && '' !== $label ) {
+			$size['name'] = $label;
+		}
+		return $size;
+	}
+
+	/**
+	 * The label of the merchant and the size of one entry: `"Large=50x70"` gives
+	 * `array( 'Large', '50x70' )`. Without `=` the label is ''. The label is cut to
+	 * {@see self::MAX_LABEL_LENGTH} characters.
+	 *
+	 * @param string $raw Raw entry.
+	 * @return array{0: string, 1: string} The trimmed label and the trimmed size.
+	 */
+	public static function split_label( $raw ) {
 		$text = trim( $raw );
+		$eq   = strpos( $text, '=' );
+		if ( false === $eq ) {
+			return array( '', $text );
+		}
+		return array(
+			trim( mb_substr( trim( substr( $text, 0, $eq ) ), 0, self::MAX_LABEL_LENGTH ) ),
+			trim( substr( $text, $eq + 1 ) ),
+		);
+	}
+
+	/**
+	 * {@see self::parse_entry()} for an entry without a label.
+	 *
+	 * @param string $text         Trimmed entry.
+	 * @param string $default_unit Unit an entry with none of its own is read in.
+	 * @return array{widthCm: float, heightCm: float, unit: string, label: string}|null
+	 */
+	private static function parse_unlabelled_entry( $text, $default_unit ) {
 		if ( '' === $text ) {
 			return null;
 		}

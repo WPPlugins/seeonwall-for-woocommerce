@@ -34,7 +34,14 @@ delete_option( 'seeonwall_shop_id' );
 delete_option( 'seeonwall_store_token' );
 delete_option( 'seeonwall_connected_store_url' );
 delete_option( 'seeonwall_button_settings' );
+delete_option( 'seeonwall_attachment_default_decided' );
 delete_option( 'seeonwall_dimension_presets' );
+delete_option( 'seeonwall_order_analytics' );
+delete_option( 'seeonwall_catalogue_search' );
+delete_option( 'seeonwall_start_in_room' );
+delete_option( 'seeonwall_start_room' );
+delete_option( 'seeonwall_setup' );
+wp_clear_scheduled_hook( 'seeonwall_refresh_order_analytics' );
 delete_transient( 'seeonwall_pending_challenge' );
 delete_transient( 'seeonwall_pending_link_code' );
 delete_transient( 'seeonwall_frame_preset_names' );
@@ -42,6 +49,8 @@ delete_transient( 'seeonwall_frame_presets_refresh' );
 delete_transient( 'seeonwall_product_index' );
 delete_transient( 'seeonwall_product_index_lock' );
 wp_clear_scheduled_hook( 'seeonwall_refresh_frame_presets' );
+delete_option( 'seeonwall_auto_setup' );
+wp_clear_scheduled_hook( 'seeonwall_auto_setup' );
 
 // The per-address counters of the fast wall preview resolver (ADR 176). There is one
 // transient for each address that made a request in the last minute. The transients expire
@@ -66,3 +75,6 @@ foreach ( $seeonwall_preview_transients as $seeonwall_option_name ) {
 // The per-user dismissal of the setup notice. Deleted for every user, since a reinstall
 // starts over from an unconnected store and the prompt is due again.
 delete_metadata( 'user', 0, 'seeonwall_setup_notice_dismissed', '', true );
+// Bookkeeping of the daily Auto setup, not product data.
+delete_post_meta_by_key( '_seeonwall_auto_setup_tried' );
+delete_metadata( 'user', 0, 'seeonwall_setup_continue_dismissed', '', true );

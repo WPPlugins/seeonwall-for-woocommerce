@@ -3,14 +3,20 @@ import type React from 'react'
 import { useTranslation } from 'react-i18next'
 import { getCataloguePrepResults, setProductPreview } from '../api'
 import type { CataloguePrepItem, ProductBlockReason, ProductPreviewState, ProductRow, ProductVerdictKey } from '../types'
-import { displayUnit, formatSize, formatSizeName } from '../product/format'
+import { displayUnit, formatSize, formatSizeName, unbroken } from '../product/format'
 import { sizeWarnings } from '../product/shared/insetGeometry'
+import { parsePosterMat, resolvePosterMat } from '../product/posterMat'
+import { parseFrameOptions } from '../product/frameOptions'
+import { PosterThumb } from './PosterThumb'
 import { BulkDimensionsPage } from './BulkDimensionsPage'
 import { TryItDialog } from './TryItDialog'
 import { QuickEditDialog, type QuickEditSection } from './QuickEditDialog'
 import { MockupMatchDialog } from './MockupMatchDialog'
 import { CataloguePrepDialog, type CataloguePrepTarget } from './CataloguePrepDialog'
+import { ReadSizesDialog } from './ReadSizesDialog'
 import { useProductList, useProductsSummary, VERDICTS } from './useProducts'
+import { ErrorNotice, Notice, PaginationLinks } from '../ui'
+import { parsePosterInset } from '../product/shared/posterInset'
 
 /**
  * The Products tab of the settings screen (ADR 208): every product with its storefront
@@ -31,7 +37,6 @@ const PER_PAGE = 20
  * store that is not connected, is not fixed on the product. That row names no fix.
  */
 const FIX: Partial<Record<ProductBlockReason, { label: string; target: string }>> = {
-  no_size: { label: 'fix.size', target: 'size' },
   no_image: { label: 'fix.image', target: 'image' },
 }
 
@@ -43,12 +48,24 @@ function rowSizes(row: ProductRow) {
 }
 
 /**
+ * The area the artwork fills in each size: the mat opening when a mat sits inside the size, else
+ * the size. A mat around the print leaves the print the declared size.
+ */
+function artworkSizes(row: ProductRow) {
+  const spec = parsePosterMat(row.mat, 'cm')
+  return rowSizes(row).map((s) => {
+    const mat = resolvePosterMat(spec, { widthCm: s.w, heightCm: s.h }, null)
+    return mat && !mat.outside ? { w: s.w - 2 * mat.sideCm, h: s.h - 2 * mat.topCm } : s
+  })
+}
+
+/**
  * The warnings of a row. Only for a live product whose size the server knows. A size read from
  * the product page is not known here, and a product that is not live has no preview to distort.
  */
 function rowWarnings(row: ProductRow): string[] {
   if (row.verdict !== 'live' || row.size.sizesFrom) return []
-  const warnings: string[] = sizeWarnings(rowSizes(row), row.imageAspect, window.seeonwallSettings.posterFit)
+  const warnings: string[] = sizeWarnings(artworkSizes(row), row.imageAspect, window.seeonwallSettings.posterFit)
   if (row.missingSizes) warnings.push('missing')
   return warnings
 }
@@ -60,11 +77,6 @@ function rowWarnings(row: ProductRow): string[] {
 function rowIssues(row: ProductRow, showWarnings: boolean): { textKey: string; section: QuickEditSection }[] {
   const issues: { textKey: string; section: QuickEditSection }[] = []
   if (row.reason === 'no_image') issues.push({ textKey: 'products.reason.no_image', section: 'image' })
-  // The server names one reason, and it checks the image first. A product with no image can have
-  // no size too, and the merchant must see both before going on.
-  if (row.reason === 'no_size' || (row.reason === 'no_image' && row.size.source === 'none')) {
-    issues.push({ textKey: 'products.reason.no_size', section: 'sizes' })
-  }
   if (showWarnings) {
     // An image out of proportion is fixed with the image or its artwork area; the others with the sizes.
     for (const key of rowWarnings(row)) issues.push({ textKey: `products.ratio.${key}`, section: key === 'image' ? 'image' : 'sizes' })
@@ -85,19 +97,10 @@ interface Props {
 
 const HIDE_WARNINGS_KEY = 'sow:woocommerce:warnings:hidden'
 
-export function ProductsPage({ dimensionUnit }: Props) {
-  const { t } = useTranslation()
-  const view = new URLSearchParams(window.location.search).get('view') === 'bulk' ? 'bulk' : 'overview'
-  const productsUrl = window.seeonwallSettings.productsUrl ?? `${window.location.pathname}?page=seeonwall&tab=products`
-  const bulkUrl = `${productsUrl}${productsUrl.includes('?') ? '&' : '?'}view=bulk`
-
+/** One view of the Products tab. The tab's sub-navigation, and the Rules view, are in App. */
+export function ProductsPage({ dimensionUnit, view = 'overview' }: Props & { view?: 'overview' | 'bulk' }) {
   return (
     <div className="seeonwall-products">
-      <nav className="seeonwall-products__views" aria-label={t('products.viewLabel')}>
-        <a className={view === 'overview' ? 'current' : ''} aria-current={view === 'overview' ? 'page' : undefined} href={productsUrl}>{t('products.overview')}</a>
-        <span aria-hidden="true"> | </span>
-        <a className={view === 'bulk' ? 'current' : ''} aria-current={view === 'bulk' ? 'page' : undefined} href={bulkUrl}>{t('products.bulkActions')}</a>
-      </nav>
       {view === 'bulk' ? <BulkDimensionsPage dimensionUnit={dimensionUnit} /> : <ProductsOverview dimensionUnit={dimensionUnit} />}
     </div>
   )
@@ -109,7 +112,11 @@ function ProductsOverview({ dimensionUnit }: Props) {
 
   const { summary, error: summaryError, complete, refresh: refreshSummary } = useProductsSummary()
 
-  const [status, setStatus] = useState<ProductVerdictKey | ''>('')
+  // A link can open the tab on one verdict, such as the setup wizard's "Show these products".
+  const [status, setStatus] = useState<ProductVerdictKey | ''>(() => {
+    const asked = new URLSearchParams(window.location.search).get('status')
+    return VERDICTS.find((key) => key === asked) ?? ''
+  })
   const [search, setSearch] = useState('')
   const [searchDraft, setSearchDraft] = useState('')
   const [page, setPage] = useState(1)
@@ -127,6 +134,7 @@ function ProductsOverview({ dimensionUnit }: Props) {
   const [quickEdit, setQuickEdit] = useState<{ row: ProductRow; section: QuickEditSection } | null>(null)
   const [mockup, setMockup] = useState<ProductRow & { poster: NonNullable<ProductRow['poster']> } | null>(null)
   const [prepare, setPrepare] = useState<CataloguePrepTarget | null>(null)
+  const [readingSizes, setReadingSizes] = useState(false)
   /** Per product id, a clean or croppable result without a decision. */
   const [openResults, setOpenResults] = useState<Record<number, CataloguePrepItem>>({})
   const [saveError, setSaveError] = useState<string | null>(null)
@@ -214,17 +222,19 @@ function ProductsOverview({ dimensionUnit }: Props) {
       <p className="description">{t('products.intro')}</p>
       <p>
         <button type="button" className="button" onClick={() => setPrepare({ all: true })}>{t('products.prepare.action')}</button>
+        {' '}
+        <button type="button" className="button" onClick={() => setReadingSizes(true)}>{t('products.readSizes.action')}</button>
       </p>
 
       {summaryError && (
-        <div className="notice notice-warning inline">
+        <Notice kind="warning">
           <p>
             {t('products.summaryFailed')}{' '}
             <button type="button" className="button-link" onClick={refreshSummary}>
               {t('common.retry')}
             </button>
           </p>
-        </div>
+        </Notice>
       )}
 
       {summary && !complete && (
@@ -240,7 +250,8 @@ function ProductsOverview({ dimensionUnit }: Props) {
             <StatusLink active={status === ''} disabled={false} count={all} label={t('products.filterAll')} onClick={() => changeStatus('')} />
             {' |'}
           </li>
-          {VERDICTS.filter((key) => key !== 'not_connected' || summary.counts.not_connected > 0).map((key, index, list) => (
+          {/* Two statuses only one store state gives: they show when a product has them. */}
+          {VERDICTS.filter((key) => (key !== 'not_connected' && key !== 'not_targeted') || summary.counts[key] > 0).map((key, index, list) => (
             <li key={key}>
               <StatusLink
                 active={status === key}
@@ -274,21 +285,17 @@ function ProductsOverview({ dimensionUnit }: Props) {
         </label>
       </p>
 
-      {saveError && (
-        <div className="notice notice-error inline">
-          <p role="alert">{saveError}</p>
-        </div>
-      )}
+      {saveError && <ErrorNotice>{saveError}</ErrorNotice>}
 
       {listError && (
-        <div className="notice notice-warning inline">
+        <Notice kind="warning">
           <p role="alert">
             {listError}{' '}
             <button type="button" className="button-link" onClick={reload}>
               {t('common.retry')}
             </button>
           </p>
-        </div>
+        </Notice>
       )}
 
       <table className={`wp-list-table widefat fixed striped seeonwall-products__table${fastPreviewOn ? ' seeonwall-products__table--fast' : ''}`}>
@@ -323,7 +330,7 @@ function ProductsOverview({ dimensionUnit }: Props) {
               onPreview={(enabled) => changePreview(row, enabled)}
               onTryIt={() => setTryIt(row)}
               onQuickEdit={(section) => setQuickEdit({ row, section })}
-              onMockup={row.poster?.inset ? () => setMockup({ ...row, poster: row.poster! }) : undefined}
+              onMockup={parsePosterInset(row.poster?.inset) ? () => setMockup({ ...row, poster: row.poster! }) : undefined}
               onReviewResult={openResults[row.id] ? () => setPrepare({ item: openResults[row.id] }) : undefined}
               onPrepare={row.thumb ? () => setPrepare({ productId: row.id }) : undefined}
             />
@@ -336,6 +343,16 @@ function ProductsOverview({ dimensionUnit }: Props) {
         <MockupMatchDialog
           row={mockup}
           onClose={() => setMockup(null)}
+          onApplied={() => {
+            reload()
+            refreshSummary()
+          }}
+        />
+      )}
+      {readingSizes && (
+        <ReadSizesDialog
+          unit={unit}
+          onClose={() => setReadingSizes(false)}
           onApplied={() => {
             reload()
             refreshSummary()
@@ -371,17 +388,7 @@ function ProductsOverview({ dimensionUnit }: Props) {
       <div className="tablenav bottom">
         <div className="tablenav-pages">
           <span className="displaying-num">{t('products.count', { count: total })}</span>
-          {pages > 1 && (
-            <span className="pagination-links">
-              <button type="button" className="button" disabled={page <= 1 || listLoading} onClick={() => setPage((p) => p - 1)} aria-label={t('products.prevPage')}>
-                ‹
-              </button>
-              <span className="paging-input"> {t('products.pageOf', { page, pages })} </span>
-              <button type="button" className="button" disabled={page >= pages || listLoading} onClick={() => setPage((p) => p + 1)} aria-label={t('products.nextPage')}>
-                ›
-              </button>
-            </span>
-          )}
+          <PaginationLinks page={page} pages={pages} busy={listLoading} onPage={setPage} />
         </div>
       </div>
     </div>
@@ -458,31 +465,26 @@ function ProductRowView({
   } else if (row.size.widthCm && row.size.heightCm) {
     size = formatSize(row.size.widthCm, row.size.heightCm, unit)
   } else if (row.size.source === 'page') {
-    // A row that also carries a Shipping measurement says so: without it the merchant reads
-    // "from the product page" as a description of a product with no size of its own, and never
-    // learns that the numbers they entered are read by nobody (ADR 231).
-    size = row.size.ignored ? t('products.sizeFromPageIgnored') : t('products.sizeFromPage')
+    size = t('products.sizeFromPage')
   } else {
     size = '—'
   }
 
-  // The other page mode: the measurement above is real, but the control is read first.
-  if (row.size.source === 'dimensions' && row.size.sizesFrom) {
-    size = t('products.sizeFromPageFallback', { size })
-  }
-
+  size = unbroken(size)
   const sizes = rowSizes(row)
   const warnings = showWarnings ? rowWarnings(row) : []
 
+  // A frame an attribute names comes first, as on the storefront; else the frames ticked on the tab.
+  const options = parseFrameOptions(row.frame.options ?? '').map((n) => n ?? t('product.frame.optionsNone'))
   const frame =
-    row.frame.source === 'fixed' ? row.frame.name : row.frame.source === 'varies' ? row.frame.names.join(', ') : '—'
+    row.frame.source === 'fixed' ? row.frame.name
+      : row.frame.source === 'varies' ? row.frame.names.join(', ')
+        : options.length > 0 ? options.join(', ') : '—'
 
   return (
     <tr>
       <td className="column-primary seeonwall-products__col-product">
-        <button type="button" className="seeonwall-products__thumb" onClick={() => onQuickEdit('image')} aria-label={t('products.quickEdit.editImage', { name: row.name })}>
-          {row.thumb ? <img src={row.thumb} alt="" /> : <span className="seeonwall-products__thumb-empty" />}
-        </button>
+        <PosterThumb row={row} label={t('products.quickEdit.editImage', { name: row.name })} onClick={() => onQuickEdit('image')} />
         <strong>
           <a href={row.editUrl}>{row.name}</a>
         </strong>
@@ -496,7 +498,7 @@ function ProductRowView({
           {fix && <span className="edit"><a href={fixUrl(row.editUrl, fix.target)}>{t(fix.label)}</a> | </span>}
           {/* The switch is in the Button column. A row blocked by it is one click from live,
               so the row carries the fix too. */}
-          {(row.reason === 'disabled' || row.reason === 'not_opted_in') && (
+          {(row.reason === 'disabled' || row.reason === 'not_opted_in' || row.reason === 'not_targeted') && (
             <span className="edit">
               <button type="button" className="button-link" disabled={saving} onClick={() => onPreview('yes')}>
                 {t('fix.turnOn')}
@@ -548,10 +550,11 @@ function ProductRowView({
         <button type="button" className="button-link" onClick={() => onQuickEdit('sizes')} aria-label={t('products.quickEdit.editSizes', { name: row.name, size })}>{size}</button>
       </td>
       <td className="seeonwall-products__col-image" data-colname={t('products.colImage')}>
-        <button type="button" className="button-link" onClick={() => onQuickEdit('image')} aria-label={row.image === 'none' ? t('products.quickEdit.editImage', { name: row.name }) : undefined}>{t(`products.image.${row.image}`)}</button>
+        <button type="button" className={`button-link${row.image === 'gallery' ? ' seeonwall-products__default' : ''}`} onClick={() => onQuickEdit('image')} aria-label={row.image === 'none' ? t('products.quickEdit.editImage', { name: row.name }) : undefined}>{t(`products.image.${row.image}`)}</button>
+        {row.poster?.inset && <div className="description">{t('products.image.insetSet')}</div>}
       </td>
       <td className="seeonwall-products__col-frame" data-colname={t('products.colFrame')}>
-        <button type="button" className="button-link" onClick={() => onQuickEdit('frame')} aria-label={t('products.quickEdit.editFrame', { name: row.name, frame })}>{frame}</button>
+        <button type="button" className={`button-link${frame !== '—' ? '' : ' seeonwall-products__default'}`} onClick={() => onQuickEdit('frame')} aria-label={t('products.quickEdit.editFrame', { name: row.name, frame })}>{frame}</button>
       </td>
       {fastPreviewOn && (
         <td className="seeonwall-products__col-fast" data-colname={t('products.colFastPreview')}>
@@ -569,6 +572,7 @@ function ProductRowView({
         <label className="screen-reader-text" htmlFor={selectId}>{t('products.colButton')}</label>
         <select
           id={selectId}
+          className={row.enabled ? undefined : 'seeonwall-products__default'}
           value={row.enabled}
           disabled={saving}
           onChange={(e) => onPreview(e.target.value as ProductPreviewState)}

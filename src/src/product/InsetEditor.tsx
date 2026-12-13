@@ -2,7 +2,9 @@ import { useCallback, useRef, useState, type CSSProperties, type KeyboardEvent, 
 import { useTranslation } from 'react-i18next'
 import type { PosterInset } from './shared/posterInset'
 import { applyDrag, aspectCheck, snapToDeclared, type DragMode } from './shared/insetGeometry'
+import { coversPoint, INSET, LOUPE_PX, placeLoupe, type Place } from './shared/loupePlacement'
 import { formatLength, type DisplayUnit } from './format'
+import { Notice } from '../ui'
 
 interface InsetEditorProps {
   imageUrl: string
@@ -34,6 +36,12 @@ const HANDLES: Array<{ mode: DragMode; x: number; y: number; cursor: string }> =
 const NUDGE_PCT = 0.5
 const COARSE_NUDGE_PCT = 5
 
+const LOUPE_ZOOM = 3
+const LOUPE_CROSS = `M${LOUPE_PX / 2} ${LOUPE_PX / 2 - 10}v20M${LOUPE_PX / 2 - 10} ${LOUPE_PX / 2}h20`
+
+/** The dragged handle, as a fraction of the box, and the image size on screen in px. */
+type LoupeState = { hx: number; hy: number; w: number; h: number }
+
 /**
  * Draws the artwork rectangle over the poster image (ADR 092).
  *
@@ -56,6 +64,7 @@ export function InsetEditor({
   const { t } = useTranslation()
   const overlayRef = useRef<HTMLDivElement>(null)
   const dragRef = useRef<{ mode: DragMode; start: PosterInset; startX: number; startY: number } | null>(null)
+  const [loupe, setLoupe] = useState<LoupeState | null>(null)
 
   // A URL image arrives with no pixel size, and the proportions check needs one. Read it
   // from the image itself once it is on screen.
@@ -71,6 +80,12 @@ export function InsetEditor({
     e.stopPropagation()
     e.currentTarget.setPointerCapture(e.pointerId)
     dragRef.current = { mode, start: value, startX: e.clientX, startY: e.clientY }
+    // No loupe for a move of the whole box, or before the image has a size on screen.
+    const handle = HANDLES.find((x) => x.mode === mode)
+    const rect = overlayRef.current?.getBoundingClientRect()
+    if (handle && rect && rect.width > 0 && rect.height > 0) {
+      setLoupe({ hx: handle.x, hy: handle.y, w: rect.width, h: rect.height })
+    }
   }, [disabled, value])
 
   const moveDrag = useCallback((e: PointerEvent<HTMLElement>) => {
@@ -92,6 +107,7 @@ export function InsetEditor({
       e.currentTarget.releasePointerCapture(e.pointerId)
     }
     dragRef.current = null
+    setLoupe(null)
   }, [])
 
   const onKeyDown = useCallback((e: KeyboardEvent<HTMLDivElement>) => {
@@ -156,6 +172,7 @@ export function InsetEditor({
           onPointerMove={moveDrag}
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
+          onLostPointerCapture={endDrag}
           style={{ left: pct(value.left), top: pct(value.top), width: pct(value.width), height: pct(value.height) }}
         >
           {!disabled && HANDLES.map((h) => (
@@ -166,10 +183,13 @@ export function InsetEditor({
               onPointerMove={moveDrag}
               onPointerUp={endDrag}
               onPointerCancel={endDrag}
+              onLostPointerCapture={endDrag}
               style={{ left: pct(h.x * 100), top: pct(h.y * 100), cursor: h.cursor }}
             />
           ))}
         </div>
+
+        {loupe && <Loupe src={imageUrl} value={value} {...loupe} />}
       </div>
 
       <p className="description sow-inset__readout">{readout}</p>
@@ -183,7 +203,7 @@ export function InsetEditor({
       )}
 
       {check?.severity === 'severe' && (
-        <div className="notice notice-warning inline sow-inset__notice">
+        <Notice kind="warning" className="sow-inset__notice">
           <p>
             <strong>{t('product.inset.aspect.severeHeading')}</strong>{' '}
             {t('product.inset.aspect.severeBody', sizeVars(check.impliedHeightCm))}
@@ -198,8 +218,59 @@ export function InsetEditor({
               {t('product.inset.aspect.snap')}
             </button>
           </p>
-        </div>
+        </Notice>
       )}
+    </div>
+  )
+}
+
+/**
+ * A magnified view of the image at the dragged handle, so the merchant can put the handle
+ * exactly on the edge of the print. It stays in a corner of the image clear of the pointer.
+ */
+function Loupe({ src, value, hx, hy, w, h }: { src: string; value: PosterInset } & LoupeState) {
+  const px = value.left + hx * value.width
+  const py = value.top + hy * value.height
+  const [place, setPlace] = useState<Place | null>(null)
+  const next = placeLoupe(place, (px / 100) * w, (py / 100) * h, w, h)
+  // Kept from the previous render, so the loupe does not jump during the drag.
+  if (next !== place) setPlace(next)
+  // On a small image no corner is clear of the handle. Then the loupe would hide the handle.
+  if (coversPoint(next, (px / 100) * w, (py / 100) * h, w, h)) return null
+  const zw = w * LOUPE_ZOOM
+  const zh = h * LOUPE_ZOOM
+  // Image % to loupe px, with the handle at the centre.
+  const toX = (x: number) => LOUPE_PX / 2 + ((x - px) / 100) * zw
+  const toY = (y: number) => LOUPE_PX / 2 + ((y - py) / 100) * zh
+  const box = {
+    x: toX(value.left),
+    y: toY(value.top),
+    width: (value.width / 100) * zw,
+    height: (value.height / 100) * zh,
+    fill: 'none',
+  }
+  return (
+    <div
+      className="sow-inset__loupe"
+      aria-hidden="true"
+      style={{
+        [next.startsWith('top') ? 'top' : 'bottom']: INSET,
+        [next.endsWith('left') ? 'left' : 'right']: INSET,
+        width: LOUPE_PX,
+        height: LOUPE_PX,
+        // JSON.stringify quotes and escapes the URL, so a quote in it cannot end the CSS string.
+        backgroundImage: `url(${JSON.stringify(src)})`,
+        backgroundSize: `${zw}px ${zh}px`,
+        backgroundPosition: `${toX(0)}px ${toY(0)}px`,
+      }}
+    >
+      <svg width={LOUPE_PX} height={LOUPE_PX}>
+        {/* A dark line under a light one, so the lines show on any image. */}
+        <rect {...box} stroke="rgba(0, 0, 0, 0.6)" strokeWidth="3" />
+        <rect {...box} stroke="#fff" strokeWidth="1.5" />
+        <path d={LOUPE_CROSS} stroke="rgba(0, 0, 0, 0.6)" strokeWidth="3" />
+        <path d={LOUPE_CROSS} stroke="#fff" strokeWidth="1.5" />
+      </svg>
     </div>
   )
 }

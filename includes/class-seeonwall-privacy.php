@@ -53,11 +53,11 @@ class SeeOnWall_Privacy {
 			. '</p>'
 
 			. '<p>'
-			. esc_html__( 'If you open the preview, you interact with seeonwall.com directly rather than with this store. You can either pick a stock room scene, which uploads nothing at all, or upload or take a photo of your own wall. A wall photo you upload is stored by seeonwall.com in a Cloudflare R2 bucket in the European Union and analysed by Google Vertex AI, through Google\'s EU Data Boundary endpoint, to find the corners of the wall so the poster can be drawn at the right size. The photo stays within the EU for its whole lifetime and is never used to train models.', 'seeonwall-for-woocommerce' )
+			. esc_html__( 'If you open the preview, you interact with seeonwall.com directly rather than with this store. You can either pick a stock room scene, which uploads nothing at all, or upload or take a photo of your own wall. A wall photo you upload is stored by seeonwall.com in the European Union and analysed by an AI model in the EU to find the corners of the wall so the poster can be drawn at the right size. The photo stays within the EU for its whole lifetime and is never used to train models.', 'seeonwall-for-woocommerce' )
 			. '</p>'
 
 			. '<p>'
-			. esc_html__( 'You do not need an account to use the preview. A preview session, including the wall photo, is deleted automatically seven days after it is created. Cloudflare Turnstile is used to check that uploads come from a person rather than a bot.', 'seeonwall-for-woocommerce' )
+			. esc_html__( 'You do not need an account to use the preview. A preview session, including the wall photo, is deleted automatically seven days after it is created. A bot check makes sure that uploads come from a person rather than a bot.', 'seeonwall-for-woocommerce' )
 			. '</p>'
 
 			. '<p>'
@@ -69,10 +69,30 @@ class SeeOnWall_Privacy {
 			)
 			. '</p>'
 
+			. self::order_analytics_content()
+
 			. '<p class="privacy-policy-tutorial">'
 			. esc_html__( 'If you have connected the plugin to seeonwall.com, the email address of the WordPress administrator who clicked Connect was sent to the service to create the account, and is used for account notices and billing. That is your data as the store owner, not your shoppers\', so it does not belong in the text above.', 'seeonwall-for-woocommerce' )
 			. '</p>';
 
 		wp_add_privacy_policy_content( 'seeonwall.com', wp_kses_post( $content ) );
+	}
+
+	/**
+	 * The text for order analytics (ADR 274), only while the merchant has it on.
+	 *
+	 * @return string
+	 */
+	private static function order_analytics_content() {
+		if ( ! SeeOnWall_Order_Analytics::is_enabled() ) {
+			return '';
+		}
+		return '<p class="privacy-policy-tutorial">'
+			. esc_html__( 'You turned on order analytics. The paragraph below covers it. The plugin reads the analytics choice of the shopper through the WP Consent API, so your consent banner must support that API. Without it, nothing is reported.', 'seeonwall-for-woocommerce' )
+			. '</p>'
+
+			. '<p>'
+			. esc_html__( 'If you agree to statistics in our consent banner, we also tell seeonwall.com when you add a poster that offers the preview to your cart, when you order it, and when it is refunded. Each report holds the poster image address, the quantity, and how far you got in the preview, for example whether you saw that poster on your wall. It holds no name, email address, postal address or price. The order number is kept by seeonwall.com only as a one-way code, for 30 days, to count each order once. Your browser keeps the addresses of the posters that you saw on your wall for as long as the preview session lasts, and this store keeps the preview step of each poster in your cart in a cookie that is deleted when you close your browser. seeonwall.com uses this only to give us combined statistics.', 'seeonwall-for-woocommerce' )
+			. '</p>';
 	}
 }

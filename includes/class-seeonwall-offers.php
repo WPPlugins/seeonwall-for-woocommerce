@@ -97,11 +97,26 @@ class SeeOnWall_Offers {
 	 * @return string JSON, for `esc_attr()` by the caller.
 	 */
 	public static function to_attribute( WC_Product $product ) {
-		$offers = self::for_product( $product )['offers'];
-		if ( empty( $offers ) ) {
-			return '';
+		$offers = self::for_shopper( $product );
+		return $offers ? (string) wp_json_encode( $offers ) : '';
+	}
+
+	/**
+	 * The offers that a shopper gets: on the mount, and for a catalogue poster (ADR 322).
+	 *
+	 * @param WC_Product $product The product.
+	 * @return array<int, array>
+	 */
+	public static function for_shopper( WC_Product $product ) {
+		$offers = array_values( self::for_product( $product )['offers'] );
+		// The cart is off: an offer without a purchase URL gives View product (ADR 326).
+		if ( ! SeeOnWall_Button_Settings::get()['previewCart'] ) {
+			foreach ( $offers as &$offer ) {
+				unset( $offer['purchaseUrl'] );
+			}
+			unset( $offer );
 		}
-		return (string) wp_json_encode( array_values( $offers ) );
+		return $offers;
 	}
 
 	/**
@@ -212,7 +227,13 @@ class SeeOnWall_Offers {
 			if ( '' !== $frames['default'] ) {
 				$frame = $frames['default'];
 			} elseif ( ! empty( $frames['map'] ) ) {
-				$frame = isset( $frames['map'][ (int) $child_id ] ) ? $frames['map'][ (int) $child_id ] : array( 'verdict' => self::VERDICT_UNKNOWN_FRAME );
+				if ( isset( $frames['map'][ (int) $child_id ] ) ) {
+					$frame = $frames['map'][ (int) $child_id ];
+				} elseif ( in_array( (int) $child_id, $frames['unframed'] ?? array(), true ) ) {
+					$frame = null; // "No Frame": a bare print, not an unknown frame.
+				} else {
+					$frame = array( 'verdict' => self::VERDICT_UNKNOWN_FRAME );
+				}
 			} else {
 				$frame = self::frame_of( '' );
 			}

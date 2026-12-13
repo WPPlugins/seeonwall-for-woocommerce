@@ -19,7 +19,7 @@ export function wpAdminBundle(options: { entry: string; name: string; fileName: 
         // react-i18next imports the CommonJS `use-sync-external-store/shim`, whose `require("react")`
         // survives into the IIFE bundle and throws `ReferenceError: require is not defined` in
         // wp-admin. Point it at an ESM module that re-exports the hook from React.
-        'use-sync-external-store/shim': resolve(__dirname, 'src/shims/use-sync-external-store-shim.ts'),
+        'use-sync-external-store/shim': resolve(import.meta.dirname, 'src/shims/use-sync-external-store-shim.ts'),
       },
     },
     // Vite's normal app-build mode replaces `process.env.NODE_ENV` (which React checks
@@ -31,7 +31,7 @@ export function wpAdminBundle(options: { entry: string; name: string; fileName: 
     },
     build: {
       lib: {
-        entry: resolve(__dirname, options.entry),
+        entry: resolve(import.meta.dirname, options.entry),
         name: options.name,
         formats: ['iife'],
         fileName: () => options.fileName,

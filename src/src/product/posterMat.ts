@@ -4,7 +4,7 @@
  * ships this app's `src/` alone (wordpress.org guideline 4). `posterMat-sync.test.mjs` fails
  * when it drifts. The tab checks a mat list with the rules the preview reads it with.
  */
-import { parseLength, parseSizeEntry, type SizeUnit } from './sizeParser'
+import { parseLength, parseSizeWithoutName, type SizeUnit } from './sizeParser'
 
 /**
  * A mat that is part of the product, resolved for one size (ADR 250).
@@ -32,8 +32,9 @@ export interface MatSpec {
   bySize: (Size & { value: MatValue })[]
 }
 
-const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/
-const DEFAULT_COLOR = '#FFFFFF'
+export const HEX_COLOR_RE = /^#[0-9a-fA-F]{6}$/
+/** The mat colour when nobody states one (`FrameBounds.DEFAULT_PASSE_PARTOUT_COLOR`). */
+export const DEFAULT_MAT_COLOR = '#FFFFFF'
 /** Two sizes within this distance are the same size. */
 const SAME_SIZE_CM = 0.05
 /**
@@ -78,10 +79,10 @@ export function parsePosterMat(raw: string | null | undefined, unit: SizeUnit = 
       spec.defaultCm = parseLength(entry, 'width', unit)?.cm ?? null
       continue
     }
-    const key = parseSizeEntry(entry.slice(0, colon), unit)
+    const key = parseSizeWithoutName(entry.slice(0, colon), unit)
     if (!key) continue
     const rawValue = entry.slice(colon + 1)
-    const size = parseSizeEntry(rawValue, unit)
+    const size = parseSizeWithoutName(rawValue, unit)
     const length = size ? null : parseLength(rawValue, 'width', unit)
     const value: MatValue | null = size
       ? { size: { widthCm: size.widthCm, heightCm: size.heightCm } }
@@ -185,7 +186,7 @@ export function resolvePosterMat(
     sideCm,
     topCm,
     outside,
-    color: color && HEX_COLOR_RE.test(color) ? color.toUpperCase() : DEFAULT_COLOR,
+    color: color && HEX_COLOR_RE.test(color) ? color.toUpperCase() : DEFAULT_MAT_COLOR,
   }
 }
 

@@ -70,12 +70,25 @@ const DISPLAY_UNIT: Record<string, SizeUnit> = { mm: 'cm', cm: 'cm', m: 'cm', in
  */
 export type WrittenUnit = SizeUnit | 'mm' | 'm' | 'ft'
 
+/** The sizes that the backend accepts, in centimetres (PosterVariantService). */
+export const MIN_SIZE_CM = 1
+export const MAX_SIZE_CM = 1000
+
+/** True when the backend accepts both sides of [size]. */
+export function sizeInLimits(size: { widthCm: number; heightCm: number }): boolean {
+  return [size.widthCm, size.heightCm].every((cm) => cm >= MIN_SIZE_CM && cm <= MAX_SIZE_CM)
+}
+
+/** The units that the parser reads, as a regular expression source. One list for every pattern. */
+export const UNIT_PATTERN = String.raw`millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|''|["”″'′]`
+
 /**
  * Trailing unit token. Anchored to the end so it cannot match inside a number,
  * and quote marks are included because catalogues write 11″ and 11" for inches.
  * The single marks ' and ′ are feet, as in 2'x3'.
+ * Two single marks are inches, as in 16x20''.
  */
-const UNIT_SUFFIX = /^(.*?)\s*(millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|["”″'′])\s*$/i
+const UNIT_SUFFIX = new RegExp(String.raw`^(.*?)\s*(${UNIT_PATTERN})\s*$`, 'i')
 
 /** Canonical unit key for whatever the suffix regex matched. */
 function unitKey(raw: string): WrittenUnit {
@@ -171,9 +184,17 @@ export interface ParsedSize {
   heightCm: number
   /** Unit this entry was written in — a list may mix them. */
   unit: SizeUnit
-  /** Set when the entry named a format, e.g. "A4". */
+  /** The name of a format, e.g. "A4". Written back into a list, it reads as the same size. */
   label?: string
+  /**
+   * The label of the merchant, e.g. "Large" from "Large=50x70" (ADR 284). It is for display. Code
+   * that writes a size back into a list writes it in front: `${name}=${size}`.
+   */
+  name?: string
 }
+
+/** A longer label of the merchant is cut to this length, so that it fits on a size pill (ADR 284). */
+export const MAX_SIZE_LABEL_LENGTH = 32
 
 /**
  * Parses one entry of a sizes list: `"30x40"`, `"18x24in"`, `"50 × 70 cm"`,
@@ -182,13 +203,41 @@ export interface ParsedSize {
  * A unit written once applies to both numbers — `"18x24in"` and `"30cm x 40"`
  * are each two measurements in one unit. Where an entry is a whole
  * size, a named format means that whole size, so `"a4"` here is 21 × 29.7 cm.
+ *
+ * The text before the first `=` is a label of the merchant: `"Large (3P)=192.9x91.4cm"`
+ * (ADR 284). It goes in `name`, and `label` keeps the name of a format. An empty label is no
+ * label.
  */
 export function parseSizeEntry(
   raw: string | null | undefined,
   defaultUnit: SizeUnit = 'cm',
 ): ParsedSize | null {
   if (!raw) return null
-  const text = raw.trim()
+  let text = raw.trim()
+  let name: string | undefined
+  const eq = text.indexOf('=')
+  if (eq !== -1) {
+    // Cut by code points, as PHP mb_substr cuts, so an emoji is never split in two.
+    name = Array.from(text.slice(0, eq).trim()).slice(0, MAX_SIZE_LABEL_LENGTH).join('').trim() || undefined
+    text = text.slice(eq + 1).trim()
+  }
+  const size = parseUnlabelledEntry(text, defaultUnit)
+  return size && name ? { ...size, name } : size
+}
+
+/**
+ * {@link parseSizeEntry} for a place that takes no label, such as a mat list (ADR 250). An entry
+ * with `=` is refused, as the PHP parser of the WooCommerce plugin refuses it.
+ */
+export function parseSizeWithoutName(
+  raw: string | null | undefined,
+  defaultUnit: SizeUnit = 'cm',
+): ParsedSize | null {
+  if (!raw || raw.includes('=')) return null
+  return parseUnlabelledEntry(raw.trim(), defaultUnit)
+}
+
+function parseUnlabelledEntry(text: string, defaultUnit: SizeUnit): ParsedSize | null {
   if (text === '') return null
 
   const named = NAMED_SIZES[text.toLowerCase()]
@@ -232,7 +281,7 @@ export function parseSizeEntry(
  * A fragment that is a lone number, with or without a unit — never a valid entry
  * on its own, since an entry is a WxH pair or a format name.
  */
-const BARE_NUMBER = /^\s*\d+(?:[.,]\d+)?\s*(?:millimet(?:er|re)s?|centimet(?:er|re)s?|inch(?:es)?|mm|cm|m|in|["”″'′])?\s*$/i
+const BARE_NUMBER = new RegExp(String.raw`^\s*\d+(?:[.,]\d+)?\s*(?:${UNIT_PATTERN})?\s*$`, 'i')
 
 /**
  * True when a list looks like it was split through a decimal comma.

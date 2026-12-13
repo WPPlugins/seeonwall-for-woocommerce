@@ -166,6 +166,12 @@ class SeeOnWall_Connect {
 	 * @return WP_REST_Response
 	 */
 	public static function handle_connect() {
+		// A connect registers a new shop. A merchant who waits to link an existing account must
+		// not get one by accident, so the link request is cancelled first or expires.
+		if ( self::get_pending_link() ) {
+			return new WP_REST_Response( array( 'code' => 'link_pending' ), 409 );
+		}
+
 		$store_url = untrailingslashit( home_url() );
 
 		$complete = self::prove_domain(
@@ -186,7 +192,7 @@ class SeeOnWall_Connect {
 			return $complete;
 		}
 		if ( is_wp_error( $complete ) ) {
-			return self::error_response( $complete, __( 'Could not verify domain ownership. Please try again.', 'seeonwall-for-woocommerce' ) );
+			return self::error_response( $complete, self::verify_failed_message( $complete ) );
 		}
 
 		self::store_connection( $complete['shopId'], $complete['storeToken'], $store_url );
@@ -265,20 +271,15 @@ class SeeOnWall_Connect {
 
 	/**
 	 * Whether the merchant has approved the pending link request yet. Polled by the settings
-	 * screen while the approval tab is open.
+	 * screen while the approval tab is open. With no request, `connected` tells a request that
+	 * was used, whose answer the screen may have lost, from one that expired.
 	 *
 	 * @return WP_REST_Response
 	 */
 	public static function handle_link_status() {
 		$pending = self::get_pending_link();
 		if ( ! $pending ) {
-			return new WP_REST_Response(
-				array(
-					'pending'  => false,
-					'approved' => false,
-				),
-				200
-			);
+			return self::no_pending_link_response();
 		}
 
 		$status = SeeOnWall_Api::require_fields(
@@ -286,19 +287,23 @@ class SeeOnWall_Connect {
 			array( 'approved' )
 		);
 		if ( is_wp_error( $status ) ) {
-			// A 404 means the request expired or was already used; anything else is a transport
-			// problem the next poll may well survive, so only the former clears local state.
-			if ( 404 === SeeOnWall_Api::status_of( $status ) ) {
+			// A 404 means the request expired or was already used. Another 4xx except 429 is final
+			// too, as in handle_link_complete(): a request kept after it would block a connect.
+			$code = SeeOnWall_Api::status_of( $status );
+			if ( $code >= 400 && $code < 500 && 429 !== $code ) {
 				delete_transient( self::TRANSIENT_LINK_CODE );
-				return new WP_REST_Response(
-					array(
-						'pending'  => false,
-						'approved' => false,
-					),
-					200
-				);
+				return self::no_pending_link_response();
 			}
-			return self::error_response( $status, __( 'Could not check the connection request.', 'seeonwall-for-woocommerce' ) );
+			// A network error, a 5xx or a 429: the request is still here, so the answer says so. The
+			// screen then keeps the waiting notice and its Cancel, and the next poll asks again.
+			return new WP_REST_Response(
+				array(
+					'pending'     => true,
+					'approved'    => false,
+					'approvalUrl' => $pending['approvalUrl'],
+				),
+				200
+			);
 		}
 
 		return new WP_REST_Response(
@@ -306,6 +311,22 @@ class SeeOnWall_Connect {
 				'pending'     => true,
 				'approved'    => (bool) $status['approved'],
 				'approvalUrl' => $pending['approvalUrl'],
+			),
+			200
+		);
+	}
+
+	/**
+	 * The link-status answer when no link request is pending.
+	 *
+	 * @return WP_REST_Response
+	 */
+	private static function no_pending_link_response() {
+		return new WP_REST_Response(
+			array(
+				'pending'   => false,
+				'approved'  => false,
+				'connected' => self::is_connected(),
 			),
 			200
 		);
@@ -369,7 +390,7 @@ class SeeOnWall_Connect {
 			if ( $status >= 400 && $status < 500 && 429 !== $status ) {
 				delete_transient( self::TRANSIENT_LINK_CODE );
 			}
-			return self::error_response( $complete, __( 'Could not verify domain ownership. Please try again.', 'seeonwall-for-woocommerce' ) );
+			return self::error_response( $complete, self::verify_failed_message( $complete ) );
 		}
 
 		delete_transient( self::TRANSIENT_LINK_CODE );
@@ -421,6 +442,16 @@ class SeeOnWall_Connect {
 		delete_option( self::OPTION_SHOP_ID );
 		delete_option( self::OPTION_STORE_TOKEN );
 		delete_option( self::OPTION_CONNECTED_URL );
+		// A new connection can be another shop, whose flag the plugin has not read yet.
+		delete_option( SeeOnWall_Order_Analytics::OPTION );
+		wp_clear_scheduled_hook( SeeOnWall_Order_Analytics::REFRESH_HOOK );
+		// The job of the daily Auto setup belongs to this shop.
+		delete_option( SeeOnWall_Catalogue_Prep_Api::AUTO_OPTION );
+		delete_post_meta_by_key( SeeOnWall_Catalogue_Prep_Api::AUTO_TRIED_KEY );
+		wp_clear_scheduled_hook( SeeOnWall_Catalogue_Prep_Api::AUTO_HOOK );
+		// For the same reason, the next connection starts setup again. start_after_connect() adds
+		// the setup state only when there is none, so a state left here would skip the wizard.
+		delete_option( SeeOnWall_Setup::OPTION_KEY );
 		SeeOnWall_Frame_Presets::flush();
 
 		return new WP_REST_Response( array( 'connected' => false ), 200 );
@@ -537,6 +568,27 @@ class SeeOnWall_Connect {
 	 */
 	private static function error_response( WP_Error $error, $fallback_message ) {
 		return new WP_REST_Response( array( 'message' => $fallback_message ), SeeOnWall_Api::status_of( $error ) );
+	}
+
+	/**
+	 * The merchant-facing message for a failed domain-ownership proof.
+	 *
+	 * A 422 means the backend could not read the challenge from /verify. Often a firewall or bot
+	 * protection blocks the backend's request, and a retry gives the same result. Thus the
+	 * message tells the merchant what to allow.
+	 *
+	 * @param WP_Error $error The error returned by the completing call.
+	 * @return string
+	 */
+	private static function verify_failed_message( WP_Error $error ) {
+		if ( 422 === SeeOnWall_Api::status_of( $error ) ) {
+			return sprintf(
+				/* translators: %s: the URL of this site's verification endpoint. */
+				__( 'Could not verify domain ownership: seeonwall.com could not read %s. If a firewall or bot protection (for example Cloudflare) protects this site, allow requests to that address and try again.', 'seeonwall-for-woocommerce' ),
+				rest_url( 'seeonwall/v1/verify' )
+			);
+		}
+		return __( 'Could not verify domain ownership. Please try again.', 'seeonwall-for-woocommerce' );
 	}
 
 	/**

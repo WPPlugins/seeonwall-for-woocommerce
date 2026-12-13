@@ -31,8 +31,13 @@ class SeeOnWall_Products_Api {
 	/** Where the verdict index is kept between requests. */
 	const INDEX_TRANSIENT = 'seeonwall_product_index';
 
-	/** How long an index is trusted before it is rebuilt anyway. */
-	const INDEX_TTL = 900;
+	/**
+	 * How long an index is kept before it is rebuilt anyway. The product and settings hooks
+	 * keep the index correct. This limit is only for changes that go around those hooks, such as
+	 * an import that writes to the database directly. A short limit makes a large catalogue scan
+	 * again on each visit to the Overview tab.
+	 */
+	const INDEX_TTL = DAY_IN_SECONDS;
 
 	/** Held by the request resolving a chunk, so two polls do not resolve the same one. */
 	const LOCK_TRANSIENT = 'seeonwall_product_index_lock';
@@ -41,7 +46,33 @@ class SeeOnWall_Products_Api {
 	const LOCK_TTL = 60;
 
 	/** How many products one summary request resolves before answering. */
-	const CHUNK = 150;
+	const CHUNK = 500;
+
+	/**
+	 * The time after which a summary request stops resolving and answers. On a slow host 500
+	 * products can take longer than the PHP time limit, and a request that is stopped saves
+	 * nothing. Public and not a constant, so that a test can set it to zero.
+	 *
+	 * @var float
+	 */
+	public static $chunk_seconds = 5.0;
+
+	/**
+	 * The part of the PHP memory limit after which a summary request stops resolving. Each
+	 * resolved product stays in the object cache of the request, about 70 KB. Public and not a
+	 * constant, so that a test can set it to zero.
+	 *
+	 * @var float
+	 */
+	public static $chunk_memory_share = 0.5;
+
+	/**
+	 * The value this request wrote into the lock, or null when it holds no lock. Unlock deletes
+	 * only this value, so a late unlock cannot release the lock of a different request.
+	 *
+	 * @var string|null
+	 */
+	private static $lock_token = null;
 
 	/** The most rows one list request returns. */
 	const MAX_PER_PAGE = 100;
@@ -86,6 +117,19 @@ class SeeOnWall_Products_Api {
 		) as $hook ) {
 			add_action( $hook, array( __CLASS__, 'flush_index' ) );
 		}
+
+		// The `targeted` mode reads the categories and tags (ADR 361). A product that gets other
+		// terms forgets its verdict. SeeOnWall_Product_Status forgets all when a category moves.
+		add_action(
+			'set_object_terms',
+			function ( $object_id, $terms, $tt_ids, $taxonomy ) {
+				if ( SeeOnWall_Product_Status::reads_terms( $taxonomy ) ) {
+					self::forget_product( $object_id );
+				}
+			},
+			10,
+			4
+		);
 	}
 
 	/**
@@ -220,6 +264,36 @@ class SeeOnWall_Products_Api {
 				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
 			)
 		);
+
+		register_rest_route(
+			'seeonwall/v1',
+			'/products/frames/bulk',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'handle_bulk_frames' ),
+				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
+			)
+		);
+
+		register_rest_route(
+			'seeonwall/v1',
+			'/products/print/bulk',
+			array(
+				'methods'             => 'POST',
+				'callback'            => array( __CLASS__, 'handle_bulk_print' ),
+				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
+			)
+		);
+
+		register_rest_route(
+			'seeonwall/v1',
+			'/frame-presets/names',
+			array(
+				'methods'             => 'GET',
+				'callback'            => array( __CLASS__, 'handle_frame_names' ),
+				'permission_callback' => array( 'SeeOnWall_Connect', 'require_manage_woocommerce' ),
+			)
+		);
 	}
 
 	/**
@@ -229,8 +303,13 @@ class SeeOnWall_Products_Api {
 	 * the first write, and `dryRun` returns the outcome the merchant confirms so what they
 	 * review is computed by the code that does the work.
 	 *
-	 * Nothing is skipped here. Unlike a dimension list, which variations can outrank, the
-	 * per-product switch answers for the product whatever its variations carry.
+	 * Nothing is skipped here, unless `onlyUnset` asks for it. Unlike a dimension list, which
+	 * variations can outrank, the per-product switch answers for the product whatever its
+	 * variations carry. With `onlyUnset`, a product that has a decision of its own is skipped
+	 * and keeps it: Auto setup switches on the products it approves, but not a product that
+	 * the merchant switched off (ADR 311). In the `targeted` mode it also skips a product in
+	 * the chosen categories or tags: it has the button already, and it keeps following the
+	 * terms (ADR 361).
 	 *
 	 * @param WP_REST_Request $request The request.
 	 * @return WP_REST_Response
@@ -240,6 +319,7 @@ class SeeOnWall_Products_Api {
 		$ids     = isset( $body['productIds'] ) && is_array( $body['productIds'] ) ? array_values( array_unique( array_map( 'absint', $body['productIds'] ) ) ) : array();
 		$state   = isset( $body['state'] ) && is_scalar( $body['state'] ) ? (string) $body['state'] : '';
 		$dry_run = ! empty( $body['dryRun'] );
+		$unset   = ! empty( $body['onlyUnset'] );
 
 		if ( ! $ids || count( $ids ) > self::MAX_BULK_PRODUCTS ) {
 			return new WP_REST_Response( array( 'message' => __( 'Select between 1 and 100 products.', 'seeonwall-for-woocommerce' ) ), 400 );
@@ -259,15 +339,17 @@ class SeeOnWall_Products_Api {
 			$products[] = $product;
 		}
 
-		$results = array();
-		$counts  = array(
+		$results  = array();
+		$counts   = array(
 			'changed'   => 0,
 			'unchanged' => 0,
 			'skipped'   => 0,
 		);
+		$settings = SeeOnWall_Button_Settings::get();
 		foreach ( $products as $product ) {
 			$current = SeeOnWall_Product_Meta::enabled( $product );
-			$outcome = $current === $state ? 'unchanged' : 'changed';
+			$follows = $unset && 'targeted' === $settings['attachmentMode'] && SeeOnWall_Product_Status::targeted( $product, $settings );
+			$outcome = $current === $state ? 'unchanged' : ( $unset && ( '' !== $current || $follows ) ? 'skipped' : 'changed' );
 			++$counts[ $outcome ];
 
 			if ( 'changed' === $outcome && ! $dry_run ) {
@@ -285,6 +367,168 @@ class SeeOnWall_Products_Api {
 		}
 
 		return new WP_REST_Response( array_merge( $counts, array( 'results' => $results ) ), 200 );
+	}
+
+	/**
+	 * POST /products/frames/bulk — set the frames that the shopper can pick (ADR 282) on many
+	 * products.
+	 *
+	 * The same shape as {@see self::handle_bulk_preview()}. The values go through the sanitisers
+	 * of the product tab, so the rules are the same: the size flag needs a list that names a
+	 * frame. An empty list deletes both metas, and the products then follow the shop setting.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response
+	 */
+	public static function handle_bulk_frames( WP_REST_Request $request ) {
+		$body    = (array) $request->get_json_params();
+		$ids     = isset( $body['productIds'] ) && is_array( $body['productIds'] ) ? array_values( array_unique( array_map( 'absint', $body['productIds'] ) ) ) : array();
+		$raw     = isset( $body['frameOptions'] ) && is_string( $body['frameOptions'] ) ? $body['frameOptions'] : '';
+		$fit     = isset( $body['sizeIncluded'] ) && 'yes' === $body['sizeIncluded'] ? 'yes' : '';
+		$dry_run = ! empty( $body['dryRun'] );
+
+		if ( ! $ids || count( $ids ) > self::MAX_BULK_PRODUCTS ) {
+			return new WP_REST_Response( array( 'message' => __( 'Select between 1 and 100 products.', 'seeonwall-for-woocommerce' ) ), 400 );
+		}
+		$options = SeeOnWall_Product_Meta::sanitize_frame_options( $raw );
+		if ( '' !== trim( $raw ) && '' === $options ) {
+			return new WP_REST_Response( array( 'message' => __( 'Choose a valid list of frames.', 'seeonwall-for-woocommerce' ) ), 400 );
+		}
+
+		$products = array();
+		foreach ( $ids as $id ) {
+			$product = wc_get_product( $id );
+			if ( ! $product instanceof WC_Product || $product->is_type( 'variation' ) ) {
+				return new WP_REST_Response( array( 'message' => __( 'Every selected item must be an existing parent product.', 'seeonwall-for-woocommerce' ) ), 400 );
+			}
+			$products[] = $product;
+		}
+
+		$results = array();
+		$counts  = array(
+			'changed'   => 0,
+			'unchanged' => 0,
+			'skipped'   => 0,
+		);
+		foreach ( $products as $product ) {
+			$current = array(
+				'options' => SeeOnWall_Product_Meta::frame_options( $product ),
+				'fit'     => SeeOnWall_Product_Meta::frame_size_included( $product ) ? 'yes' : '',
+			);
+			// The sanitisers decide the result, so the review shows what the save stores.
+			SeeOnWall_Product_Meta::set_frame_options( $product, $options );
+			SeeOnWall_Product_Meta::set_frame_size_included( $product, $fit );
+			$result  = array(
+				'options' => SeeOnWall_Product_Meta::frame_options( $product ),
+				'fit'     => SeeOnWall_Product_Meta::frame_size_included( $product ) ? 'yes' : '',
+			);
+			$outcome = $current === $result ? 'unchanged' : 'changed';
+			++$counts[ $outcome ];
+
+			if ( 'changed' === $outcome && ! $dry_run ) {
+				$product->save();
+			}
+
+			$results[] = array(
+				'id'      => $product->get_id(),
+				'name'    => $product->get_name(),
+				'current' => $current,
+				'result'  => $result,
+				'outcome' => $outcome,
+			);
+		}
+
+		return new WP_REST_Response( array_merge( $counts, array( 'results' => $results ) ), 200 );
+	}
+
+	/**
+	 * POST /products/print/bulk — set the depth and the sides of the print (ADR 341 section 14)
+	 * on many products.
+	 *
+	 * The same shape as {@see self::handle_bulk_frames()}. Each product gets both values. An
+	 * empty depth deletes the depth (a paper print), and empty sides delete the sides, so the
+	 * product follows the shop setting.
+	 *
+	 * @param WP_REST_Request $request The request.
+	 * @return WP_REST_Response
+	 */
+	public static function handle_bulk_print( WP_REST_Request $request ) {
+		$body    = (array) $request->get_json_params();
+		$ids     = isset( $body['productIds'] ) && is_array( $body['productIds'] ) ? array_values( array_unique( array_map( 'absint', $body['productIds'] ) ) ) : array();
+		$depth   = isset( $body['depth'] ) && is_scalar( $body['depth'] ) ? trim( (string) $body['depth'] ) : '';
+		$edge    = isset( $body['edge'] ) && is_scalar( $body['edge'] ) ? trim( (string) $body['edge'] ) : '';
+		$dry_run = ! empty( $body['dryRun'] );
+
+		if ( ! $ids || count( $ids ) > self::MAX_BULK_PRODUCTS ) {
+			return new WP_REST_Response( array( 'message' => __( 'Select between 1 and 100 products.', 'seeonwall-for-woocommerce' ) ), 400 );
+		}
+		if ( '' !== $depth && '' === SeeOnWall_Product_Meta::sanitize_print_depth( $depth ) ) {
+			return new WP_REST_Response( array( 'message' => __( 'The depth must be more than 0 and at most 10 cm.', 'seeonwall-for-woocommerce' ) ), 400 );
+		}
+		if ( '' !== $edge && '' === SeeOnWall_Product_Meta::sanitize_print_edge( $edge ) ) {
+			return new WP_REST_Response( array( 'message' => __( 'Choose valid sides of the print.', 'seeonwall-for-woocommerce' ) ), 400 );
+		}
+
+		$products = array();
+		foreach ( $ids as $id ) {
+			$product = wc_get_product( $id );
+			if ( ! $product instanceof WC_Product || $product->is_type( 'variation' ) ) {
+				return new WP_REST_Response( array( 'message' => __( 'Every selected item must be an existing parent product.', 'seeonwall-for-woocommerce' ) ), 400 );
+			}
+			$products[] = $product;
+		}
+
+		$results = array();
+		$counts  = array(
+			'changed'   => 0,
+			'unchanged' => 0,
+			'skipped'   => 0,
+		);
+		foreach ( $products as $product ) {
+			$current = array(
+				'depth' => SeeOnWall_Product_Meta::print_depth( $product ),
+				'edge'  => SeeOnWall_Product_Meta::print_edge( $product ),
+			);
+			SeeOnWall_Product_Meta::set_print( $product, $depth, $edge );
+			$result  = array(
+				'depth' => SeeOnWall_Product_Meta::print_depth( $product ),
+				'edge'  => SeeOnWall_Product_Meta::print_edge( $product ),
+			);
+			$outcome = $current === $result ? 'unchanged' : 'changed';
+			++$counts[ $outcome ];
+
+			if ( 'changed' === $outcome && ! $dry_run ) {
+				$product->save();
+			}
+
+			$results[] = array(
+				'id'      => $product->get_id(),
+				'name'    => $product->get_name(),
+				'current' => $current,
+				'result'  => $result,
+				'outcome' => $outcome,
+			);
+		}
+
+		return new WP_REST_Response( array_merge( $counts, array( 'results' => $results ) ), 200 );
+	}
+
+	/**
+	 * GET /frame-presets/names — the published frames of the shop, from the cache: key and name.
+	 *
+	 * `known` is false while the plugin has not read the catalogue yet. The bulk editor then
+	 * waits, because an empty list would then be wrong.
+	 *
+	 * @return WP_REST_Response
+	 */
+	public static function handle_frame_names() {
+		return new WP_REST_Response(
+			array(
+				'presets' => SeeOnWall_Frame_Presets::catalogue(),
+				'known'   => SeeOnWall_Frame_Presets::is_known(),
+			),
+			200
+		);
 	}
 
 	/**
@@ -432,10 +676,11 @@ class SeeOnWall_Products_Api {
 	 *
 	 * The tab polls this until `complete` is true, and shows the counts so far meanwhile. One
 	 * chunk per request keeps every request short on a host with a low execution limit; the
-	 * cost of a thousand products is then spread over seven quick requests.
+	 * cost of a thousand products is then spread over two quick requests. A chunk also stops
+	 * after `$chunk_seconds`, so a slow host makes more requests, not longer ones.
 	 *
-	 * With `advance=0` the request reads the index and resolves nothing. The Settings tab uses
-	 * this, so a visit there does not start a scan of the catalogue.
+	 * With `advance=0` the request reads the index and resolves nothing. Since 2.4.0 no screen
+	 * of the plugin sends it: the Overview tab scans too.
 	 *
 	 * @param WP_REST_Request $request The request, with an optional `advance` query parameter.
 	 * @return WP_REST_Response
@@ -569,6 +814,19 @@ class SeeOnWall_Products_Api {
 				$query[ $key ] = $params[ $key ];
 			}
 		}
+		// The try-it preview offers the frames that the storefront offers (ADR 282).
+		$frame_options = SeeOnWall_Product_Meta::frame_options( $product );
+		if ( '' !== $frame_options ) {
+			$query['frameOptions'] = SeeOnWall_Product_Meta::frame_size_included( $product )
+				? (string) wp_json_encode(
+					array(
+						'options'           => json_decode( $frame_options ),
+						'sizeIncludesFrame' => true,
+					),
+					JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
+				)
+				: $frame_options;
+		}
 
 		return new WP_REST_Response(
 			array(
@@ -635,10 +893,7 @@ class SeeOnWall_Products_Api {
 			'missingSizes'    => self::missing_sizes( $product, $status ),
 			'size'            => array(
 				'source'    => $status['size']['source'],
-				// Whether the row is read from the page, and whether a measurement it passes
-				// over exists, so the table can tell the two page modes apart (ADR 231).
 				'sizesFrom' => $status['size']['sizesFrom'],
-				'ignored'   => $status['size']['ignored'],
 				'widthCm'   => $status['size']['widthCm'],
 				'heightCm'  => $status['size']['heightCm'],
 				'sizes'     => $status['size']['sizes'],
@@ -659,10 +914,15 @@ class SeeOnWall_Products_Api {
 				'inset'   => $status['insetApplies'] ? SeeOnWall_Button_Settings::sanitize_inset( $status['inset'] ) : '',
 			),
 			'frame'           => array(
-				'source' => $status['frame']['source'],
-				'name'   => $status['frame']['name'],
-				'names'  => $status['frame']['names'],
+				'source'  => $status['frame']['source'],
+				// The names to show for the keys. Only the column shows them.
+				'name'    => '' === $status['frame']['name'] ? '' : SeeOnWall_Frame_Presets::label( $status['frame']['name'] ),
+				'names'   => array_map( array( 'SeeOnWall_Frame_Presets', 'label' ), $status['frame']['names'] ),
+				// The frames ticked on the SeeOnWall tab (ADR 282), for the column when no attribute names one.
+				'options' => SeeOnWall_Product_Meta::frame_options( $product ),
 			),
+			// The mat in centimetres, so the size checks compare the image to the opening it fills.
+			'mat'             => SeeOnWall_Product_Meta::snippet_mat( $product ),
 		);
 	}
 
@@ -672,7 +932,7 @@ class SeeOnWall_Products_Api {
 	 * @param array $image The `image` part of SeeOnWall_Product_Status::resolve().
 	 * @return string
 	 */
-	private static function scan_url( array $image ) {
+	public static function scan_url( array $image ) {
 		if ( $image['id'] ) {
 			$url = wp_get_attachment_image_url( $image['id'], 'medium' );
 			if ( $url ) {
@@ -765,6 +1025,10 @@ class SeeOnWall_Products_Api {
 		// The stored meta can be written past the plugin, so it is checked again here. The
 		// storefront ignores an inset that fails the check, and so does this.
 		$inset = $status['insetApplies'] ? SeeOnWall_Button_Settings::sanitize_inset( $status['inset'] ) : '';
+		if ( false !== strpos( $inset, ';' ) ) {
+			// A set (ADR 297). The size check of each piece is not built yet.
+			return null;
+		}
 		if ( '' !== $inset ) {
 			// The inset is "left,top,width,height" in percent of each image side.
 			$parts   = array_map( 'floatval', explode( ',', $inset ) );
@@ -792,15 +1056,19 @@ class SeeOnWall_Products_Api {
 	 * The verdict index, advanced by one chunk when asked to.
 	 *
 	 * @param bool $advance Whether to resolve the next chunk before returning.
-	 * @return array{ids: int[], verdicts: array<int, string>, dimensions: array<int, array<string, bool>>, complete: bool}
+	 * `enabled`, `images`, `sources` and `published` let the setup wizard compute the verdict
+	 * after its changes and count the products that are ready (ADR 320).
+	 *
+	 * @return array{ids: int[], verdicts: array<int, string>, dimensions: array<int, array<string, bool>>, enabled: array<int, string>, images: array<int, bool>, sources: array<int, string>, published: array<int, bool>, complete: bool, version: string}
 	 */
 	public static function index( $advance = false ) {
 		$index   = get_transient( self::INDEX_TRANSIENT );
 		$changed = false;
 
-		// A payload from a plugin version before the dimension map has no `dimensions` key, so
-		// the same check that rejects a malformed transient also rebuilds the older shape.
-		if ( ! is_array( $index ) || ! isset( $index['ids'], $index['verdicts'], $index['dimensions'], $index['complete'] ) ) {
+		// An index of a different plugin version is rebuilt: a new version can give different
+		// verdicts, and the index can live for a day.
+		if ( ! is_array( $index ) || ! isset( $index['ids'], $index['verdicts'], $index['dimensions'], $index['enabled'], $index['images'], $index['sources'], $index['published'], $index['complete'], $index['version'] )
+			|| SEEONWALL_VERSION !== $index['version'] ) {
 			$ids     = wc_get_products(
 				array(
 					'status'  => self::STATUSES,
@@ -814,12 +1082,21 @@ class SeeOnWall_Products_Api {
 				'ids'        => array_map( 'intval', $ids ),
 				'verdicts'   => array(),
 				'dimensions' => array(),
+				'enabled'    => array(),
+				'images'     => array(),
+				'sources'    => array(),
+				'published'  => array(),
 				'complete'   => empty( $ids ),
+				'version'    => SEEONWALL_VERSION,
 			);
 			$changed = true;
 		}
 
 		if ( $advance && ! $index['complete'] && self::lock() ) {
+			$started = microtime( true );
+			$limit   = wp_convert_hr_to_bytes( (string) ini_get( 'memory_limit' ) );
+			// No memory limit (-1) means no memory stop.
+			$memory  = $limit > 0 ? $limit * self::$chunk_memory_share : PHP_INT_MAX;
 			$done    = 0;
 			$dropped = array();
 			foreach ( $index['ids'] as $id ) {
@@ -830,6 +1107,10 @@ class SeeOnWall_Products_Api {
 				if ( $product instanceof WC_Product && in_array( $product->get_status(), self::STATUSES, true ) ) {
 					$status                     = SeeOnWall_Product_Status::resolve( $product );
 					$index['verdicts'][ $id ]   = SeeOnWall_Product_Status::LIVE === $status['verdict'] ? SeeOnWall_Product_Status::LIVE : $status['reason'];
+					$index['enabled'][ $id ]    = $status['enabled'];
+					$index['images'][ $id ]     = 'none' !== $status['image']['source'];
+					$index['sources'][ $id ]    = $status['size']['source'];
+					$index['published'][ $id ]  = 'publish' === $product->get_status();
 					$index['dimensions'][ $id ] = array();
 					foreach ( SeeOnWall_Product_Meta::sizes( $product ) as $size ) {
 						$index['dimensions'][ $id ][ SeeOnWall_Size_Parser::size_key( $size['w'], $size['h'] ) ] = true;
@@ -839,7 +1120,8 @@ class SeeOnWall_Products_Api {
 					// image, a product that is no longer in the catalogue. Leave it out.
 					$dropped[] = $id;
 				}
-				if ( ++$done >= self::CHUNK ) {
+				// At least one product each time, so that a slow product cannot stop the scan.
+				if ( ++$done >= self::CHUNK || microtime( true ) - $started >= self::$chunk_seconds || memory_get_usage() >= $memory ) {
 					break;
 				}
 			}
@@ -884,8 +1166,13 @@ class SeeOnWall_Products_Api {
 		}
 
 		$clean = '';
+		$mats  = array();
 		if ( 'remove' !== $operation ) {
 			$clean = self::requested_sizes( isset( $body['sizes'] ) ? $body['sizes'] : array() );
+			$mats  = SeeOnWall_Product_Meta::size_mats( isset( $body['sizes'] ) ? $body['sizes'] : array() );
+			if ( null === $mats ) {
+				return new WP_REST_Response( array( 'message' => __( 'A mat is too wide for its size, or is not a width or a size.', 'seeonwall-for-woocommerce' ) ), 400 );
+			}
 			if ( ! $clean ) {
 				return new WP_REST_Response( array( 'message' => __( 'Add or replace needs at least one valid dimension.', 'seeonwall-for-woocommerce' ) ), 400 );
 			}
@@ -919,20 +1206,33 @@ class SeeOnWall_Products_Api {
 				$result = '';
 			}
 
-			$outcome = $current === $result ? 'unchanged' : 'changed';
+			// The mats of the typed sizes go into the mat list of the product (ADR 310). A list
+			// that would be too long to store is left as it is, and the row says so.
+			$mat_current = SeeOnWall_Product_Meta::mat( $product );
+			$kept        = SeeOnWall_Product_Meta::parse_sizes( $result );
+			$merged      = SeeOnWall_Product_Meta::merge_mat( $mat_current, self::list_mats( $kept, $mats ), $kept );
+			$mat_result  = $merged['mat'];
+			$reason      = $merged['reason'];
+
+			$outcome = $current === $result && $mat_current === $mat_result ? 'unchanged' : 'changed';
 			++$counts[ $outcome ];
 			if ( 'changed' === $outcome && ! $dry_run ) {
 				SeeOnWall_Product_Meta::set_sizes( $product, $result );
+				if ( $mat_current !== $mat_result ) {
+					SeeOnWall_Product_Meta::set_mat( $product, $mat_result, SeeOnWall_Product_Meta::mat_color( $product ) );
+				}
 				$product->save();
 			}
 
 			$results[] = array(
-				'id'      => $product->get_id(),
-				'name'    => $product->get_name(),
-				'current' => SeeOnWall_Product_Meta::parse_sizes( $current ),
-				'result'  => SeeOnWall_Product_Meta::parse_sizes( $result ),
-				'outcome' => $outcome,
-				'reason'  => '',
+				'id'         => $product->get_id(),
+				'name'       => $product->get_name(),
+				'current'    => SeeOnWall_Product_Meta::parse_sizes( $current ),
+				'result'     => $kept,
+				'currentMat' => $mat_current,
+				'resultMat'  => $mat_result,
+				'outcome'    => $outcome,
+				'reason'     => $reason,
 			);
 		}
 
@@ -971,15 +1271,34 @@ class SeeOnWall_Products_Api {
 		if ( ! is_array( $sizes ) ) {
 			return '';
 		}
-		$parts = array();
-		foreach ( $sizes as $size ) {
-			if ( is_array( $size ) && isset( $size['written'] ) && is_scalar( $size['written'] ) && '' !== trim( (string) $size['written'] ) ) {
-				$parts[] = trim( (string) $size['written'] );
-			} elseif ( is_array( $size ) && isset( $size['w'], $size['h'] ) && is_scalar( $size['w'] ) && is_scalar( $size['h'] ) ) {
-				$parts[] = trim( (string) $size['w'] ) . 'x' . trim( (string) $size['h'] );
+		$parts = array_map( array( 'SeeOnWall_Product_Meta', 'size_object_entry' ), $sizes );
+		return SeeOnWall_Product_Meta::sanitize_sizes( implode( ',', $parts ) );
+	}
+
+	/**
+	 * The sizes of the product's new list that carry a mat (ADR 310), in the form that
+	 * {@see SeeOnWall_Product_Meta::merge_mat()} takes. Only the sizes that the list keeps: a
+	 * size that sanitize_sizes() drops as a duplicate or over the cap gets no mat. The key is the
+	 * size without the label of the merchant, because a mat list takes no label (ADR 284).
+	 *
+	 * @param array                 $kept The new sizes list of the product, parsed.
+	 * @param array<string, string> $mats Mats keyed on the size, from size_mats().
+	 * @return array<int, array{key: string, cmW: float, cmH: float, mat: string}>
+	 */
+	private static function list_mats( array $kept, array $mats ) {
+		$out = array();
+		foreach ( $kept as $size ) {
+			$key = SeeOnWall_Size_Parser::size_key( $size['cmW'], $size['cmH'] );
+			if ( isset( $mats[ $key ] ) ) {
+				$out[] = array(
+					'key' => SeeOnWall_Size_Parser::split_label( $size['written'] )[1],
+					'cmW' => $size['cmW'],
+					'cmH' => $size['cmH'],
+					'mat' => $mats[ $key ],
+				);
 			}
 		}
-		return SeeOnWall_Product_Meta::sanitize_sizes( implode( ',', $parts ) );
+		return $out;
 	}
 
 	/**
@@ -1006,8 +1325,11 @@ class SeeOnWall_Products_Api {
 	 *
 	 * Transients are not atomic, so this narrows the window rather than closing it: the
 	 * loser of a race that lands inside the read-and-set of the lock itself re-resolves a
-	 * chunk and writes the same verdicts again, which costs time and nothing else. The lock
-	 * expires on its own, so a request killed mid-chunk does not stall the index for good.
+	 * chunk and writes the same verdicts again, which costs time and nothing else.
+	 *
+	 * A request that PHP stops (time or memory limit) releases the lock at shutdown, so the
+	 * next poll can continue at once. The lock also expires on its own, for a process that is
+	 * killed and runs no shutdown.
 	 *
 	 * @return bool Whether this request holds the lock.
 	 */
@@ -1015,15 +1337,27 @@ class SeeOnWall_Products_Api {
 		if ( get_transient( self::LOCK_TRANSIENT ) ) {
 			return false;
 		}
-		set_transient( self::LOCK_TRANSIENT, time(), self::LOCK_TTL );
+		self::$lock_token = wp_generate_uuid4();
+		set_transient( self::LOCK_TRANSIENT, self::$lock_token, self::LOCK_TTL );
+		register_shutdown_function(
+			static function () {
+				self::unlock();
+			}
+		);
 		return true;
 	}
 
 	/**
-	 * Release the chunk lock.
+	 * Release the chunk lock, if this request holds it. Safe to call more than once.
 	 */
 	private static function unlock() {
-		delete_transient( self::LOCK_TRANSIENT );
+		if ( null === self::$lock_token ) {
+			return;
+		}
+		if ( get_transient( self::LOCK_TRANSIENT ) === self::$lock_token ) {
+			delete_transient( self::LOCK_TRANSIENT );
+		}
+		self::$lock_token = null;
 	}
 
 	/**

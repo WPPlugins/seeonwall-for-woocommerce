@@ -3,9 +3,8 @@
  * Per-variation poster sizes (ADR 102).
  *
  * A poster shop on WooCommerce sells one artwork in several sizes as variations of a
- * variable product. WooCommerce puts dimensions on the variation, not the parent — so
- * reading only the parent, as this plugin did, found nothing and the button never
- * rendered on exactly the products that need it most.
+ * variable product, with an attribute such as "Size: 30x40 cm". The size is read from that
+ * attribute value and not from the Shipping dimensions of the variation (ADR 303).
  *
  * This class turns a variable product's variations into the two things the preview
  * wants: the full list of sizes it is sold in (the shopper's size pills) and a
@@ -86,12 +85,9 @@ class SeeOnWall_Variations {
 	 *
 	 * @param WC_Product $product The product being rendered.
 	 * @return array{map: array<int, array{w: float, h: float}>, sizes: array<int, array{w: float, h: float}>}
-	 *               `map` is variation id -> size, the size WooCommerce reports for each
-	 *               variation, inherited from the parent or not; `sizes` is the distinct
-	 *               sizes the variations state themselves, smallest area first. `map` is
-	 *               empty for non-variable products and for variable products whose
-	 *               variations carry no usable dimensions, `sizes` also for those whose
-	 *               variations all inherit.
+	 *               `map` is variation id -> the size its attributes name; `sizes` is the
+	 *               distinct sizes, smallest area first. Both are empty for non-variable
+	 *               products and for variable products whose attributes name no size.
 	 */
 	public static function for_product( WC_Product $product ) {
 		$product_id = $product->get_id();
@@ -123,31 +119,15 @@ class SeeOnWall_Variations {
 		$distinct = array();
 
 		foreach ( self::visible( $product ) as $child_id => $variation ) {
-			// Routed through the storefront's resolvers so the store's dimension unit is
-			// honoured and the seeonwall_poster_*_cm filters apply to variations exactly
-			// as they already do to simple products.
-			$width  = SeeOnWall_Storefront::poster_width_cm( $variation );
-			$height = SeeOnWall_Storefront::poster_height_cm( $variation );
-			if ( ! $width || ! $height ) {
+			// Only an attribute value that names a size, such as "30x40 cm" or "A4", is a size
+			// (ADR 303). The Shipping dimensions are not read: they often measure the box.
+			$size = self::attribute_size( self::attribute_names( $variation ) );
+			if ( null === $size ) {
 				continue;
 			}
-
-			$size = array(
-				'w' => (float) $width,
-				'h' => (float) $height,
-			);
 
 			$map[ (int) $child_id ] = $size;
-
-			// Only a variation that measures the print itself states a size. One that
-			// inherits reported the parent's numbers just above, and a size list built
-			// from those says the store sizes its variations when it does not.
-			if ( ! self::states_own_size( $variation ) ) {
-				continue;
-			}
-
-			// Size x Frame-colour gives four variations per size, so several can still
-			// collapse onto one measurement. The shopper should see each size once.
+			// Size x Frame-colour gives four variations per size. The shopper sees each size once.
 			$distinct[ SeeOnWall_Size_Parser::size_key( $size['w'], $size['h'] ) ] = $size;
 		}
 
@@ -160,23 +140,118 @@ class SeeOnWall_Variations {
 	}
 
 	/**
-	 * Whether the variation measures the print itself.
-	 *
-	 * WooCommerce gives a variation with no dimensions of its own the parent's, so five
-	 * variations that state nothing all read as the parent's box. That is not a statement
-	 * about the print, and it must not outrank the store's Poster size setting (ADR 231):
-	 * a store that reads the size control on the product page needs the control for
-	 * exactly these products, which state their size in an attribute and nowhere else.
-	 *
-	 * The edit context is the variation's own value, empty where it inherits.
+	 * The shown value of each attribute of a variation: the term name of a global attribute, the
+	 * text of a custom one. An attribute that is "any" is left out.
 	 *
 	 * @param WC_Product_Variation $variation The variation.
-	 * @return bool
+	 * @return array<string, string> Attribute key -> shown value.
 	 */
-	private static function states_own_size( WC_Product_Variation $variation ) {
-		return '' !== (string) $variation->get_width( 'edit' ) && '' !== (string) $variation->get_height( 'edit' );
+	private static function attribute_names( WC_Product_Variation $variation ) {
+		$names = array();
+		foreach ( $variation->get_attributes() as $key => $value ) {
+			$value = (string) $value;
+			if ( '' === $value ) {
+				continue;
+			}
+			if ( taxonomy_exists( $key ) ) {
+				$term  = get_term_by( 'slug', $value, $key );
+				$value = $term ? $term->name : $value;
+			}
+			$names[ $key ] = $value;
+		}
+		return $names;
 	}
 
+	/**
+	 * The size that the first attribute value naming a size names, or null.
+	 *
+	 * @param array<string, string> $attributes Attribute key -> shown value.
+	 * @return array{w: float, h: float}|null In centimetres.
+	 */
+	private static function attribute_size( array $attributes ) {
+		foreach ( $attributes as $value ) {
+			$size = self::value_size( $value );
+			if ( null !== $size ) {
+				return $size;
+			}
+		}
+		return null;
+	}
+
+	/**
+	 * The size an attribute value names, in centimetres, or null. A value with no unit is in
+	 * the store's dimension unit.
+	 *
+	 * @param string $value Shown attribute value.
+	 * @return array{w: float, h: float, written?: string}|null
+	 */
+	private static function value_size( $value ) {
+		$parsed = null;
+		foreach ( self::size_forms( $value ) as $form ) {
+			$parsed = SeeOnWall_Size_Parser::parse_entry( $form, 'cm' );
+			if ( $parsed ) {
+				$value = $form;
+				break;
+			}
+		}
+		if ( ! $parsed ) {
+			return null;
+		}
+		$declared = SeeOnWall_Size_Parser::declares_unit( $value );
+		$w        = $declared ? $parsed['widthCm'] : SeeOnWall_Storefront::convert_to_cm( $parsed['widthCm'] );
+		$h        = $declared ? $parsed['heightCm'] : SeeOnWall_Storefront::convert_to_cm( $parsed['heightCm'] );
+		if ( ! $w || ! $h ) {
+			return null;
+		}
+		$size = array(
+			'w' => (float) $w,
+			'h' => (float) $h,
+		);
+		// Keep the name of a format, so that the pill shows "A4" and not "21 x 29.7 cm".
+		// Other values keep the cm form: "29,7x42 cm" has a comma and would break the list.
+		$format = strtolower( $value );
+		if ( isset( SeeOnWall_Size_Parser::NAMED_SIZES[ $format ] ) ) {
+			$size['written'] = $format;
+		}
+		return $size;
+	}
+
+	/**
+	 * The parts of an attribute value that can be the size, in the order they are tried (ADR 185).
+	 * The same forms as sizeForms() in the snippet's sizeSource.ts, without `wordsAround`, so
+	 * that the plugin and the page read a value the same way. Text before a size is never
+	 * removed: `Hanging plate 10 x 10 cm` is not a size.
+	 *
+	 * @param string $value Shown attribute value.
+	 * @return string[]
+	 */
+	private static function size_forms( $value ) {
+		$text  = trim( $value );
+		$forms = array( $text );
+		// Before a group at the end: `50 x 75cm (staand)`.
+		$forms[] = preg_replace( '/\s*[([{][^()[\]{}]*[)\]}]\s*$/u', '', $text );
+		// Inside a group: `Medium (50x70cm)`.
+		if ( preg_match_all( '/[([{]([^()[\]{}]*)[)\]}]/u', $text, $groups ) ) {
+			array_push( $forms, ...$groups[1] );
+		}
+		// Either end of a separated label: `13cm x 18cm - plakat/papier`, `Small - 30x40cm`.
+		$parts = preg_split( '/\s*[-—–|\/]\s*/u', $text );
+		if ( is_array( $parts ) && count( $parts ) > 1 ) {
+			$forms[] = $parts[0];
+			$forms[] = end( $parts );
+		}
+		// Before an added price with no separator: `30x40cm +€10`.
+		$forms[] = preg_replace( '/\s*\+.*$/u', '', $text );
+
+		$unique = array();
+		foreach ( $forms as $form ) {
+			$form = trim( (string) $form );
+			if ( '' !== $form && ! in_array( $form, $unique, true ) ) {
+				$unique[] = $form;
+			}
+		}
+		return $unique;
+	}
 
 	/**
 	 * Render the size list as the snippet's `data-poster-sizes` CSV, e.g.
@@ -191,17 +266,39 @@ class SeeOnWall_Variations {
 	 * immune to `data-size-unit` — that declares what the *shopper* reads rather than what
 	 * these numbers are in (ADR 094).
 	 *
-	 * Sizes read off variations carry no spelling of their own — they are measurements, not
-	 * something anybody typed — so they always take the `cm` form.
+	 * Sizes read off variation attributes keep the name of a format (`a4`). Other sizes
+	 * read off attributes take the `cm` form.
 	 *
-	 * @param array<int, array{w: float, h: float, written?: string}> $sizes Distinct sizes.
+	 * @param array<int, array{w: float, h: float, written?: string, label?: string}> $sizes Distinct sizes.
 	 * @return string Empty string when there is nothing to list.
 	 */
 	public static function to_csv( array $sizes ) {
+		$labelled = self::csv_entries( $sizes, true );
+		// The backend drops a list of more than 1000 characters (ADR 284), and the shopper then gets
+		// no sizes at all. The labels go first: the sizes alone are short.
+		return strlen( $labelled ) <= self::MAX_SIZES_LIST_LENGTH ? $labelled : self::csv_entries( $sizes, false );
+	}
+
+	/** MAX_POSTER_SIZES_LENGTH of the backend (ADR 284). */
+	const MAX_SIZES_LIST_LENGTH = 1000;
+
+	/**
+	 * The entries of {@see self::to_csv()}, joined.
+	 *
+	 * @param array<int, array{w: float, h: float, written?: string, label?: string}> $sizes  Distinct sizes.
+	 * @param bool                                                                    $labels Whether the labels stay.
+	 * @return string
+	 */
+	private static function csv_entries( array $sizes, $labels ) {
 		$entries = array();
 		foreach ( $sizes as $size ) {
-			$declared  = ! empty( $size['written'] ) && SeeOnWall_Size_Parser::declares_unit( $size['written'] );
-			$entries[] = $declared ? $size['written'] : SeeOnWall_Size_Parser::size_key( $size['w'], $size['h'] ) . 'cm';
+			// A typed entry keeps its label (ADR 284); the unit rule applies to its size.
+			list( $label, $body ) = empty( $size['written'] )
+				? array( isset( $size['label'] ) ? (string) $size['label'] : '', '' )
+				: SeeOnWall_Size_Parser::split_label( $size['written'] );
+			$declared             = '' !== $body && SeeOnWall_Size_Parser::declares_unit( $body );
+			$entry                = $declared ? $body : SeeOnWall_Size_Parser::size_key( $size['w'], $size['h'] ) . 'cm';
+			$entries[]            = '' === $label || ! $labels ? $entry : $label . '=' . $entry;
 		}
 		return implode( ',', $entries );
 	}

@@ -6,9 +6,10 @@
  * attribute value: "Frame colour: Oak". The preview shows the frames of the shop as chips,
  * and `data-frame-preset` on the button tells it which of those frames the shopper looks at.
  *
- * This class finds that name. It does not read the name of the attribute. It compares the
- * values of the attribute with the names in the frame catalogue of the shop, and the value
- * that matches a name is the frame. The catalogue is thus the dictionary. A word list in this
+ * This class finds that frame. It does not read the name of the attribute. It compares the
+ * values of the attribute with the terms of each preset in the frame catalogue of the shop:
+ * the key, the name, the translated names and the aliases. The value that matches a term is
+ * the frame, and the plugin sends the key of that preset. The catalogue is thus the dictionary. A word list in this
  * file would be a second copy of the list in the backend, in six languages, with no test that
  * keeps the two the same (ADR 164).
  *
@@ -33,7 +34,7 @@ class SeeOnWall_Frame_Presets {
 	 * Which request reads the catalogue again when the names get old.
 	 *
 	 * The other requests keep the old names while that one request reads (see
-	 * {@see self::names()}).
+	 * {@see self::presets()}).
 	 */
 	const LOCK_KEY = 'seeonwall_frame_presets_refresh';
 
@@ -136,9 +137,10 @@ class SeeOnWall_Frame_Presets {
 	 *
 	 * @param WC_Product $product The product being rendered.
 	 * @return array{default: string, map: array<int, string>, names: array<int, string>}
-	 *               `default` is the name to put on the button, or '' when the shopper must
+	 *               Each name is the key of a preset. `default` is the name to put on the button, or '' when the shopper must
 	 *               first select a variation. `map` is variation id -> name. `names` is the
-	 *               distinct names, in the order the variations give them.
+	 *               distinct names, in the order the variations give them. `unframed` is the
+	 *               ids of the variations whose frame value means no frame ("No Frame").
 	 */
 	public static function for_product( WC_Product $product ) {
 		$product_id = $product->get_id();
@@ -152,7 +154,7 @@ class SeeOnWall_Frame_Presets {
 			'names'   => array(),
 		);
 
-		$names = self::names();
+		$names = self::presets();
 		if ( ! empty( $names ) ) {
 			$result = $product->is_type( 'variable' )
 				? self::collect_variations( $product, $names )
@@ -195,21 +197,19 @@ class SeeOnWall_Frame_Presets {
 	}
 
 	/**
-	 * The names in the frame catalogue of the shop, as the merchant wrote them.
+	 * The presets in the frame catalogue of the shop: `key`, `name` and `terms`.
 	 *
 	 * Reads the cache and nothing else. This runs in the render path of a product page, and a
 	 * product page must not wait on another host (ADR 212): when the names are old, they are
 	 * given as they are and a background read is asked for; when there are none yet, none are
 	 * given and the read is asked for all the same. The next page has them.
 	 *
-	 * @return array<int, string> Empty when the shop has no catalogue, or when nothing has
-	 *                            been read yet.
+	 * @return array<int, array{key: string, name: string, terms: array<int, string>}> Empty
+	 *         when the shop has no catalogue, or when nothing has been read yet.
 	 */
-	public static function names() {
+	public static function presets() {
 		$cached = get_transient( self::TRANSIENT_KEY );
-		$names  = ( is_array( $cached ) && isset( $cached['names'] ) && is_array( $cached['names'] ) )
-			? $cached['names']
-			: null;
+		$names  = self::cached_presets( $cached );
 
 		if ( null !== $names && time() < (int) $cached['fresh_until'] ) {
 			return $names;
@@ -221,6 +221,78 @@ class SeeOnWall_Frame_Presets {
 
 		self::request_refresh();
 		return null === $names ? array() : $names;
+	}
+
+	/**
+	 * Whether the cache holds a read of the catalogue, old or new.
+	 *
+	 * @return bool
+	 */
+	public static function is_known() {
+		return null !== self::cached_presets( get_transient( self::TRANSIENT_KEY ) );
+	}
+
+	/**
+	 * The presets for the merchant UI: the key to store and the name to show.
+	 *
+	 * @return array<int, array{key: string, name: string}>
+	 */
+	public static function catalogue() {
+		return array_map(
+			function ( $preset ) {
+				return array(
+					'key'  => $preset['key'],
+					'name' => $preset['name'],
+				);
+			},
+			self::presets()
+		);
+	}
+
+	/**
+	 * The name to show the merchant for a key. A key that is not in the catalogue shows as it is.
+	 *
+	 * @param string $key The key of a preset.
+	 * @return string
+	 */
+	public static function label( $key ) {
+		foreach ( self::presets() as $preset ) {
+			if ( $preset['key'] === $key ) {
+				return $preset['name'];
+			}
+		}
+		return $key;
+	}
+
+	/**
+	 * The presets in a cached value, or null when it holds none.
+	 *
+	 * A cache from an older plugin holds only `names`. Each of these names is also the key of its
+	 * preset, so the frames stay on the storefront until the next read.
+	 *
+	 * @param mixed $cached The value of the transient.
+	 * @return array|null
+	 */
+	private static function cached_presets( $cached ) {
+		if ( ! is_array( $cached ) ) {
+			return null;
+		}
+		if ( isset( $cached['presets'] ) && is_array( $cached['presets'] ) ) {
+			return $cached['presets'];
+		}
+		if ( isset( $cached['names'] ) && is_array( $cached['names'] ) ) {
+			return array_map(
+				function ( $name ) {
+					return array(
+						'key'   => $name,
+						'name'  => $name,
+						'terms' => array( self::comparison_key( $name ) ),
+					);
+				},
+				$cached['names']
+			);
+		}
+		return null;
 	}
 
 	/**
@@ -253,13 +325,10 @@ class SeeOnWall_Frame_Presets {
 	 * gives no operation that sets a transient only when it is not set, so two can still read
 	 * together — two reads where there were many, which is what the lock is for.
 	 *
-	 * @return array<int, string> The names now kept.
+	 * @return array<int, array> The presets now kept.
 	 */
 	public static function refresh() {
-		$cached = get_transient( self::TRANSIENT_KEY );
-		$names  = ( is_array( $cached ) && isset( $cached['names'] ) && is_array( $cached['names'] ) )
-			? $cached['names']
-			: array();
+		$names = self::cached_presets( get_transient( self::TRANSIENT_KEY ) ) ?? array();
 
 		$shop_id = SeeOnWall_Connect::get_shop_id();
 		if ( ! $shop_id || ! SeeOnWall_Connect::is_connected() ) {
@@ -292,10 +361,28 @@ class SeeOnWall_Frame_Presets {
 				continue;
 			}
 			$name = trim( (string) $preset['name'] );
-			if ( '' === $name || mb_strlen( $name ) > self::MAX_NAME_LENGTH ) {
+			// An older backend sends no key. Its name is the key.
+			$key = isset( $preset['key'] ) ? trim( (string) $preset['key'] ) : $name;
+			if ( '' === $key || mb_strlen( $key ) > self::MAX_NAME_LENGTH ) {
 				continue;
 			}
-			$fetched[] = $name;
+			$words = array_merge(
+				array( $key, $name ),
+				isset( $preset['names'] ) && is_array( $preset['names'] ) ? array_values( $preset['names'] ) : array(),
+				isset( $preset['aliases'] ) && is_array( $preset['aliases'] ) ? $preset['aliases'] : array()
+			);
+			$terms = array();
+			foreach ( $words as $word ) {
+				$term = is_string( $word ) ? self::comparison_key( $word ) : '';
+				if ( '' !== $term ) {
+					$terms[ $term ] = $term;
+				}
+			}
+			$fetched[] = array(
+				'key'   => $key,
+				'name'  => '' === $name ? $key : $name,
+				'terms' => array_values( $terms ),
+			);
 		}
 
 		self::store( $fetched, self::CACHE_SECONDS );
@@ -311,9 +398,9 @@ class SeeOnWall_Frame_Presets {
 	 * page in the seconds before the read lands sees the frames of a minute ago, not none.
 	 */
 	public static function expire() {
-		$cached = get_transient( self::TRANSIENT_KEY );
-		if ( is_array( $cached ) && isset( $cached['names'] ) && is_array( $cached['names'] ) ) {
-			self::store( $cached['names'], 0 );
+		$cached = self::cached_presets( get_transient( self::TRANSIENT_KEY ) );
+		if ( null !== $cached ) {
+			self::store( $cached, 0 );
 		}
 		self::request_refresh();
 	}
@@ -340,19 +427,19 @@ class SeeOnWall_Frame_Presets {
 	}
 
 	/**
-	 * Keep the names, and record for how long they stay new.
+	 * Keep the presets, and record for how long they stay new.
 	 *
-	 * The transient itself lives longer than that, so that {@see self::names()} can give old
-	 * names to a shopper while one request reads the catalogue again.
+	 * The transient itself lives longer than that, so that {@see self::presets()} can give old
+	 * presets to a shopper while one request reads the catalogue again.
 	 *
-	 * @param array<int, string> $names         The names to keep.
-	 * @param int                $fresh_seconds How long they stay new.
+	 * @param array<int, array> $presets       The presets to keep.
+	 * @param int               $fresh_seconds How long they stay new.
 	 */
-	private static function store( array $names, $fresh_seconds ) {
+	private static function store( array $presets, $fresh_seconds ) {
 		set_transient(
 			self::TRANSIENT_KEY,
 			array(
-				'names'       => $names,
+				'presets'     => $presets,
 				'fresh_until' => time() + $fresh_seconds,
 			),
 			$fresh_seconds + self::STALE_SECONDS
@@ -362,13 +449,14 @@ class SeeOnWall_Frame_Presets {
 	/**
 	 * Walk the variations and find the frame that each one names.
 	 *
-	 * @param WC_Product         $product The variable product.
-	 * @param array<int, string> $names   The names in the catalogue.
+	 * @param WC_Product        $product The variable product.
+	 * @param array<int, array> $names   The presets in the catalogue.
 	 * @return array{default: string, map: array<int, string>, names: array<int, string>}
 	 */
 	private static function collect_variations( WC_Product $product, array $names ) {
 		$rows    = array(); // Variation id -> attribute -> the name it gives, or ''.
 		$values  = array(); // Attribute -> value -> the name it gives, or ''.
+		$bare    = array(); // Variation id -> attribute -> whether the value means no frame.
 		$visible = 0;
 
 		// The variations the size pass loaded, and the same visibility rule: a variation the
@@ -387,6 +475,7 @@ class SeeOnWall_Frame_Presets {
 				$match = self::match_attribute_value( $attribute, $value, $names );
 
 				$rows[ (int) $child_id ][ $attribute ]                  = $match;
+				$bare[ (int) $child_id ][ $attribute ]                  = '' === $match && self::means_no_frame( $attribute, $value );
 				$values[ $attribute ][ self::comparison_key( $value ) ] = $match;
 			}
 		}
@@ -403,9 +492,13 @@ class SeeOnWall_Frame_Presets {
 
 		$map      = array();
 		$distinct = array();
+		$unframed = array();
 		foreach ( $rows as $variation_id => $matches ) {
 			$name = isset( $matches[ $attribute ] ) ? $matches[ $attribute ] : '';
 			if ( '' === $name ) {
+				if ( ! empty( $bare[ $variation_id ][ $attribute ] ) ) {
+					$unframed[] = $variation_id;
+				}
 				continue;
 			}
 			$map[ $variation_id ]                      = $name;
@@ -421,10 +514,100 @@ class SeeOnWall_Frame_Presets {
 		$default        = ( 1 === count( $distinct_names ) && count( $map ) === $visible ) ? $distinct_names[0] : '';
 
 		return array(
-			'default' => $default,
-			'map'     => $map,
-			'names'   => $distinct_names,
+			'default'  => $default,
+			'map'      => $map,
+			'names'    => $distinct_names,
+			'unframed' => $unframed,
 		);
+	}
+
+	/**
+	 * Attribute values that mean a bare print. The same list as NO_FRAME_VALUES in the backend
+	 * FramePresetDerivation: the scan makes no preset of these, so they cannot match a name.
+	 */
+	const NO_FRAME_VALUES = array(
+		'no frame',
+		'without frame',
+		'unframed',
+		'print only',
+		'ohne rahmen',
+		'kein rahmen',
+		'ungerahmt',
+		'bez ramy',
+		'brak ramy',
+		'bez oprawy',
+		'sin marco',
+		'sin enmarcar',
+		'sans cadre',
+		'non encadre',
+		'non encadré',
+		'senza cornice',
+	);
+
+	/**
+	 * Words that say a frame is there. FRAME_OPTION_WORDS and FRAMED_WORDS of the backend.
+	 */
+	const FRAME_WORDS = array(
+		'frame',
+		'frames',
+		'framed',
+		'framing',
+		'rahmen',
+		'rahmung',
+		'gerahmt',
+		'rama',
+		'ramka',
+		'oprawa',
+		'oprawiony',
+		'oprawiona',
+		'oprawione',
+		'marco',
+		'marcos',
+		'enmarcado',
+		'enmarcada',
+		'enmarcados',
+		'enmarcadas',
+		'cadre',
+		'encadrement',
+		'encadre',
+		'encadré',
+		'encadree',
+		'encadrée',
+		'cornice',
+		'cornici',
+		'incorniciato',
+		'incorniciata',
+	);
+
+	/**
+	 * Whether one value of one attribute means no frame. A global attribute is read by its term name.
+	 *
+	 * @param string $attribute The attribute name.
+	 * @param string $value     The value, or the term slug of a global attribute.
+	 * @return bool
+	 */
+	private static function means_no_frame( $attribute, $value ) {
+		if ( taxonomy_exists( $attribute ) ) {
+			$term = get_term_by( 'slug', $value, $attribute );
+			if ( $term instanceof WP_Term ) {
+				$value = $term->name;
+			}
+		}
+		// The backend match: a phrase in whole words, and no frame word beside it. "Unframed Print"
+		// counts. "Walnut frame, print only" does not. "None" counts only as the first word: "None
+		// (poster only)" is a bare print, and "Oak, mat: none" is a frame. An offer for such a value
+		// would sell a frame as a bare print.
+		$key          = trim( (string) preg_replace( '/[^\p{L}\p{N}]+/u', ' ', self::comparison_key( $value ) ) );
+		$leading_none = 'none' === $key || 0 === strpos( $key, 'none ' );
+		$rest         = ' ' . ( $leading_none ? substr( $key, 4 ) : $key ) . ' ';
+		$found        = $leading_none;
+		foreach ( self::NO_FRAME_VALUES as $phrase ) {
+			while ( false !== strpos( $rest, ' ' . $phrase . ' ' ) ) {
+				$rest  = str_replace( ' ' . $phrase . ' ', ' ', $rest );
+				$found = true;
+			}
+		}
+		return $found && array() === array_intersect( explode( ' ', $rest ), self::FRAME_WORDS );
 	}
 
 	/**
@@ -479,8 +662,8 @@ class SeeOnWall_Frame_Presets {
 	 * "Frame: Oak, Black" is a list, and a product with no variations gives the shopper no way
 	 * to select from it, so it names no frame.
 	 *
-	 * @param WC_Product         $product The product.
-	 * @param array<int, string> $names   The names in the catalogue.
+	 * @param WC_Product        $product The product.
+	 * @param array<int, array> $names   The presets in the catalogue.
 	 * @return array{default: string, map: array<int, string>, names: array<int, string>}
 	 */
 	private static function collect_simple( WC_Product $product, array $names ) {
@@ -512,12 +695,12 @@ class SeeOnWall_Frame_Presets {
 	/**
 	 * The name that one value of one attribute gives.
 	 *
-	 * @param string             $attribute The attribute name, which is a taxonomy for a
-	 *                                      global attribute.
-	 * @param string             $value     The value, which is a term slug for a global
-	 *                                      attribute.
-	 * @param array<int, string> $names     The names in the catalogue.
-	 * @return string The name as the merchant wrote it, or '' when the value matches none.
+	 * @param string            $attribute The attribute name, which is a taxonomy for a
+	 *                                     global attribute.
+	 * @param string            $value     The value, which is a term slug for a global
+	 *                                     attribute.
+	 * @param array<int, array> $names     The presets in the catalogue.
+	 * @return string The key of the preset, or '' when the value matches none.
 	 */
 	private static function match_attribute_value( $attribute, $value, array $names ) {
 		// A global attribute holds the slug of a term. The merchant named the frame in the
@@ -539,25 +722,25 @@ class SeeOnWall_Frame_Presets {
 	}
 
 	/**
-	 * The catalogue name that an attribute value names, or '' when it names none.
+	 * The key of the preset that an attribute value names, or '' when it names none.
 	 *
-	 * The comparison ignores case, as the backend does when it matches the attribute against
-	 * the catalogue (ADR 162 section 6). The name is returned as the merchant wrote it, so the
-	 * button carries the spelling of the catalogue.
+	 * The value matches a term of the preset. The comparison ignores case, as the backend does
+	 * (ADR 162 section 6). The backend keeps the terms of two presets apart, so one preset at
+	 * most matches.
 	 *
-	 * @param string             $value An attribute value.
-	 * @param array<int, string> $names The names in the catalogue.
+	 * @param string            $value   An attribute value.
+	 * @param array<int, array> $presets The presets in the catalogue.
 	 * @return string
 	 */
-	private static function match_value( $value, array $names ) {
-		$key = self::comparison_key( $value );
-		if ( '' === $key ) {
+	private static function match_value( $value, array $presets ) {
+		$term = self::comparison_key( $value );
+		if ( '' === $term ) {
 			return '';
 		}
 
-		foreach ( $names as $name ) {
-			if ( self::comparison_key( $name ) === $key ) {
-				return $name;
+		foreach ( $presets as $preset ) {
+			if ( in_array( $term, $preset['terms'], true ) ) {
+				return $preset['key'];
 			}
 		}
 

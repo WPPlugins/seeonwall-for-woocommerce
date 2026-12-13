@@ -2,9 +2,10 @@
 /**
  * Why a product does or does not get the button (ADR 208).
  *
- * The storefront decides whether to print a button from five facts: the store is connected,
- * the product is not excluded, there is an image, there is a size, and — as an addition, not
- * a condition — there may be a frame. Before this class those facts were read inside
+ * The storefront decides whether to print a button from four facts: the store is connected,
+ * the product is not excluded, there is an image, and where the size comes from — the
+ * product, or the size control on its page (ADR 303). As an addition, not a condition, there
+ * may be a frame. Before this class those facts were read inside
  * {@see SeeOnWall_Storefront::mount_html()} and nowhere else, so the only way to learn why a
  * product had no button was to read the code.
  *
@@ -42,11 +43,11 @@ class SeeOnWall_Product_Status {
 	/** The store shows the button only on products that opt in, and this one has not. */
 	const REASON_NOT_OPTED_IN = 'not_opted_in';
 
+	/** The store shows the button only in some categories or tags, and this product is in none of them (ADR 361). */
+	const REASON_NOT_TARGETED = 'not_targeted';
+
 	/** No image to preview. */
 	const REASON_NO_IMAGE = 'no_image';
-
-	/** No size to preview at. */
-	const REASON_NO_SIZE = 'no_size';
 
 	/**
 	 * Every reason, in the order the storefront checks them. The tab lists its checks in
@@ -57,9 +58,12 @@ class SeeOnWall_Product_Status {
 		self::REASON_NOT_CONNECTED,
 		self::REASON_DISABLED,
 		self::REASON_NOT_OPTED_IN,
+		self::REASON_NOT_TARGETED,
 		self::REASON_NO_IMAGE,
-		self::REASON_NO_SIZE,
 	);
+
+	/** The `aspect` gallery rule: the aspect ratios differ by at most this fraction (GalleryImageRule.ASPECT_TOLERANCE). */
+	const ASPECT_TOLERANCE = 0.02;
 
 	/**
 	 * Memoised results, keyed by product ID. The enqueue pass and the render pass on a
@@ -68,6 +72,28 @@ class SeeOnWall_Product_Status {
 	 * @var array<int, array>
 	 */
 	private static $cache = array();
+
+	/**
+	 * The chosen terms with their translations and subcategories, keyed by taxonomy and IDs.
+	 *
+	 * @var array<string, int[]>
+	 */
+	private static $category_cache = array();
+
+	/**
+	 * Whether the category that is saved now gets a new parent.
+	 *
+	 * @var bool
+	 */
+	private static $moved = false;
+
+	/**
+	 * The gallery image that the rule picked, keyed by product ID. The product tab asks after
+	 * resolve(), and `aspect` reads the metadata of every image.
+	 *
+	 * @var array<int, int>
+	 */
+	private static $gallery_ids = array();
 
 	/**
 	 * Forget the memoised results when a store setting the verdict depends on changes.
@@ -86,6 +112,52 @@ class SeeOnWall_Product_Status {
 		) as $hook ) {
 			add_action( $hook, array( __CLASS__, 'flush' ) );
 		}
+		add_action(
+			'set_object_terms',
+			function ( $object_id, $terms, $tt_ids, $taxonomy ) {
+				if ( self::reads_terms( $taxonomy ) ) {
+					self::flush();
+				}
+			},
+			10,
+			4
+		);
+		// A category that moves changes the verdict of every product in it. A new name does not.
+		add_filter(
+			'wp_update_term_parent',
+			function ( $parent_id, $term_id, $taxonomy ) {
+				$term = get_term( $term_id, $taxonomy );
+				if ( self::reads_terms( $taxonomy ) && 'product_cat' === $taxonomy && $term instanceof WP_Term && (int) $term->parent !== (int) $parent_id ) {
+					self::$moved = true;
+				}
+				return $parent_id;
+			},
+			10,
+			3
+		);
+		add_action(
+			'edited_product_cat',
+			function () {
+				if ( self::$moved ) {
+					self::$moved = false;
+					self::flush();
+					SeeOnWall_Products_Api::flush_index();
+				}
+			}
+		);
+	}
+
+	/**
+	 * Whether a change of the terms of this taxonomy can change a verdict: only in the `targeted`
+	 * mode, and only for categories and tags (ADR 361). A deleted term needs no hook of its own:
+	 * WordPress sets the terms of each of its products again, and the settings forget it.
+	 *
+	 * @param string $taxonomy The taxonomy.
+	 * @return bool
+	 */
+	public static function reads_terms( $taxonomy ) {
+		return in_array( $taxonomy, array( 'product_cat', 'product_tag' ), true )
+			&& 'targeted' === SeeOnWall_Button_Settings::get()['attachmentMode'];
 	}
 
 	/**
@@ -93,7 +165,9 @@ class SeeOnWall_Product_Status {
 	 * write meta and ask again within one request.
 	 */
 	public static function flush() {
-		self::$cache = array();
+		self::$cache          = array();
+		self::$gallery_ids    = array();
+		self::$category_cache = array();
 		// The verdict is computed from these, and the offers from the verdict (ADR 235).
 		SeeOnWall_Variations::flush();
 		SeeOnWall_Frame_Presets::flush_memo();
@@ -114,9 +188,10 @@ class SeeOnWall_Product_Status {
 	 *   connected: bool,
 	 *   enabled: string,
 	 *   attachmentMode: string,
+	 *   targeted: bool,
 	 *   imageSource: string,
 	 *   image: array{source: string, url: string, id: int, declared: bool},
-	 *   size: array{source: string, widthCm: float|null, heightCm: float|null, sizes: array, sizesFrom: string, ignored: string, unit: string},
+	 *   size: array{source: string, widthCm: float|null, heightCm: float|null, sizes: array, sizesFrom: string, unit: string, declared: array},
 	 *   frame: array{source: string, name: string, names: array, catalogue: array},
 	 *   inset: string,
 	 *   insetApplies: bool
@@ -131,9 +206,10 @@ class SeeOnWall_Product_Status {
 		$settings  = SeeOnWall_Button_Settings::get();
 		$connected = SeeOnWall_Connect::is_connected();
 		$enabled   = SeeOnWall_Product_Meta::enabled( $product );
-		$image     = self::resolve_image( $product, $settings['imageSource'] );
 		$size      = self::resolve_size( $product );
+		$image     = self::resolve_image( $product, $settings, $size );
 		$frame     = self::resolve_frame( $product );
+		$targeted  = 'targeted' === $settings['attachmentMode'] && self::targeted( $product, $settings );
 
 		// The inset is only valid for the image it was measured against, so it rides along
 		// only when the poster is the merchant's own declared image. The product's gallery
@@ -149,10 +225,10 @@ class SeeOnWall_Product_Status {
 			$reason = self::REASON_DISABLED;
 		} elseif ( '' === $enabled && 'custom_field' === $settings['attachmentMode'] ) {
 			$reason = self::REASON_NOT_OPTED_IN;
+		} elseif ( '' === $enabled && 'targeted' === $settings['attachmentMode'] && ! $targeted ) {
+			$reason = self::REASON_NOT_TARGETED;
 		} elseif ( 'none' === $image['source'] ) {
 			$reason = self::REASON_NO_IMAGE;
-		} elseif ( 'none' === $size['source'] ) {
-			$reason = self::REASON_NO_SIZE;
 		}
 
 		$result = array(
@@ -161,6 +237,7 @@ class SeeOnWall_Product_Status {
 			'connected'      => $connected,
 			'enabled'        => $enabled,
 			'attachmentMode' => $settings['attachmentMode'],
+			'targeted'       => $targeted,
 			'imageSource'    => $settings['imageSource'],
 			'image'          => $image,
 			'size'           => $size,
@@ -174,12 +251,112 @@ class SeeOnWall_Product_Status {
 	}
 
 	/**
+	 * Whether the product is in a chosen category or one of its subcategories, or has a chosen tag
+	 * (ADR 361). The same rule as {@see self::targeted_ids()}. Only the parent product has terms.
+	 *
+	 * @param WC_Product $product  The product.
+	 * @param array      $settings The button settings.
+	 * @return bool
+	 */
+	public static function targeted( WC_Product $product, array $settings ) {
+		$id = $product->get_parent_id() ? $product->get_parent_id() : $product->get_id();
+		return (bool) array_intersect( wc_get_product_term_ids( $id, 'product_cat' ), self::chosen( $settings['targetCategories'], 'product_cat' ) )
+			|| (bool) array_intersect( wc_get_product_term_ids( $id, 'product_tag' ), self::chosen( $settings['targetTags'], 'product_tag' ) );
+	}
+
+	/**
+	 * The IDs of the products in these categories or their subcategories, or with these tags. The
+	 * same rule as {@see self::targeted()}, in one query, in all languages. The setup wizard and
+	 * the catalogue use it.
+	 *
+	 * @param int[]    $categories Category IDs.
+	 * @param int[]    $tags       Tag IDs.
+	 * @param string[] $statuses   Post statuses.
+	 * @return int[]
+	 */
+	public static function targeted_ids( array $categories, array $tags, array $statuses = SeeOnWall_Products_Api::STATUSES ) {
+		$tax_query = array( 'relation' => 'OR' );
+		if ( $categories ) {
+			$tax_query[] = array(
+				'taxonomy'         => 'product_cat',
+				'field'            => 'term_id',
+				'terms'            => self::chosen( $categories, 'product_cat' ),
+				'include_children' => false,
+			);
+		}
+		if ( $tags ) {
+			$tax_query[] = array(
+				'taxonomy' => 'product_tag',
+				'field'    => 'term_id',
+				'terms'    => self::chosen( $tags, 'product_tag' ),
+			);
+		}
+		if ( 1 === count( $tax_query ) ) {
+			return array();
+		}
+		// WPML: query all languages, then set the language back.
+		$wpml_lang = apply_filters( 'wpml_current_language', null ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the WPML API.
+		if ( $wpml_lang ) {
+			do_action( 'wpml_switch_language', 'all' ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the WPML API.
+		}
+		$query = new WP_Query(
+			array(
+				'post_type'      => 'product',
+				'post_status'    => $statuses,
+				'posts_per_page' => -1,
+				'fields'         => 'ids',
+				'no_found_rows'  => true,
+				// Polylang: all languages.
+				'lang'           => '',
+				'tax_query'      => $tax_query, // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- one query in place of one per product.
+			)
+		);
+		if ( $wpml_lang ) {
+			do_action( 'wpml_switch_language', $wpml_lang ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the WPML API.
+		}
+		return array_map( 'intval', $query->posts );
+	}
+
+	/**
+	 * The chosen terms with their translations in each language of Polylang or WPML, and for
+	 * categories all their subcategories. A translated product has the translated terms, and the
+	 * merchant chooses the terms of one language (ADR 361).
+	 *
+	 * @param int[]  $ids      Term IDs.
+	 * @param string $taxonomy `product_cat` or `product_tag`.
+	 * @return int[]
+	 */
+	private static function chosen( array $ids, $taxonomy ) {
+		$key = $taxonomy . ':' . implode( ',', $ids );
+		if ( ! isset( self::$category_cache[ $key ] ) ) {
+			$all = $ids;
+			foreach ( $ids as $id ) {
+				if ( function_exists( 'pll_get_term_translations' ) ) {
+					$all = array_merge( $all, array_values( (array) pll_get_term_translations( $id ) ) );
+				} elseif ( has_filter( 'wpml_object_id' ) ) {
+					foreach ( array_keys( (array) apply_filters( 'wpml_active_languages', null ) ) as $lang ) { // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the WPML API.
+						$all[] = apply_filters( 'wpml_object_id', $id, $taxonomy, false, $lang ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- the WPML API.
+					}
+				}
+			}
+			if ( 'product_cat' === $taxonomy ) {
+				foreach ( $all as $id ) {
+					$children = get_term_children( (int) $id, 'product_cat' );
+					if ( is_array( $children ) ) {
+						$all = array_merge( $all, $children );
+					}
+				}
+			}
+			self::$category_cache[ $key ] = array_values( array_unique( array_filter( array_map( 'intval', $all ) ) ) );
+		}
+		return self::$category_cache[ $key ];
+	}
+
+	/**
 	 * Return the dimensions that can be copied into a local preset without reading a product page.
 	 *
 	 * The order matches {@see self::resolve_size()}: the list a merchant set by hand answers
-	 * first, and the variations behind it. Deliberately also under the strict page mode, which
-	 * reads no variation size itself (ADR 239): seeding a list from the variations is how a
-	 * store on that mode gives such a product a size, so the numbers are offered here.
+	 * first, and the variations behind it.
 	 *
 	 * @param WC_Product $product Product to inspect.
 	 * @return array{source: string, sizes: array<int, array{w: float, h: float}>}|null
@@ -198,20 +375,6 @@ class SeeOnWall_Product_Status {
 			return array(
 				'source' => 'variations',
 				'sizes'  => $variations,
-			);
-		}
-
-		$width  = $product->get_width();
-		$height = $product->get_height();
-		if ( SeeOnWall_Storefront::convert_to_cm( $width ) && SeeOnWall_Storefront::convert_to_cm( $height ) ) {
-			return array(
-				'source' => SeeOnWall_Storefront::sizes_from() && ! SeeOnWall_Storefront::page_size_only() ? 'dimensions_fallback' : 'dimensions',
-				'sizes'  => array(
-					array(
-						'w' => (float) $width,
-						'h' => (float) $height,
-					),
-				),
 			);
 		}
 
@@ -238,23 +401,26 @@ class SeeOnWall_Product_Status {
 	/**
 	 * Which image the preview shows, per the store's `imageSource` setting.
 	 *
-	 * `first_image`: the merchant's declared image when there is one, else the product's
-	 * own image. `custom_field`: the declared image only, and no button without one.
+	 * `first_image`: the merchant's declared image when there is one, else the product image
+	 * that the `galleryImage` rule picks. `custom_field`: the declared image only, and no
+	 * button without one.
 	 *
-	 * @param WC_Product $product      The product.
-	 * @param string     $image_source The store setting.
+	 * @param WC_Product $product  The product.
+	 * @param array      $settings The store settings.
+	 * @param array      $size     The result of {@see self::resolve_size()}.
 	 * @return array{source: string, url: string, id: int, declared: bool}
 	 */
-	private static function resolve_image( WC_Product $product, $image_source ) {
+	private static function resolve_image( WC_Product $product, array $settings, array $size ) {
 		$declared = SeeOnWall_Product_Meta::declared_image( $product );
 		if ( $declared ) {
 			$declared['declared'] = true;
 			return $declared;
 		}
 
-		if ( 'custom_field' !== $image_source ) {
-			$gallery_id = (int) $product->get_image_id();
-			$url        = $gallery_id ? wp_get_attachment_image_url( $gallery_id, 'full' ) : '';
+		if ( 'custom_field' !== $settings['imageSource'] ) {
+			$gallery_id                              = self::pick_gallery_image( $product, $settings['galleryImage'], $size );
+			self::$gallery_ids[ $product->get_id() ] = $gallery_id;
+			$url                                     = $gallery_id ? wp_get_attachment_image_url( $gallery_id, 'full' ) : '';
 			if ( $url ) {
 				return array(
 					'source'   => 'gallery',
@@ -274,34 +440,92 @@ class SeeOnWall_Product_Status {
 	}
 
 	/**
+	 * The product image that the store's `galleryImage` rule picks, or 0. For the product tab.
+	 *
+	 * @param WC_Product $product The product.
+	 * @return int
+	 */
+	public static function gallery_image_id( WC_Product $product ) {
+		$size = self::resolve( $product )['size'];
+		$id   = $product->get_id();
+		if ( ! isset( self::$gallery_ids[ $id ] ) ) {
+			self::$gallery_ids[ $id ] = self::pick_gallery_image( $product, SeeOnWall_Button_Settings::get()['galleryImage'], $size );
+		}
+		return self::$gallery_ids[ $id ];
+	}
+
+	/**
+	 * The product image and the gallery images of a product, in that order, each once.
+	 *
+	 * @param WC_Product $product The product.
+	 * @return int[]
+	 */
+	public static function image_ids( WC_Product $product ) {
+		$ids = array_merge( array( (int) $product->get_image_id() ), array_map( 'intval', $product->get_gallery_image_ids() ) );
+		return array_values( array_unique( array_filter( $ids ) ) );
+	}
+
+	/**
+	 * Apply a gallery rule (ADR 335) to the featured image and the gallery images, in that order.
+	 *
+	 * The rule is the one of the Shopify app (GalleryImageRule.kt, ADR 257). Keep the two the
+	 * same. A position past the end gives the last image. `aspect` gives the first image with
+	 * the aspect ratio of the first size, or the first image when no image has it or the size
+	 * is not known here.
+	 *
+	 * @param WC_Product $product The product.
+	 * @param string     $rule    `first`, `last`, `aspect` or a 1-based position.
+	 * @param array      $size    The result of {@see self::resolve_size()}.
+	 * @return int The attachment id, or 0.
+	 */
+	private static function pick_gallery_image( WC_Product $product, $rule, array $size ) {
+		if ( 'first' === $rule ) {
+			// The common case reads no gallery.
+			return (int) $product->get_image_id();
+		}
+		$ids = self::image_ids( $product );
+		if ( ! $ids ) {
+			return 0;
+		}
+		if ( 'last' === $rule ) {
+			return end( $ids );
+		}
+		if ( 'aspect' === $rule ) {
+			$first = $size['sizes'][0] ?? null;
+			if ( $first && $first['w'] > 0 && $first['h'] > 0 ) {
+				$target = $first['w'] / $first['h'];
+				// One query for the metadata of every image, in place of one per image.
+				update_meta_cache( 'post', $ids );
+				foreach ( $ids as $id ) {
+					$meta = wp_get_attachment_metadata( $id );
+					if ( ! empty( $meta['width'] ) && ! empty( $meta['height'] )
+						&& abs( $meta['width'] / $meta['height'] / $target - 1 ) <= self::ASPECT_TOLERANCE ) {
+						return $id;
+					}
+				}
+			}
+			return $ids[0];
+		}
+		return $ids[ min( count( $ids ), max( 1, (int) $rule ) ) - 1 ];
+	}
+
+	/**
 	 * Where the preview gets the size of the print.
+	 *
+	 * The list on the SeeOnWall tab first, then the sizes that the variations name in their
+	 * attributes, then the size control on the product page (ADR 303). The Shipping dimensions
+	 * of WooCommerce are not read: they often measure the box, and a merchant could not see
+	 * that from the product tab.
 	 *
 	 * A variable product sold in several sizes lists them all and names none — WooCommerce
 	 * preselects a variation only when the merchant set default attributes, and the
 	 * storefront script reports that through `found_variation` on the form's own init.
-	 * One distinct size is not a choice, so it is the poster's size outright. It wins over
-	 * the parent's own dimensions: a variation measures the print, while a parent left
-	 * filled in usually measures the shipping box.
-	 *
-	 * What a product states about itself outranks the store setting (ADR 231): the sizes on its
-	 * variations, and the list on its SeeOnWall tab. Both are set per product and by hand, so
-	 * they answer for that product whatever the store is configured to read.
-	 *
-	 * The setting decides the rest. It offers the product's Dimensions, or a control on the
-	 * product page (ADR 185) with those Dimensions behind it, or that control alone. The last is
-	 * for the shop whose Dimensions measure what the print is posted in: there the fallback would
-	 * draw the postal tube at true scale, and no preview is better than a wrong one — and for the
-	 * same reason it reads no variation size either, which leaves the list on the tab as the only
-	 * size such a store can state on the server (ADR 239).
+	 * One distinct size is not a choice, so it is the poster's size outright.
 	 *
 	 * @param WC_Product $product The product.
-	 * @return array{source: string, widthCm: float|null, heightCm: float|null, sizes: array, sizesFrom: string, ignored: string, unit: string, dimensions: array|null, declared: array}
+	 * @return array{source: string, widthCm: float|null, heightCm: float|null, sizes: array, sizesFrom: string, unit: string, declared: array, variations: array}
 	 */
 	private static function resolve_size( WC_Product $product ) {
-		$unit      = (string) get_option( 'woocommerce_dimension_unit', 'cm' );
-		$width_cm  = SeeOnWall_Storefront::poster_width_cm( $product );
-		$height_cm = SeeOnWall_Storefront::poster_height_cm( $product );
-
 		// The declared list (ADR 208), kept in centimetres from here on like every other size.
 		// The spelling the merchant used rides along: an entry written as `a4` reaches the
 		// shopper as an A4 pill, and only the entry itself still knows that (ADR 094).
@@ -318,64 +542,25 @@ class SeeOnWall_Product_Status {
 		}
 
 		$result = array(
-			'source'     => 'none',
+			'source'     => 'page',
 			'widthCm'    => null,
 			'heightCm'   => null,
 			'sizes'      => array(),
 			'sizesFrom'  => '',
-			// 'dimensions' when the store reads the page and refuses the fallback while the
-			// product has one, for the screens that have to say the numbers are read by nobody.
-			'ignored'    => '',
-			'unit'       => $unit,
-			// Every source the product carries, whichever one wins, so the tab can say what is
-			// there now and what a list would replace.
-			'dimensions' => $width_cm && $height_cm ? array(
-				'widthCm'  => (float) $width_cm,
-				'heightCm' => (float) $height_cm,
-			) : null,
+			'unit'       => (string) get_option( 'woocommerce_dimension_unit', 'cm' ),
 			'declared'   => $declared,
+			// Whichever source wins, so the tab can show what clearing the list falls back to.
+			'variations' => SeeOnWall_Variations::for_product( $product )['sizes'],
 		);
 
-		// What the product states about itself, before the store setting is consulted at all.
-		// A variation measures the print the shopper is buying; a list is what the merchant
-		// wrote for this one product.
 		// The list on the SeeOnWall tab wins. It is the one size a merchant set by hand *for
-		// the preview*, and it exists precisely for the product whose other measurements are
-		// not the print — a variation sized as the mailer, a parent sized as the tube. A
-		// merchant who wants the variations back clears the list.
-		//
-		// The strict page mode reads no variation size either (ADR 239). A store that says its
-		// own measurements are not the print says it of every measurement it keeps, and a shop
-		// that posts rolled carries the tube on the variation as readily as on the parent. The
-		// list on the tab stays the exception: it is written for the preview and nothing else.
-		$variations = SeeOnWall_Storefront::page_size_only()
-			? array()
-			: SeeOnWall_Variations::for_product( $product )['sizes'];
-
-		$list = $declared ? $declared : $variations;
+		// the preview*. A merchant who wants the variations back clears the list.
+		$list = $declared ? $declared : $result['variations'];
 		if ( $list ) {
 			return self::with_sizes( $result, $declared ? 'declared' : 'variations', $list );
 		}
 
-		// Then the setting. A control on the page answers for a product that states nothing,
-		// and the Dimensions stand behind it unless the store has said they are not the print.
 		$result['sizesFrom'] = SeeOnWall_Storefront::sizes_from();
-		$has_dimensions      = (bool) ( $width_cm && $height_cm );
-
-		if ( '' !== $result['sizesFrom'] && ( SeeOnWall_Storefront::page_size_only() || ! $has_dimensions ) ) {
-			$result['source'] = 'page';
-			if ( $has_dimensions ) {
-				$result['ignored'] = 'dimensions';
-			}
-			return $result;
-		}
-
-		if ( $has_dimensions ) {
-			$result['source']   = 'dimensions';
-			$result['widthCm']  = (float) $width_cm;
-			$result['heightCm'] = (float) $height_cm;
-		}
-
 		return $result;
 	}
 
@@ -420,7 +605,7 @@ class SeeOnWall_Product_Status {
 			'source'    => $source,
 			'name'      => $frames['default'],
 			'names'     => array_values( $frames['names'] ),
-			'catalogue' => array_values( SeeOnWall_Frame_Presets::names() ),
+			'catalogue' => SeeOnWall_Frame_Presets::catalogue(),
 		);
 	}
 
@@ -441,11 +626,11 @@ class SeeOnWall_Product_Status {
 				return __( 'Hidden', 'seeonwall-for-woocommerce' );
 			case self::REASON_NOT_OPTED_IN:
 				return __( 'Not enabled', 'seeonwall-for-woocommerce' );
+			case self::REASON_NOT_TARGETED:
+				return __( 'Not in categories or tags', 'seeonwall-for-woocommerce' );
 			case self::REASON_NO_IMAGE:
-				return __( 'No image', 'seeonwall-for-woocommerce' );
-			case self::REASON_NO_SIZE:
 			default:
-				return __( 'No size', 'seeonwall-for-woocommerce' );
+				return __( 'No image', 'seeonwall-for-woocommerce' );
 		}
 	}
 }

@@ -62,16 +62,13 @@ export function effectiveImage(config: SeeOnWallProductConfig, image: DraftImage
 /**
  * The sizes the storefront would preview for a given draft — SeeOnWall_Product_Status::resolve_size().
  *
- * What the product states about itself first — its variations, then the list on this tab — and
- * only then whatever the store setting reads (ADR 231). Only the list is edited here, so only it
- * comes from the draft.
- *
- * The variations are not re-asked: the PHP has already applied the store setting to them, and
- * the strict page mode keeps them out of the status altogether (ADR 239).
+ * The list on this tab first, then the sizes the variations name in their attributes, then the
+ * size control on the product page (ADR 303). Only the list is edited here, so only it comes
+ * from the draft.
  */
 export interface EffectiveSize {
-  source: 'variations' | 'declared' | 'dimensions' | 'page' | 'none'
-  /** In cm. Empty for 'page' and 'none'. */
+  source: 'variations' | 'declared' | 'page'
+  /** In cm. Empty for 'page'. */
   sizes: ProductSize[]
 }
 
@@ -81,17 +78,9 @@ export function effectiveSize(config: SeeOnWallProductConfig, sizes: DraftSize[]
   // the preview, and it exists for the product whose other measurements are not the print.
   const declared = parseDraftSizes(sizes, config.store.dimensionUnit)
   if (declared.length > 0) return { source: 'declared', sizes: declared }
-  if (size.source === 'variations') return { source: 'variations', sizes: size.sizes }
-
-  // Then the setting, re-asked from scratch the way the PHP re-asks it: a list the merchant
-  // clears here falls to whatever the store reads, not to "no size". The Dimensions stand
-  // behind the control only while the store keeps them.
-  const readsPage = config.store.sizeSource === 'page_field' || config.store.sizeSource === 'page_field_only'
-  if (readsPage && (config.store.sizeSource === 'page_field_only' || !size.dimensions)) {
-    return { source: 'page', sizes: [] }
-  }
-  if (size.dimensions) return { source: 'dimensions', sizes: [{ w: size.dimensions.widthCm, h: size.dimensions.heightCm }] }
-  return { source: 'none', sizes: [] }
+  // The server says 'declared' while a list is saved, so its variation sizes are read directly.
+  if (size.variations.length > 0) return { source: 'variations', sizes: size.variations }
+  return { source: 'page', sizes: [] }
 }
 
 /** Whether a row reads as a size at all — the rule SeeOnWall_Size_Parser applies. */
@@ -110,7 +99,9 @@ export function draftSizeCm(row: DraftSize, unit: string): ProductSize | null {
   if (splitsTheList(row.entry)) return null
   const parsed = parseSizeEntry(row.entry, 'cm')
   if (!parsed) return null
-  const named = parsed.label ? { label: parsed.label } : {}
+  // The label of the merchant, else a format name, is what the pill shows (ADR 284).
+  const shown = parsed.name ?? parsed.label
+  const named = shown ? { label: shown } : {}
   if (declaresUnit(row.entry)) return { w: parsed.widthCm, h: parsed.heightCm, ...named }
   return { w: toCm(parsed.widthCm, unit), h: toCm(parsed.heightCm, unit), ...named }
 }
@@ -125,9 +116,21 @@ export function serializeDraftSizes(sizes: DraftSize[]): string {
   return sizes.filter(isValidDraftSize).map((row) => sizeKey(row.entry)).join(',')
 }
 
-/** A row of the sizes list as the form submits it. */
+/**
+ * A row of the sizes list as the form submits it. The size is lowercased and loses its spaces;
+ * a label of the merchant in front of it (`Large (3P)=50x70`, ADR 284) is kept as typed.
+ */
 export function sizeKey(entry: string): string {
-  return entry.trim().toLowerCase().replace(/\s+/g, '')
+  const eq = entry.indexOf('=')
+  if (eq === -1) return sizeOnlyKey(entry)
+  const label = entry.slice(0, eq).trim()
+  return label === '' ? sizeOnlyKey(entry.slice(eq + 1)) : `${label}=${sizeOnlyKey(entry.slice(eq + 1))}`
+}
+
+/** The size of a row without its label, as a mat list names it. A mat list takes no label. */
+export function sizeOnlyKey(entry: string): string {
+  const eq = entry.indexOf('=')
+  return (eq === -1 ? entry : entry.slice(eq + 1)).trim().toLowerCase().replace(/\s+/g, '')
 }
 
 /**
@@ -136,6 +139,8 @@ export function sizeKey(entry: string): string {
  * As SeeOnWall_Product_Meta::read_mat_size().
  */
 export function matSizeCm(entry: string, unit: string): ProductSize | null {
+  // As the PHP side, a mat list takes no label.
+  if (entry.includes('=')) return null
   const parsed = parseSizeEntry(entry, 'cm')
   if (parsed?.label) return { w: parsed.widthCm, h: parsed.heightCm }
   return draftSizeCm({ entry }, unit)
@@ -227,20 +232,22 @@ export function toCm(value: number, unit: string): number {
 export function deriveStatus(config: SeeOnWallProductConfig, draft: Draft): DerivedStatus {
   const server: ServerStatus = config.status
   const image = effectiveImage(config, draft.image)
-  const size = effectiveSize(config, draft.sizes)
 
   const enabledReason: BlockReason | '' =
     draft.enabled === 'no'
       ? 'disabled'
       : draft.enabled === '' && config.store.attachmentMode === 'custom_field'
         ? 'not_opted_in'
-        : ''
+        : draft.enabled === '' && config.store.attachmentMode === 'targeted' && !server.targeted
+          ? 'not_targeted'
+          : ''
 
   const checks: Check[] = [
     { id: 'connected', ok: server.connected, reason: server.connected ? '' : 'not_connected' },
     { id: 'enabled', ok: enabledReason === '', reason: enabledReason },
     { id: 'image', ok: image !== null, reason: image ? '' : 'no_image' },
-    { id: 'size', ok: size.source !== 'none', reason: size.source === 'none' ? 'no_size' : '' },
+    // Always passes: a product with no size of its own reads the control on its page (ADR 303).
+    { id: 'size', ok: true, reason: '' },
   ]
 
   const failing = checks.find((check) => !check.ok)
@@ -258,6 +265,10 @@ export function isDirty(config: SeeOnWallProductConfig, draft: Draft): boolean {
   if (draft.inset !== config.meta.inset) return true
   // The colour counts only with a list: with none, nothing is saved (ADR 250).
   if (draft.mat !== config.meta.mat || (draft.mat !== '' && draft.matColor !== config.meta.matColor)) return true
+  if (draft.frameOptions !== config.meta.frameOptions || draft.frameFit !== config.meta.frameFit) return true
+  if (draft.galleryWall !== config.meta.galleryWall) return true
+  if (draft.ar !== config.meta.ar) return true
+  if (printDepthText(draft.printDepth) !== config.meta.printDepth || draft.printEdge !== config.meta.printEdge) return true
   if (serializeDraftSizes(draft.sizes) !== serializeDraftSizes(savedDraftSizes(config))) return true
   const savedImage = savedDraftImage(config)
   if ((draft.image === null) !== (savedImage === null)) return true
@@ -293,7 +304,39 @@ export function initialDraft(config: SeeOnWallProductConfig): Draft {
     sizes: savedDraftSizes(config),
     mat: config.meta.mat,
     matColor: config.meta.matColor,
+    frameOptions: config.meta.frameOptions,
+    frameFit: config.meta.frameFit,
+    galleryWall: config.meta.galleryWall,
+    ar: config.meta.ar,
+    printDepth: config.meta.printDepth,
+    printEdge: config.meta.printEdge,
   }
+}
+
+/** White sides. A product stores them as this colour. The shop stores null. */
+export const WHITE_EDGE = '#ffffff'
+
+/** The choice of the select for a value: '' (Shop default), `white`, `wrap`, `mirror` or `colour`. */
+export function choiceOf(value: string): string {
+  if (value === '' || value === 'wrap' || value === 'mirror') return value
+  return value === WHITE_EDGE ? 'white' : 'colour'
+}
+
+/** A typed depth of the print as the plugin stores it: trimmed, with a decimal point. */
+export function printDepthText(typed: string): string {
+  return typed.trim().replace(',', '.')
+}
+
+/**
+ * Whether a typed depth of the print is one that the plugin does not store (ADR 341 section 14).
+ * A depth is a number in the store's unit, more than 0 and at most 10 cm. The check is in
+ * hundredths of a centimetre, as the PHP check is. No depth is valid: a paper print.
+ */
+export function printDepthInvalid(typed: string, unit: string): boolean {
+  const text = printDepthText(typed)
+  if (text === '') return false
+  const cm = Math.round(toCm(Number(text), unit) * 100) / 100
+  return !/^\d+(\.\d+)?$/.test(text) || !(cm > 0 && cm <= 10)
 }
 
 /**

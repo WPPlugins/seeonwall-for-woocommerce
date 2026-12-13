@@ -1,12 +1,21 @@
 import { useEffect, useRef, useState } from 'react'
 import type React from 'react'
 import { useTranslation } from 'react-i18next'
-import { ApiError, bulkProductDimensions, bulkProductPreview, getDimensionPresets, saveDimensionPresets } from '../api'
-import type { BulkAction, DimensionBulkOperation, DimensionBulkResponse, DimensionFilter, DimensionPreset, DimensionSize, PreviewBulkResponse, PreviewBulkState, ProductRow, ProductVerdictKey } from '../types'
-import { displayUnit, formatSize, normalizeSizes, splitsTheList, toStoreLength } from '../product/format'
+import { bulkProductDimensions, bulkProductFrames, bulkProductPreview, bulkProductPrint, getDimensionPresets, errorText, getFrameNames, saveDimensionPresets } from '../api'
+import type { BulkAction, DimensionBulkOperation, DimensionBulkResponse, DimensionFilter, DimensionPreset, DimensionSize, FrameBulkResponse, FrameBulkState, PreviewBulkResponse, PreviewBulkState, PrintBulkResponse, PrintBulkState, ProductRow, ProductVerdictKey } from '../types'
+import { FrameOptionsEditor } from '../product/FrameOptionsEditor'
+import { frameLabel, parseFrameOptions } from '../product/frameOptions'
+import type { FramePreset } from '../product/types'
+import { displayUnit, formatSize, normalizeSizes, splitsTheList, toStoreLength, unbroken } from '../product/format'
+import { matValueInvalid } from '../product/productMat'
 import { parseSizeEntry } from '../product/sizeParser'
+import { choiceOf, draftSizeCm, printDepthInvalid, printDepthText, sizeKey } from '../product/status'
+import { PrintEdgeField } from '../PrintEdgeField'
 import { useProductList, useProductsSummary, VERDICTS } from './useProducts'
 import { CataloguePrepDialog } from './CataloguePrepDialog'
+import { PosterThumb } from './PosterThumb'
+import { ReadSizesDialog } from './ReadSizesDialog'
+import { ErrorNotice, Notice, PaginationLinks } from '../ui'
 
 const PER_PAGE = 20
 const MAX_SELECTED = 100
@@ -15,7 +24,7 @@ const MAX_SELECTED = 100
 const PREVIEW_STATE: Record<string, PreviewBulkState> = { preview_on: 'yes', preview_off: 'no', preview_follow: '' }
 
 /** One row of either dry run: the two kinds report the same shape with different values. */
-type ReviewRow = DimensionBulkResponse['results'][number] | PreviewBulkResponse['results'][number]
+type ReviewRow = DimensionBulkResponse['results'][number] | PreviewBulkResponse['results'][number] | FrameBulkResponse['results'][number] | PrintBulkResponse['results'][number]
 
 function isPreviewAction(action: BulkAction): boolean {
   return action in PREVIEW_STATE
@@ -37,6 +46,8 @@ function number(value: number) {
  */
 interface DraftSize {
   entry: string
+  /** The mat for this size, in the store's unit (ADR 310). Empty for no mat. */
+  mat: string
 }
 
 interface PresetDraft {
@@ -60,8 +71,20 @@ function draftSize(draft: DraftSize, unit: ReturnType<typeof displayUnit>): Dime
   return {
     w: toStoreLength(parsed.widthCm, unit),
     h: toStoreLength(parsed.heightCm, unit),
-    written: draft.entry.trim().toLowerCase().replace(/\s+/g, ''),
+    // The label of the merchant stays as typed (ADR 284), as the product panel writes it.
+    written: sizeKey(draft.entry),
+    // As typed: the plugin turns a decimal comma into a point (sanitize_mat_value).
+    ...(draft.mat.trim() ? { mat: draft.mat.trim() } : {}),
   }
+}
+
+/**
+ * Whether the mat of a row cannot be used for its size. A row that is not a size has no mat to
+ * check. The size is read in the store's unit, as the plugin checks it, and as the product tab does.
+ */
+function draftMatInvalid(draft: DraftSize, storeUnit: string): boolean {
+  const size = draftSizeCm(draft, storeUnit)
+  return !!size && matValueInvalid(size, draft.mat, storeUnit)
 }
 
 /** The parseable rows of a draft, canonicalised the way the saved list holds them. */
@@ -72,13 +95,18 @@ function draftSizes(sizes: DraftSize[], unit: ReturnType<typeof displayUnit>): D
 /** Sizes already in the store's unit, as the saved list and the presets hold them. */
 function sizeText(sizes: DimensionSize[], unit: ReturnType<typeof displayUnit>) {
   if (!sizes.length) return '—'
-  return sizes.map((size) => size.label || `${number(size.w)} × ${number(size.h)} ${unit}`).join(', ')
+  return unbroken(sizes.map((size) => withLabel(size.label, `${number(size.w)} × ${number(size.h)} ${unit}`)).join(', '))
 }
 
 /** Sizes in centimetres, as the resolved storefront size is. */
 function cmSizeText(sizes: DimensionSize[], unit: ReturnType<typeof displayUnit>) {
   if (!sizes.length) return '—'
-  return sizes.map((size) => size.label || formatSize(size.w, size.h, unit)).join(', ')
+  return unbroken(sizes.map((size) => withLabel(size.label, formatSize(size.w, size.h, unit))).join(', '))
+}
+
+/** A label never replaces the true size (ADR 284): "Large · 50 × 70 cm". */
+function withLabel(label: string | undefined, dims: string): string {
+  return label ? `${label} · ${dims}` : dims
 }
 
 export function BulkDimensionsPage({ dimensionUnit }: Props) {
@@ -106,7 +134,15 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
   const [page, setPage] = useState(1)
   const [selected, setSelected] = useState<Set<number>>(new Set())
   const [operation, setOperation] = useState<BulkAction>('add')
-  const [review, setReview] = useState<{ payload: string; data: DimensionBulkResponse | PreviewBulkResponse } | null>(null)
+  const [review, setReview] = useState<{ payload: string; data: DimensionBulkResponse | PreviewBulkResponse | FrameBulkResponse | PrintBulkResponse } | null>(null)
+  // The frames to write (ADR 282). The names are null until the plugin has read the catalogue.
+  const [frames, setFrames] = useState<FrameBulkState>({ options: '', fit: '' })
+  const [frameNames, setFrameNames] = useState<FramePreset[] | null>(null)
+  const [frameNamesUnread, setFrameNamesUnread] = useState(false)
+  // The depth and the sides of the print to write (ADR 341 section 14). '' removes each one.
+  const [print, setPrint] = useState<PrintBulkState>({ depth: '', edge: '' })
+  const printDepth = printDepthText(print.depth)
+  const depthInvalid = operation === 'print' && printDepthInvalid(print.depth, dimensionUnit)
   const [bulkError, setBulkError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [success, setSuccess] = useState<string | null>(null)
@@ -114,6 +150,9 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
   const selectedPreset = presets.find((preset) => preset.id === selectedPresetId) ?? null
   const needsPreset = operation === 'add' || operation === 'replace'
   const [prepareIds, setPrepareIds] = useState<{ productIds: number[] } | null>(null)
+  const [readSizes, setReadSizes] = useState<Array<{ id: number; name: string; source: ProductRow['size']['source'] }> | null>(null)
+  // The selection spans pages, so the rows it was made from are kept for the size reading.
+  const seenRows = useRef(new Map<number, ProductRow>())
   const { rows, total, pages, loading: listLoading, error: listError, reload } = useProductList({
     page,
     perPage: PER_PAGE,
@@ -125,6 +164,19 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
   })
 
   useEffect(() => {
+    if (operation !== 'frames' || frameNames !== null) return
+    let cancelled = false
+    // The plugin reads the catalogue in the background. Until then, a new choice of the action
+    // asks again.
+    getFrameNames().then((response) => {
+      if (cancelled) return
+      setFrameNamesUnread(!response.known)
+      if (response.known) setFrameNames(response.presets)
+    }).catch(() => !cancelled && setFrameNamesUnread(true))
+    return () => { cancelled = true }
+  }, [operation, frameNames])
+
+  useEffect(() => {
     let cancelled = false
     getDimensionPresets().then((response) => {
       if (!cancelled) {
@@ -134,6 +186,8 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
     }).catch(() => !cancelled && setPresetError(t('products.bulk.presetsLoadFailed')))
     return () => { cancelled = true }
   }, [t])
+
+  useEffect(() => { rows?.forEach((row) => seenRows.current.set(row.id, row)) }, [rows])
 
   const currentRows = listLoading ? [] : rows ?? []
   const hiddenSelected = selected.size - currentRows.filter((row) => selected.has(row.id)).length
@@ -172,14 +226,29 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
   // A review is only honest about the payload it was computed from, so it is shown against that
   // payload rather than dropped by each input. Nothing a merchant can change leaves a stale
   // before/after on screen, and nothing unreviewed can be applied.
-  const payload = JSON.stringify({ ids: [...selected].sort(), operation, sizes: selectedSizes() })
+  const payload = JSON.stringify({ ids: [...selected].sort(), operation, sizes: selectedSizes(), frames: operation === 'frames' ? frames : null, print: operation === 'print' ? { ...print, depth: printDepth } : null })
   const current = review?.payload === payload ? review.data : null
 
   // A review row's before and after. A dimension run reports lists of sizes; a preview run
   // reports the switch's three states, which read as words rather than measurements.
-  function stateText(value: DimensionSize[] | PreviewBulkState): string {
+  function stateText(value: DimensionSize[] | PreviewBulkState | FrameBulkState | PrintBulkState): string {
     if (Array.isArray(value)) return sizeText(value, unit)
+    if (typeof value === 'object') return 'edge' in value ? printText(value) : framesText(value)
     return t(value === 'yes' ? 'products.preview.always' : value === 'no' ? 'products.preview.never' : 'products.preview.follow')
+  }
+
+  function framesText(value: FrameBulkState): string {
+    if (value.options === '') return t('products.bulk.framesFollow')
+    const names = parseFrameOptions(value.options).map((key) => key === null ? t('product.frame.optionsNone') : frameLabel(frameNames ?? [], key)).join(', ')
+    return value.fit === 'yes' ? `${names} (${t('product.frame.sizeIncluded')})` : names
+  }
+
+  function printText(value: PrintBulkState): string {
+    const depth = value.depth === '' ? t('products.bulk.paperPrint') : `${value.depth} ${dimensionUnit || 'cm'}`
+    const choice = choiceOf(value.edge)
+    const edge = choice === '' ? t('printEdge.shopDefault')
+      : choice === 'colour' ? `${t('printEdge.colour')} ${value.edge}` : t(`printEdge.${choice}`)
+    return `${depth}, ${edge}`
   }
 
   // The review lists the changes first. The rest is counted and folded away.
@@ -188,7 +257,13 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
   const reviewItem = (item: ReviewRow) => (
     <li key={item.id}>
       <strong>{item.name}</strong>: {stateText(item.current)} → {stateText(item.result)}{' '}
+      {'resultMat' in item && item.resultMat !== item.currentMat && (
+        <>· {t('products.bulk.matChange', { from: item.currentMat || '—', to: item.resultMat || '—' })}{' '}</>
+      )}
       <span>{t(`products.bulk.outcome.${item.outcome}`)}</span>
+      {'reason' in item && item.reason === 'mat_too_long' && <> · {t('products.bulk.matTooLong')}</>}
+      {'reason' in item && item.reason === 'mat_unusable' && <> · {t('products.bulk.matUnusable')}</>}
+      {'reason' in item && item.reason === 'mat_invalid' && <> · {t('products.bulk.matInvalidList')}</>}
     </li>
   )
 
@@ -197,16 +272,21 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
   async function makeReview() {
     setBusy(true)
     setBulkError(null)
+    setSuccess(null)
     try {
       setReview({
         payload,
-        data: isPreviewAction(operation)
-          ? await bulkProductPreview([...selected], PREVIEW_STATE[operation], true)
-          : await bulkProductDimensions([...selected], operation as DimensionBulkOperation, selectedSizes(), true),
+        data: operation === 'frames'
+          ? await bulkProductFrames([...selected], frames.options, frames.fit, true)
+          : operation === 'print'
+            ? await bulkProductPrint([...selected], printDepth, print.edge, true)
+            : isPreviewAction(operation)
+              ? await bulkProductPreview([...selected], PREVIEW_STATE[operation], { dryRun: true })
+              : await bulkProductDimensions([...selected], operation as DimensionBulkOperation, selectedSizes(), true),
       })
     } catch (error) {
       setReview(null)
-      setBulkError(error instanceof ApiError && error.message ? error.message : t('products.bulk.applyFailed'))
+      setBulkError(errorText(error, t('products.bulk.applyFailed')))
     } finally {
       setBusy(false)
     }
@@ -217,20 +297,32 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
     if ((operation === 'replace' || operation === 'remove') && !window.confirm(t('products.bulk.confirmDestructive'))) return
     setBusy(true)
     setBulkError(null)
+    setSuccess(null)
     try {
-      const response = isPreviewAction(operation)
-        ? await bulkProductPreview([...selected], PREVIEW_STATE[operation])
-        : await bulkProductDimensions([...selected], operation as DimensionBulkOperation, selectedSizes())
+      const response = operation === 'frames'
+        ? await bulkProductFrames([...selected], frames.options, frames.fit)
+        : operation === 'print'
+          ? await bulkProductPrint([...selected], printDepth, print.edge)
+          : isPreviewAction(operation)
+            ? await bulkProductPreview([...selected], PREVIEW_STATE[operation])
+            : await bulkProductDimensions([...selected], operation as DimensionBulkOperation, selectedSizes())
       setSuccess(t('products.bulk.applied', { changed: response.changed, unchanged: response.unchanged, skipped: response.skipped }))
       setSelected(new Set())
       setReview(null)
       refreshSummary()
       reload()
     } catch (error) {
-      setBulkError(error instanceof ApiError && error.message ? error.message : t('products.bulk.applyFailed'))
+      setBulkError(errorText(error, t('products.bulk.applyFailed')))
     } finally {
       setBusy(false)
     }
+  }
+
+  function openReadSizes() {
+    setReadSizes([...selected].flatMap((id) => {
+      const row = seenRows.current.get(id)
+      return row ? [{ id, name: row.name, source: row.size.source }] : []
+    }))
   }
 
   // The editor opens under step 2, and the button that opens it sits in the bar pinned to the
@@ -247,7 +339,7 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
     setEditing({
       id: preset?.id ?? '',
       name: preset?.name ?? row?.name ?? '',
-      sizes: sizes.map((size) => ({ entry: size.written ?? `${number(size.w)}x${number(size.h)}` })),
+      sizes: sizes.map((size) => ({ entry: size.written ?? `${number(size.w)}x${number(size.h)}`, mat: size.mat ?? '' })),
     })
     setCandidateSource(candidate?.source ?? null)
     setPresetError(null)
@@ -260,9 +352,20 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
     // Refused when *any* row is unreadable, not only when all of them are. Dropping the one
     // bad row and reporting success stores a preset the merchant did not write.
     const usable = editing.sizes.filter((size) => size.entry.trim() !== '')
-    const sizes = draftSizes(usable, unit)
-    if (!usable.length || sizes.length !== usable.length) {
+    const read = usable.filter((size) => draftSize(size, unit) !== null)
+    if (!usable.length || read.length !== usable.length) {
       setPresetError(t('products.bulk.presetSizeUnreadable'))
+      return
+    }
+    // Two rows of one size, also two spellings of it (a4 and 21x29.7): the set keeps one row,
+    // so the merchant must choose which, and which mat.
+    const sizes = draftSizes(usable, unit)
+    if (sizes.length !== usable.length) {
+      setPresetError(t('products.bulk.presetSizeDuplicate'))
+      return
+    }
+    if (usable.some((size) => draftMatInvalid(size, dimensionUnit))) {
+      setPresetError(t('products.bulk.matInvalid'))
       return
     }
     setPresetSaving(true)
@@ -275,11 +378,13 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
       setSelectedPresetId(response.items.find((preset) => preset.name === name)?.id ?? response.items[0]?.id ?? '')
       setEditing(null)
     } catch (error) {
-      setPresetError(error instanceof ApiError && error.message ? error.message : t('products.bulk.presetSaveFailed'))
+      setPresetError(errorText(error, t('products.bulk.presetSaveFailed')))
     } finally {
       setPresetSaving(false)
     }
   }
+
+  const newPresetButton = useRef<HTMLButtonElement>(null)
 
   async function deletePreset() {
     if (!selectedPreset || !window.confirm(t('products.bulk.confirmDelete', { name: selectedPreset.name }))) return
@@ -288,6 +393,8 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
       const response = await saveDimensionPresets(presets.filter((preset) => preset.id !== selectedPreset.id))
       setPresets(response.items)
       setSelectedPresetId(response.items[0]?.id ?? '')
+      // The last set gone takes the Delete link with it. Focus goes to New set, not to the page top.
+      if (!response.items.length) newPresetButton.current?.focus()
     } catch { setPresetError(t('products.bulk.presetSaveFailed')) }
     finally { setPresetSaving(false) }
   }
@@ -297,7 +404,7 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
       <h2>{t('products.bulk.heading')}</h2>
       <p className="description">{t('products.bulk.intro')}</p>
       {summary && !complete && <p role="status" className="seeonwall-products__progress"><span className="spinner is-active" aria-hidden="true" />{t('products.checking', { scanned: summary.scanned, total: summary.total })}</p>}
-      {summaryError && <div className="notice notice-warning inline"><p>{t('products.summaryFailed')} <button type="button" className="button-link" onClick={refreshSummary}>{t('common.retry')}</button></p></div>}
+      {summaryError && <Notice kind="warning"><p>{t('products.summaryFailed')} <button type="button" className="button-link" onClick={refreshSummary}>{t('common.retry')}</button></p></Notice>}
 
       <h3>{t('products.bulk.step1')}</h3>
       {/* The limit is stated, not only enforced. A checkbox that does not tick needs a reason. */}
@@ -315,16 +422,21 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
         <button type="button" className="button-link" onClick={() => { setSearch(''); setSearchDraft(''); setStatus(''); setDimensionFilter('all'); setDimensionQuery(''); setApplied({ filter: 'all', dimension: '' }); setPage(1) }}>{t('products.bulk.resetFilters')}</button>
       </div>
 
-      {hiddenSelected > 0 && <p className="notice notice-warning inline"><span>{t('products.bulk.hiddenSelection', { count: hiddenSelected })}</span></p>}
-      {atCap && <p className="notice notice-warning inline"><span>{t('products.bulk.atCap', { max: MAX_SELECTED })}</span></p>}
+      {hiddenSelected > 0 && <Notice kind="warning"><p>{t('products.bulk.hiddenSelection', { count: hiddenSelected })}</p></Notice>}
+      {atCap && <Notice kind="warning"><p>{t('products.bulk.atCap', { max: MAX_SELECTED })}</p></Notice>}
 
       <table className="wp-list-table widefat fixed striped seeonwall-products__table seeonwall-bulk-dimensions__table"><thead><tr><td className="manage-column check-column"><input type="checkbox" aria-label={t('products.bulk.selectPage')} checked={allOnPage} disabled={atCap && !allOnPage} onChange={togglePage} /></td><th scope="col" className="column-primary">{t('products.colProduct')}</th><th scope="col">{t('products.bulk.savedDimensions')}</th><th scope="col">{t('products.bulk.effectiveDimensions')}</th><th scope="col">{t('products.bulk.sourceLabel')}</th><th scope="col">{t('products.bulk.previewLabel')}</th></tr></thead><tbody aria-busy={listLoading}>{listError && <tr><td colSpan={6}><span role="alert">{listError} <button type="button" className="button-link" onClick={reload}>{t('common.retry')}</button></span></td></tr>}{listLoading && !listError && <tr><td colSpan={6}>{t('common.loading')}</td></tr>}{!listLoading && currentRows.length === 0 && <tr><td colSpan={6}>{t('products.emptyFiltered')}</td></tr>}{currentRows.map((row) => <BulkRow key={row.id} row={row} unit={unit} selected={selected.has(row.id)} disabled={atCap && !selected.has(row.id)} onToggle={() => toggle(row.id)} onCreatePreset={() => openEditor(undefined, row)} />)}</tbody></table>
-      <div className="tablenav bottom"><div className="tablenav-pages"><span className="displaying-num">{t('products.count', { count: total })}</span>{pages > 1 && <span className="pagination-links"><button type="button" className="button" disabled={page <= 1 || listLoading} onClick={() => setPage((current) => current - 1)} aria-label={t('products.prevPage')}>‹</button><span className="paging-input"> {t('products.pageOf', { page, pages })} </span><button type="button" className="button" disabled={page >= pages || listLoading} onClick={() => setPage((current) => current + 1)} aria-label={t('products.nextPage')}>›</button></span>}</div></div>
+      <div className="tablenav bottom">
+        <div className="tablenav-pages">
+          <span className="displaying-num">{t('products.count', { count: total })}</span>
+          <PaginationLinks page={page} pages={pages} busy={listLoading} onPage={setPage} />
+        </div>
+      </div>
 
       <h3 ref={step2Ref}>{t('products.bulk.step2')}</h3>
 
-      {editing && <PresetEditor preset={editing} unit={unit} saving={presetSaving} error={presetError} source={candidateSource} onChange={setEditing} onCancel={() => { setEditing(null); setPresetError(null); setCandidateSource(null) }} onSave={savePreset} />}
-      {presetError && !editing && <div className="notice notice-error inline"><p role="alert">{presetError}</p></div>}
+      {editing && <PresetEditor preset={editing} unit={unit} storeUnit={dimensionUnit} saving={presetSaving} error={presetError} source={candidateSource} onChange={setEditing} onCancel={() => { setEditing(null); setPresetError(null); setCandidateSource(null) }} onSave={savePreset} />}
+      {presetError && !editing && <ErrorNotice>{presetError}</ErrorNotice>}
 
       {/* WordPress's own bulk bar is a select and one button, which is what a merchant already
           knows. The three operations were buttons that only set a mode and left a bare word
@@ -338,6 +450,8 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
             <option value="add">{t('products.bulk.add')}</option>
             <option value="replace">{t('products.bulk.replace')}</option>
             <option value="remove">{t('products.bulk.remove')}</option>
+            <option value="read_sizes">{t('products.readSizes.action')}</option>
+            <option value="print">{t('products.bulk.print')}</option>
           </optgroup>
           <optgroup label={t('products.bulk.groupPreview')}>
             <option value="preview_on">{t('products.bulk.previewOn')}</option>
@@ -347,19 +461,31 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
           <optgroup label={t('products.bulk.groupArtwork')}>
             <option value="prepare">{t('products.prepare.action')}</option>
           </optgroup>
+          <optgroup label={t('products.bulk.groupFrames')}>
+            <option value="frames">{t('products.bulk.frames')}</option>
+          </optgroup>
         </select>
         {/* Only Add and Replace spend a preset, so the group goes for everything else rather
             than sitting there disabled beside an action that never reads it. */}
         {needsPreset && (
           <span className="seeonwall-bulk-dimensions__presets">
-            <label htmlFor="seeonwall-dimension-preset">{t('products.bulk.preset')}</label>
-            <select id="seeonwall-dimension-preset" value={selectedPresetId} onChange={(event) => setSelectedPresetId(event.target.value)} disabled={!presets.length || presetSaving}>{presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select>
-            <button type="button" className="button" onClick={() => openEditor()}>{t('products.bulk.newPreset')}</button>
-            <button type="button" className="button-link" disabled={!selectedPreset || presetSaving} onClick={() => openEditor(selectedPreset ?? undefined)}>{t('products.bulk.editPreset')}</button>
-            <button type="button" className="button-link" disabled={!selectedPreset || presetSaving} onClick={deletePreset}>{t('products.bulk.deletePreset')}</button>
+            {/* With no set yet, New set is the only thing to do here. */}
+            {presets.length > 0 && (
+              <>
+                <label htmlFor="seeonwall-dimension-preset">{t('products.bulk.preset')}</label>
+                <select id="seeonwall-dimension-preset" value={selectedPresetId} onChange={(event) => setSelectedPresetId(event.target.value)} disabled={presetSaving}>{presets.map((preset) => <option key={preset.id} value={preset.id}>{preset.name}</option>)}</select>
+              </>
+            )}
+            <button type="button" className="button" ref={newPresetButton} onClick={() => openEditor()}>{t('products.bulk.newPreset')}</button>
+            {presets.length > 0 && (
+              <>
+                <button type="button" className="button-link" disabled={!selectedPreset || presetSaving} onClick={() => openEditor(selectedPreset ?? undefined)}>{t('products.bulk.editPreset')}</button>
+                <button type="button" className="button-link" disabled={!selectedPreset || presetSaving} onClick={deletePreset}>{t('products.bulk.deletePreset')}</button>
+              </>
+            )}
           </span>
         )}
-        <button type="button" className="button button-primary" disabled={busy || !selected.size || (needsPreset && !selectedPreset) || !complete} onClick={operation === 'prepare' ? () => setPrepareIds({ productIds: [...selected] }) : makeReview}>{t('products.bulk.review')}</button>
+        <button type="button" className="button button-primary" disabled={busy || !selected.size || (needsPreset && !selectedPreset) || (operation === 'frames' && frameNames === null) || depthInvalid || !complete} onClick={operation === 'prepare' ? () => setPrepareIds({ productIds: [...selected] }) : operation === 'read_sizes' ? openReadSizes : makeReview}>{t('products.bulk.review')}</button>
         {selected.size > 0 && <button type="button" className="button-link" onClick={() => setSelected(new Set())}>{t('products.bulk.clearSelection')}</button>}
         {/* Why the button is dim, rather than leaving the merchant to guess which of the three
             things it wants. */}
@@ -367,9 +493,46 @@ export function BulkDimensionsPage({ dimensionUnit }: Props) {
         {!selected.size && !!(presets.length || !needsPreset) && <span className="description">{t('products.bulk.needSelection')}</span>}
         {selected.size > 0 && needsPreset && !!presets.length && !selectedPreset && <span className="description">{t('products.bulk.needPreset')}</span>}
       </div>
+      {operation === 'frames' && (
+        <section className="seeonwall-bulk-dimensions__frames" aria-label={t('products.bulk.frames')}>
+          {frameNames === null
+            ? <p className="description" role="status">{t(frameNamesUnread ? 'products.bulk.framesUnread' : 'products.bulk.framesLoading')}</p>
+            : <>
+              {frameNames.length === 0 && <p className="description">{t('products.bulk.framesEmpty')}</p>}
+              <FrameOptionsEditor catalogue={frameNames} value={frames.options} fit={frames.fit} onChange={(options, fit) => setFrames({ options, fit })} />
+            </>}
+        </section>
+      )}
+      {operation === 'print' && (
+        <section aria-label={t('products.bulk.print')}>
+          <p>
+            <label htmlFor="seeonwall-bulk-print-depth">{t('product.print.depth')} ({dimensionUnit || 'cm'})</label>
+            <br />
+            <input
+              id="seeonwall-bulk-print-depth"
+              type="text"
+              inputMode="decimal"
+              className="small-text"
+              value={print.depth}
+              onChange={(event) => setPrint((old) => ({ ...old, depth: event.target.value }))}
+              aria-invalid={depthInvalid || undefined}
+              aria-describedby="seeonwall-bulk-print-depth-hint"
+            />
+            {depthInvalid && <span role="alert" className="seeonwall-bulk-dimensions__size-error"> {t('product.print.depthInvalid')}</span>}
+          </p>
+          <p className="description" id="seeonwall-bulk-print-depth-hint">{t('product.print.depthHelp')}</p>
+          <p>
+            <label htmlFor="seeonwall-bulk-print-edge">{t('product.print.edge')}</label>
+            <br />
+            <PrintEdgeField id="seeonwall-bulk-print-edge" value={print.edge} shopDefault live onChange={(edge) => setPrint((old) => ({ ...old, edge }))} />
+          </p>
+          <p className="description">{t('product.print.edgeHelp')}</p>
+        </section>
+      )}
+      {readSizes && <ReadSizesDialog unit={unit} products={readSizes} onClose={() => setReadSizes(null)} onApplied={() => { refreshSummary(); reload() }} />}
       {prepareIds && <CataloguePrepDialog target={prepareIds} unit={unit} onClose={() => setPrepareIds(null)} onApplied={() => { refreshSummary(); reload() }} />}
-      {success && <div className="notice notice-success inline"><p>{success}</p></div>}
-      {bulkError && <div className="notice notice-error inline"><p role="alert">{bulkError}</p></div>}
+      {success && <Notice kind="success"><p>{success}</p></Notice>}
+      {bulkError && <ErrorNotice>{bulkError}</ErrorNotice>}
 
       {current && (
         <section className="seeonwall-bulk-dimensions__review" aria-labelledby="seeonwall-bulk-review-heading">
@@ -397,10 +560,15 @@ function BulkRow({ row, unit, selected, disabled, onToggle, onCreatePreset }: { 
   const effective = row.size.sizes.length ? row.size.sizes : row.size.widthCm && row.size.heightCm ? [{ w: row.size.widthCm, h: row.size.heightCm }] : []
   // `column-primary`, `data-colname` and `.toggle-row` are what wp-admin's list tables use to
   // stack on small screens; the core stylesheet and common.js do the rest.
-  return <tr><th scope="row" className="check-column"><input type="checkbox" aria-label={t('products.bulk.selectProduct', { name: row.name })} checked={selected} disabled={disabled} onChange={onToggle} /></th><td className="column-primary" data-colname={t('products.colProduct')}><span className="seeonwall-products__thumb" aria-hidden="true">{row.thumb ? <img src={row.thumb} alt="" /> : <span className="seeonwall-products__thumb-empty" />}</span><strong><a href={row.editUrl}>{row.name}</a></strong><div className="row-actions"><a href={row.editUrl}>{t('products.rowEdit')}</a>{row.presetCandidate && <><span> | </span><button type="button" className="button-link" onClick={onCreatePreset}>{t('products.createPreset')}</button></>}</div><button type="button" className="toggle-row"><span className="screen-reader-text">{t('products.bulk.showDetails')}</span></button></td><td data-colname={t('products.bulk.savedDimensions')}>{sizeText(declared, unit)}</td><td data-colname={t('products.bulk.effectiveDimensions')}>{cmSizeText(effective, unit)}</td><td data-colname={t('products.bulk.sourceLabel')}>{t(`products.bulk.source.${row.size.source}`)}</td><td data-colname={t('products.bulk.previewLabel')}>{t(row.enabled === 'yes' ? 'products.preview.always' : row.enabled === 'no' ? 'products.preview.never' : 'products.preview.follow')}</td></tr>
+  return <tr><th scope="row" className="check-column"><input type="checkbox" aria-label={t('products.bulk.selectProduct', { name: row.name })} checked={selected} disabled={disabled} onChange={onToggle} /></th><td className="column-primary" data-colname={t('products.colProduct')}><PosterThumb row={row} /><strong><a href={row.editUrl}>{row.name}</a></strong><div className="row-actions"><a href={row.editUrl}>{t('products.rowEdit')}</a>{row.presetCandidate && <><span> | </span><button type="button" className="button-link" onClick={onCreatePreset}>{t('products.createPreset')}</button></>}</div><button type="button" className="toggle-row"><span className="screen-reader-text">{t('products.bulk.showDetails')}</span></button></td><td data-colname={t('products.bulk.savedDimensions')} className={declared.length ? undefined : 'seeonwall-products__default'}>{sizeText(declared, unit)}</td><td data-colname={t('products.bulk.effectiveDimensions')}>{cmSizeText(effective, unit)}</td><td data-colname={t('products.bulk.sourceLabel')}>{t(`products.bulk.source.${row.size.source}`)}</td><td data-colname={t('products.bulk.previewLabel')} className={row.enabled ? undefined : 'seeonwall-products__default'}>{t(row.enabled === 'yes' ? 'products.preview.always' : row.enabled === 'no' ? 'products.preview.never' : 'products.preview.follow')}</td></tr>
 }
 
-function PresetEditor({ preset, unit, saving, error, source, onChange, onCancel, onSave }: { preset: PresetDraft; unit: ReturnType<typeof displayUnit>; saving: boolean; error: string | null; source: string | null; onChange: (preset: PresetDraft) => void; onCancel: () => void; onSave: (event: React.FormEvent) => void }) {
+function PresetEditor({ preset, unit, storeUnit, saving, error, source, onChange, onCancel, onSave }: { preset: PresetDraft; unit: ReturnType<typeof displayUnit>; storeUnit: string; saving: boolean; error: string | null; source: string | null; onChange: (preset: PresetDraft) => void; onCancel: () => void; onSave: (event: React.FormEvent) => void }) {
   const { t } = useTranslation()
-  return <form className="seeonwall-bulk-dimensions__editor" onSubmit={onSave}><h3>{t('products.bulk.editorHeading')}</h3><label>{t('products.bulk.presetName')} <input required maxLength={100} value={preset.name} onChange={(event) => onChange({ ...preset, name: event.target.value })} /></label>{source && <p className="description">{t('products.bulk.candidateSource', { source: t(`products.bulk.source.${source}`) })}</p>}<p className="description">{t('products.bulk.normalizedPreview', { sizes: sizeText(draftSizes(preset.sizes, unit), unit) })}</p><p className="description">{t('products.bulk.sizeHelp', { unit })}</p>{error && <p role="alert" className="notice notice-error inline">{error}</p>}<div>{preset.sizes.map((size, index) => <div className="seeonwall-bulk-dimensions__size-row" key={index}><label>{t('products.bulk.sizeEntry', { n: index + 1 })} <input required type="text" value={size.entry} onChange={(event) => { const sizes = [...preset.sizes]; sizes[index] = { entry: event.target.value }; onChange({ ...preset, sizes }) }} /></label>{draftSize(size, unit) ? <span className="seeonwall-bulk-dimensions__size-resolved">{sizeText([draftSize(size, unit)!], unit)}</span> : <span role="alert" className="seeonwall-bulk-dimensions__size-error">{t(splitsTheList(size.entry) ? 'product.sizes.invalidComma' : 'products.bulk.sizeUnreadable')}</span>}<button type="button" className="button-link" disabled={preset.sizes.length === 1} onClick={() => onChange({ ...preset, sizes: preset.sizes.filter((_, item) => item !== index) })}>{t('products.bulk.removeDimension')}</button></div>)}</div><button type="button" className="button" disabled={preset.sizes.length >= 20} onClick={() => onChange({ ...preset, sizes: [...preset.sizes, { entry: 'in' === unit ? '12x16' : '30x40' }] })}>{t('products.bulk.addDimension')}</button><p><button type="submit" className="button button-primary" disabled={saving}>{saving ? t('common.saving') : t('common.save')}</button>{' '}<button type="button" className="button" onClick={onCancel}>{t('common.cancel')}</button></p></form>
+  const setSize = (index: number, patch: Partial<DraftSize>) => {
+    const sizes = [...preset.sizes]
+    sizes[index] = { ...sizes[index], ...patch }
+    onChange({ ...preset, sizes })
+  }
+  return <form className="seeonwall-bulk-dimensions__editor" onSubmit={onSave}><h3>{t('products.bulk.editorHeading')}</h3><label>{t('products.bulk.presetName')} <input required maxLength={100} value={preset.name} onChange={(event) => onChange({ ...preset, name: event.target.value })} /></label>{source && <p className="description">{t('products.bulk.candidateSource', { source: t(`products.bulk.source.${source}`) })}</p>}<p className="description">{t('products.bulk.normalizedPreview', { sizes: sizeText(draftSizes(preset.sizes, unit), unit) })}</p><p className="description">{t('products.bulk.sizeHelp', { unit })}</p><p className="description">{t('products.bulk.matHelp')}</p>{error && <ErrorNotice>{error}</ErrorNotice>}<div>{preset.sizes.map((size, index) => <div className="seeonwall-bulk-dimensions__size-row" key={index}><label>{t('products.bulk.sizeEntry', { n: index + 1 })} <input required type="text" value={size.entry} onChange={(event) => setSize(index, { entry: event.target.value })} /></label><label>{t('products.bulk.matEntry', { n: index + 1 })} <input type="text" value={size.mat} onChange={(event) => setSize(index, { mat: event.target.value })} /></label>{draftMatInvalid(size, storeUnit) && <span role="alert" className="seeonwall-bulk-dimensions__size-error">{t('product.mat.invalidValue')}</span>}{draftSize(size, unit) ? <span className="seeonwall-bulk-dimensions__size-resolved">{sizeText([draftSize(size, unit)!], unit)}</span> : <span role="alert" className="seeonwall-bulk-dimensions__size-error">{t(splitsTheList(size.entry) ? 'product.sizes.invalidComma' : 'products.bulk.sizeUnreadable')}</span>}<button type="button" className="button-link" disabled={preset.sizes.length === 1} onClick={() => onChange({ ...preset, sizes: preset.sizes.filter((_, item) => item !== index) })}>{t('products.bulk.removeDimension')}</button></div>)}</div><button type="button" className="button" disabled={preset.sizes.length >= 20} onClick={() => onChange({ ...preset, sizes: [...preset.sizes, { entry: 'in' === unit ? '12x16' : '30x40', mat: '' }] })}>{t('products.bulk.addDimension')}</button><p><button type="submit" className="button button-primary" disabled={saving}>{saving ? t('common.saving') : t('common.save')}</button>{' '}<button type="button" className="button" onClick={onCancel}>{t('common.cancel')}</button></p></form>
 }

@@ -5,6 +5,7 @@ import type { ProductRow } from '../types'
 import { FINGERPRINT_PX, canMatchMockupTemplate, matchesMockupTemplate, mockupTemplate } from '../product/shared/artworkDetect'
 import { parsePosterInset } from '../product/shared/posterInset'
 import { loadBitmap } from '../product/imagePixels'
+import { ErrorNotice, Notice } from '../ui'
 
 /** The largest page the products route gives, and the largest bulk request it takes. */
 const PAGE = 100
@@ -143,9 +144,9 @@ export function MockupMatchDialog({ row, onClose, onApplied }: {
           {phase === 'scanning' && (
             <p role="status"><span className="spinner is-active" aria-hidden="true" />{t('products.mockup.scanning', { checked, total })}</p>
           )}
-          {phase === 'scanFailed' && <div className="notice notice-error inline"><p role="alert">{t('products.mockup.scanFailed')}</p></div>}
-          {phase === 'notReadable' && <div className="notice notice-warning inline"><p>{t('products.mockup.notReadable')}</p></div>}
-          {phase === 'notTemplate' && <div className="notice notice-warning inline"><p>{t('products.mockup.notTemplate')}</p></div>}
+          {phase === 'scanFailed' && <ErrorNotice>{t('products.mockup.scanFailed')}</ErrorNotice>}
+          {phase === 'notReadable' && <Notice kind="warning"><p>{t('products.mockup.notReadable')}</p></Notice>}
+          {phase === 'notTemplate' && <Notice kind="warning"><p>{t('products.mockup.notTemplate')}</p></Notice>}
           {phase === 'review' && (
             <>
               <p>{t('products.mockup.found', { n: matches.length })}</p>
@@ -170,18 +171,14 @@ export function MockupMatchDialog({ row, onClose, onApplied }: {
           )}
           {phase === 'applying' && <p role="status"><span className="spinner is-active" aria-hidden="true" />{t('common.saving')}</p>}
           {phase === 'done' && (
-            <div className="notice notice-success inline">
+            <Notice kind="success">
               <p role="status">
                 {t('products.mockup.changed', { n: result.changed })}
                 {result.skipped > 0 && <> {t('products.mockup.skipped', { n: result.skipped })}</>}
               </p>
-            </div>
+            </Notice>
           )}
-          {phase === 'error' && (
-            <div className="notice notice-error inline">
-              <p role="alert">{t('products.mockup.failed', { n: result.changed })}</p>
-            </div>
-          )}
+          {phase === 'error' && <ErrorNotice>{t('products.mockup.failed', { n: result.changed })}</ErrorNotice>}
         </div>
         <div className="seeonwall-quick-edit__footer">
           <button type="button" className="button" disabled={phase === 'applying'} onClick={onClose}>{t('common.close')}</button>

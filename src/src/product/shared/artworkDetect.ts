@@ -88,32 +88,58 @@ function wholeImage(): PosterInset {
 }
 
 /**
+ * The sides of the image that must be a plain field: all four, only the top and the bottom
+ * (`rows`), or only the left and the right (`columns`).
+ */
+type Sides = 'ring' | 'rows' | 'columns'
+
+/**
  * Detects the content rectangle by trimming a uniform border.
  *
- * Declines rather than guesses: a room scene or flat-lay has no uniform border ring, and
+ * A border on two opposite sides only is also a border: a landscape photo on a square canvas
+ * has bars above and below it, and the photo touches the left and right edges (ADR 354
+ * decision 14).
+ *
+ * Declines rather than guesses: a room scene or flat-lay has no uniform border, and
  * inventing a box there would be worse than starting the merchant from the whole image.
  */
 export function detectArtworkInset(bm: Bitmap): DetectionResult {
+  const ring = trimBorder(bm, 'ring')
+  // A plain ring is the answer, also when there is nothing inside it to trim to.
+  if (ring.background) return ring
+  for (const sides of ['rows', 'columns'] as const) {
+    const bars = trimBorder(bm, sides)
+    if (bars.quality === 'detected') return bars
+  }
+  return ring
+}
+
+function trimBorder(bm: Bitmap, sides: Sides): DetectionResult {
   if (bm.width < 4 || bm.height < 4) {
     return { inset: wholeImage(), background: null, quality: 'no-uniform-border' }
   }
 
-  // ── 1. Border ring reference colour ──
+  // ── 1. Border reference colour ──
   const ring = Math.max(2, Math.round(Math.min(bm.width, bm.height) * 0.01))
   const rs: number[] = []
   const gs: number[] = []
   const bs: number[] = []
   const ringPixels: Array<[number, number]> = []
 
+  const take = (x: number, y: number) => {
+    ringPixels.push([x, y])
+    const i = at(bm, x, y)
+    rs.push(bm.data[i])
+    gs.push(bm.data[i + 1])
+    bs.push(bm.data[i + 2])
+  }
+  // Only the strips are visited, not every pixel.
   for (let y = 0; y < bm.height; y++) {
-    const vertical = y < ring || y >= bm.height - ring
-    for (let x = 0; x < bm.width; x++) {
-      if (!vertical && x >= ring && x < bm.width - ring) continue
-      ringPixels.push([x, y])
-      const i = at(bm, x, y)
-      rs.push(bm.data[i])
-      gs.push(bm.data[i + 1])
-      bs.push(bm.data[i + 2])
+    if (sides !== 'columns' && (y < ring || y >= bm.height - ring)) {
+      for (let x = 0; x < bm.width; x++) take(x, y)
+    } else if (sides !== 'rows') {
+      for (let x = 0; x < ring; x++) take(x, y)
+      for (let x = Math.max(ring, bm.width - ring); x < bm.width; x++) take(x, y)
     }
   }
 
@@ -152,20 +178,22 @@ export function detectArtworkInset(bm: Bitmap): DetectionResult {
     return false
   }
 
+  // With bars on two sides, the other two sides are the edges of the content.
   let top = 0
   while (top < bm.height && !rowHasContent(top)) top++
   if (top >= bm.height) {
     // Wholly uniform: nothing to trim to. Not a failure, just no content.
     return { inset: wholeImage(), background: bg, quality: 'no-uniform-border' }
   }
+  if (sides === 'columns') top = 0
 
   let bottom = bm.height - 1
-  while (bottom > top && !rowHasContent(bottom)) bottom--
+  while (sides !== 'columns' && bottom > top && !rowHasContent(bottom)) bottom--
 
   let left = 0
-  while (left < bm.width && !colHasContent(left)) left++
+  while (sides !== 'rows' && left < bm.width && !colHasContent(left)) left++
   let right = bm.width - 1
-  while (right > left && !colHasContent(right)) right--
+  while (sides !== 'rows' && right > left && !colHasContent(right)) right--
 
   // ── 4. To percentages, then prove it survives the storefront parser ──
   const raw = constrainInset({
@@ -191,7 +219,8 @@ export function detectArtworkInset(bm: Bitmap): DetectionResult {
  * a bitmap of the same [FINGERPRINT_PX] rendition, or quantisation drift eats the tolerance.
  */
 export function fingerprint(bm: Bitmap): TemplateFingerprint | null {
-  const result = detectArtworkInset(bm)
+  // The ring only, as the backend port (`MockupTemplate.kt`) does, so that both sides agree.
+  const result = trimBorder(bm, 'ring')
   if (result.quality !== 'detected' || !result.background) return null
   if (bm.width <= 0 || bm.height <= 0) return null
   return {

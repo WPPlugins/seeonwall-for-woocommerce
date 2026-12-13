@@ -3,12 +3,12 @@
  * Plugin Name:       seeonwall.com – Wall Art Preview for WooCommerce
  * Plugin URI:        https://seeonwall.com/guides/wordpress-setup
  * Description:       Let shoppers preview posters on their own wall, at true physical scale, directly on your product pages.
- * Version:           1.36.0
+ * Version:           3.13.0
  * Requires at least: 6.6
  * Requires PHP:      7.4
  * Requires Plugins:  woocommerce
  * WC requires at least: 8.0
- * WC tested up to:   10.9
+ * WC tested up to:   11.2
  * Author:            Mateusz Dziurdziak
  * Author URI:        https://profiles.wordpress.org/mateuszdziurdziak/
  * Developer:         Mateusz Dziurdziak
@@ -25,7 +25,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'SEEONWALL_VERSION', '1.36.0' );
+define( 'SEEONWALL_VERSION', '3.13.0' );
 define( 'SEEONWALL_PLUGIN_FILE', __FILE__ );
 define( 'SEEONWALL_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SEEONWALL_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
@@ -101,13 +101,13 @@ function seeonwall_missing_woocommerce_notice() {
 	<?php
 }
 
-// The one background job the plugin schedules is a single event that reads the frame
-// catalogue (ADR 212). Deactivating removes it, so a deactivated plugin leaves no event
-// behind for WP-Cron to find a missing callback for.
+// Deactivating removes the WP-Cron events of the plugin: the read of the frame catalogue
+// (ADR 212) and the daily Auto setup (ADR 352). Thus WP-Cron finds no event without its callback.
 register_deactivation_hook(
 	__FILE__,
 	function () {
 		wp_clear_scheduled_hook( 'seeonwall_refresh_frame_presets' );
+		wp_clear_scheduled_hook( 'seeonwall_auto_setup' );
 	}
 );
 
@@ -124,6 +124,7 @@ add_action(
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-settings.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-account-api.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-button-settings.php';
+		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-preview.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-size-parser.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-product-meta.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-variations.php';
@@ -133,14 +134,19 @@ add_action(
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-storefront.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-dimension-presets.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-catalogue-preview.php';
+		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-catalogue-api.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-product-panel.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-product-list.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-product-csv.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-products-api.php';
+		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-setup.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-catalogue-prep-api.php';
+		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-inset-checks-api.php';
+		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-size-reading-api.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-block.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-elementor.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-privacy.php';
+		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-order-analytics.php';
 		require_once SEEONWALL_PLUGIN_DIR . 'includes/class-seeonwall-plugin.php';
 
 		SeeOnWall_Plugin::instance()->boot();

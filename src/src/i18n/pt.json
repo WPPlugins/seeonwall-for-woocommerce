@@ -8,7 +8,9 @@
     "reset": "Repor",
     "opening": "A abrir…",
     "cancel": "Cancelar",
-    "close": "Fechar"
+    "close": "Fechar",
+    "more": "Mais",
+    "less": "Menos"
   },
   "connect": {
     "heroTitle": "Veja cada poster na parede — antes da compra.",
@@ -34,9 +36,11 @@
   },
   "readiness": {
     "eyebrow": "Produtos prontos",
+    "headline_one": "O botão está visível em {{live}} de {{count}} produto",
+    "headline_many": "O botão está visível em {{live}} de {{count}} produtos",
+    "headline_other": "O botão está visível em {{live}} de {{count}} produtos",
     "none": "Ainda não há produtos.",
-    "pending": "Os seus produtos ainda não foram verificados. Abra o separador «Produtos» para executar a verificação.",
-    "manage": "Ver os produtos um a um →"
+    "review": "Ver produtos"
   },
   "rebind": {
     "title": "Voltar a ligar esta loja",
@@ -68,12 +72,12 @@
     "eyebrow": "Utilização atual",
     "sessions": "Sessões de pré-visualização",
     "photos": "Envios de fotografias",
+    "photosMonthly": "Envios de fotografias este mês",
     "views": "Visualizações de posters",
     "viewsMonthly": "Visualizações de posters este mês",
     "downloads": "Transferências e partilhas",
     "unlimited": "Ilimitado",
-    "upgradeHint": "Precisa de limites mais altos? Mude de plano para ganhar folga.",
-    "windowNote": "Os contadores são reiniciados a cada hora, exceto o total mensal de visualizações de posters."
+    "windowNote": "Os contadores são reiniciados a cada hora, exceto os totais mensais de envios de fotografias e de visualizações de posters."
   },
   "visibility": {
     "eyebrow": "Visibilidade dos produtos",
@@ -81,26 +85,24 @@
     "optionAllWithSize": "Todos os produtos cuja medida pode ser encontrada",
     "optionCustomField": "Apenas os produtos com a pré-visualização ativada",
     "customFieldHint": "O botão aparece apenas nos produtos onde está ativado: no editor de produto, em Dados do produto → seeonwall.com, escolha «Mostrar sempre». A edição rápida, a edição em massa e a coluna CSV «seeonwall.com preview» definem o mesmo para muitos produtos de uma vez. Ativar um produto não lhe dá um tamanho: continua a precisar de um a partir de Tamanho do poster, abaixo, ou não mostra botão.",
-    "allWithSizeHint": "Todos os produtos a que o seeonwall.com consiga encontrar uma medida recebem o botão — não há nada a definir por produto. Tamanho do poster, mesmo abaixo, decide de onde essa medida é lida; um produto cuja medida não é encontrada não mostra botão. Para retirar o botão de um único produto, abra-o e defina Dados do produto → seeonwall.com → Botão neste produto para “Nunca mostrar”."
+    "allWithSizeHint": "Todos os produtos a que o seeonwall.com consiga encontrar uma medida recebem o botão — não há nada a definir por produto. Tamanho do poster, mesmo abaixo, indica de onde essa medida é lida; um produto cuja medida não é encontrada não mostra botão. Para retirar o botão de um único produto, abra-o e defina Dados do produto → seeonwall.com → Botão neste produto para “Nunca mostrar”.",
+    "autoSetup": "Executar a configuração automática nos produtos novos todos os dias",
+    "autoSetupHint": "Uma vez por dia, a configuração automática verifica os produtos novos sem imagem do póster. Os resultados com obra plana ou obra num mockup são guardados sem revisão. Os outros resultados aguardam a sua revisão em Produtos → Configuração automática. Cada produto usa uma configuração da quota mensal. Não é executada enquanto «Imagem para a pré-visualização» usar outra imagem que não a primeira.",
+    "optionTargeted": "Apenas os produtos das categorias ou etiquetas escolhidas",
+    "targetedHint": "O botão aparece nos produtos das categorias que assinalar abaixo ou das suas subcategorias, e nos produtos com uma das etiquetas que assinalar. Os produtos que lhes acrescentar mais tarde também o recebem. Um produto continua a precisar de uma medida, ou não mostra o botão. Para alterar um produto, abra-o e defina Dados do produto → seeonwall.com → Botão neste produto como «Mostrar sempre» ou «Nunca mostrar»."
   },
   "size": {
     "eyebrow": "Tamanho do poster",
-    "label": "Obter o tamanho da impressão de",
-    "optionDimensions": "As dimensões do produto",
-    "optionPageField": "O campo de tamanho na página do produto",
-    "optionPageFieldOnly": "Apenas o campo de tamanho na página do produto",
     "orderIntro": "A primeira destas que o produto tiver é a medida que a pré-visualização desenha:",
-    "orderVariations": "As dimensões da variação que o comprador escolheu.",
+    "orderVariations": "O tamanho indicado pela variação escolhida pelo cliente, como 30x40 cm ou A4.",
     "orderList": "A lista em Dados do produto → seeonwall.com → Medidas de impressão.",
     "orderPageField": "O campo de medida na página do produto.",
-    "orderDimensions": "Dados do produto → Envio → Dimensões.",
-    "orderDimensionsFallback": "Dados do produto → Envio → Dimensões — apenas quando nenhum campo de medida pode ser lido.",
-    "orderNone": "Um produto sem nenhuma delas não mostra botão: a pré-visualização precisa de uma medida real para desenhar a impressão à escala.",
+    "orderNone": "Um produto cujo campo de tamanho não pode ser lido não mostra o botão: a pré-visualização precisa de um tamanho real para desenhar a impressão à escala.",
     "pageFieldHint": "O campo de tamanhos nas suas páginas de produto é encontrado sozinho — não há nada a definir por produto. Uma opção conta como medida quando se lê como <code>60x40cm</code>, <code>18x24in</code> ou <code>A4</code>; um preço a seguir não muda nada. A pré-visualização abre na medida selecionada, e na do meio até escolherem.",
-    "pageFieldOnlyHint": "Escolha isto quando as suas dimensões de Envio medem o tubo ou a embalagem de envio em vez da impressão. As dimensões das variações ficam de fora pelo mesmo motivo, por isso uma lista em Dados do produto → seeonwall.com → Tamanhos da impressão é o único tamanho que pode dar aqui a um produto. Um produto cujo campo de tamanho não possa ser lido não mostra botão: mais vale nenhuma pré-visualização do que uma com a medida errada.",
     "selectorLabel": "Campo de tamanho (opcional)",
     "selectorPlaceholder": "Encontrado automaticamente quando vazio",
-    "selectorHint": "Deixe vazio: o campo de tamanho é encontrado sozinho. Preencha-o só se o botão oferecer os tamanhos errados ou nenhum, o que acontece quando uma página tem mais do que um campo com ar de tamanhos. Aceita um seletor CSS, por exemplo <code>select[name=\"size\"]</code>: quem fez o seu tema pode dar-lhe o certo, e a consola do navegador numa página de produto diz-lhe o que falhou."
+    "selectorHint": "Deixe vazio: o campo de tamanho é encontrado sozinho. Preencha-o só se o botão oferecer os tamanhos errados ou nenhum, o que acontece quando uma página tem mais do que um campo com ar de tamanhos. Aceita um seletor CSS, por exemplo <code>select[name=\"size\"]</code>: quem fez o seu tema pode dar-lhe o certo, e a consola do navegador numa página de produto diz-lhe o que falhou.",
+    "orderLabel": "De onde vem o tamanho"
   },
   "button": {
     "eyebrow": "Botão na loja",
@@ -121,10 +123,13 @@
     "textColor": "Cor do texto",
     "borderColor": "Cor do contorno",
     "borderRadius": "Raio dos cantos (px)",
-    "previewLabel": "Pré-visualização ao vivo",
+    "previewOnPage": "Numa página de produto",
+    "previewButtonOnly": "Só o botão",
+    "previewSwitch": "Pré-visualização",
+    "previewButtonOnlyHelp": "O botão sozinho, com o aspeto definido abaixo. O seu lugar na página vê-se com Numa página de produto.",
+    "previewButtonOnlyMatchHelp": "O botão sozinho, com o nosso aspeto predefinido. A cópia do seu botão Adicionar ao carrinho e o seu lugar na página veem-se com Numa página de produto.",
+    "previewOnPageHelp": "{{name}}, uma página de produto da sua loja, com o botão na posição e com o aspeto definidos abaixo. Uma nova posição volta a carregar a página.",
     "previewPoster": "O seu poster",
-    "previewNote": "Este é o botão que os seus clientes veem. O sítio onde fica na página de produto define-se abaixo e só pode ser verificado na sua loja.",
-    "previewMatchNote": "A pré-visualização mantém o nosso aspeto predefinido — na sua loja, o botão copia o tipo de letra, o tamanho e os cantos do seu botão Adicionar ao carrinho. O seu lugar na página também só pode ser verificado aí.",
     "defaultsHint": "Deixe um campo vazio para manter o aspeto predefinido.",
     "framingHeading": "Molduras",
     "framingHint": "As pré-visualizações mostram a impressão sem moldura. Defina uma largura apenas se o seu preço incluir moldura — de qualquer forma, os clientes podem sempre acrescentá-la ou retirá-la.",
@@ -147,31 +152,41 @@
     "textFi": "Texto do botão — Suomi",
     "textCs": "Texto do botão — Čeština",
     "textSk": "Texto do botão — Slovenčina",
+    "textUk": "Texto do botão — Українська",
+    "textRu": "Texto do botão — Русский",
     "style": "Estilo do botão",
     "styleBrand": "Estilo de botão predefinido",
     "styleMatch": "Combinar com o meu botão Adicionar ao carrinho",
     "styleHint": "Combinar copia o tipo de letra, o tamanho, os cantos e o espaçamento do botão do seu tema, para que o botão encaixe na sua loja sem que tenha de procurar um único valor.",
     "matchColors": "Combinar também as cores",
     "matchColorsHint": "Desligado por predefinição, para que os clientes continuem a distinguir os dois botões. Ao ligar, as cores abaixo são limpas; defina uma outra vez para prevalecer sobre a cor copiada.",
+    "previewCartHeading": "«Adicionar ao carrinho» na pré-visualização",
+    "previewCart": "Mostrar «Adicionar ao carrinho» na pré-visualização",
+    "previewCartHint": "Quando está desativado, a pré-visualização mostra «Ver produto» em vez disso. Abre a página do produto com o tamanho da parede selecionado, e o cliente adiciona-o ao carrinho aí.",
+    "cartNote": "Mensagem antes de «Adicionar ao carrinho»",
+    "cartNoteHint": "Quando o cliente carrega em «Adicionar ao carrinho» na pré-visualização, vê primeiro esta mensagem. Depois adiciona o póster ou cancela. Por exemplo: «As molduras são vendidas em separado. Escolha uma moldura na página do produto.» Deixe vazio para adicionar de imediato. Guardada para a loja no SeeOnWall, com um botão próprio.",
+    "cartNoteSave": "Guardar mensagem",
     "shape": "Forma do botão",
     "shapeSolid": "Preenchido",
     "shapeOutline": "Contorno",
     "shapeGlyph": "Ícone e texto",
     "shapeIcon": "Só ícone",
     "shapeHint": "Preenchido e Contorno mostram a etiqueta completa. Ícone e texto é a etiqueta com um pequeno ícone; Só ícone é apenas o ícone, e o texto do botão fica como dica e para leitores de ecrã. As definições de cor abaixo seguem a forma que escolher.",
-    "framePresetsHint": "As molduras que a sua loja vende configuram-se no painel do seeonwall.com, e a pré-visualização mostra-as em vez das nossas cores genéricas.",
+    "fullWidth": "Esticar o botão a toda a largura do contentor",
+    "fullWidthHint": "Útil quando fica logo por baixo de um botão Adicionar ao carrinho de largura total.",
+    "framePresetsHint": "As molduras que a sua loja vende configuram-se no painel do seeonwall.com, e a pré-visualização mostra-as em vez das nossas molduras de exemplo.",
     "framePresetsCta": "Gerir molduras"
   },
   "cataloguePreview": {
     "heading": "Pré-visualização rápida na parede",
     "help": "Depois de um cliente configurar a sua parede numa página de produto, um pequeno ícone em cada outra ficha de produto elegível abre esse produto na mesma parede com um toque, sem segunda fotografia. Escolha as listagens que recebem o ícone. É necessário um plano pago.",
-    "planRequired": "A pré-visualização rápida na parede está disponível nos planos Basic, Premium e Ultra. No plano Free o ícone não aparece na sua loja, por isso estas posições ficam desligadas. Mude de plano no separador Definições.",
+    "planRequired": "A pré-visualização rápida na parede está disponível nos planos Basic, Premium e Ultra. No plano Free o ícone não aparece na sua loja, por isso estas posições ficam desligadas. Mude de plano no separador Plano e utilização.",
     "placement": "Mostrar o ícone em",
     "recommendations": "Produtos relacionados e upsells nas páginas de produto",
     "archives": "A página da loja e os arquivos de categoria, etiqueta e atributo",
     "search": "Resultados de pesquisa",
     "pages": "Grelhas de produtos noutras páginas (página inicial, landing pages, artigos)",
-    "placementHint": "O ícone só aparece a clientes que já têm uma parede configurada, e só em produtos a que o seeonwall.com consiga dar uma medida sem abrir a página de produto. Se Tamanho do poster ler um campo na página de produto, ficam os produtos com uma lista de Tamanhos da impressão ou com dimensões das variações: uma ficha não tem campo de tamanho.",
+    "placementHint": "O ícone aparece apenas para clientes que já configuraram uma parede, e apenas em produtos a que o seeonwall.com consegue dar um tamanho sem abrir a página do produto: produtos com uma lista em Tamanhos de impressão, ou com variações que indicam o seu tamanho. Um cartão não tem campo de tamanho.",
     "iconPosition": "Posição do ícone na ficha de produto",
     "iconPositionHint": "Escolha o canto que o seu tema deixa livre. Um coração de lista de desejos, um selo de promoção ou um botão de compra rápida no mesmo canto tapariam o ícone.",
     "diagramAlt": "Um cartão de produto com o ícone de pré-visualização rápida no canto escolhido",
@@ -181,15 +196,25 @@
     "positionBottomLeft": "Canto inferior esquerdo",
     "positionTopCenter": "Em cima, ao centro",
     "positionBottomCenter": "Em baixo, ao centro",
-    "quotaShared": "Cada póster que um cliente pré-visualiza a partir de uma listagem conta como uma visualização de póster, da mesma quota das pré-visualizações abertas com o botão — veja Utilização atual no separador Definições. Esta funcionalidade alarga onde as pré-visualizações aparecem; não acrescenta quota."
+    "quotaShared": "Cada póster que um cliente pré-visualiza a partir de uma listagem conta como uma visualização de póster, da mesma quota das pré-visualizações abertas com o botão — veja Utilização atual no separador Plano e utilização. Esta funcionalidade alarga onde as pré-visualizações aparecem; não acrescenta quota."
   },
   "image": {
     "eyebrow": "Imagem do poster",
     "label": "Usar na pré-visualização do poster",
-    "optionFirstImage": "Usar a primeira imagem do produto",
+    "optionFirstImage": "Usar as imagens do produto",
     "optionCustomField": "Apenas uma imagem escolhida por produto",
     "customFieldHint": "Para a pré-visualização é usada apenas uma imagem escolhida em Dados do produto → seeonwall.com; a galeria do produto é totalmente ignorada. Escolha-a aí na biblioteca multimédia, cole o URL de uma imagem ou preencha a coluna CSV «seeonwall.com image». Um produto sem imagem escolhida não mostra o botão.",
     "firstImageHint": "Por predefinição, a pré-visualização na parede usa a imagem do produto. Qualquer produto pode substituí-la em Dados do produto → seeonwall.com, útil quando a foto do produto não é uma captura limpa e plana da impressão (por ex. um mockup emoldurado ou uma cena de divisão); aí pode também delimitar a obra dentro do mockup.",
+    "galleryLabel": "Imagem para a pré-visualização",
+    "galleryFirst": "Imagem do produto",
+    "galleryNth": "Imagem numa posição fixa",
+    "galleryLast": "Última imagem",
+    "galleryAspect": "Primeira imagem com a proporção do póster",
+    "galleryHelp": "Usada quando o produto não tem uma imagem escolhida em Dados do produto → seeonwall.com. Aplica-se a toda a loja.",
+    "galleryAspectHelp": "É usada a primeira imagem cuja proporção corresponde ao tamanho do póster. Se nenhuma corresponder, é usada a imagem do produto.",
+    "galleryPositionLabel": "Posição da imagem",
+    "galleryPositionHelp": "1 é a imagem do produto e 2 a primeira imagem da galeria. Se o produto tiver menos imagens, é usada a última.",
+    "galleryAtPosition": "Imagem {{position}}",
     "fitLabel": "Ajuste ao tamanho",
     "fitAuto": "Recortar e esticar ligeiramente",
     "fitCover": "Recortar ao tamanho",
@@ -198,19 +223,164 @@
     "fitCoverHint": "Quando a imagem e o tamanho de impressão têm proporções diferentes, a pré-visualização recorta a imagem ao tamanho. A obra mantém as proporções, mas as margens podem ser cortadas.",
     "fitStretchHint": "Quando a imagem e o tamanho de impressão têm proporções diferentes, a pré-visualização estica a imagem ao tamanho. Nada é cortado, mas a obra fica deformada."
   },
+  "orders": {
+    "title": "Análise de encomendas",
+    "help": "Conta quantas vezes os clientes adicionam um poster ao carrinho, o encomendam e recebem um reembolso, agrupado pela etapa a que chegaram na pré-visualização. Os clientes que não usaram a pré-visualização são o grupo de comparação.",
+    "toggle": "Contar adições ao carrinho, encomendas e reembolsos",
+    "data": "O plugin comunica cada linha de um poster que mostra o botão: o endereço da imagem do poster, a quantidade e a etapa da pré-visualização. Nenhum nome, endereço de email, morada ou preço. Para contar cada encomenda só uma vez, a seeonwall.com guarda durante 30 dias um código unidirecional do número da encomenda. Com consentimento, esta loja guarda a etapa da pré-visualização de cada poster do carrinho num cookie de sessão, que é eliminado quando o cliente retira o consentimento ou fecha o navegador.",
+    "consent": "Um cliente só é contado depois de aceitar as estatísticas no seu banner de consentimento. O plugin lê essa escolha através da WP Consent API, por isso o seu banner de consentimento tem de a suportar. Sem ela, nada é contado.",
+    "offNote": "Se desativar esta opção, a contagem para. As contagens feitas até agora ficam.",
+    "countsWhere": "As contagens estão na página de análise do painel da seeonwall.com. Abre num novo separador, com a sessão iniciada.",
+    "openAnalytics": "Ver as contagens ↗",
+    "saveError": "Não foi possível guardar. Tente novamente."
+  },
+  "gallery": {
+    "title": "Paredes de galeria",
+    "toggle": "Permitir que os clientes pendurem várias obras numa parede",
+    "help_one": "Até {{count}} obra em cada parede no seu plano.",
+    "help_other": "Até {{count}} obras em cada parede no seu plano.",
+    "offNote": "Se desativar esta opção, os clientes não podem adicionar uma segunda obra a uma parede. As paredes que já têm várias obras mantêm-se.",
+    "catalogueTitle": "Mais obras",
+    "catalogueToggle": "Mostrar mais obras da sua loja na pré-visualização",
+    "catalogueHelp": "Os clientes veem os seus produtos no separador Mais obras da pré-visualização. Com as paredes de galeria desativadas, a obra que escolhem aí substitui a da parede.",
+    "catalogueSearchTitle": "A pesquisa também lê",
+    "catalogueSearchHelp": "A pesquisa de Mais obras lê sempre o nome do produto. Adicione um campo quando os clientes pesquisam por outra coisa, como o artista. Os atributos são apenas os de Produtos → Atributos.",
+    "catalogueSearchField": {
+      "categories": "Nomes de categoria",
+      "tags": "Nomes de etiqueta",
+      "attributes": "Valores de atributo"
+    },
+    "askCatalogue": "Mostrar também mais obras da sua loja?",
+    "askCatalogueBody": "Os clientes escolhem então as outras obras da sua parede de galeria entre os seus produtos, no separador Mais obras da pré-visualização.",
+    "askCatalogueYes": "Ativar",
+    "askCatalogueNo": "Agora não",
+    "delay": "Uma alteração pode demorar até 2 minutos a chegar aos seus clientes.",
+    "catalogueTest": "Testar o catálogo",
+    "catalogueTestHelp": "Com Mais obras ativo, os clientes podem escolher mais obras da sua loja na pré-visualização. Este teste lê a primeira página dos seus produtos tal como a seeonwall.com a lê e indica porque é que um produto fica de fora.",
+    "catalogueTestOk": "A sua loja respondeu em {{ms}} ms. Produtos: {{count}}. Produtos que os clientes podem acrescentar: {{usable}}.",
+    "catalogueTestDropped": "Produto {{position}} ({{url}}): {{cause}}",
+    "catalogueTestHttp": "Os clientes não podem ver mais obras da sua loja, porque a sua loja não utiliza https.",
+    "catalogueTestTooMany": "Demasiados testes na última hora. Tente novamente mais tarde.",
+    "catalogueTestError": "Não foi possível executar o teste. Tente novamente.",
+    "offersTest": "Testar um produto",
+    "offersProductId": "ID do produto",
+    "offersTestHelp": "Os clientes podem comprar a partir da pré-visualização uma obra que escolhem em Mais obras, nos tamanhos e molduras que o seu produto vende. Este teste lê os tamanhos à venda de um produto tal como o seeonwall.com os lê. O ID do produto aparece quando aponta para o produto em Produtos → Todos os produtos.",
+    "offersTestOk": "A sua loja respondeu em {{ms}} ms. Tamanhos à venda: {{count}}. Tamanhos que a pré-visualização pode usar: {{usable}}.",
+    "offersTestNone": "A sua loja não deu tamanhos à venda para este produto, ou o produto não está em Mais obras. Os clientes que o escolhem aí compram-no na sua página de produto.",
+    "offersTestDropped": "Tamanho n.º {{position}}: {{cause}}",
+    "offersDrop": {
+      "PRODUCT_MISMATCH": "A resposta é de outro produto, por isso nenhum tamanho é usado.",
+      "TOO_MANY_OFFERS": "O produto tem mais de 250 tamanhos à venda, por isso nenhum é usado.",
+      "INVALID_OFFER": "Não tem um tamanho ou uma moldura válidos.",
+      "URL_NOT_ALLOWED": "A sua ligação de produto ou de carrinho não está nos seus domínios permitidos."
+    },
+    "catalogueDrop": {
+      "GALLERY_WALL_OFF": "As paredes de galeria estão desativadas para este produto.",
+      "PRODUCT_PAGE_URL": "A ligação do produto não está nos seus domínios permitidos.",
+      "POSTER_URL": "A imagem da obra não está nos seus domínios permitidos.",
+      "POSTER_TITLE": "O produto não tem nome, ou o nome tem mais de 255 caracteres.",
+      "SIZE_UNIT": "A unidade de tamanho não é cm nem in.",
+      "POSTER_SIZE": "O produto não tem um tamanho válido.",
+      "DUPLICATE": "Um produto anterior tem a mesma ligação."
+    },
+    "catalogueFailure": {
+      "NOT_REACHED": "A seeonwall.com não conseguiu contactar a sua loja: a ligação ou o certificado falhou, ou a resposta não chegou a tempo.",
+      "HTTP_STATUS": "A sua loja respondeu com o estado {{status}}. Um plugin de segurança ou uma firewall pode bloquear a chamada da seeonwall.com.",
+      "NOT_JSON": "A sua loja enviou uma resposta inválida. Um plugin ou uma cache pode alterar a resposta da sua loja.",
+      "INVALID_ANSWER": "A sua loja enviou uma resposta inválida. Um plugin ou uma cache pode alterar a resposta da sua loja.",
+      "TOO_LARGE": "A resposta da sua loja é maior do que 1 MiB.",
+      "NOT_CALLED": "A sua loja não foi chamada, porque recebeu demasiadas chamadas no último minuto. Tente novamente dentro de um minuto."
+    }
+  },
+  "ar": {
+    "title": "3D e RA",
+    "help": "Os clientes podem rodar o póster com a moldura em 3D e vê-lo na sua própria parede em RA no telemóvel. O tamanho em RA é aproximado. Para o tamanho exato, os clientes usam uma fotografia da sua parede. Os clientes veem uma alteração em poucos minutos.",
+    "trialOffer": "Experimente a RA grátis durante 14 dias. O período experimental começa quando ativa 3D e RA.",
+    "trialEnds": "O período experimental de RA termina a {{date}}.",
+    "paidOnly": "A RA faz parte de todos os planos pagos.",
+    "upgrade": "Mude de plano para mostrar RA",
+    "mode": {
+      "2d": "Desativado",
+      "auto": "Ativado",
+      "ar": "Apenas 3D e RA",
+      "chosen": "Ativado para produtos escolhidos"
+    },
+    "modeHelp": {
+      "2d": "Os clientes veem o póster numa fotografia da sua parede ou numa divisão.",
+      "auto": "Os clientes escolhem 3D e RA, uma fotografia da sua parede ou uma divisão.",
+      "ar": "O botão abre diretamente 3D e RA. Um telemóvel que não consegue mostrar RA mostra uma mensagem, ou nenhum botão.",
+      "chosen": "Só o mostram os produtos em que ativar 3D e RA. Os clientes veem os outros produtos numa fotografia da sua parede ou numa divisão."
+    }
+  },
+  "rooms3d": {
+    "title": "Ambientes 3D",
+    "help": "Os clientes podem escolher um ambiente 3D. Nele, podem rodar um pouco a vista e mudar a cor da parede. Um produto sem tamanho não tem ambiente 3D. Uma alteração chega aos clientes em poucos minutos.",
+    "toggle": "Mostrar ambientes 3D na escolha do ambiente",
+    "trialOffer": "Experimente os ambientes 3D grátis durante 14 dias. O período experimental começa quando ativa os ambientes 3D.",
+    "trialEnds": "O período experimental dos ambientes 3D termina a {{date}}.",
+    "premiumOnly": "Os ambientes 3D fazem parte dos planos Premium e Ultra.",
+    "upgrade": "Mude de plano para mostrar ambientes 3D"
+  },
+  "startInRoom": {
+    "title": "Primeiro ecrã da pré-visualização",
+    "help": "Escolha o que um cliente vê depois do primeiro toque no botão. Um cliente que já tem uma parede vai para essa parede.",
+    "option": {
+      "choice": "Escolha da parede",
+      "room": "Divisão de exemplo"
+    },
+    "optionHelp": {
+      "choice": "O cliente escolhe uma fotografia da sua própria parede ou uma divisão de exemplo. Uma visualização de póster conta quando a obra aparece numa parede.",
+      "room": "A pré-visualização abre com a obra numa divisão de exemplo adequada ao seu tamanho. A partir daí, o cliente pode adicionar a sua própria parede. Cada abertura conta como uma visualização de póster."
+    },
+    "roomPick": "Divisão",
+    "pickHelp": "Se uma obra não couber na divisão que escolher, a pré-visualização abre na melhor divisão para ela.",
+    "auto": "Melhor divisão para cada obra",
+    "wallColour": "Cor da parede",
+    "roomGone": "A divisão que escolheu já não está disponível. A pré-visualização abre na melhor divisão para cada obra.",
+    "roomsLoadError": "Não foi possível carregar as divisões.",
+    "moreRooms": "Mostrar mais divisões",
+    "type": {
+      "living_room": "Sala de estar",
+      "bedroom": "Quarto",
+      "office": "Escritório",
+      "hallway": "Corredor",
+      "dining_room": "Sala de jantar",
+      "kids_room": "Quarto de criança",
+      "other": "Outra"
+    }
+  },
+  "printEdge": {
+    "title": "Lados de uma tela",
+    "help": "Para produtos com uma profundidade da impressão, sem moldura ou numa moldura flutuante, exceto se o produto definir os seus próprios lados.",
+    "shopDefault": "Predefinição da loja",
+    "white": "Branco",
+    "wrap": "Imagem contínua",
+    "mirror": "Efeito espelho",
+    "colour": "Cor"
+  },
+  "dashboardLinks": {
+    "title": "Painel da seeonwall.com",
+    "help": "As definições da sua loja e da sua conta que não estão no plugin. Cada uma abre num novo separador, com a sessão iniciada.",
+    "shop": "Definições da loja ↗",
+    "account": "Definições da conta ↗",
+    "support": "Apoio ↗"
+  },
   "footer": {
-    "privacy": "As imagens e os tamanhos dos produtos são enviados para seeonwall.com para gerar as pré-visualizações — nunca dados de clientes. O seu e-mail de administrador serve apenas para notificações de conta e faturação. <a>Política de privacidade ↗</a>",
+    "privacy": "As imagens e os tamanhos dos produtos são enviados para seeonwall.com para gerar as pré-visualizações — nunca nomes, moradas ou preços de clientes. Com a análise de encomendas ativa, cada linha de um poster com o botão é comunicada como o poster, a quantidade e a etapa da pré-visualização, para os clientes que aceitam as estatísticas. O seu e-mail de administrador serve apenas para notificações de conta e faturação. <a>Política de privacidade ↗</a>",
     "disconnect": "Desligar esta loja",
     "disconnectConfirm": "Desligar esta loja do seeonwall.com? O botão deixa de aparecer na loja."
   },
   "errors": {
     "popupBlocked": "O seu navegador bloqueou o novo separador. Autorize as janelas emergentes neste site e tente de novo.",
     "loadButtonSettings": "Não foi possível carregar as definições do botão.",
+    "loadOrderAnalytics": "Não foi possível carregar a análise de encomendas.",
+    "loadCartNote": "Não foi possível carregar a mensagem antes de «Adicionar ao carrinho».",
     "invalidRadius": "O raio dos cantos tem de ser 0 ou superior.",
     "invalidFrameWidth": "A largura da moldura tem de estar entre 0 e 10 cm. Use 0 para não ter moldura.",
     "invalidButtonText": "O campo {{field}} tem de ter 120 caracteres ou menos.",
     "connect": "Não foi possível ligar ao seeonwall.com.",
     "disconnect": "Não foi possível desligar.",
+    "disconnectWhilePublishing": "A configuração está a publicar os seus produtos. Desligue a loja quando terminar.",
     "rebind": "Não foi possível voltar a ligar este domínio.",
     "saveButtonSettings": "Não foi possível guardar as definições do botão.",
     "loadAccount": "Falhou o carregamento dos dados da conta seeonwall.com.",
@@ -218,7 +388,13 @@
     "portal": "Não foi possível abrir o portal de subscrições.",
     "dashboard": "Não foi possível abrir o painel.",
     "link": "Não foi possível iniciar a ligação à sua conta existente.",
-    "linkExpired": "O pedido de ligação expirou. Tente de novo."
+    "linkExpired": "O pedido de ligação expirou. Tente de novo.",
+    "linkPending": "Há um pedido pendente para ligar a sua conta existente. Aprove-o ou cancele-o primeiro.",
+    "loadGalleryWalls": "Não foi possível carregar a definição das paredes de galeria.",
+    "loadArMode": "Não foi possível carregar a definição de 3D e RA.",
+    "loadRooms3d": "Não foi possível carregar a definição de ambientes 3D.",
+    "loadStartInRoom": "Não foi possível carregar a definição do primeiro ecrã.",
+    "invalidGalleryPosition": "Introduza um número inteiro de 1 a 999 para a posição da imagem."
   },
   "product": {
     "status": {
@@ -243,7 +419,7 @@
         "disabled": "O botão está desativado para este produto.",
         "not_opted_in": "A sua loja mostra o botão apenas nos produtos onde está ativado, e aqui ainda não está.",
         "no_image": "Não há imagem para pré-visualizar.",
-        "no_size": "Não há um tamanho em que mostrar a impressão."
+        "not_targeted": "A sua loja mostra o botão apenas nos produtos das categorias ou etiquetas escolhidas, e este produto não faz parte de nenhuma."
       }
     },
     "test": {
@@ -265,7 +441,9 @@
         "never": "Desativado para este produto.",
         "followAll": "Segue a definição da loja: mostrado em todos os produtos com tamanho.",
         "followOptIn": "Segue a definição da loja: mostrado apenas nos produtos ativados, por isso não neste.",
-        "action": "Ativar"
+        "action": "Ativar",
+        "followTargeted": "Segue a definição da loja: mostrado nos produtos das categorias ou etiquetas escolhidas, e este faz parte delas.",
+        "followNotTargeted": "Segue a definição da loja: mostrado apenas nos produtos das categorias ou etiquetas escolhidas, por isso não neste."
       },
       "image": {
         "label": "Imagem do póster",
@@ -277,20 +455,12 @@
       },
       "size": {
         "label": "Tamanho da impressão",
-        "dimensions": "{{size}}, de Envio → Dimensões.",
         "variationsOne": "{{size}}, das variações.",
         "variations": "{{count}} tamanhos das variações: {{sizes}}.",
-        "page": "Lido do campo de tamanho na página do produto, conforme as definições da loja.",
-        "pageFirst": "O campo de tamanho na página do produto é lido primeiro; é para isto que o botão recorre.",
-        "pageIgnoresDimensions": "As suas {{size}} em Envio → Dimensões não são usadas na pré-visualização.",
-        "noneSimple": "Ainda sem tamanho. Introduza a largura e a altura da impressão em Envio → Dimensões.",
-        "noneVariable": "Ainda sem tamanho. Introduza cada tamanho de impressão como largura e altura da sua variação.",
-        "pageHint": "Se os seus tamanhos estiverem antes no campo de uma extensão na página do produto, defina o Tamanho do póster nas definições do seeonwall.com para ser lido aí.",
-        "goShipping": "Ir para Envio",
+        "page": "Lido do campo de tamanho na página do produto. Se a página não tiver nenhum, o botão fica oculto — adicione os tamanhos neste separador.",
         "goVariations": "Ir para Variações",
         "declaredOne": "{{size}}, definido neste separador.",
-        "declared": "{{count}} tamanhos definidos neste separador: {{sizes}}.",
-        "noneListHint": "Ou indique os tamanhos em que é vendido em Tamanhos da impressão, abaixo."
+        "declared": "{{count}} tamanhos definidos neste separador: {{sizes}}."
       }
     },
     "visibility": {
@@ -300,7 +470,8 @@
       "followOptInDetail": "— atualmente apenas os produtos ativados aqui",
       "always": "Mostrar sempre",
       "never": "Nunca mostrar",
-      "storeLink": "Alterar a definição da loja"
+      "storeLink": "Alterar a definição da loja",
+      "followTargetedDetail": "— atualmente os produtos das categorias ou etiquetas escolhidas"
     },
     "image": {
       "title": "Imagem do póster",
@@ -330,6 +501,7 @@
       "intro": "Só é necessário para um mockup. Delimite o retângulo ocupado pela impressão em si, para que a pré-visualização na parede mostre a impressão no seu tamanho real e não a foto inteira.",
       "needsImage": "Para delimitar a impressão, escolha ou fixe primeiro uma imagem do póster acima. A imagem do produto pode mudar com o seu tema, por isso não é possível medir um retângulo sobre ela.",
       "whole": "É usada a imagem inteira.",
+      "set": "Esta imagem está marcada como um conjunto de {{count}} impressões.",
       "mark": "Delimitar a obra",
       "detecting": "A procurar a obra…",
       "detected": "O fundo foi recortado como ponto de partida. Num mockup emoldurado isto costuma encontrar o rebordo exterior da moldura, não a impressão no interior: arraste a caixa ou as suas pegas para ajustar.",
@@ -377,7 +549,32 @@
       "varies": "Muda com a variação: {{names}}. A pré-visualização segue a escolha do comprador.",
       "none": "Nenhuma moldura correspondeu. Dê a um valor de atributo do produto o nome de uma das suas molduras ({{names}}) e a pré-visualização abrirá com ela.",
       "noCatalogue": "A sua loja ainda não tem molduras. Adicione-as no painel do seeonwall.com e depois dê a um valor de atributo do produto o nome de uma delas.",
-      "manage": "Gerir molduras"
+      "manage": "Gerir molduras",
+      "optionsTitle": "Molduras que o cliente pode escolher",
+      "optionsNone": "Sem moldura",
+      "optionsUnknown": "{{name}} (não está no seu catálogo de molduras)",
+      "optionsHelp": "Não assinale nenhuma para usar a definição de molduras da sua loja. Assinale uma para mostrar sempre essa moldura e ocultar os controlos de moldura. Assinale várias para oferecer apenas essas molduras.",
+      "sizeIncluded": "O tamanho inclui a moldura",
+      "sizeIncludedHelp": "A pré-visualização desenha a impressão mais pequena em duas larguras de moldura, para que a impressão e a moldura juntas tenham o tamanho do produto."
+    },
+    "galleryWall": {
+      "title": "Parede de galeria",
+      "alone": "Mostrar este póster apenas sozinho",
+      "help": "A pré-visualização mostra este póster sozinho na parede. Os clientes não podem pendurar outras obras ao lado. Só se aplica se as paredes de galeria estiverem ativadas nas definições da loja."
+    },
+    "ar": {
+      "title": "3D e RA",
+      "default": "Seguir a definição da loja",
+      "on": "Mostrar 3D e RA para este póster",
+      "off": "Sem 3D nem RA para este póster",
+      "help": "«Mostrar 3D e RA para este póster» é necessário quando a definição da loja é «Ativado para produtos escolhidos». «Sem 3D nem RA para este póster» prevalece sobre qualquer definição da loja, também quando os clientes voltam a abrir o póster a partir do histórico ou dos marcadores."
+    },
+    "print": {
+      "depth": "Profundidade da impressão",
+      "depthHelp": "Para uma tela, a profundidade da grade, por exemplo 2 ou 4 cm. Deixe vazio para uma impressão em papel.",
+      "depthInvalid": "A profundidade tem de ser superior a 0 e de 10 cm no máximo.",
+      "edge": "Lados da impressão",
+      "edgeHelp": "Só se vê numa impressão sem moldura ou numa moldura flutuante."
     },
     "offers": {
       "title": "Adicionar ao carrinho a partir da pré-visualização",
@@ -406,14 +603,9 @@
       "title": "Tamanhos da impressão",
       "intro": "O tamanho, ou os tamanhos, em que os compradores veem a impressão. Com vários, a pré-visualização oferece um seletor de tamanho.",
       "currentLabel": "Disponível agora",
-      "currentDimensions": "{{size}}, de Envio → Dimensões.",
-      "currentFromList": "A lista abaixo. Envio → Dimensões não são alteradas.",
-      "currentIgnored": "Não usado na pré-visualização; a loja lê o tamanho apenas na página do produto. O envio não é afetado.",
-      "currentSecondTo": "Usado apenas quando o campo de tamanho na página do produto não pode ser lido.",
-      "currentNone": "Ainda nada: o produto não tem largura nem altura.",
-      "currentNoneListed": "Sem dimensões no produto; a pré-visualização usa a lista abaixo.",
-      "variationsRule": "As variações deste produto têm medidas próprias. Uma lista aqui substitui-as na pré-visualização — deixe-a vazia para continuar a usar as dimensões das variações.",
-      "listIntro": "Indique os tamanhos aqui quando o produto não tem variações que os contenham: uma impressão vendida em três tamanhos através de uma extensão, ou uma cujas dimensões de envio descrevem a caixa e não a impressão.",
+      "currentFromList": "A lista abaixo.",
+      "variationsRule": "As variações deste produto indicam tamanhos próprios. Uma lista aqui substitui-os na pré-visualização — deixe-a vazia para continuar a usar os tamanhos das variações.",
+      "listIntro": "Indique aqui os tamanhos quando o produto não tem variações que os indiquem — por exemplo, uma impressão vendida em três tamanhos através de um add-on.",
       "listLabel": "Tamanhos da impressão",
       "entryLabel": "Medida {{n}}",
       "entryPlaceholder": "30x40",
@@ -423,7 +615,7 @@
       "remove": "Remover",
       "add": "Adicionar outro tamanho",
       "addFirst": "Adicionar um tamanho",
-      "startFromDimensions": "Começar pelas dimensões do produto",
+      "fromVariations": "Começar pelos tamanhos das variações",
       "clear": "Limpar a lista",
       "previewList": "Os compradores escolherão entre: {{sizes}}."
     }
@@ -446,15 +638,15 @@
       "disabled": "Oculto",
       "not_opted_in": "Não ativado",
       "no_image": "Sem imagem",
-      "no_size": "Sem tamanho",
-      "not_connected": "Não ligado"
+      "not_connected": "Não ligado",
+      "not_targeted": "Fora das categorias ou etiquetas"
     },
     "reason": {
       "disabled": "Desativado neste produto.",
       "not_opted_in": "A loja mostra o botão apenas onde está ativado.",
       "no_image": "Sem imagem para pré-visualizar.",
-      "no_size": "Sem largura e altura no produto nem nas suas variações.",
-      "not_connected": "A loja não está ligada."
+      "not_connected": "A loja não está ligada.",
+      "not_targeted": "A loja mostra o botão apenas nos produtos das categorias ou etiquetas escolhidas."
     },
     "indexingFilter": "Os seus produtos ainda estão a ser verificados: este filtro funciona quando a verificação terminar.",
     "loadFailed": "Não foi possível carregar os produtos.",
@@ -484,13 +676,12 @@
     "nextPage": "Página seguinte",
     "sizes": "{{count}} tamanhos, a partir de {{first}}",
     "sizeFromPage": "Da página do produto",
-    "sizeFromPageIgnored": "Da página do produto (dimensões não usadas)",
-    "sizeFromPageFallback": "Da página do produto (caso contrário, {{size}})",
     "image": {
       "gallery": "Imagem do produto",
       "library": "Imagem escolhida",
       "url": "URL de imagem",
-      "none": "—"
+      "none": "—",
+      "insetSet": "Área da obra marcada"
     },
     "preview": {
       "follow": "Seguir a definição da loja",
@@ -505,7 +696,6 @@
     "rowEdit": "Editar",
     "rowView": "Ver",
     "createPreset": "Criar um conjunto de tamanhos a partir deste produto",
-    "overview": "Visão geral",
     "bulkActions": "Ações em massa",
     "viewLabel": "Vistas de produtos",
     "bulk": {
@@ -519,6 +709,14 @@
       "sizeHelp": "Uma medida por linha. Um par de números está em {{unit}} — 30x40. Uma medida também pode indicar a sua unidade ou nomear um formato: 12x16in, 430x510mm, a4.",
       "sizeUnreadable": "Não é uma medida",
       "presetSizeUnreadable": "Cada dimensão precisa de uma largura e uma altura positivas.",
+      "presetSizeDuplicate": "Duas linhas têm o mesmo tamanho, também quando escrito de outra forma (a4 e 21x29.7). Mantenha apenas uma.",
+      "matEntry": "Passe-partout para o tamanho {{n}}",
+      "matHelp": "Passe-partout: uma largura como 3 dá o mesmo passe-partout a cada lado. Um tamanho maior coloca o passe-partout à volta da impressão; um menor define a abertura. Deixe vazio para manter o passe-partout que o produto tem para esse tamanho. Remover dimensões não altera os passe-partouts.",
+      "matInvalid": "Um passe-partout é demasiado largo para o seu tamanho, ou não é uma largura nem um tamanho.",
+      "matChange": "passe-partout: {{from}} → {{to}}",
+      "matTooLong": "os passe-partouts não foram guardados, porque a lista de passe-partouts do produto ficaria demasiado longa",
+      "matUnusable": "os passe-partouts não foram guardados, porque a pré-visualização não usa a lista de passe-partouts do produto: tem duas larguras sem tamanho. Corrija o passe-partout no separador seeonwall.com do produto",
+      "matInvalidList": "os passe-partouts não foram guardados, porque a lista de passe-partouts do produto tem um carácter que uma lista de passe-partouts não pode ter. Corrija o passe-partout no separador seeonwall.com do produto",
       "applyFilter": "Aplicar filtro",
       "resetFilters": "Repor filtros",
       "preset": "Conjunto de tamanhos de impressão",
@@ -571,10 +769,7 @@
       "source": {
         "declared": "Lista seeonwall.com guardada",
         "variations": "Variações",
-        "dimensions": "Dimensões WooCommerce",
-        "dimensions_fallback": "Dimensões WooCommerce (fallback)",
-        "page": "Controlo da página do produto",
-        "none": "Sem tamanho"
+        "page": "Controlo da página do produto"
       },
       "step1": "1. Selecione produtos",
       "step2": "2. Escolha a alteração",
@@ -582,7 +777,15 @@
       "maxHint": "Até {{max}} produtos por alteração.",
       "atCap": "{{max}} produtos selecionados — o máximo para uma alteração. Retire alguns para escolher outros.",
       "reviewRest": "Nada a alterar ({{count}})",
-      "groupArtwork": "Obra"
+      "groupArtwork": "Obra",
+      "groupFrames": "Molduras",
+      "frames": "Definir opções de moldura",
+      "print": "Definir profundidade e lados da impressão",
+      "paperPrint": "Impressão em papel",
+      "framesLoading": "A carregar a lista de molduras…",
+      "framesEmpty": "A lista de molduras está vazia. Só é possível escolher «Sem moldura».",
+      "framesFollow": "Definição da loja",
+      "framesUnread": "A lista de molduras ainda não foi lida. Escolha a ação novamente daqui a pouco."
     },
     "ratio": {
       "sizes": "Os tamanhos têm proporções diferentes: algumas pré-visualizações ficarão esticadas.",
@@ -678,9 +881,321 @@
       "marker": "Resultado automático para rever",
       "subtitle": "Encontra a obra nas imagens do produto e define a área da obra para aprovar.",
       "templateHelp": "A IA analisa no máximo tantos produtos quantas as análises que restam. Quando um produto mostra o mesmo mockup que um produto analisado da tarefa, o plugin configura-o a partir desse resultado. Não usa nenhuma análise.",
+      "keepMat": "Manter o passe-partout na área da obra",
+      "keepMatHelp": "Marque esta opção quando o passe-partout está impresso no póster e o tamanho do póster o inclui. A área da obra inclui então a margem à volta da obra e deixa de fora apenas a moldura. A configuração automática de um único produto usa a mesma definição. Não a marque se adicionar o passe-partout com «Vendido com passe-partout».",
+      "keptMat": "Passe-partout mantido",
+      "turnOnApproved": "Ativar o botão nos produtos aprovados",
+      "turnOnApprovedHelp": "A sua loja mostra o botão apenas nos produtos com a pré-visualização ativada. Selecione esta opção para o ativar em cada produto que aprovar aqui. Os produtos que desativou manualmente continuam desativados.",
+      "turnOnApprovedTargetedHelp": "A sua loja mostra o botão apenas nos produtos das categorias ou etiquetas escolhidas. Selecione esta opção para o ativar em cada produto fora delas que aprovar aqui. Os produtos que desativou manualmente continuam desativados.",
+      "turnOnFailed": "As imagens foram guardadas, mas não foi possível ativar o botão. Ative-o na lista de produtos.",
       "quotaSkipped": "Produtos não analisados porque não restavam análises: {{n}}. A configuração automática volta a selecioná-los na próxima vez.",
       "matched": "Mesmo mockup",
       "pageSize": "Por página"
+    },
+    "readSizes": {
+      "action": "Ler tamanhos do texto do produto",
+      "title": "Ler tamanhos do texto do produto",
+      "subtitle": "Para produtos sem tamanho: os tamanhos indicados no título, na descrição e nos atributos, ou nas dimensões de envio quando estes não indicam nenhum.",
+      "subtitleWithVariations": "Para produtos sem tamanho e produtos com o tamanho das suas variações: os tamanhos indicados no título, na descrição e nos atributos, ou nas dimensões de envio quando estes não indicam nenhum.",
+      "nothing": "Todos os produtos têm um tamanho.",
+      "nothingGiven": "Todos estes produtos têm um tamanho.",
+      "withVariations": "Ler também produtos cujo tamanho vem das variações",
+      "withVariationsHelp": "Os tamanhos que adicionar substituem na pré-visualização os tamanhos das variações.",
+      "countWithVariations_one": "{{count}} produto não tem tamanho ou tem o tamanho das suas variações.",
+      "countWithVariations_many": "{{count}} produtos não têm tamanho ou têm o tamanho das suas variações.",
+      "countWithVariations_other": "{{count}} produtos não têm tamanho ou têm o tamanho das suas variações.",
+      "count_one": "{{count}} produto não tem tamanho.",
+      "count_many": "{{count}} produtos não têm tamanho.",
+      "count_other": "{{count}} produtos não têm tamanho.",
+      "failed_one": "Não foi possível ler {{count}} produto.",
+      "failed_many": "Não foi possível ler {{count}} produtos.",
+      "failed_other": "Não foi possível ler {{count}} produtos.",
+      "apply_one": "Adicionar {{count}} tamanho",
+      "apply_many": "Adicionar {{count}} tamanhos",
+      "apply_other": "Adicionar {{count}} tamanhos",
+      "done_one": "Foi adicionado um tamanho a {{count}} produto.",
+      "done_many": "Foram adicionados tamanhos a {{count}} produtos.",
+      "done_other": "Foram adicionados tamanhos a {{count}} produtos.",
+      "start": "Ler tamanhos do texto do produto",
+      "reading": "A ler tamanhos… {{done}} de {{total}} produtos",
+      "summary": "Tamanhos encontrados para {{found}} de {{total}} produtos. Verifique cada citação antes de aplicar.",
+      "unitNotStated": "Unidade não indicada",
+      "unitLabel": "Unidade",
+      "suspicious": "Parece errado",
+      "evidence": "Texto: «{{evidence}}»",
+      "dailyLimit": "Hoje já leu os tamanhos do número máximo de produtos. Tente novamente amanhã.",
+      "unavailable": "A leitura de tamanhos do texto do produto não está disponível agora. Tente mais tarde.",
+      "loadFailed": "Não foi possível listar os produtos sem tamanho. Tente novamente.",
+      "applyFailed": "Não foi possível guardar estes tamanhos. Tente novamente."
     }
+  },
+  "setup": {
+    "newBadge": "Ainda não está ativo",
+    "liveBadge": "Está a editar a configuração ativa",
+    "savesNew": "As correções aos produtos ficam guardadas de imediato. Nada fica visível até publicar.",
+    "savesLive": "As correções aos produtos ficam guardadas de imediato e podem afetar produtos visíveis. A seleção de produtos, a posição e o estilo mudam quando aplicar.",
+    "steps": {
+      "products": "Escolha os produtos",
+      "photos": "Fotografias dos produtos",
+      "look": "Ajuste-o",
+      "features": "Os seus objetivos",
+      "publish": "Reveja e publique"
+    },
+    "loadFailed": "Não foi possível carregar a configuração. Recarregue a página para tentar de novo.",
+    "checkingProducts": "A verificar os seus produtos… {{scanned}} de {{total}}",
+    "back": "Voltar",
+    "continue": "Continuar",
+    "finishLater": "Terminar mais tarde",
+    "previous": "Anterior",
+    "nextPage": "Seguinte",
+    "pageOf": "Página {{page}} de {{pages}}",
+    "manageProducts": "Gerir produtos",
+    "runAgain": "Configurar de novo",
+    "continueSetup": "Continuar a configuração",
+    "size": {
+      "label": "Adicionar um tamanho",
+      "placeholder": "30x40",
+      "hint": "Largura x altura, na unidade da sua loja, ou um formato como A3. É adicionado a Tamanhos da impressão.",
+      "save_one": "Guardar",
+      "save_many": "Guardar para {{count}} produtos",
+      "save_other": "Guardar para {{count}} produtos",
+      "invalid": "Introduza um só tamanho, por exemplo 30x40.",
+      "failed": "Não foi possível guardar o tamanho. Tente de novo."
+    },
+    "products": {
+      "title": "Escolha os produtos",
+      "scope": "Onde deve aparecer o botão?",
+      "choose": "Só os produtos que eu escolher",
+      "chooseHint": "É você que escolhe os produtos. Um produto que acrescentar mais tarde não mostra o botão até o ativar, no separador Produtos ou no editor do produto.",
+      "automatic": "Mostrar automaticamente quando for encontrado um tamanho",
+      "automaticHint": "Cada produto com imagem recebe o botão assim que for encontrado um tamanho para ele: nos seus Tamanhos da impressão, numa variação que indica um tamanho ou no campo de tamanho da sua página. Os produtos que acrescentar mais tarde também o recebem. Pode sempre desativá-lo num produto.",
+      "changeLater": "Pode mudar isto mais tarde em Produtos › Regras, em Visibilidade dos produtos.",
+      "ready_one": "{{count}} pronto",
+      "ready_many": "{{count}} prontos",
+      "ready_other": "{{count}} prontos",
+      "attention_one": "{{count}} precisa de atenção",
+      "attention_many": "{{count}} precisam de atenção",
+      "attention_other": "{{count}} precisam de atenção",
+      "chosen_one": "{{count}} produto escolhido.",
+      "chosen_many": "{{count}} produtos escolhidos.",
+      "chosen_other": "{{count}} produtos escolhidos.",
+      "allChosen_one": "Escolhido o {{count}} produto pronto.",
+      "allChosen_many": "Escolhidos todos os {{count}} produtos prontos.",
+      "allChosen_other": "Escolhidos todos os {{count}} produtos prontos.",
+      "selectAll_one": "Selecionar o {{count}} produto pronto",
+      "selectAll_many": "Selecionar todos os {{count}} produtos prontos",
+      "selectAll_other": "Selecionar todos os {{count}} produtos prontos",
+      "chooseMyself": "Escolher eu os produtos",
+      "search": "Pesquisar produtos",
+      "attentionTitle_one": "{{count}} produto precisa de atenção",
+      "attentionTitle_many": "{{count}} produtos precisam de atenção",
+      "attentionTitle_other": "{{count}} produtos precisam de atenção",
+      "attentionOptional": "Não é preciso para publicar. Um produto que corrigir aqui junta-se aos produtos prontos.",
+      "showAttention": "Ver o que falta",
+      "hideAttention": "Ocultar",
+      "reviewLater": "Rever mais tarde",
+      "reviewLaterNote": "Pode corrigi-los mais tarde no separador Produtos.",
+      "fixesLive": "A sua loja está ativa: uma correção num produto com o botão chega logo aos clientes.",
+      "checkPages_one": "Verificar {{count}} página de produto",
+      "checkPages_many": "Verificar as {{count}} páginas restantes",
+      "checkPages_other": "Verificar as {{count}} páginas restantes",
+      "checkPagesAction": "Verificar agora",
+      "checkingPages": "A verificar as páginas de produto…",
+      "checkPagesHint": "Estes produtos não têm nenhum tamanho guardado. O botão lê-o do campo de tamanho na página do produto, por isso cada página é aberta uma vez para o encontrar. Pode continuar enquanto isto decorre.",
+      "checkProgress": "Verificadas {{done}} de {{total}}",
+      "checkLimit": "Verifique as outras páginas no separador «Produtos».",
+      "addSizes_one": "Adicionar um tamanho a {{count}} produto",
+      "addSizes_many": "Adicionar tamanhos a {{count}} produtos",
+      "addSizes_other": "Adicionar tamanhos a {{count}} produtos",
+      "findInText": "Encontrá-los no texto do produto",
+      "findInTextHint": "Verifica cada tamanho antes de ser guardado.",
+      "addImages_one": "Adicionar uma imagem a {{count}} produto",
+      "addImages_many": "Adicionar imagens a {{count}} produtos",
+      "addImages_other": "Adicionar imagens a {{count}} produtos",
+      "addImagesHint": "Abra um produto para escolher a imagem. Um produto sem imagem não mostra o botão.",
+      "howChecked": "Como verificámos",
+      "howCheckedBody": "{{known}} pelos tamanhos guardados no produto · {{pages}} encontrados em páginas de produto verificadas · {{unchecked}} páginas de produto ainda por verificar",
+      "excluded_one": "Produtos excluídos ({{count}})",
+      "excluded_many": "Produtos excluídos ({{count}})",
+      "excluded_other": "Produtos excluídos ({{count}})",
+      "excludedBody": "O botão está desligado nestes produtos. Altere isto no separador «Produtos».",
+      "andMore_one": "e mais {{count}}",
+      "andMore_many": "e mais {{count}}",
+      "andMore_other": "e mais {{count}}",
+      "next_one": "Continuar com {{count}} produto",
+      "next_many": "Continuar com {{count}} produtos",
+      "next_other": "Continuar com {{count}} produtos",
+      "targeted": "Só os produtos das categorias ou etiquetas que eu escolher",
+      "targetedHint": "É você que assinala categorias e etiquetas. Os produtos que fazem parte delas recebem o botão, tal como os que lhes acrescentar mais tarde. Pode continuar a desativá-lo num produto."
+    },
+    "photos": {
+      "title": "Que fotografia mostra a impressão?",
+      "intro": "A pré-visualização coloca a imagem na parede no tamanho real do póster. Se a imagem for um mockup — a impressão sobre um fundo ou dentro de uma moldura —, o póster parece mais pequeno do que é.",
+      "chooseOnly": "A pré-visualização usa apenas a imagem escolhida em cada produto, por isso esta escolha não tem efeito até alterar «Usar na pré-visualização do poster» em Produtos › Regras.",
+      "clean": "A imagem do produto é a impressão",
+      "cleanHint": "A imagem é a própria impressão, de ponta a ponta, sem nada à volta.",
+      "gallery": "Outra fotografia mostra a impressão",
+      "galleryHint": "A imagem do produto é um mockup, mas a galeria também tem a impressão sozinha.",
+      "mockup": "As fotografias são mockups",
+      "mockupHint": "A impressão aparece sobre um fundo ou dentro de uma moldura. A configuração automática encontra a obra em cada mockup, e aprova cada resultado.",
+      "mockupLater": "Também a pode executar mais tarde no separador Produtos.",
+      "positionFirst": "A posição 1 é a imagem do produto. Introduza 2 ou mais, ou escolha «A imagem do produto é a impressão»."
+    },
+    "look": {
+      "title": "Ajuste o botão à sua loja",
+      "positionRecommended": "A seguir ao botão Adicionar ao carrinho — Recomendado",
+      "more": "Mais opções de estilo",
+      "moreOnButtonTab": "As cores, o texto do botão em cada idioma e outras posições estão no separador «Botão».",
+      "updating": "A atualizar a pré-visualização…",
+      "notInSpot": "Com o seu tema, o botão não aparece neste sítio.",
+      "blockTheme": "O seu tema coloca o botão com um bloco: adicione o bloco seeonwall.com ao modelo «Produto individual».",
+      "openSiteEditor": "Abrir o Editor do site",
+      "tryAnother": "Experimente outra posição.",
+      "noProduct": "Nenhum produto publicado tem ainda uma imagem. Adicione uma imagem a um produto e volte depois.",
+      "frameTitle": "Pré-visualização da página do produto: {{name}}",
+      "openInTab": "Abrir a pré-visualização num novo separador"
+    },
+    "features": {
+      "title": "O que pretende do seeonwall.com?",
+      "intro": "Estas funcionalidades estão desativadas por predefinição, exceto Mostrar mais obras da sua loja na pré-visualização. Ative as que precisar. Pode alterá-las mais tarde: as paredes de galeria, 3D e RA e os ambientes 3D no separador Definições e a análise de encomendas no separador Estatísticas.",
+      "galleryBody": "Os clientes adicionam mais pósteres seus à parede na pré-visualização e colocam-nos lado a lado."
+    },
+    "publish": {
+      "title": "Reveja e publique",
+      "willShow_one": "{{count}} produto vai mostrar o botão.",
+      "willShow_many": "{{count}} produtos vão mostrar o botão.",
+      "willShow_other": "{{count}} produtos vão mostrar o botão.",
+      "verified_one": "Verificado em {{count}} produto.",
+      "verified_many": "Verificado em {{count}} produtos.",
+      "verified_other": "Verificado em {{count}} produtos.",
+      "unchecked_one": "{{count}} página de produto não foi verificada e só vai mostrar o botão se lá for encontrado um tamanho.",
+      "unchecked_many": "{{count}} páginas de produto não foram verificadas e só vão mostrar o botão se lá for encontrado um tamanho.",
+      "unchecked_other": "{{count}} páginas de produto não foram verificadas e só vão mostrar o botão se lá for encontrado um tamanho.",
+      "noSize_one": "{{count}} página de produto não tem um tamanho que o botão consiga ler, por isso não mostra o botão.",
+      "noSize_many": "{{count}} páginas de produto não têm um tamanho que o botão consiga ler, por isso não mostram o botão.",
+      "noSize_other": "{{count}} páginas de produto não têm um tamanho que o botão consiga ler, por isso não mostram o botão.",
+      "gain_one": "{{count}} produto passa a ter o botão",
+      "gain_many": "{{count}} produtos passam a ter o botão",
+      "gain_other": "{{count}} produtos passam a ter o botão",
+      "lose_one": "{{count}} deixa de o ter",
+      "lose_many": "{{count}} deixam de o ter",
+      "lose_other": "{{count}} deixam de o ter",
+      "loseSample": "Perdem-no: {{names}}",
+      "noChange": "Nenhum produto ganha nem perde o botão.",
+      "position": "O botão aparece: {{position}}",
+      "positionKept": "O botão fica onde está agora",
+      "styleMatch": "Usa o estilo de botão da sua loja",
+      "styleBrand": "Usa o estilo de botão predefinido",
+      "photo": "As pré-visualizações na parede usam: {{rule}}",
+      "publish": "Publicar",
+      "publishCount_one": "Publicar em {{count}} produto",
+      "publishCount_many": "Publicar em {{count}} produtos",
+      "publishCount_other": "Publicar em {{count}} produtos",
+      "publishAutomatic": "Publicar a visibilidade automática",
+      "apply": "Aplicar as alterações aos produtos",
+      "confirmLose_one": "{{count}} produto vai deixar de mostrar o botão. Aplicar mesmo assim?",
+      "confirmLose_many": "{{count}} produtos vão deixar de mostrar o botão. Aplicar mesmo assim?",
+      "confirmLose_other": "{{count}} produtos vão deixar de mostrar o botão. Aplicar mesmo assim?",
+      "publishing": "A publicar…",
+      "dryRunFailed": "Não foi possível verificar o que vai mudar. Volte atrás e tente de novo.",
+      "failed": "A publicação parou. Nada se perdeu — clique de novo para terminar.",
+      "doneChosen_one": "O seu botão está ativo em {{count}} produto.",
+      "doneChosen_many": "O seu botão está ativo em {{count}} produtos.",
+      "doneChosen_other": "O seu botão está ativo em {{count}} produtos.",
+      "doneAutomatic": "O seu botão está ativo.",
+      "view": "Ver na sua loja"
+    }
+  },
+  "nav": {
+    "allProducts": "Todos os produtos",
+    "rules": "Regras",
+    "productPage": "Página de produto",
+    "listings": "Listas de produtos",
+    "buttonViews": "Vistas do botão"
+  },
+  "overview": {
+    "planLink": "Ver plano e utilização",
+    "review": {
+      "prompt": "Os seus clientes já viram os seus pósteres nas paredes deles pelo menos {{views}} vezes. Como está a correr o seeonwall.com para si? Pode contá-lo a outras lojas numa avaliação no WordPress.org.",
+      "write": "Escrever uma avaliação",
+      "dismiss": "Ignorar"
+    },
+    "support": {
+      "title": "Apoio",
+      "request": "Pergunte à nossa equipa num pedido de apoio. Abre no painel da seeonwall.com, com a sessão iniciada.",
+      "open": "Abrir um pedido de apoio ↗",
+      "plan": "Os pedidos de apoio fazem parte dos planos Premium e Ultra.",
+      "email": "Também pode escrever para <a>{{email}}</a>."
+    },
+    "attention": {
+      "title": "Precisa de atenção",
+      "show": "Ver estes produtos"
+    },
+    "features": {
+      "title": "Funcionalidades",
+      "gallery": {
+        "on": "Ativadas",
+        "off": "Desativadas"
+      },
+      "rooms3d": {
+        "on": "Ativados",
+        "off": "Desativados"
+      }
+    }
+  },
+  "previewFixes": {
+    "title": "Correções da pré-visualização",
+    "intro": "As pré-visualizações destes produtos mostram mais do que a obra, por exemplo o fundo de um mockup. Os clientes veem então a impressão mais pequena do que é.",
+    "empty": "Nenhum produto precisa de correção.",
+    "error": "Não foi possível carregar a lista. Tente novamente mais tarde.",
+    "needsInset": "A imagem mostra mais do que a obra, por exemplo um fundo, uma moldura ou uma margem de papel. Sem uma área da obra, a pré-visualização mostra isso como parte da impressão, que por isso parece pequena demais.",
+    "ignore": "Ignorar",
+    "notArtwork": {
+      "angled_only": "A imagem mostra a obra em ângulo. Uma área da obra não pode corrigir isto. Use uma imagem que mostre a obra de frente.",
+      "rectangle_check": "Não foi possível confirmar que a obra nesta imagem está direita. Verifique a pré-visualização. Se a impressão aparecer mal, use uma imagem que a mostre de frente. Se aparecer bem, ignore este aviso.",
+      "details_only": "A imagem mostra apenas um detalhe da obra. Use uma imagem que mostre a obra inteira.",
+      "several_artworks": "A imagem mostra mais do que uma obra. Use uma imagem que mostre apenas esta obra.",
+      "other_product": "A imagem não mostra a obra. Use uma imagem que mostre a obra.",
+      "partly_hidden": "Parte da obra está oculta na imagem. Use uma imagem que mostre a obra inteira.",
+      "other": "A imagem não mostra a obra de frente. Use uma imagem que mostre apenas a obra."
+    },
+    "openProduct": "Abrir produto",
+    "ignoreFailed": "Não foi possível ignorar o produto. Tente novamente.",
+    "applied": "Área da obra aplicada",
+    "applyFailed": "Não foi possível aplicar a área da obra. Tente novamente, ou abra o produto.",
+    "apply": "Aplicar a área sugerida",
+    "applying": "A aplicar…",
+    "applyBlocked": {
+      "not_found": "O produto desta pré-visualização não foi encontrado na sua loja. Defina a área da obra no separador seeonwall.com do produto.",
+      "image_changed": "O produto já não mostra a imagem verificada. Abra o produto para o verificar."
+    },
+    "beforeAfter": {
+      "before": "Antes",
+      "after": "Depois"
+    },
+    "applyAll": "Aplicar tudo",
+    "ignoreAll": "Ignorar tudo",
+    "applyAllConfirm": "Aplicar a área da obra sugerida a cada produto que a tenha? Os produtos sem área sugerida ficam nesta lista.",
+    "ignoreAllConfirm": "Ignorar todos os produtos? Saem desta lista para sempre, mesmo que a pré-visualização continue errada.",
+    "bulkApplied": "Produtos corrigidos: {{count}}",
+    "bulkIgnored": "Produtos ignorados: {{count}}",
+    "bulkFailed": "Produtos não alterados: {{count}}. Ficam nesta lista. Use os botões de cada produto para tentar novamente.",
+    "ignoring": "A ignorar…"
+  },
+  "targeting": {
+    "categories": "Categorias",
+    "categoriesHelp": "Um produto de uma categoria assinalada ou de uma das suas subcategorias mostra o botão.",
+    "tags": "Etiquetas",
+    "tagsHelp": "Um produto com uma das etiquetas assinaladas mostra o botão, sejam quais forem as suas categorias.",
+    "noCategories": "Esta loja ainda não tem categorias de produtos. Use uma etiqueta.",
+    "noTags": "Esta loja ainda não tem etiquetas de produtos.",
+    "searchCategories": "Pesquisar categorias",
+    "searchTags": "Pesquisar etiquetas",
+    "selected_one": "{{count}} assinalada",
+    "selected_many": "{{count}} assinaladas",
+    "selected_other": "{{count}} assinaladas",
+    "required": "Assinale pelo menos uma categoria ou etiqueta, ou o botão não aparece em nenhum produto.",
+    "tooMany": "Assinale no máximo 100 categorias e no máximo 100 etiquetas.",
+    "loadFailed": "Não foi possível carregar as suas categorias e etiquetas."
   }
 }

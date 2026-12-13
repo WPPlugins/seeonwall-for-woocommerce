@@ -4,6 +4,433 @@ The full release history for seeonwall.com for WooCommerce. The current release 
 readme.txt; everything older lives here, per the WordPress.org guidance on keeping readme.txt
 small.
 
+= 3.13.0 =
+* **New: choose the sample room.** With Sample room chosen under First screen of the preview, on
+  the Settings tab, pick the room that the preview opens in, from the photo rooms of your shop.
+  Best room for each artwork stays the default. If an artwork does not fit the room that you
+  choose, the preview opens in the best room for it. Show more rooms shows more of the list.
+
+= 3.12.0 =
+* **New: a message before Add to cart.** On the Button tab, under Add to cart in the preview,
+  write a message such as "Frames are sold separately. Choose a frame on the product page." When
+  a shopper presses Add to cart in the preview, they see it first, then add the poster or cancel.
+  Leave it empty to add at once. The message saves with its own button, Save message.
+* **New: categories and tags in More artworks.** Above the search field of the More artworks tab,
+  the preview shows up to five categories and tags of the poster on the wall. A tap shows the
+  products of that category or tag; another tap shows all products again. The default category,
+  a category or tag that holds nearly the whole store, and one with only this product do not
+  show.
+
+= 3.11.1 =
+* **Changed: Support in the first two weeks of a new account.** For 14 days after your
+  seeonwall.com account is made, Open a support request on the Overview tab and Support on the
+  Settings tab show on every plan, Free and Basic included. After that, they show on Premium and
+  Ultra, as before. seeonwall.com decides who can send a support request, so the plugin shows
+  these buttons only to those who can.
+
+= 3.11.0 =
+* **New: the preview can open in a sample room.** Under First screen of the preview, on the
+  Settings tab, choose Sample room: the first press of the button shows the artwork on the wall of
+  a sample room that fits its size, and the shopper can add their own wall from there. A shopper
+  who already has a wall goes to that wall. Each such open counts as a poster view, so it is off
+  until you turn it on.
+* **New: Read sizes from product text also reads the Shipping dimensions.** When the title, the
+  description and the attributes of a product state no size, it offers the product's Shipping
+  dimensions as the size of the print, unless they look like a package, such as a tube or a deep
+  box. You approve each size before it is saved, as before. The preview itself still does not use
+  Shipping dimensions.
+
+= 3.10.0 =
+* **New: Apply all and Ignore all in Preview fixes.** With two or more products in the Preview
+  fixes view on the Products tab, Apply all writes the suggested artwork area to each product that
+  has one, and Ignore all takes every product off the list. Each asks before it starts. A product
+  that cannot be changed stays on the list, with its own buttons.
+* **New: see the image before and after the fix.** In Preview fixes, put the pointer on an image
+  to see it in full next to the part that the suggested artwork area keeps.
+* Declares compatibility with WordPress 7.2.
+
+= 3.9.0 =
+* **New: the whole gallery wall into the cart.** A wall of two or more posters gets a button such
+  as Add 3 to cart in the preview, on computers and on phones. One press adds each poster in the
+  size and the frame it has on the wall. On a phone, the preview opens your cart page with the
+  posters in the link, and the plugin adds them there.
+* **New: buy an artwork picked in More artworks.** A poster that a shopper picks in More artworks
+  now gets the sizes and frames of its product, so the shopper can put it in the cart from the
+  preview, alone or with the rest of the wall. Before, it only linked to its product page. The
+  plugin answers for its products itself; there is nothing to set up. "Test a product", under
+  More artworks on the Settings tab, shows which sizes of one product the preview can use.
+* **New: frames match more option values.** A variation value now selects a frame when it is the
+  frame's name in another language or one of its "Other names in your store", set on the Frames
+  page of the dashboard. The plugin stores the key of each frame, so a frame that you rename in
+  the dashboard stays ticked under "Frames the shopper can pick".
+* **Changed: "Frames the shopper can pick" takes up to 35 frames,** up from 20.
+
+= 3.8.0 =
+* **New: search More artworks by category, tag or attribute.** Shoppers often know the artist and
+  not the title. Under More artworks on the Settings tab, "The search also reads" adds Category
+  names, Tag names or Attribute values to the search of the More artworks tab, so a search for an
+  artist finds the products in that artist's category or with that attribute value. The search
+  always reads the product name, and the new fields are off until you tick them. Attribute values
+  are those of the attributes under Products › Attributes.
+* **Fixed: "Image doesn't fit" on a product sold with a mat.** The warning on the Products tab
+  compared the image with the outer size of the print. It now compares it with the mat opening
+  that the artwork fills, as the preview does, so a 3:2 image in a 20×16 in mat with a 3:2 opening
+  no longer warns. A mat around the print still leaves the print its own size.
+* **Fixed: the Frame column showed "—" for frames ticked on the product's seeonwall.com tab.**
+  It now lists the frames ticked under "Frames the shopper can pick" when no product attribute
+  names a frame.
+
+= 3.7.1 =
+* **Fixed: more sizes are read from variation attributes.** A size with a name or a note around
+  it, such as "13cm x 18cm - plakat/papier", "Small | 21x30 cm", "Medium (30x40cm)" or
+  "50x70cm +€10", is now read, the same way the button reads the size choice on the product
+  page. Text before a size is still not dropped, so "Hanging plate 10 x 10 cm" is not taken as a
+  size.
+
+= 3.7.0 =
+* **New: show the button by category or tag.** Product visibility, under Products › Rules, has a
+  third option: "Only products in chosen categories or tags". A product in a ticked category or
+  one of its subcategories, or with a ticked tag, shows the button, and so does a product that you
+  add to them later. The first step of setup offers the same choice. On a store with Polylang or
+  WPML, the translations of the ticked terms count too. A product outside them has the new status
+  Not in categories or tags on the Products tab.
+* **Fixed: Auto setup on more than 100 selected products.** One run now takes up to 2,500
+  selected products, as it already did for all products.
+* **Fixed: a size followed by a note in brackets** in a variation attribute, such as
+  "50 x 75cm (staand)" or "A4 (portrait)", is now read.
+
+= 3.6.0 =
+* **New: More artworks has its own setting.** The More artworks tab of the preview no longer
+  needs gallery walls. With gallery walls off, a poster that a shopper picks there replaces the
+  one on the wall. The setting is a new card on the Settings tab and in the setup step for
+  features. It is on for a new store; a store that had gallery walls off before keeps it off.
+* **New: turning on gallery walls asks about More artworks.** When More artworks is off, a notice
+  offers to turn it on too.
+* **Changed: Test the catalogue moved to the More artworks card** on the Settings tab.
+
+= 3.5.0 =
+* **Changed: a new layout for the Overview tab.** Products ready says on how many products the
+  button is live, with a bar and the counts by status; each count opens the Products tab on those
+  products. Review products and Run setup again are now buttons.
+* **New: usage and plan tiles on the Overview tab.** Poster views this month and Photo uploads this
+  month show your use and the limits of your plan. Your plan shows your plan and the date it renews.
+* **New: Needs attention on the Overview tab.** It lists the products with no image or a store that
+  is not connected, and Show these products opens them on the Products tab.
+* **New: Features on the Overview tab.** A light for Gallery walls, 3D and AR, and 3D rooms: on, on
+  in a trial, or off. Each name opens the Settings tab.
+* **Fixed: a subscription that stopped no longer shows a renewal date** on the Plan and Overview
+  tabs.
+
+= 3.4.0 =
+* **Changed: AR on every paid plan, 3D rooms from Premium.** 3D and AR are now part of every paid
+  plan, Basic included; Free can try them for 14 days. 3D rooms are now part of Premium as well as
+  Ultra; Free and Basic can try them for 14 days. Prices and the other limits stay the same.
+* **New: a magnifier for the artwork area.** On the product page, when you drag a corner or a side
+  of the artwork area, a magnified view of the image shows the point under it, so you can put it
+  exactly on the edge of the print.
+* **New: the Products page shows the poster image.** The thumbnail of each row is the image that
+  the preview uses, cut to the artwork area. Hover or focus shows a larger copy. In the Poster image column, a
+  product with a marked artwork area says Artwork area marked. Values that follow a default show
+  in grey.
+* **New: Start from the variations’ sizes.** Under Print sizes on the product page, when the list
+  is empty and the variations name sizes, one click copies those sizes into the list.
+* **New: a Support section on the Overview tab.** On Premium and Ultra, Open a support request
+  opens the seeonwall.com dashboard, signed in. Every plan sees the support email address.
+* **Changed: the Settings and Analytics tabs and the setup step for features show each feature as
+  a card.** Order analytics says where the counts are: on the analytics page of the seeonwall.com
+  dashboard.
+* **Fixed: sizes written with two single marks, as in 16x20'', are read as inches.**
+* **Fixed: Mark the artwork also trims a plain border on two sides only.** For example, a landscape
+  photo on a square image with bars above and below it.
+* **Fixed: the Continue setup notice no longer shows on the Overview tab,** which has its own
+  Continue setup link.
+
+= 3.3.0 =
+* **New: Auto setup can run once a day on new products.** On the Products tab, under Rules →
+  Product visibility, tick Run Auto setup on new products every day. Each day, Auto setup checks
+  the published products that show the button, have a size and have no poster image. Results
+  with flat artwork or artwork in a mockup are saved without review. The other results wait for
+  your review under Products → Auto setup. Each product uses one Auto setup from the monthly
+  quota. It does not run while Image for the preview uses another image than the first. Off by
+  default.
+* **New: the setup step for product photos has the two choices for mockups.** When you choose The
+  photos are mockups, the step also shows Only an image chosen per product and Run Auto setup on
+  new products every day.
+* **New: a monthly meter for photo uploads.** Photo uploads now have a monthly limit as well as an
+  hourly one. The Plan & usage tab shows Photo uploads this month.
+
+= 3.2.0 =
+* **New: 3D rooms.** The Settings tab has a new section, 3D rooms. Tick Show 3D rooms in the room
+  picker, and the room picker also shows 3D rooms. In a 3D room, shoppers turn and zoom the view
+  and change the colour of the wall. A product with no size gets no 3D room. Off by default. Part
+  of Ultra, and a 14-day trial on Free, Basic and Premium. The setup step for features has the
+  same choice.
+* **Fixed: with WP Rocket, the button shows when the page loads.** Before, WP Rocket could delay
+  the button until the first tap or scroll of the shopper, and the page then moved.
+* **Fixed: the preview opens with the size and the frame of the preselected variation.** On a
+  variable product with default attributes, a click on the button before the page script ran
+  opened the preview with the size of the product, not of the selected variation.
+
+= 3.1.0 =
+* **New: a canvas with its depth and its sides in 3D and AR.** Before, 3D and AR showed each print
+  as a thin sheet. The product's seeonwall.com tab has two new fields. Depth of the print: for a
+  canvas, the depth of the stretcher, for example 2 or 4 cm; leave it empty for a paper print.
+  Sides of the print: Image wrap, Mirror wrap, White or Colour. The sides show only on a print with
+  no frame or in a float frame. The preview on the photo of the wall does not change.
+* **New: Sides of a canvas on the Settings tab.** In the 3D and AR section. It gives the sides to
+  each product that has a depth and does not set its own sides. White until you choose.
+* **New: set the depth and the sides on many products.** Bulk actions on the Products page has a
+  new action, Set depth and sides of the print, with the same review before it applies.
+* **Changed: 3D and AR show the photo of a frame.** A frame that has a photo of its moulding shows
+  that photo in 3D and AR. Before, they showed the finish of the frame.
+
+= 3.0.1 =
+* Listing only, no code changes. A new video, new banners and eight new screenshots on this
+  page. They show the preview on a photo of a wall, sizes and frames, sample rooms, a gallery
+  wall, 3D and AR, the fast preview, the preview on a phone, and the merchant side.
+
+= 3.0.0 =
+* **New: 3D and AR.** Shoppers turn the poster in its frame in 3D, and see it on their own wall in
+  AR on an iPhone (Safari or Chrome) or an Android phone (Chrome), with nothing to install. On a
+  computer, a QR code opens AR on the phone. The size in AR is approximate; for the exact size,
+  shoppers use a photo of their wall. A poster opened in 3D or AR counts as one poster view.
+* **New: 3D and AR on the Settings tab.** Off by default. Choose On to show 3D and AR beside the
+  wall photo and the room scenes, 3D and AR only to make the button open them directly, or On for
+  chosen products. AR is part of the Premium and Ultra plans. On Free and Basic, each store can
+  try it for 14 days from when you turn it on.
+* **New: 3D and AR for one product.** The product's seeonwall.com tab has a new setting, 3D and
+  AR: Follow the shop setting, Show 3D and AR for this poster, or No 3D or AR for this poster.
+  Show 3D and AR for this poster is needed when the shop setting is On for chosen products. No 3D
+  or AR for this poster wins over every shop setting.
+* **Changed: setup offers 3D and AR.** The features step of setup now has 3D and AR next to
+  gallery walls and order analytics.
+
+= 2.11.0 =
+* **New: a full-width button.** Under the default style, the Button tab has a new checkbox below
+  Button shape: Stretch the button to the full width of its container. Use it when the button sits
+  directly under a full-width Add to cart button. A button that copies your Add to cart button
+  keeps that button's width, and an Icon only button stays square.
+* **Fixed: linking an existing account cannot make a second one.** While a request to link your
+  existing seeonwall.com account waits for approval, the settings screen does not create a new
+  account. It asks you to approve the request or cancel it first.
+* **Fixed: a short network problem no longer drops a waiting link request.** The settings screen
+  keeps the waiting notice and its Cancel, and checks again. When the approval arrived but the
+  screen missed the answer, the screen now shows the store as connected.
+* **Fixed: smaller issues in the settings screen.** Manage frames on the product tab shows the
+  reason when the dashboard cannot open. Bulk dimension actions clears the result of the last run
+  when the next review starts. In setup, a feature that fails to load no longer resets the other
+  feature on the same step.
+
+= 2.10.1 =
+* **Fixed: More artworks shows only what shoppers can buy.** Out-of-stock products no longer appear
+  on the More artworks tab of the preview, also when your store shows them on the shop page.
+* **Fixed: more frame values count as no frame.** A value that says so in a longer text, such as
+  "Unframed Print" or "None (poster only)", now counts as a bare print, so the preview can offer
+  that variation. A value that also names a frame, such as "Walnut frame, print only", does not.
+* **Changed: clearer text in Preview fixes.** The view now says that an image can show more than
+  the artwork through a background, a frame or a paper margin. When seeonwall.com cannot confirm
+  that the artwork is straight, the view says that and asks you to check the preview, instead of
+  saying that the image shows the artwork at an angle.
+
+= 2.10.0 =
+* **New: choose which product photo the preview uses.** Products → Rules → Poster image has a new
+  field, Image for the preview: the product image, the last image, the image at a set position, or
+  the first image with the proportions of the poster. It applies to every product that has no
+  image chosen on its seeonwall.com tab. The option "Use the product's first image" is now "Use
+  the product's images".
+* **New: Product photos step in setup.** Setup asks which photo shows the print: the product image,
+  another photo in the gallery, or none because the photos are mockups. For mockups, Auto setup
+  can run from the step. Setup now has five steps. A setup left part-way in an earlier version
+  continues at the same step.
+* **New: Preview fixes.** When seeonwall.com finds products whose preview shows a mockup with no
+  artwork area, the Products tab shows a Preview fixes view with the count. Apply the suggested
+  artwork area in one click, open the product, or ignore it. When an image cannot be fixed with an
+  artwork area, for example because it shows the artwork at an angle, the view says why.
+
+= 2.9.0 =
+* **New: Ukrainian and Russian.** The wall preview and the "See on wall" button speak Ukrainian
+  and Russian, so a store page in either no longer falls back to English. That makes sixteen
+  shopper languages; the settings screen still follows your WordPress admin language, which
+  neither is one of.
+* **New: Ukrainian and Russian fields in Button text.** Word the labels yourself, the same way as
+  the other fourteen. Left empty, the button reads "Переглянути на стіні" in Ukrainian and
+  "Посмотреть на стене" in Russian.
+* **Fixed: connecting again starts setup again.** After you disconnect the store and connect it
+  again, to the same shop or another, setup opens as it does for a new connection. Before, the
+  setup of the earlier connection counted, and setup was skipped.
+* **Fixed: publishing finishes when you leave the step.** On the last step of setup, publishing
+  continues when you open another tab of the settings screen, and the step shows its progress when
+  you come back. Back is not available while publishing. Before, leaving the step stopped
+  publishing part-way, with some products published and setup not done.
+* **Fixed: Disconnect waits for publishing.** While setup publishes your products, Disconnect
+  tells you to wait until it is done.
+* **Fixed: the settings screen forgets the old connection.** After a disconnect, a new connection
+  no longer shows the reconnect notice or the button settings of the old one.
+
+= 2.8.1 =
+* **Fixed: sizes named as formats keep their names.** When the size of a variation is a format,
+  such as A4 or A2, the size buttons in the preview show the format name. Before, they showed
+  the size in centimetres.
+
+= 2.8.0 =
+* **New: read sizes for the products you select.** In Bulk actions on the Products page, select
+  products and choose Read sizes from product text. It reads the sizes in the text of the
+  selected products that have no size. You check each size before it is added. A selected product
+  that has a size is not read.
+
+= 2.7.0 =
+* **New: turn off Add to cart in the preview.** On the Button tab, under Product page, clear Show
+  Add to cart in the preview. The preview then shows View product instead. It opens the product
+  page with the size on the wall selected, and the shopper adds it to the cart there. The setting
+  is on by default.
+* **Changed: View product is one press away.** When the preview has no Add to cart, View product
+  is a button of its own next to Fullscreen, not an item in the Actions menu.
+
+= 2.6.0 =
+* **New: Test the catalogue.** In the preview, the More artworks tab lists the products of your
+  store, so that shoppers can add them to a gallery wall. Under Gallery walls on the Settings tab,
+  Test the catalogue reads the first page of your products as seeonwall.com reads it, and gives
+  the cause for each product that is left out. The test also works while gallery walls are off.
+  A store that does not use https has no More artworks tab, and the test tells you so.
+
+= 2.5.0 =
+* **New: gallery walls.** Shoppers can hang several of your posters on one wall and see them
+  together, each at its true size: up to 2, 3, 5 or 8, by plan. In the preview, Add artwork puts
+  another product of your store on the wall. Gallery walls are off until you turn them on, on the
+  Settings tab. A change can take up to 2 minutes to reach your shoppers.
+* **New: keep a product on its own.** On the product page, the seeonwall.com panel has the field
+  Gallery wall. Select Show this poster on its own only and the preview shows that poster alone on
+  the wall. Shoppers cannot add other artworks beside it, and it is not offered on other walls.
+* **Changed: setup has four steps.** The new step Your goals, between Make it fit and Review and
+  publish, lets you turn on gallery walls and order analytics. A setup that you left at Review and
+  publish opens there again.
+
+= 2.4.0 =
+* **New: one request for a review.** When shoppers have viewed your posters on their walls 50 times,
+  the Overview tab asks how seeonwall.com works for you and links to the review form on
+  WordPress.org. Write a review or Dismiss hides the request for good, for every admin of the
+  store. An account that dismissed the same request in the Shopify app does not see it here.
+* **Changed: the Overview tab checks your products.** Products ready shows "Checking your
+  products…" with a count while the check runs, then the counts. Before, it asked you to open
+  the Products tab to run the check.
+
+= 2.3.0 =
+* **New: setup in three steps.** After you connect, setup opens: Choose products, Make it fit and
+  Review and publish. Step 1 checks your products and shows what each one needs before it can show
+  the button. Step 2 shows a product page of your store with the button, and you choose its
+  position, style and shape there. Nothing goes live before you publish. Finish later keeps your
+  choices, and Continue setup brings you back. A store that was connected before this release
+  counts as set up; Run setup again on the Overview tab opens setup for it too.
+* **New: a tab for each task.** WooCommerce → seeonwall.com has the tabs Overview, Products, Button,
+  Plan & usage, Analytics and Settings. Product visibility, Poster size, Poster image and Framing are
+  in Products › Rules. The fast wall preview is in Button › Product listings. Current usage and the
+  plan are on Plan & usage, and order analytics is on Analytics.
+* **New: the button on one of your product pages.** On the Button tab, click On a product page next
+  to Preview to see the button in the position and look that you set, before you save.
+* **New: links to the seeonwall.com dashboard.** The Settings tab opens Shop Settings, Account
+  Settings and, on the Premium and Ultra plans, Support in the dashboard.
+* **Changed: the counts on the Overview tab are links.** Each count of products opens the Products
+  tab on those products.
+
+= 2.2.1 =
+* **Fix: the real reason when connecting fails.** When seeonwall.com cannot confirm that the store
+  owns its domain, the settings page says so and names the address that seeonwall.com reads:
+  /wp-json/seeonwall/v1/verify. If a firewall or bot protection, such as Cloudflare, blocks that
+  address, allow requests to it and connect again. Before, connecting to an existing account
+  showed "The connection request expired" instead.
+
+= 2.2.0 =
+* **New: mats in print size sets.** In Bulk actions on the Products page, each size of a
+  print size set can have a mat, written as on the product tab: a width like 3, a larger size for a
+  mat around the print, or a smaller size for the opening in the mat. Applying the set gives the
+  products that mat for that size. An empty mat keeps the mat that a product has. The review shows
+  each mat change, and says why when a product's mats could not be saved. Two rows of the same
+  size, also when written differently (a4 and 21x29.7), are refused.
+* **New: Auto setup can switch the button on.** When Product visibility is "Only products with the
+  preview enabled", tick "Switch the button on for approved products" in Auto setup to switch on
+  each product that you approve. Products that you switched off yourself stay off.
+
+= 2.1.0 =
+* **New: keep the mat in the artwork area.** In Auto setup on the Products tab, tick "Keep the mat
+  in the artwork area" when the mat (passe-partout) is printed on the poster and the poster size
+  includes it. The artwork area then includes the border around the artwork and leaves out only a
+  frame. Auto setup of one product uses the same setting as the last Auto setup. Do not tick it
+  when you add the mat with "Sold with a mat". Results with the mat kept show "Mat kept".
+* **Changed: the privacy text names the new AI host for wall photos.** Wall photos are analysed by
+  an AI model on Amazon Bedrock in Frankfurt, reached through Requesty's EU gateway in Frankfurt.
+  If you copied the suggested privacy policy text into your own policy, replace it with the new
+  version.
+
+= 2.0.0 =
+* **Changed: the preview no longer reads the WooCommerce Shipping dimensions.** Shipping
+  dimensions often measure the box, so a product sized by them could preview at the wrong size.
+  The size now comes from Print sizes on the seeonwall.com product tab, then from a variation
+  attribute value that names a size (such as "30x40 cm" or "A4"), then from the size field on the
+  product page. The Poster size setting is removed; the CSS selector for the size field stays.
+  Products that took their size from Shipping dimensions need Print sizes, a size attribute or a
+  size field on the page. The `seeonwall_poster_width_cm` and `seeonwall_poster_height_cm`
+  filters are removed.
+* **Changed: a new store shows the button only on products where you switch it on.** On a new
+  install, Product visibility starts at "Only products with the preview enabled". Switch products
+  on with "Always show" on the product tab, Turn on on the Products tab, or "Turn the wall preview
+  on" in Bulk actions. A store that is already connected keeps showing the button on every product,
+  and saved settings do not change.
+* **Changed: "Read sizes from product text" reads every product without Print sizes**, whether
+  or not its button is switched on, so you can read the sizes before you switch products on. Its
+  option is now "Also read products sized by their variations".
+
+= 1.40.0 =
+* **New: read sizes of products sized by their variations.** In "Read sizes from product text",
+  select "Also read products whose variations have Dimensions". The AI model then also reads the
+  products whose size comes from the Dimensions of their variations. Use this when those
+  Dimensions are the shipping box. The sizes you add go into Print sizes, which the preview uses
+  instead of the variation Dimensions.
+
+= 1.39.2 =
+* **Fix: sizes from the size attribute.** On a variable product, when a variation's attribute value
+  names a size, such as "21x30 cm", the preview uses that size. Before, the preview used the
+  variation's Dimensions, and Dimensions of the shipping box (30 x 21 x 3) gave a 21x3 poster.
+
+= 1.39.1 =
+* **Tested with WooCommerce 11.2.** No other change.
+
+= 1.39.0 =
+* **New: read sizes from the product text.** On WooCommerce → seeonwall.com → Products, click
+  "Read sizes from product text". For the products that have no size, an AI model reads the title,
+  the descriptions and the attributes, and lists the sizes it finds. Each size shows the text it
+  comes from. Check them, clear the ones you do not want, and apply: the sizes are added to the
+  product's Print sizes. Up to 3,000 products a day.
+* **New: size names in the preview.** On a variable product whose variations have their own
+  Dimensions, the size buttons in the preview show the name of the size attribute, such as
+  "Small" or "Large (3P)", next to the dimensions. A name that is only the size, such as "50x70",
+  is not repeated. In Print sizes, write a name before the size with "=": `Large=50x70cm`.
+
+= 1.38.0 =
+* **New: limit the frames a shopper can pick.** On the product's seeonwall.com tab, under "Frames
+  the shopper can pick", tick the frames from your frame catalogue that the product is sold in, and
+  "No frame" if it is also sold unframed. The preview then offers only those frames. Tick one to
+  always show that frame and hide the frame controls. For many products at once, select them in
+  WooCommerce → seeonwall.com → Products and choose "Set frame options". For the whole shop, set
+  "Frames the shopper can pick" on the Frames page of your seeonwall.com dashboard; a product's own
+  list replaces it.
+* **New: sizes that include the frame.** If the size of a product is the outer size of the framed
+  piece, tick "The size includes the frame". The preview draws the print smaller by two frame
+  widths, so the print and its frame keep the size of the product in every frame. It applies when
+  the product's list names at least one frame.
+
+= 1.37.0 =
+* **New: order analytics.** Count how often shoppers add a poster to the cart, order it and get a
+  refund, grouped by how far they got in the preview, with shoppers who did not use the preview as
+  the comparison group. Off by default: turn it on in WooCommerce → seeonwall.com → Order
+  analytics, and see the counts on the analytics page of your dashboard. Only shoppers who agree
+  to statistics in your consent banner are counted, read through the WP Consent API. Each report
+  holds the poster image address, the quantity and the preview step. No name, email address,
+  postal address or price.
+* **Change: a new AI provider.** Wall photos and the product images of Auto setup are now analysed
+  by an AI model on Microsoft Azure in the EU, reached through Requesty's EU gateway in Frankfurt,
+  instead of Google Vertex AI. Photos still stay in the EU and are never used to train models.
+  The suggested privacy policy text in Settings → Privacy says so; copy it again into your policy.
+
 = 1.36.0 =
 * **New: Czech and Slovak.** The wall preview and the "See on wall" button speak Czech and Slovak,
   so a store page in either no longer falls back to English. That makes fourteen shopper

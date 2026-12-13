@@ -8,7 +8,9 @@
     "reset": "Reset",
     "opening": "Opening…",
     "cancel": "Cancel",
-    "close": "Close"
+    "close": "Close",
+    "more": "More",
+    "less": "Less"
   },
   "connect": {
     "heroTitle": "See every poster on the wall — before they buy.",
@@ -34,9 +36,10 @@
   },
   "readiness": {
     "eyebrow": "Products ready",
+    "headline_one": "The button is live on {{live}} of {{count}} product",
+    "headline_other": "The button is live on {{live}} of {{count}} products",
     "none": "No products yet.",
-    "pending": "Your products haven’t been checked yet. Open the Products tab to run the check.",
-    "manage": "Review products, product by product →"
+    "review": "Review products"
   },
   "rebind": {
     "title": "Reconnect this store",
@@ -68,12 +71,12 @@
     "eyebrow": "Current usage",
     "sessions": "Preview sessions",
     "photos": "Photo uploads",
+    "photosMonthly": "Photo uploads this month",
     "views": "Poster views",
     "viewsMonthly": "Poster views this month",
     "downloads": "Downloads & shares",
     "unlimited": "Unlimited",
-    "upgradeHint": "Need higher limits? Upgrade your plan for more headroom.",
-    "windowNote": "Counters reset every hour, except the monthly poster-view total."
+    "windowNote": "Counters reset every hour, except the monthly photo-upload and poster-view totals."
   },
   "visibility": {
     "eyebrow": "Product visibility",
@@ -81,26 +84,24 @@
     "optionAllWithSize": "All products where a size can be found",
     "optionCustomField": "Only products with the preview enabled",
     "customFieldHint": "The button appears only on products where it’s switched on — in the product editor, under Product data → seeonwall.com, choose “Always show”. Quick edit, bulk edit and the “seeonwall.com preview” CSV column set the same thing for many products at once. Switching a product on does not give it a size: it still needs one from Poster size below, or it shows no button.",
-    "allWithSizeHint": "Every product seeonwall.com can find a size for gets the button — nothing to set per product. Poster size, just below, decides where that size is read from; a product whose size cannot be found shows no button. To take the button off a single product, open it and set Product data → seeonwall.com → Button on this product to “Never show”."
+    "allWithSizeHint": "Every product seeonwall.com can find a size for gets the button — nothing to set per product. Poster size, just below, lists where that size is read from; a product whose size cannot be found shows no button. To take the button off a single product, open it and set Product data → seeonwall.com → Button on this product to “Never show”.",
+    "autoSetup": "Run Auto setup on new products every day",
+    "autoSetupHint": "Once a day, Auto setup checks new products that have no poster image. Results with flat artwork or artwork in a mockup are saved without review. Other results wait for your review under Products → Auto setup. Each product uses one Auto setup from the monthly quota. It does not run while “Image for the preview” uses another image than the first.",
+    "optionTargeted": "Only products in chosen categories or tags",
+    "targetedHint": "The button appears on products in the categories you tick below or in their subcategories, and on products with one of the tags you tick. Products you add to them later get it too. A product still needs a size, or it shows no button. To change one product, open it and set Product data → seeonwall.com → Button on this product to “Always show” or “Never show”."
   },
   "size": {
     "eyebrow": "Poster size",
-    "label": "Take the print size from",
-    "optionDimensions": "The product’s dimensions",
-    "optionPageField": "The size field on the product page",
-    "optionPageFieldOnly": "The size field on the product page, only",
     "orderIntro": "The first of these that a product has is the size the preview draws:",
-    "orderVariations": "The dimensions of the variation the shopper picked.",
+    "orderVariations": "The size named by the variation the shopper picked, such as 30x40 cm or A4.",
     "orderList": "The list under Product data → seeonwall.com → Print sizes.",
     "orderPageField": "The size field on the product page.",
-    "orderDimensions": "Product data → Shipping → Dimensions.",
-    "orderDimensionsFallback": "Product data → Shipping → Dimensions — only when no size field can be read.",
-    "orderNone": "A product with none of these shows no button: the preview needs a real size to draw the print at true scale.",
+    "orderNone": "A product whose size field cannot be read shows no button: the preview needs a real size to draw the print at true scale.",
     "pageFieldHint": "The size dropdown on your product pages is found on its own — nothing to set per product. An option counts as a size when it reads like <code>60x40cm</code>, <code>18x24in</code> or <code>A4</code>; a price after it makes no difference. The preview opens at the size the shopper has selected, or the middle one until they pick.",
-    "pageFieldOnlyHint": "Pick this when your Shipping → Dimensions measure the tube or the mailer the print is posted in rather than the print itself. Variation dimensions are left out for the same reason, so a list under Product data → seeonwall.com → Print sizes is the only size you can give a product here. A product whose size field cannot be read shows no button — no preview is better than one at the wrong size.",
     "selectorLabel": "Size field (optional)",
     "selectorPlaceholder": "Found automatically when empty",
-    "selectorHint": "Leave this empty — the size field is found on its own. Fill it in only if the button offers the wrong sizes or none at all, which happens when a page has more than one dropdown that looks like sizes. It takes a CSS selector, such as <code>select[name=\"size\"]</code> — whoever built your theme can give you the right one, and the browser console on a product page tells them what went wrong."
+    "selectorHint": "Leave this empty — the size field is found on its own. Fill it in only if the button offers the wrong sizes or none at all, which happens when a page has more than one dropdown that looks like sizes. It takes a CSS selector, such as <code>select[name=\"size\"]</code> — whoever built your theme can give you the right one, and the browser console on a product page tells them what went wrong.",
+    "orderLabel": "Where the size comes from"
   },
   "button": {
     "eyebrow": "Storefront button",
@@ -121,10 +122,13 @@
     "textColor": "Text color",
     "borderColor": "Border color",
     "borderRadius": "Corner radius (px)",
-    "previewLabel": "Live preview",
+    "previewOnPage": "On a product page",
+    "previewButtonOnly": "Button only",
+    "previewSwitch": "Preview",
+    "previewButtonOnlyHelp": "The button by itself, in the look set below. Its place on the page shows with On a product page.",
+    "previewButtonOnlyMatchHelp": "The button by itself, in our default look. The copy of your Add to cart button, and its place on the page, show with On a product page.",
+    "previewOnPageHelp": "{{name}}, a product page of your store, with the button in the position and look set below. A new position loads the page again.",
     "previewPoster": "Your poster",
-    "previewNote": "This is the button your shoppers see. Where it sits on the product page is set below and can only be checked on your storefront.",
-    "previewMatchNote": "The preview keeps our default look — on your storefront the button copies your Add to cart button’s font, size and corners. Its place on the page can only be checked there too.",
     "defaultsHint": "Leave a field blank to keep the default look.",
     "framingHeading": "Framing",
     "framingHint": "Previews show the bare print. Set a width only if your price includes a frame — shoppers can add or remove one themselves either way.",
@@ -147,31 +151,41 @@
     "textFi": "Button text — Suomi",
     "textCs": "Button text — Čeština",
     "textSk": "Button text — Slovenčina",
+    "textUk": "Button text — Українська",
+    "textRu": "Button text — Русский",
     "style": "Button style",
     "styleBrand": "Default button style",
     "styleMatch": "Match my Add to cart button",
     "styleHint": "Matching copies your theme button's font, size, corners and spacing, so the button fits your shop without you looking up a single value.",
     "matchColors": "Also match its colors",
     "matchColorsHint": "Off by default, so shoppers can still tell the two buttons apart. Turning it on clears the colors below; set one again to override the matched color.",
+    "previewCartHeading": "Add to cart in the preview",
+    "previewCart": "Show Add to cart in the preview",
+    "previewCartHint": "When this is off, the preview shows View product instead. It opens the product page with the size on the wall selected, and the shopper adds it to the cart there.",
+    "cartNote": "Message before Add to cart",
+    "cartNoteHint": "When a shopper presses Add to cart in the preview, they see this message first. Then they add the poster or cancel. For example: “Frames are sold separately. Choose a frame on the product page.” Leave it empty to add at once. Saved for the shop on SeeOnWall, with its own button.",
+    "cartNoteSave": "Save message",
     "shape": "Button shape",
     "shapeSolid": "Solid",
     "shapeOutline": "Outline",
     "shapeGlyph": "Icon and text",
     "shapeIcon": "Icon only",
     "shapeHint": "Solid and Outline show the full label. Icon and text is the label with a small mark; Icon only is the mark alone, and the button text stays as the tooltip and for screen readers. The color settings below follow the shape you pick.",
-    "framePresetsHint": "Frames your shop sells are set up in the seeonwall.com dashboard, and the preview shows them in place of our generic colours.",
+    "fullWidth": "Stretch the button to the full width of its container",
+    "fullWidthHint": "Useful when it sits directly under a full-width Add to cart button.",
+    "framePresetsHint": "Frames your shop sells are set up in the seeonwall.com dashboard, and the preview shows them in place of our example frames.",
     "framePresetsCta": "Manage frames"
   },
   "cataloguePreview": {
     "heading": "Fast wall preview",
     "help": "Once a shopper has set up their wall on one product page, a small icon on every other eligible product card opens that product on the same wall in one tap — no second photo. Choose the listings that get the icon. A paid plan is required.",
-    "planRequired": "Fast wall preview is available on the Basic, Premium and Ultra plans. On the Free plan the icon is not shown on your storefront, so these placements stay off. Upgrade from the Settings tab.",
+    "planRequired": "Fast wall preview is available on the Basic, Premium and Ultra plans. On the Free plan the icon is not shown on your storefront, so these placements stay off. Upgrade from the Plan & usage tab.",
     "placement": "Show the icon on",
     "recommendations": "Related and upsell products on product pages",
     "archives": "The shop page and category, tag and attribute archives",
     "search": "Search results",
     "pages": "Product grids on other pages (homepage, landing pages, posts)",
-    "placementHint": "The icon appears only for shoppers who already have a wall set up, and only on products seeonwall.com can size without opening the product page. If Poster size reads a field on the product page, that leaves the products with a Print sizes list or variation dimensions — a card has no size field on it.",
+    "placementHint": "The icon appears only for shoppers who already have a wall set up, and only on products seeonwall.com can size without opening the product page: products with a Print sizes list, or with variations that name their size. A card has no size field on it.",
     "iconPosition": "Icon position on the product card",
     "iconPositionHint": "Pick the corner your theme leaves free. A wishlist heart, a sale badge or a quick-add button in the same corner would hide the icon.",
     "diagramAlt": "A product card with the fast wall preview icon in the chosen corner",
@@ -181,15 +195,25 @@
     "positionBottomLeft": "Bottom left",
     "positionTopCenter": "Top centre",
     "positionBottomCenter": "Bottom centre",
-    "quotaShared": "Every poster a shopper previews from a listing counts as a poster view, from the same allowance as previews opened from the button — see Current usage on the Settings tab. This feature widens where previews appear; it does not add allowance."
+    "quotaShared": "Every poster a shopper previews from a listing counts as a poster view, from the same allowance as previews opened from the button — see Current usage on the Plan & usage tab. This feature widens where previews appear; it does not add allowance."
   },
   "image": {
     "eyebrow": "Poster image",
     "label": "Use for the poster preview",
-    "optionFirstImage": "Use the product’s first image",
+    "optionFirstImage": "Use the product’s images",
     "optionCustomField": "Only an image chosen per product",
     "customFieldHint": "Only an image chosen under Product data → seeonwall.com is used for the preview — the product’s image gallery is ignored entirely. Pick it from the media library there, paste an image URL, or fill the “seeonwall.com image” CSV column. A product with no image chosen shows no button.",
     "firstImageHint": "By default, the product’s image is used for the wall preview. Any product can override it under Product data → seeonwall.com — useful when the product photo isn’t a clean flat shot of the print (e.g. a framed mockup or a room scene), where you can also mark the artwork inside the mockup.",
+    "galleryLabel": "Image for the preview",
+    "galleryFirst": "Product image",
+    "galleryNth": "Image at a set position",
+    "galleryLast": "Last image",
+    "galleryAspect": "First image with the poster's aspect ratio",
+    "galleryHelp": "Used when the product has no image chosen under Product data → seeonwall.com. Applies to the whole store.",
+    "galleryAspectHelp": "The first image whose width-to-height ratio matches the poster size is used. When none matches, the product image is used.",
+    "galleryPositionLabel": "Image position",
+    "galleryPositionHelp": "1 is the product image, 2 the first gallery image. When the product has fewer images, the last image is used.",
+    "galleryAtPosition": "Image {{position}}",
     "fitLabel": "Fit to size",
     "fitAuto": "Crop and stretch slightly",
     "fitCover": "Crop to size",
@@ -198,19 +222,164 @@
     "fitCoverHint": "When the image and the print size have different proportions, the preview crops the image to fill the size. The artwork keeps its proportions, but its edges can be cut off.",
     "fitStretchHint": "When the image and the print size have different proportions, the preview stretches the image to fill the size. Nothing is cut off, but the artwork is distorted."
   },
+  "orders": {
+    "title": "Order analytics",
+    "help": "Count how often shoppers add a poster to the cart, order it and get a refund, grouped by how far they got in the preview. Shoppers who did not use the preview are the comparison group.",
+    "toggle": "Count add-to-cart, orders and refunds",
+    "data": "The plugin reports each line of a poster that shows the button: the poster image address, the quantity and the preview step. No name, email address, postal address or price. To count each order only once, seeonwall.com keeps a one-way code of the order number for 30 days. With consent, this store keeps the preview step of each poster in the cart in a session cookie, which is deleted when the shopper withdraws consent or closes the browser.",
+    "consent": "A shopper is counted only after they agree to statistics in your consent banner. The plugin reads that choice through the WP Consent API, so your consent banner must support it. Without it, nothing is counted.",
+    "offNote": "If you turn this off, the counting stops. The counts so far stay.",
+    "countsWhere": "The counts are on the analytics page of the seeonwall.com dashboard. It opens in a new tab, signed in.",
+    "openAnalytics": "See the counts ↗",
+    "saveError": "Could not save. Try again."
+  },
+  "gallery": {
+    "title": "Gallery walls",
+    "toggle": "Let shoppers hang several artworks on one wall",
+    "help_one": "Up to {{count}} artwork on each wall on your plan.",
+    "help_other": "Up to {{count}} artworks on each wall on your plan.",
+    "offNote": "If you turn this off, shoppers cannot add a second artwork to a wall. Walls that already hold several artworks stay.",
+    "catalogueTitle": "More artworks",
+    "catalogueToggle": "Show more artworks from your store in the preview",
+    "catalogueHelp": "Shoppers browse your products in the More artworks tab of the preview. With gallery walls off, an artwork they pick there replaces the one on the wall.",
+    "catalogueSearchTitle": "The search also reads",
+    "catalogueSearchHelp": "The search in More artworks always reads the product name. Add a field when shoppers search by something else, such as the artist. Attributes are only the ones under Products → Attributes.",
+    "catalogueSearchField": {
+      "categories": "Category names",
+      "tags": "Tag names",
+      "attributes": "Attribute values"
+    },
+    "askCatalogue": "Also show more artworks from your store?",
+    "askCatalogueBody": "Shoppers then pick the other artworks of their gallery wall from your products, in the More artworks tab of the preview.",
+    "askCatalogueYes": "Turn on",
+    "askCatalogueNo": "Not now",
+    "delay": "A change can take up to 2 minutes to reach your shoppers.",
+    "catalogueTest": "Test the catalogue",
+    "catalogueTestHelp": "With More artworks on, shoppers can pick more artworks from your store in the preview. This test reads the first page of your products as seeonwall.com reads it, and tells you why a product is left out.",
+    "catalogueTestOk": "Your store answered in {{ms}} ms. Products: {{count}}. Products that shoppers can add: {{usable}}.",
+    "catalogueTestDropped": "Product {{position}} ({{url}}): {{cause}}",
+    "catalogueTestHttp": "Shoppers cannot see more artworks from your store, because your store does not use https.",
+    "catalogueTestTooMany": "Too many tests in the last hour. Try again later.",
+    "catalogueTestError": "Could not run the test. Try again.",
+    "offersTest": "Test a product",
+    "offersProductId": "Product ID",
+    "offersTestHelp": "Shoppers can buy an artwork that they pick in More artworks from the preview, in the sizes and frames that its product sells. This test reads the sizes for sale of one product as seeonwall.com reads them. The product ID shows when you point at the product in Products → All Products.",
+    "offersTestOk": "Your store answered in {{ms}} ms. Sizes for sale: {{count}}. Sizes that the preview can use: {{usable}}.",
+    "offersTestNone": "Your store gave no sizes for sale for this product, or the product is not in More artworks. Shoppers who pick it there go to its product page to buy it.",
+    "offersTestDropped": "Size {{position}}: {{cause}}",
+    "offersDrop": {
+      "PRODUCT_MISMATCH": "The answer is for another product, so no size is used.",
+      "TOO_MANY_OFFERS": "The product has more than 250 sizes for sale, so none is used.",
+      "INVALID_OFFER": "It has no valid size or frame.",
+      "URL_NOT_ALLOWED": "Its product or cart link is not on your allowed domains."
+    },
+    "catalogueDrop": {
+      "GALLERY_WALL_OFF": "Gallery walls are off for this product.",
+      "PRODUCT_PAGE_URL": "The product link is not on your allowed domains.",
+      "POSTER_URL": "The artwork image is not on your allowed domains.",
+      "POSTER_TITLE": "The product has no name, or the name is longer than 255 characters.",
+      "SIZE_UNIT": "The size unit is not cm or in.",
+      "POSTER_SIZE": "The product has no valid size.",
+      "DUPLICATE": "A product before it has the same link."
+    },
+    "catalogueFailure": {
+      "NOT_REACHED": "seeonwall.com could not reach your store: the connection or the certificate failed, or no answer came in time.",
+      "HTTP_STATUS": "Your store answered with status {{status}}. A security plugin or a firewall can block the call from seeonwall.com.",
+      "NOT_JSON": "Your store sent an answer that is not valid. A plugin or a cache can change the answer of your store.",
+      "INVALID_ANSWER": "Your store sent an answer that is not valid. A plugin or a cache can change the answer of your store.",
+      "TOO_LARGE": "The answer of your store is larger than 1 MiB.",
+      "NOT_CALLED": "Your store was not called, because it got too many calls in the last minute. Try again in a minute."
+    }
+  },
+  "ar": {
+    "title": "3D and AR",
+    "help": "Shoppers can turn the poster in its frame in 3D, and see it on their own wall in AR on a phone. The size in AR is approximate. For the exact size, shoppers use a photo of their wall. A change shows to shoppers within a few minutes.",
+    "trialOffer": "Try AR free for 14 days. The trial starts when you turn 3D and AR on.",
+    "trialEnds": "AR trial ends on {{date}}.",
+    "paidOnly": "AR is part of every paid plan.",
+    "upgrade": "Upgrade to show AR",
+    "mode": {
+      "2d": "Off",
+      "auto": "On",
+      "ar": "3D and AR only",
+      "chosen": "On for chosen products"
+    },
+    "modeHelp": {
+      "2d": "Shoppers see the poster on a photo of their wall or in a room.",
+      "auto": "Shoppers choose 3D and AR, a photo of their wall or a room.",
+      "ar": "The button opens 3D and AR directly. A phone that cannot show AR shows a message, or no button.",
+      "chosen": "Only the products where you turn 3D and AR on show it. Shoppers see the other products on a photo of their wall or in a room."
+    }
+  },
+  "rooms3d": {
+    "title": "3D rooms",
+    "help": "Shoppers can choose a 3D room. In it, they can turn the view a little and change the colour of the wall. A product with no size gets no 3D room. A change shows to shoppers within a few minutes.",
+    "toggle": "Show 3D rooms in the room picker",
+    "trialOffer": "Try 3D rooms free for 14 days. The trial starts when you turn 3D rooms on.",
+    "trialEnds": "3D rooms trial ends on {{date}}.",
+    "premiumOnly": "3D rooms are part of the Premium and Ultra plans.",
+    "upgrade": "Upgrade to show 3D rooms"
+  },
+  "startInRoom": {
+    "title": "First screen of the preview",
+    "help": "Choose what a shopper sees after the first press of the button. A shopper who already has a wall goes to that wall.",
+    "option": {
+      "choice": "Choice of wall",
+      "room": "Sample room"
+    },
+    "optionHelp": {
+      "choice": "The shopper chooses a photo of their own wall or a sample room. A poster view counts when the artwork shows on a wall.",
+      "room": "The preview opens with the artwork in a sample room that fits its size. The shopper can add their own wall from there. Each open counts as a poster view."
+    },
+    "roomPick": "Room",
+    "pickHelp": "If an artwork does not fit the room that you choose, the preview opens in the best room for it.",
+    "auto": "Best room for each artwork",
+    "wallColour": "Wall colour",
+    "roomGone": "The room that you chose is no longer available. The preview opens in the best room for each artwork.",
+    "roomsLoadError": "The rooms could not be loaded.",
+    "moreRooms": "Show more rooms",
+    "type": {
+      "living_room": "Living room",
+      "bedroom": "Bedroom",
+      "office": "Office",
+      "hallway": "Hallway",
+      "dining_room": "Dining room",
+      "kids_room": "Kids' room",
+      "other": "Other"
+    }
+  },
+  "printEdge": {
+    "title": "Sides of a canvas",
+    "help": "For products with a depth of the print, with no frame or in a float frame, unless the product sets its own sides.",
+    "shopDefault": "Shop default",
+    "white": "White",
+    "wrap": "Image wrap",
+    "mirror": "Mirror wrap",
+    "colour": "Colour"
+  },
+  "dashboardLinks": {
+    "title": "seeonwall.com dashboard",
+    "help": "Settings of your shop and your account that are not in the plugin. Each opens in a new tab, signed in.",
+    "shop": "Shop Settings ↗",
+    "account": "Account Settings ↗",
+    "support": "Support ↗"
+  },
   "footer": {
-    "privacy": "Product images and sizes are sent to seeonwall.com to render previews — never customer data. Your admin email is used only for account notifications and billing. <a>Privacy policy ↗</a>",
+    "privacy": "Product images and sizes are sent to seeonwall.com to render previews — never customer names, addresses or prices. With order analytics on, each line of a poster with the button is reported as the poster, the quantity and the preview step, for shoppers who agree to statistics. Your admin email is used only for account notifications and billing. <a>Privacy policy ↗</a>",
     "disconnect": "Disconnect this store",
     "disconnectConfirm": "Disconnect this store from seeonwall.com? The storefront button will stop appearing."
   },
   "errors": {
     "popupBlocked": "Your browser blocked the new tab. Allow pop-ups for this site and try again.",
     "loadButtonSettings": "Could not load button settings.",
+    "loadOrderAnalytics": "Could not load order analytics.",
+    "loadCartNote": "Could not load the message before Add to cart.",
     "invalidRadius": "Corner radius must be 0 or greater.",
     "invalidFrameWidth": "Frame width must be between 0 and 10 cm. Use 0 for no frame.",
     "invalidButtonText": "The {{field}} must be 120 characters or fewer.",
     "connect": "Could not connect to seeonwall.com.",
     "disconnect": "Could not disconnect.",
+    "disconnectWhilePublishing": "Setup is publishing your products. Disconnect when it is done.",
     "rebind": "Could not reconnect this domain.",
     "saveButtonSettings": "Could not save button settings.",
     "loadAccount": "Failed to load seeonwall.com account data.",
@@ -218,7 +387,13 @@
     "portal": "Could not open the subscription portal.",
     "dashboard": "Could not open the dashboard.",
     "link": "Could not start connecting to your existing account.",
-    "linkExpired": "The connection request expired. Please try again."
+    "linkExpired": "The connection request expired. Please try again.",
+    "linkPending": "A request to link your existing account is waiting. Approve it or cancel it first.",
+    "loadGalleryWalls": "Could not load the gallery walls setting.",
+    "loadArMode": "Could not load the 3D and AR setting.",
+    "loadRooms3d": "Could not load the 3D rooms setting.",
+    "loadStartInRoom": "Could not load the first screen setting.",
+    "invalidGalleryPosition": "Enter a whole number from 1 to 999 for the image position."
   },
   "product": {
     "status": {
@@ -243,7 +418,7 @@
         "disabled": "The button is switched off for this product.",
         "not_opted_in": "Your store shows the button only on products where it’s switched on, and it isn’t on here yet.",
         "no_image": "There’s no image to preview.",
-        "no_size": "There’s no size to preview the print at."
+        "not_targeted": "Your store shows the button only on products in the chosen categories or tags, and this product isn’t in any of them."
       }
     },
     "test": {
@@ -265,7 +440,9 @@
         "never": "Switched off for this product.",
         "followAll": "Follows the store setting — shown on every product with a size.",
         "followOptIn": "Follows the store setting — shown only on products where it’s switched on, so not on this one.",
-        "action": "Switch on"
+        "action": "Switch on",
+        "followTargeted": "Follows the store setting — shown on products in the chosen categories or tags, and this one is in them.",
+        "followNotTargeted": "Follows the store setting — shown only on products in the chosen categories or tags, so not on this one."
       },
       "image": {
         "label": "Poster image",
@@ -277,20 +454,12 @@
       },
       "size": {
         "label": "Print size",
-        "dimensions": "{{size}}, from Shipping → Dimensions.",
         "variationsOne": "{{size}}, from the variations.",
         "variations": "{{count}} sizes from the variations: {{sizes}}.",
-        "page": "Read from the size field on the product page, as set in the store settings.",
-        "pageFirst": "The size field on the product page is read first; this is what the button falls back to.",
-        "pageIgnoresDimensions": "Its {{size}} under Shipping → Dimensions is not used for the preview.",
-        "noneSimple": "No size yet. Enter the print’s width and height under Shipping → Dimensions.",
-        "noneVariable": "No size yet. Enter each print size as the width and height of its variation.",
-        "pageHint": "If your sizes live in an add-on’s field on the product page instead, set Poster size to read it there in the seeonwall.com settings.",
-        "goShipping": "Go to Shipping",
+        "page": "Read from the size field on the product page. If the page has none, the button stays hidden — add the sizes on this tab.",
         "goVariations": "Go to Variations",
         "declaredOne": "{{size}}, set on this tab.",
-        "declared": "{{count}} sizes set on this tab: {{sizes}}.",
-        "noneListHint": "Or list the sizes it’s sold in under Print sizes below."
+        "declared": "{{count}} sizes set on this tab: {{sizes}}."
       }
     },
     "visibility": {
@@ -300,7 +469,8 @@
       "followOptInDetail": "— currently only products switched on here",
       "always": "Always show",
       "never": "Never show",
-      "storeLink": "Change the store setting"
+      "storeLink": "Change the store setting",
+      "followTargetedDetail": "— currently products in the chosen categories or tags"
     },
     "image": {
       "title": "Poster image",
@@ -330,6 +500,7 @@
       "intro": "Only needed for a mockup. Mark the rectangle the print itself occupies, so the wall preview shows the print at its true size rather than the whole photo.",
       "needsImage": "To mark the print, first choose or pin a poster image above. The product image can change with your theme, so a rectangle can’t be measured on it.",
       "whole": "The whole image is used.",
+      "set": "This image is marked as a set of {{count}} prints.",
       "mark": "Mark the artwork",
       "detecting": "Looking for the artwork…",
       "detected": "The background was trimmed as a starting point. On a framed mockup this usually finds the frame’s outer edge, not the print inside it — drag the box or its handles to adjust.",
@@ -377,7 +548,32 @@
       "varies": "Changes with the variation: {{names}}. The preview follows the shopper’s choice.",
       "none": "No frame matched. Name a product attribute value after one of your frames — {{names}} — and the preview opens in it.",
       "noCatalogue": "Your shop has no frames yet. Add them in the seeonwall.com dashboard, then name a product attribute value after one.",
-      "manage": "Manage frames"
+      "manage": "Manage frames",
+      "optionsTitle": "Frames the shopper can pick",
+      "optionsNone": "No frame",
+      "optionsUnknown": "{{name}} (not in your frame catalogue)",
+      "optionsHelp": "Tick none to use the frame setting of your shop. Tick one to always show that frame and hide the frame controls. Tick several to offer only those frames.",
+      "sizeIncluded": "The size includes the frame",
+      "sizeIncludedHelp": "The preview draws the print smaller by two frame widths, so the print and its frame together have the size of the product."
+    },
+    "galleryWall": {
+      "title": "Gallery wall",
+      "alone": "Show this poster on its own only",
+      "help": "The preview shows this poster alone on the wall. Shoppers cannot add other artworks beside it. This applies only when gallery walls are on in the shop settings."
+    },
+    "ar": {
+      "title": "3D and AR",
+      "default": "Follow the shop setting",
+      "on": "Show 3D and AR for this poster",
+      "off": "No 3D or AR for this poster",
+      "help": "Show 3D and AR for this poster is needed when the shop setting is On for chosen products. No 3D or AR for this poster wins over every shop setting, also when shoppers open the poster again from their history or bookmarks."
+    },
+    "print": {
+      "depth": "Depth of the print",
+      "depthHelp": "For a canvas, the depth of the stretcher, for example 2 or 4 cm. Leave empty for a paper print.",
+      "depthInvalid": "The depth must be more than 0 and at most 10 cm.",
+      "edge": "Sides of the print",
+      "edgeHelp": "Shows only on a print with no frame or in a float frame."
     },
     "offers": {
       "title": "Add to cart from the preview",
@@ -406,14 +602,9 @@
       "title": "Print sizes",
       "intro": "The size, or sizes, shoppers see the print at. With several, the preview offers a size picker.",
       "currentLabel": "Available now",
-      "currentDimensions": "{{size}}, from Shipping → Dimensions.",
-      "currentFromList": "The list below. Shipping → Dimensions are not changed.",
-      "currentIgnored": "Not used for the preview; the store reads the size from the product page only. Shipping is unaffected.",
-      "currentSecondTo": "Used only when the size field on the product page cannot be read.",
-      "currentNone": "Nothing yet — the product has no width and height.",
-      "currentNoneListed": "No dimensions on the product; the preview uses the list below.",
-      "variationsRule": "This product’s variations carry sizes of their own. A list here replaces them for the preview — leave it empty to keep using the variations’ dimensions.",
-      "listIntro": "List the sizes here when the product has no variations to carry them — a print sold in three sizes through an add-on, or one whose shipping dimensions describe the box rather than the print.",
+      "currentFromList": "The list below.",
+      "variationsRule": "This product’s variations name sizes of their own. A list here replaces them for the preview — leave it empty to keep using the variations’ sizes.",
+      "listIntro": "List the sizes here when the product has no variations that name them — for example, a print sold in three sizes through an add-on.",
       "listLabel": "Print sizes",
       "entryLabel": "Size {{n}}",
       "entryPlaceholder": "30x40",
@@ -423,7 +614,7 @@
       "remove": "Remove",
       "add": "Add another size",
       "addFirst": "Add a size",
-      "startFromDimensions": "Start from the product dimensions",
+      "fromVariations": "Start from the variations’ sizes",
       "clear": "Clear the list",
       "previewList": "Shoppers will pick between: {{sizes}}."
     }
@@ -446,15 +637,15 @@
       "disabled": "Hidden",
       "not_opted_in": "Not enabled",
       "no_image": "No image",
-      "no_size": "No size",
-      "not_connected": "Not connected"
+      "not_connected": "Not connected",
+      "not_targeted": "Not in categories or tags"
     },
     "reason": {
       "disabled": "Switched off on this product.",
       "not_opted_in": "The store shows the button only where it’s switched on.",
       "no_image": "No image to preview.",
-      "no_size": "No width and height on the product or its variations.",
-      "not_connected": "The store isn’t connected."
+      "not_connected": "The store isn’t connected.",
+      "not_targeted": "The store shows the button only on products in the chosen categories or tags."
     },
     "indexingFilter": "Still checking your products — this filter works once the check finishes.",
     "loadFailed": "The products couldn’t be loaded.",
@@ -483,13 +674,12 @@
     "nextPage": "Next page",
     "sizes": "{{count}} sizes, from {{first}}",
     "sizeFromPage": "From the product page",
-    "sizeFromPageIgnored": "From the product page (Dimensions not used)",
-    "sizeFromPageFallback": "From the product page ({{size}} otherwise)",
     "image": {
       "gallery": "Product image",
       "library": "Chosen image",
       "url": "Image URL",
-      "none": "—"
+      "none": "—",
+      "insetSet": "Artwork area marked"
     },
     "preview": {
       "follow": "Follow the store setting",
@@ -504,7 +694,6 @@
     "rowEdit": "Edit",
     "rowView": "View",
     "createPreset": "Create a size set from this product",
-    "overview": "Overview",
     "bulkActions": "Bulk actions",
     "viewLabel": "Product views",
     "bulk": {
@@ -518,6 +707,14 @@
       "sizeHelp": "One size per row. A bare pair is in {{unit}} — 30x40. A size may also state its own unit or name a format: 12x16in, 430x510mm, a4.",
       "sizeUnreadable": "Not a size",
       "presetSizeUnreadable": "Every dimension needs a positive width and height.",
+      "presetSizeDuplicate": "Two rows have the same size, also when written differently (a4 and 21x29.7). Keep one of them.",
+      "matEntry": "Mat for size {{n}}",
+      "matHelp": "Mat: a width like 3 gives each side the same mat. A larger size puts the mat around the print, a smaller size sets the opening in the mat. Leave it empty to keep the mat that a product has for that size. Removing dimensions does not change mats.",
+      "matInvalid": "A mat is too wide for its size, or is not a width or a size.",
+      "matChange": "mat: {{from}} → {{to}}",
+      "matTooLong": "the mats were not saved, because the product’s mat list would be too long",
+      "matUnusable": "the mats were not saved, because the preview does not use the product’s mat list: it has two widths without a size. Correct the mat on the product’s seeonwall.com tab",
+      "matInvalidList": "the mats were not saved, because the product’s mat list has a character that a mat list cannot have. Correct the mat on the product’s seeonwall.com tab",
       "applyFilter": "Apply filter",
       "resetFilters": "Reset filters",
       "preset": "Print size set",
@@ -570,10 +767,7 @@
       "source": {
         "declared": "Saved seeonwall.com list",
         "variations": "Product variations",
-        "dimensions": "WooCommerce dimensions",
-        "dimensions_fallback": "WooCommerce dimensions (fallback)",
-        "page": "Product-page control",
-        "none": "No size"
+        "page": "Product-page control"
       },
       "step1": "1. Select products",
       "step2": "2. Choose the change",
@@ -581,7 +775,15 @@
       "maxHint": "Up to {{max}} products in one change.",
       "atCap": "{{max}} products selected — the most one change can carry. Clear some to choose others.",
       "reviewRest": "Nothing to change ({{count}})",
-      "groupArtwork": "Artwork"
+      "groupArtwork": "Artwork",
+      "groupFrames": "Frames",
+      "frames": "Set frame options",
+      "print": "Set depth and sides of the print",
+      "paperPrint": "Paper print",
+      "framesLoading": "Loading the frame list…",
+      "framesEmpty": "The frame list is empty. Only “No frame” can be selected.",
+      "framesFollow": "Shop setting",
+      "framesUnread": "The frame list is not read yet. Choose the action again in a moment."
     },
     "ratio": {
       "sizes": "Sizes have different proportions — some previews will be stretched.",
@@ -677,9 +879,293 @@
       "marker": "Automatic result to review",
       "subtitle": "Finds the artwork in the product images and sets the artwork area for you to approve.",
       "templateHelp": "The AI analyses at most the number of analyses left. When a product shows the same mockup as an analysed product of the job, the plugin sets it up from that result. It does not use an analysis.",
+      "keepMat": "Keep the mat in the artwork area",
+      "keepMatHelp": "Tick this when the mat (passe-partout) is printed on the poster and the poster size includes it. The artwork area then includes the border around the artwork and leaves out only a frame. Auto setup of one product uses the same setting. Do not tick it when you add the mat with “Sold with a mat”.",
+      "keptMat": "Mat kept",
+      "turnOnApproved": "Switch the button on for approved products",
+      "turnOnApprovedHelp": "Your store shows the button only on products with the preview enabled. Select this to switch it on for each product that you approve here. Products that you switched off yourself stay off.",
+      "turnOnApprovedTargetedHelp": "Your store shows the button only on products in the chosen categories or tags. Select this to switch it on for each product outside them that you approve here. Products that you switched off yourself stay off.",
+      "turnOnFailed": "The images were saved, but the button could not be switched on. Switch it on in the Products list.",
       "quotaSkipped": "Products not analysed because no analyses were left: {{n}}. Auto setup selects them again next time.",
       "matched": "Same mockup",
       "pageSize": "Per page"
+    },
+    "readSizes": {
+      "action": "Read sizes from product text",
+      "title": "Read sizes from product text",
+      "subtitle": "For products without a size: the sizes stated in the title, the description and the attributes, or in the shipping dimensions when these state none.",
+      "subtitleWithVariations": "For products without a size, and products sized by their variations: the sizes stated in the title, the description and the attributes, or in the shipping dimensions when these state none.",
+      "nothing": "Every product has a size.",
+      "nothingGiven": "Each of these products has a size.",
+      "withVariations": "Also read products sized by their variations",
+      "withVariationsHelp": "The sizes that you add replace the variation sizes in the preview.",
+      "countWithVariations_one": "{{count}} product has no size or is sized by its variations.",
+      "countWithVariations_other": "{{count}} products have no size or are sized by their variations.",
+      "count_one": "{{count}} product has no size.",
+      "count_other": "{{count}} products have no size.",
+      "failed_one": "{{count}} product could not be read.",
+      "failed_other": "{{count}} products could not be read.",
+      "apply_one": "Add {{count}} size",
+      "apply_other": "Add {{count}} sizes",
+      "done_one": "Sizes added to {{count}} product.",
+      "done_other": "Sizes added to {{count}} products.",
+      "start": "Read sizes from product text",
+      "reading": "Reading sizes… {{done}} of {{total}} products",
+      "summary": "Sizes found for {{found}} of {{total}} products. Check each quote before you apply.",
+      "unitNotStated": "Unit not stated",
+      "unitLabel": "Unit",
+      "suspicious": "Looks wrong",
+      "evidence": "Text: “{{evidence}}”",
+      "dailyLimit": "You have read the sizes of the maximum number of products for today. Try again tomorrow.",
+      "unavailable": "Reading sizes from the product text is not available now. Try again later.",
+      "loadFailed": "Could not list the products without a size. Please try again.",
+      "applyFailed": "Could not save these sizes. Please try again."
     }
+  },
+  "setup": {
+    "newBadge": "Not live yet",
+    "liveBadge": "Editing your live setup",
+    "savesNew": "Product fixes save immediately. Nothing goes live until you publish.",
+    "savesLive": "Product fixes save immediately and may affect live products. Product selection, placement and style change when you apply.",
+    "steps": {
+      "products": "Choose products",
+      "photos": "Product photos",
+      "look": "Make it fit",
+      "features": "Your goals",
+      "publish": "Review and publish"
+    },
+    "loadFailed": "Setup couldn’t load. Reload the page to try again.",
+    "checkingProducts": "Checking your products… {{scanned}} of {{total}}",
+    "back": "Back",
+    "continue": "Continue",
+    "finishLater": "Finish later",
+    "previous": "Previous",
+    "nextPage": "Next",
+    "pageOf": "Page {{page}} of {{pages}}",
+    "manageProducts": "Manage products",
+    "runAgain": "Run setup again",
+    "continueSetup": "Continue setup",
+    "size": {
+      "label": "Add a size",
+      "placeholder": "30x40",
+      "hint": "Width x height, in your store’s unit, or a format such as A3. It’s added to Print sizes.",
+      "save_one": "Save",
+      "save_other": "Save for {{count}} products",
+      "invalid": "Enter one size, such as 30x40.",
+      "failed": "The size couldn’t be saved. Try again."
+    },
+    "products": {
+      "title": "Choose products",
+      "scope": "Where should the button show?",
+      "choose": "Only products I choose",
+      "chooseHint": "You pick the products. A product you add later shows no button until you switch it on, on the Products tab or in the product editor.",
+      "automatic": "Show automatically when a size is found",
+      "automaticHint": "Every product with an image gets the button as soon as a size is found for it: in its Print sizes, in a variation named by size, or in the size field on its page. Products you add later get it too. You can still switch it off on one product.",
+      "changeLater": "You can change this later under Products › Rules, in Product visibility.",
+      "ready_one": "{{count}} ready",
+      "ready_other": "{{count}} ready",
+      "attention_one": "{{count}} needs attention",
+      "attention_other": "{{count}} need attention",
+      "chosen_one": "{{count}} product chosen.",
+      "chosen_other": "{{count}} products chosen.",
+      "allChosen_one": "All {{count}} ready product chosen.",
+      "allChosen_other": "All {{count}} ready products chosen.",
+      "selectAll_one": "Select the {{count}} ready product",
+      "selectAll_other": "Select all {{count}} ready products",
+      "chooseMyself": "Choose products myself",
+      "search": "Search products",
+      "attentionTitle_one": "{{count}} product needs attention",
+      "attentionTitle_other": "{{count}} products need attention",
+      "attentionOptional": "Not needed to publish. A product you fix here joins the ready products.",
+      "showAttention": "Show what they need",
+      "hideAttention": "Hide",
+      "reviewLater": "Review later",
+      "reviewLaterNote": "You can fix them later on the Products tab.",
+      "fixesLive": "Your store is live: a fix to a product that shows the button reaches shoppers at once.",
+      "checkPages_one": "Check {{count}} product page",
+      "checkPages_other": "Check the remaining {{count}} pages",
+      "checkPagesAction": "Check now",
+      "checkingPages": "Checking product pages…",
+      "checkPagesHint": "These products have no size saved. The button reads it from the size field on the product page, so each page is opened once to find it. You can continue while this runs.",
+      "checkProgress": "Checked {{done}} of {{total}}",
+      "checkLimit": "Check the other pages from the Products tab.",
+      "addSizes_one": "Add a size to {{count}} product",
+      "addSizes_other": "Add sizes to {{count}} products",
+      "findInText": "Find them in the product text",
+      "findInTextHint": "You check every size before it’s saved.",
+      "addImages_one": "Add an image to {{count}} product",
+      "addImages_other": "Add images to {{count}} products",
+      "addImagesHint": "Open a product to choose its image. A product with no image shows no button.",
+      "howChecked": "How we checked",
+      "howCheckedBody": "{{known}} from sizes saved on the product · {{pages}} found on checked product pages · {{unchecked}} product pages not checked yet",
+      "excluded_one": "Excluded products ({{count}})",
+      "excluded_other": "Excluded products ({{count}})",
+      "excludedBody": "The button is switched off on these products. Change it on the Products tab.",
+      "andMore_one": "and {{count}} more",
+      "andMore_other": "and {{count}} more",
+      "next_one": "Continue with {{count}} product",
+      "next_other": "Continue with {{count}} products",
+      "targeted": "Only products in categories or tags I choose",
+      "targetedHint": "You tick categories and tags. Products in them get the button, and so do products you add to them later. You can still switch it off on one product."
+    },
+    "photos": {
+      "title": "Which photo shows the print?",
+      "intro": "The preview puts the image on the wall at the poster’s real size. If the image is a mockup — the print on a background, or inside a frame — the poster looks smaller than it is.",
+      "chooseOnly": "The preview uses only the image chosen on each product, so this choice has no effect until you change “Use for the poster preview” under Products › Rules.",
+      "clean": "The product image is the print",
+      "cleanHint": "The image is the print itself, edge to edge, with nothing around it.",
+      "gallery": "Another photo shows the print",
+      "galleryHint": "The product image is a mockup, but the gallery also has the print on its own.",
+      "mockup": "The photos are mockups",
+      "mockupHint": "The print is shown on a background, or inside a frame. Auto setup finds the artwork in each mockup, and you approve each result.",
+      "mockupLater": "You can also run it later on the Products tab.",
+      "positionFirst": "Position 1 is the product image. Enter 2 or more, or choose “The product image is the print”."
+    },
+    "look": {
+      "title": "Make the button fit your store",
+      "positionRecommended": "After the Add to cart button — Recommended",
+      "more": "More styling options",
+      "moreOnButtonTab": "Colours, button text in each language and other positions are on the Button tab.",
+      "updating": "Updating preview…",
+      "notInSpot": "The button doesn’t show in this spot on your theme.",
+      "blockTheme": "Your theme places the button with a block: add the seeonwall.com block to the Single Product template.",
+      "openSiteEditor": "Open the Site Editor",
+      "tryAnother": "Try another position.",
+      "noProduct": "No published product has an image yet. Add an image to a product, then come back.",
+      "frameTitle": "Product page preview: {{name}}",
+      "openInTab": "Open the preview in a new tab"
+    },
+    "features": {
+      "title": "What do you want from seeonwall.com?",
+      "intro": "These features are off by default, except Show more artworks from your store in the preview. Turn on the ones you need. You can change them later: gallery walls, 3D and AR, and 3D rooms on the Settings tab, order analytics on the Analytics tab.",
+      "galleryBody": "Shoppers add more of your posters to their wall in the preview and arrange them side by side."
+    },
+    "publish": {
+      "title": "Review and publish",
+      "willShow_one": "{{count}} product will show the button.",
+      "willShow_other": "{{count}} products will show the button.",
+      "verified_one": "Verified on {{count}} product.",
+      "verified_other": "Verified on {{count}} products.",
+      "unchecked_one": "{{count}} product page wasn’t checked and will show the button only if a size can be found there.",
+      "unchecked_other": "{{count}} product pages weren’t checked and will show the button only if a size can be found there.",
+      "noSize_one": "{{count}} product page has no size the button can read, so it shows no button.",
+      "noSize_other": "{{count}} product pages have no size the button can read, so they show no button.",
+      "gain_one": "{{count}} product will gain the button",
+      "gain_other": "{{count}} products will gain the button",
+      "lose_one": "{{count}} will lose it",
+      "lose_other": "{{count}} will lose it",
+      "loseSample": "Losing it: {{names}}",
+      "noChange": "No product gains or loses the button.",
+      "position": "Button appears: {{position}}",
+      "positionKept": "Button stays where it is now",
+      "styleMatch": "Uses your store’s button style",
+      "styleBrand": "Uses the default button style",
+      "photo": "Wall previews use: {{rule}}",
+      "publish": "Publish",
+      "publishCount_one": "Publish on {{count}} product",
+      "publishCount_other": "Publish on {{count}} products",
+      "publishAutomatic": "Publish automatic visibility",
+      "apply": "Apply product changes",
+      "confirmLose_one": "{{count}} product will stop showing the button. Apply anyway?",
+      "confirmLose_other": "{{count}} products will stop showing the button. Apply anyway?",
+      "publishing": "Publishing…",
+      "dryRunFailed": "Couldn’t check what will change. Go back and try again.",
+      "failed": "Publishing stopped. Nothing is lost — click again to finish.",
+      "doneChosen_one": "Your button is live on {{count}} product.",
+      "doneChosen_other": "Your button is live on {{count}} products.",
+      "doneAutomatic": "Your button is live.",
+      "view": "View it on your store"
+    }
+  },
+  "nav": {
+    "allProducts": "All products",
+    "rules": "Rules",
+    "productPage": "Product page",
+    "listings": "Product listings",
+    "buttonViews": "Button views"
+  },
+  "overview": {
+    "planLink": "See plan and usage",
+    "review": {
+      "prompt": "Shoppers have viewed your posters on their walls {{views}}+ times. How is seeonwall.com working for you? You can tell other shops in a review on WordPress.org.",
+      "write": "Write a review",
+      "dismiss": "Dismiss"
+    },
+    "support": {
+      "title": "Support",
+      "request": "Ask our team in a support request. It opens in the seeonwall.com dashboard, signed in.",
+      "open": "Open a support request ↗",
+      "plan": "Support requests are part of the Premium and Ultra plans.",
+      "email": "You can also write to <a>{{email}}</a>."
+    },
+    "attention": {
+      "title": "Needs attention",
+      "show": "Show these products"
+    },
+    "features": {
+      "title": "Features",
+      "gallery": {
+        "on": "On",
+        "off": "Off"
+      },
+      "rooms3d": {
+        "on": "On",
+        "off": "Off"
+      }
+    }
+  },
+  "previewFixes": {
+    "title": "Preview fixes",
+    "intro": "The previews of these products show more than the artwork, for example the background of a mockup. Shoppers then see the print smaller than it is.",
+    "empty": "No product needs a fix.",
+    "error": "The list could not load. Try again later.",
+    "needsInset": "The image shows more than the artwork, for example a background, a frame or a paper margin. Without an artwork area, the preview shows that as part of the print, so the print looks too small.",
+    "ignore": "Ignore",
+    "notArtwork": {
+      "angled_only": "The image shows the artwork at an angle. An artwork area cannot fix this. Use an image that shows the artwork straight.",
+      "rectangle_check": "We could not confirm that the artwork in this image is straight. Check the preview. If the print looks wrong, use an image that shows it straight on. If it looks right, ignore this.",
+      "details_only": "The image shows only a detail of the artwork. Use an image that shows the whole artwork.",
+      "several_artworks": "The image shows more than one artwork. Use an image that shows only this artwork.",
+      "other_product": "The image does not show the artwork. Use an image that shows the artwork.",
+      "partly_hidden": "Part of the artwork is hidden in the image. Use an image that shows the whole artwork.",
+      "other": "The image does not show the artwork straight. Use an image that shows only the artwork."
+    },
+    "openProduct": "Open product",
+    "ignoreFailed": "The product could not be ignored. Try again.",
+    "applied": "Artwork area applied",
+    "applyFailed": "The artwork area could not be applied. Try again, or open the product.",
+    "apply": "Apply suggested area",
+    "applying": "Applying…",
+    "applyBlocked": {
+      "not_found": "The product of this preview was not found in your store. Set the artwork area on the seeonwall.com tab of the product.",
+      "image_changed": "The product no longer shows the checked image. Open the product to check it."
+    },
+    "beforeAfter": {
+      "before": "Before",
+      "after": "After"
+    },
+    "applyAll": "Apply all",
+    "ignoreAll": "Ignore all",
+    "applyAllConfirm": "Apply the suggested artwork area to each product that has one? Products with no suggested area stay on this list.",
+    "ignoreAllConfirm": "Ignore all products? They leave this list for good, also if their previews stay wrong.",
+    "bulkApplied": "Products fixed: {{count}}",
+    "bulkIgnored": "Products ignored: {{count}}",
+    "bulkFailed": "Products not changed: {{count}}. They stay on this list. Use the buttons of each product to try again.",
+    "ignoring": "Ignoring…"
+  },
+  "targeting": {
+    "categories": "Categories",
+    "categoriesHelp": "A product in a ticked category or in one of its subcategories shows the button.",
+    "tags": "Tags",
+    "tagsHelp": "A product with one of the ticked tags shows the button, whatever its categories.",
+    "noCategories": "This store has no product categories yet. Use a tag instead.",
+    "noTags": "This store has no product tags yet.",
+    "searchCategories": "Search categories",
+    "searchTags": "Search tags",
+    "selected_one": "{{count}} ticked",
+    "selected_other": "{{count}} ticked",
+    "required": "Tick at least one category or tag, or the button shows on no product.",
+    "tooMany": "Tick at most 100 categories and at most 100 tags.",
+    "loadFailed": "Couldn’t load your categories and tags."
   }
 }

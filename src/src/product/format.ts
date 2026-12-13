@@ -61,11 +61,20 @@ export function formatSize(widthCm: number, heightCm: number, unit: DisplayUnit)
 }
 
 /**
- * A size as the shopper will see it named on the size pill: the format name where the entry
- * named one, and the measurements otherwise — SeeOnWallCanvas's `size.label ?? …` (ADR 094).
+ * Sizes for a narrow table cell. The cell breaks the text between two sizes or inside a label,
+ * never inside "30 × 40 cm".
+ */
+export function unbroken(text: string): string {
+  return text.replace(/(\d) × (?=\d)/g, '$1\u00a0×\u00a0').replace(/(\d) (?=(?:cm|in|mm)\b)/g, '$1\u00a0')
+}
+
+/**
+ * A size as the shopper will see it on the size pill: the label of the merchant or the format
+ * name, with the measurements beside it, as the pill shows them (ADR 284).
  */
 export function formatSizeName(size: { w: number; h: number; label?: string }, unit: DisplayUnit): string {
-  return size.label ? size.label : formatSize(size.w, size.h, unit)
+  const dims = formatSize(size.w, size.h, unit)
+  return size.label ? `${size.label} · ${dims}` : dims
 }
 
 export function normalizeSizes<T extends { w: number; h: number }>(sizes: T[]): T[] {

@@ -165,14 +165,8 @@ class SeeOnWall_Catalogue_Preview {
 	 * is nothing to read the size from, and an icon that opened onto a preview with no size would
 	 * be a broken control.
 	 *
-	 * A fallback is not a size the server states (ADR 239). Under `page_field` a product with
-	 * Dimensions carries both, and on its own page the control answers first; from a card there
-	 * is no control, so the icon would quietly open at the measurement the shopper would never
-	 * have seen. `sizesFrom` is what tells the two apart, and it is empty exactly when nothing on
-	 * the page was going to outrank the number in the record.
-	 *
-	 * Still per product on a store that reads the page (ADR 231): one whose sizes are listed on
-	 * the SeeOnWall tab, or stated by its variations, is sized by the server and keeps its icon.
+	 * `sizesFrom` is empty exactly when the server states the size: a list on the SeeOnWall tab,
+	 * or sizes named by the variations (ADR 303). Such a product keeps its icon.
 	 *
 	 * @param WC_Product $product The product.
 	 * @return bool
@@ -371,7 +365,8 @@ class SeeOnWall_Catalogue_Preview {
 	 * Answers in the shape the snippet's launcher takes, so the adapter passes the body on
 	 * as it is: `posterUrl`, `posterTitle`, `posterWidth` and `posterHeight` (with their unit,
 	 * or absent when the product is sold in several sizes and the shopper has picked none),
-	 * `posterSizes`, `sizeUnit`, `posterInset`, `framePreset` and `productPageUrl`. It also
+	 * `posterSizes`, `sizeUnit`, `posterInset`, `framePreset`, `printDepth`, `printEdge` and
+	 * `productPageUrl`. It also
 	 * gives `posterSizesCm`, which only the storefront script reads. The same
 	 * facts, from the same verdict, that {@see SeeOnWall_Storefront::mount_html()} writes onto
 	 * the product-page button.
@@ -419,7 +414,7 @@ class SeeOnWall_Catalogue_Preview {
 	 * @param int $status HTTP status.
 	 * @return WP_REST_Response
 	 */
-	private static function refuse( $status ) {
+	public static function refuse( $status ) {
 		$response = new WP_REST_Response( null, $status );
 		$response->header( 'Cache-Control', 'no-store' );
 		return $response;
@@ -488,6 +483,28 @@ class SeeOnWall_Catalogue_Preview {
 		$fit = SeeOnWall_Button_Settings::get()['posterFit'];
 		if ( 'auto' !== $fit ) {
 			$params['posterFit'] = $fit;
+		}
+
+		// The product always hangs alone (ADR 294), as the button of the product page says.
+		if ( SeeOnWall_Product_Meta::gallery_wall_off( $product ) ) {
+			$params['galleryWall'] = false;
+		}
+
+		// The AR flag of the product (ADR 341 sections 7 and 15), as the button of the product page says.
+		$ar = SeeOnWall_Product_Meta::ar( $product );
+		if ( '' !== $ar ) {
+			$params['ar'] = 'on' === $ar;
+		}
+
+		// The depth and the sides of the print (ADR 341 section 14), as the button of the product
+		// page says. The depth is in centimetres with its unit, as the size is.
+		$depth = SeeOnWall_Product_Meta::print_depth_cm( $product );
+		if ( null !== $depth ) {
+			$params['printDepth'] = SeeOnWall_Size_Parser::format_number( $depth ) . 'cm';
+		}
+		$edge = SeeOnWall_Product_Meta::print_edge( $product );
+		if ( '' !== $edge ) {
+			$params['printEdge'] = $edge;
 		}
 
 		return $params;
